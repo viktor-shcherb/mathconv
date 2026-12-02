@@ -1,0 +1,44 @@
+# Rust build output
+/target/
+**/*.rs.bk
+
+# Python bytecode, environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+htmlcov/
+
+# Python and maturin build output
+/dist/
+/build/
+*.egg-info/
+*.so
+*.pyd
+*.dylib
+wheels/
+
+# Fuzzing output
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/coverage/
+
+# Node modules of the render check
+node_modules/
+
+# Benchmark and evaluation output
+/target-bench/
+/eval/out/
+
+# Editor and system files
+.idea/
+.vscode/
+*.swp
+.DS_Store
