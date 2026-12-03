@@ -136,6 +136,14 @@ def test_error_message_names_the_problem():
         mathconv.Converter(unknown_option=1)
 
 
+@pytest.mark.parametrize(
+    "arguments", [{"drop_labels": 1}, {"prefer_carried_tex": "yes"}, {"delimiters": None}]
+)
+def test_option_of_the_wrong_type_raises_type_error(arguments):
+    with pytest.raises(TypeError):
+        mathconv.Converter(**arguments)
+
+
 # input errors
 
 

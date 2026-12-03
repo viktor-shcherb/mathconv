@@ -131,8 +131,10 @@ affects only that formula's result.
 
 ### Errors
 
-Creating a converter with an unknown format, or with an option that
-does not belong to its formats, raises `ValueError`. Passing an input
+Creating a converter with an unknown format, option or option value,
+or with an option that does not belong to its formats, raises
+`ValueError`; an option value of the wrong type, such as
+`drop_labels=1`, raises `TypeError`. Passing an input
 that is not a `str`, even as a single item of a batch, raises
 `TypeError`, and the call returns no results. Nothing else raises.
 

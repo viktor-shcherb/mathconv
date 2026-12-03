@@ -158,6 +158,63 @@ impl std::fmt::Display for ConfigError {
 
 impl std::error::Error for ConfigError {}
 
+/// The value of an option given by name, as a binding receives it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OptionValue<'a> {
+    Bool(bool),
+    Text(&'a str),
+    /// A value of any other type.
+    Other,
+}
+
+/// Names of formats and options that do not describe a converter.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NameError {
+    /// No format of this kind, `source` or `target`, has the name.
+    UnknownFormat { kind: &'static str, name: String },
+    /// No format has an option of this name.
+    UnknownOption(String),
+    /// The option takes a value of another type, named by `expected`.
+    WrongType {
+        option: &'static str,
+        expected: &'static str,
+    },
+    /// The option has no value of this name.
+    UnknownValue { option: &'static str, value: String },
+    /// The option does not belong to the chosen formats.
+    Config(ConfigError),
+}
+
+impl std::fmt::Display for NameError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            NameError::UnknownFormat { kind, name } => {
+                let known: Vec<&str> = if *kind == "source" {
+                    Source::ALL.iter().map(|format| format.name()).collect()
+                } else {
+                    Target::ALL.iter().map(|format| format.name()).collect()
+                };
+                write!(
+                    f,
+                    "unknown {kind} format {name:?}; expected one of {known:?}"
+                )
+            }
+            NameError::UnknownOption(name) => write!(f, "unknown option `{name}`"),
+            NameError::WrongType { option, expected } => {
+                write!(f, "the option `{option}` takes a {expected}")
+            }
+            NameError::UnknownValue { option, value } => write!(
+                f,
+                "unknown value {value:?} for the option `{option}`; \
+                 expected \"none\", \"dollar\" or \"paren\""
+            ),
+            NameError::Config(error) => error.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for NameError {}
+
 impl Converter {
     /// Makes a converter.
     ///
@@ -178,6 +235,76 @@ impl Converter {
             }),
             _ => Ok(Self { source, target }),
         }
+    }
+
+    /// Makes a converter from the names of its formats and of its
+    /// options, as the language bindings receive them: `mathml` and
+    /// `latex` or `text`, with the options `prefer_carried_tex`,
+    /// `drop_labels` and `delimiters`. Options left out keep their
+    /// defaults.
+    ///
+    /// # Errors
+    ///
+    /// Fails for an unknown format, option or value, for a value of the
+    /// wrong type, and for an option that does not belong to the formats.
+    pub fn from_names<'a>(
+        source: &str,
+        target: &str,
+        options: impl IntoIterator<Item = (&'a str, OptionValue<'a>)>,
+    ) -> Result<Self, NameError> {
+        let wrong_type = |option, expected| NameError::WrongType { option, expected };
+        let mut mathml = MathMlOptions::default();
+        let mut delimiters = None;
+        for (name, value) in options {
+            match (name, value) {
+                ("prefer_carried_tex", OptionValue::Bool(on)) => mathml.prefer_carried_tex = on,
+                ("prefer_carried_tex", _) => return Err(wrong_type("prefer_carried_tex", "bool")),
+                ("drop_labels", OptionValue::Bool(on)) => mathml.drop_labels = on,
+                ("drop_labels", _) => return Err(wrong_type("drop_labels", "bool")),
+                ("delimiters", OptionValue::Text(chosen)) => {
+                    delimiters = Some(Delimiters::from_name(chosen).ok_or_else(|| {
+                        NameError::UnknownValue {
+                            option: "delimiters",
+                            value: chosen.to_owned(),
+                        }
+                    })?);
+                }
+                ("delimiters", _) => return Err(wrong_type("delimiters", "str")),
+                _ => return Err(NameError::UnknownOption(name.to_owned())),
+            }
+        }
+        let unknown = |kind, name: &str| NameError::UnknownFormat {
+            kind,
+            name: name.to_owned(),
+        };
+        let source = match Source::ALL
+            .into_iter()
+            .find(|format| format.name() == source)
+        {
+            Some(Source::MathMl(_)) => Source::MathMl(mathml),
+            None => return Err(unknown("source", source)),
+        };
+        let target = match Target::ALL
+            .into_iter()
+            .find(|format| format.name() == target)
+        {
+            Some(Target::Latex(_)) => Target::Latex(LatexOptions {
+                delimiters: delimiters.unwrap_or_default(),
+            }),
+            Some(Target::Text) if delimiters.is_none() => Target::Text,
+            Some(Target::Text) => {
+                return Err(NameError::Config(ConfigError {
+                    option: "delimiters",
+                }));
+            }
+            None => return Err(unknown("target", target)),
+        };
+        Self::new(source, target).map_err(NameError::Config)
+    }
+
+    /// The target format, with its options.
+    pub fn target(&self) -> Target {
+        self.target
     }
 
     /// Converts one formula. The result borrows from the input and from

@@ -10,13 +10,10 @@
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 
-use mathconv::{
-    Conversion, Converter as Engine, Delimiters, LatexOptions, MathMlOptions, Source, Target,
-    Workspace,
-};
+use mathconv::{Conversion, Converter as Engine, NameError, OptionValue, Workspace};
 use pyo3::exceptions::{PyRuntimeError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyList, PyString};
+use pyo3::types::{PyBool, PyDict, PyList, PyString};
 
 thread_local! {
     /// The workspace of the calls on this thread. The borrow ends before
@@ -232,65 +229,39 @@ fn type_error(message: impl Into<String>) -> PyErr {
     PyErr::new::<PyTypeError, _>(message.into())
 }
 
-/// The format with the given name, with its default options.
-fn find_format<F: Copy>(
-    formats: &[F],
-    name_of: fn(F) -> &'static str,
-    kind: &str,
-    name: &str,
-) -> PyResult<F> {
-    formats
-        .iter()
-        .copied()
-        .find(|format| name_of(*format) == name)
-        .ok_or_else(|| {
-            let known: Vec<&str> = formats.iter().map(|format| name_of(*format)).collect();
-            value_error(format!(
-                "unknown {kind} format {name:?}; expected one of {known:?}"
-            ))
-        })
-}
-
-/// Makes the engine converter for the formats and options of a call.
+/// Makes the engine converter for the formats and options of a call. A
+/// value of the wrong type raises `TypeError`, every other problem
+/// `ValueError`.
 fn engine(source: &str, target: &str, options: Option<&Bound<'_, PyDict>>) -> PyResult<Engine> {
-    let mut prefer_carried_tex = None;
-    let mut drop_labels = None;
-    let mut delimiters = None;
-    for (name, value) in options.into_iter().flat_map(PyDictMethods::iter) {
-        let name: String = name.extract()?;
-        match name.as_str() {
-            "prefer_carried_tex" => prefer_carried_tex = Some(value.extract::<bool>()?),
-            "drop_labels" => drop_labels = Some(value.extract::<bool>()?),
-            "delimiters" => {
-                let chosen = value.extract::<String>()?;
-                delimiters = Some(Delimiters::from_name(&chosen).ok_or_else(|| {
-                    value_error(format!(
-                        "unknown value {chosen:?} for the option `delimiters`; \
-                         expected \"none\", \"dollar\" or \"paren\""
-                    ))
-                })?);
-            }
-            _ => return Err(value_error(format!("unknown option `{name}`"))),
-        }
+    /// An option value copied out of Python.
+    enum Value {
+        Bool(bool),
+        Text(String),
+        Other,
     }
-    let source = match find_format(&Source::ALL, Source::name, "source", source)? {
-        Source::MathMl(_) => Source::MathMl(MathMlOptions {
-            prefer_carried_tex: prefer_carried_tex.unwrap_or(false),
-            drop_labels: drop_labels.unwrap_or(false),
-        }),
-    };
-    let target = match find_format(&Target::ALL, Target::name, "target", target)? {
-        Target::Latex(_) => Target::Latex(LatexOptions {
-            delimiters: delimiters.unwrap_or_default(),
-        }),
-        Target::Text if delimiters.is_none() => Target::Text,
-        Target::Text => {
-            return Err(value_error(
-                "the option `delimiters` does not belong to the target format \"text\"",
-            ));
-        }
-    };
-    Engine::new(source, target).map_err(|error| value_error(error.to_string()))
+    let mut copied = Vec::new();
+    for (name, value) in options.into_iter().flat_map(PyDictMethods::iter) {
+        let value = if let Ok(flag) = value.cast::<PyBool>() {
+            Value::Bool(flag.is_true())
+        } else if let Ok(text) = value.cast::<PyString>() {
+            Value::Text(text.to_cow()?.into_owned())
+        } else {
+            Value::Other
+        };
+        copied.push((name.extract::<String>()?, value));
+    }
+    let named = copied.iter().map(|(name, value)| {
+        let value = match value {
+            Value::Bool(flag) => OptionValue::Bool(*flag),
+            Value::Text(text) => OptionValue::Text(text),
+            Value::Other => OptionValue::Other,
+        };
+        (name.as_str(), value)
+    });
+    Engine::from_names(source, target, named).map_err(|error| match error {
+        NameError::WrongType { .. } => type_error(error.to_string()),
+        _ => value_error(error.to_string()),
+    })
 }
 
 /// The input as a `str`.
