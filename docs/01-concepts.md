@@ -1,7 +1,7 @@
 # Concepts
 
-This document defines the words the other documents use. They rely on
-these definitions and do not repeat them.
+Terms and background used throughout the documentation. The other
+documents use these terms without redefining them.
 
 ## Formulas and formats
 
@@ -9,10 +9,10 @@ A **formula** is one piece of mathematics, such as `x² + 1` or a
 matrix. A **format** is a way of writing formulas, such as MathML or
 LaTeX. mathconv takes one formula written in its **source format**, the
 **input**, and writes the same formula in its **target format**, the
-**output**. One such run is a **conversion**.
+**output**. Converting one input is a **conversion**.
 
-A **character** is one Unicode character. Where its shape is unclear,
-it is written by its Unicode number: U+03B1 is the Greek letter α.
+Characters that are hard to tell apart are given by their Unicode
+**code point**, such as U+03B1 for the Greek letter α.
 
 ## MathML
 
@@ -41,17 +41,18 @@ the part browsers implement); mathconv reads all of them.
 ### XML and HTML5 MathML
 
 **XML MathML** follows the strict rules of XML: every element is
-closed, and elements belong to the MathML **namespace**, which they may
-name through a short **prefix** such as `mml:` in `<mml:mi>`. Scientific
-articles and XHTML pages use it. **HTML5 MathML** is written directly
-into an HTML page, without namespaces or prefixes; HTML lets authors
-leave some elements unclosed, and real pages also contain mistakes such
-as tags closed in the wrong order. mathconv reads both forms and
-tolerates these mistakes.
+closed, and elements belong to the MathML **namespace**, often written
+with a **prefix** such as `mml:` in `<mml:mi>`. Scientific articles and
+XHTML pages use it. **HTML5 MathML** is embedded directly in an HTML
+page, without namespaces or prefixes. HTML allows some elements to be
+left unclosed, and real pages also contain errors such as tags closed
+in the wrong order. mathconv reads both forms and recovers from these
+errors.
 
-Markup can name a character instead of writing it. An **entity** names
-it with a word: `&alpha;` is α. A **character reference** names it by
-number: `&#945;` and `&#x3B1;` are both α.
+Markup can also refer to a character instead of containing it. A named
+**entity** reference such as `&alpha;` stands for α, and a numeric
+**character reference** gives the code point: `&#945;` and `&#x3B1;`
+are both α.
 
 ### Presentation and content markup
 
@@ -100,13 +101,13 @@ its text: `<mi>sin</mi>` is one token, and so is `<mn>3.14</mn>`.
 | `semantics`                     | one formula plus other descriptions of it      |
 
 MathML also has **elementary math** elements (`mstack`, `mlongdiv` and
-their parts) for arithmetic laid out as in school.
+their parts) for school-style arithmetic such as long division.
 
-Many elements treat their children as a **row**, placed left to right:
-`math`, `mrow`, `msqrt` and `mtd` do this. Where an element expects one
-child in a position, a row of several children there counts as one.
+Several elements, including `math`, `mrow`, `msqrt` and `mtd`, treat
+their children as a **row**, laid out left to right. Where an element
+expects a single child, a row of several children counts as one.
 
-The parts of a layout have names. In `x²` the **base** is `x` and the
+In `x²` the **base** is `x` and the
 **script** is `2`; a script is a **subscript** or a **superscript**, on
 the right of the base or, in `mmultiscripts`, also on the left. In `√x`
 and `∛x`, `x` is the **radicand** and `3` is the **index**. An
@@ -116,8 +117,8 @@ hat in `x̂` or the bar in `x̄`.
 ### Operators
 
 Operators include **relations** such as `=` and `<` and **binary
-operators** such as `+`. MathML defines an **operator dictionary** that
-lists, for each operator character, default properties:
+operators** such as `+`. The MathML **operator dictionary** lists the
+default properties of each operator character:
 
 - the space around it;
 - **stretchy**: it grows to fit its content, as tall brackets grow to
@@ -158,9 +159,9 @@ The flattened text of `<apply><plus/><ci>a</ci><ci>b</ci></apply>` is
 
 ## LaTeX
 
-**LaTeX** is the notation most people use to write mathematics, built
-on the typesetting system **TeX**. Here "LaTeX" means LaTeX formula
-notation.
+**LaTeX** is the most widely used notation for writing mathematics,
+built on the **TeX** typesetting system. In these documents "LaTeX"
+means LaTeX math notation.
 
 ```latex
 \frac{a}{2} + x^2
@@ -185,12 +186,12 @@ notation.
   `\[…\]` around a display formula. The formula without its delimiters
   is its **body**.
 
-**KaTeX** and **MathJax** are the two programs most often used to show
-LaTeX in web browsers. Each understands a part of LaTeX, and the parts
-differ.
+**KaTeX** and **MathJax** are the most widely used libraries for
+rendering LaTeX in web browsers. Each supports a different subset of
+LaTeX.
 
-The **symbol table** of mathconv gives, for each character that LaTeX
-writes as a command, the one command mathconv uses for it, such as
+The **symbol table** of mathconv maps each character that LaTeX writes
+as a command to the single command mathconv uses for it, such as
 `\leq` for ≤.
 
 ### Function names
@@ -215,9 +216,9 @@ is true for a display formula.
 
 ## Carried TeX
 
-Many MathML formulas were produced from LaTeX and keep that LaTeX
-beside the markup: in an `annotation` element inside `semantics`, or in
-the `alttext` attribute of `math`.
+Many MathML formulas are generated from LaTeX and keep the LaTeX source
+alongside the markup, in an `annotation` element inside `semantics` or
+in the `alttext` attribute of `math`.
 
 ```xml
 <math>
@@ -229,29 +230,28 @@ the `alttext` attribute of `math`.
 ```
 
 LaTeX found in either place is **carried TeX**. On request, mathconv
-returns the carried TeX, as its author wrote it, instead of converting
-the markup. Annotations in other notations, such as those of equation
-editors, never reach the output.
+returns the carried TeX verbatim instead of converting the markup.
+Annotations in other notations, such as equation editor formats, never
+reach the output.
 
 ## Fallback and raw tags
 
-When mathconv meets an element it cannot convert, such as content
-markup or `mstack`, it writes the text inside the element in its place,
-together with any structure inside it that it can convert. This is a
-**fallback**. Each fallback is recorded with a code that says what
-happened.
+When mathconv encounters an element it cannot convert, such as content
+markup or `mstack`, it outputs the element's text instead, along with
+any structure inside it that it can convert. This is a **fallback**,
+and each one is recorded with a code that describes it.
 
-A **raw tag** is a sequence that looks like markup: `<` followed by a
-letter, `/`, `!` or `?`, as in `<mi>` or `</mrow>`. The output of
-mathconv never contains a raw tag, whatever the input.
+A **raw tag** is anything that looks like the start of a markup tag:
+`<` followed by a letter, `/`, `!` or `?`, as in `<mi>` or `</mrow>`.
+The output of mathconv never contains a raw tag, whatever the input.
 
 ## Canonical output
 
-Many LaTeX strings show the same formula: `x^2`, `x^{2}` and `x^{ 2 }`
-all show x². A conversion writes exactly one of them, chosen by fixed
-style rules that follow how careful people write LaTeX by hand. The
-output is **canonical**: formulas with the same structure give the same
-output, whatever tool or author wrote the MathML.
+Many LaTeX strings render the same formula: `x^2`, `x^{2}` and
+`x^{ 2 }` all render as x². mathconv always writes exactly one of them,
+chosen by fixed style rules modelled on hand-written LaTeX. The output
+is **canonical**: formulas with the same structure produce the same
+output, regardless of which tool or author produced the MathML.
 
 ## The result
 
