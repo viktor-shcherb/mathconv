@@ -1,17 +1,19 @@
 # mathconv
 
-mathconv converts mathematical formulas from one format to another.
-It reads MathML, the markup that web pages, e-books and scientific
-articles use for mathematics, and writes LaTeX, the notation most
-people type mathematics in, or readable plain Unicode text.
+mathconv converts mathematical formulas between formats. Every reader
+turns a formula into one shared representation, and every writer
+produces a format from it. mathconv reads MathML, the markup that web
+pages, e-books and scientific articles use for mathematics, and writes
+LaTeX, the notation most people type mathematics in, or readable plain
+Unicode text.
 
 Every converted formula comes out in one consistent LaTeX style, close
 to what a careful person writes by hand. The same formula gives the
 same LaTeX, however its MathML was written. This makes mathconv suited
 to preparing text for training language models, where formulas from
-many sources should look alike, and to any other task that needs LaTeX
-from MathML. KaTeX and MathJax, the two common LaTeX renderers for the
-web, accept every converted formula.
+many sources should look alike, and to any other task that needs
+formulas in a common format. KaTeX and MathJax, the two common LaTeX
+renderers for the web, accept every converted formula.
 
 The engine is written in Rust and built for converting large
 collections of formulas. It is used from Python and installs with pip
