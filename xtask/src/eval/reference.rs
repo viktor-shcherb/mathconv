@@ -13,8 +13,8 @@ const TEXT_COMMANDS: &[&str] = &[
 /// What the end of a string is called in a difference.
 const END: &str = "(end)";
 
-#[derive(Clone, PartialEq)]
-enum Token {
+#[derive(Clone, Debug, PartialEq)]
+pub(super) enum Token {
     /// A control word such as `\alpha`, without the backslash.
     Word(String),
     /// A control symbol such as `\,`, without the backslash.
@@ -27,7 +27,7 @@ enum Token {
 }
 
 impl Token {
-    fn text(&self) -> String {
+    pub(super) fn text(&self) -> String {
         match self {
             Token::Word(word) => format!("\\{word}"),
             Token::Symbol(symbol) => format!("\\{symbol}"),
@@ -50,7 +50,7 @@ impl Token {
     }
 }
 
-fn tokens(tex: &str) -> Vec<Token> {
+pub(super) fn tokens(tex: &str) -> Vec<Token> {
     let chars: Vec<char> = tex.chars().collect();
     let mut out = Vec::new();
     let mut index = 0;
@@ -238,14 +238,20 @@ fn normalised_tokens(tex: &str) -> Vec<Token> {
 /// - the braces of a script that is one token, or one font or accent
 ///   command with its argument, are removed, so `x^{2}` becomes `x^2`.
 pub fn normalise(tex: &str) -> String {
+    emit(&normalised_tokens(tex))
+}
+
+/// The TeX that the tokens spell: no white space except one space after
+/// a control word that a letter follows.
+pub(super) fn emit(tokens: &[Token]) -> String {
     let mut out = String::new();
     let mut word = false;
-    for token in normalised_tokens(tex) {
+    for token in tokens {
         if word && token.starts_with_letter() {
             out.push(' ');
         }
         word = matches!(token, Token::Word(_));
-        match &token {
+        match token {
             Token::Text(group) => out.push_str(group),
             other => out.push_str(&other.text()),
         }
