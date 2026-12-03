@@ -133,7 +133,7 @@ The commands in `xtask/` are:
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas |
 | `gate`   | compares instruction counts of the working tree with its base commit; see the [benchmark gate](07-testing.md#the-benchmark-gate) |
-| `eval`   | converts a corpus, reports the results and writes the README coverage table; with `--check`, fails if the table is out of date |
+| `eval`   | converts a corpus, measures fallbacks, renderer acceptance and agreement with reference TeX, and writes the README coverage table; with `--check`, fails if the table is out of date; with `--corpus`, evaluates a local file or directory |
 | `release` | cuts a release on `dev`, as [Releasing](../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](07-testing.md#fuzzing) |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |

@@ -1,0 +1,283 @@
+//! The README coverage table and the scorecard.
+
+use std::collections::HashMap;
+use std::fmt::Write as _;
+
+use super::tally::{Agreement, Example, Tally};
+use super::{DATASET_URL, Pair, REVISION};
+
+/// Entries listed per failure kind for the whole corpus and for a group.
+const TOP_TOTAL: usize = 20;
+const TOP_GROUP: usize = 5;
+
+/// A column of the README table.
+struct Column {
+    header: &'static str,
+    right: bool,
+    cell: fn(&Pair) -> String,
+}
+
+/// The columns of the README table. A further measurement is one more
+/// entry here.
+const COLUMNS: &[Column] = &[
+    Column {
+        header: "Source",
+        right: false,
+        cell: |pair| pair.source.to_owned(),
+    },
+    Column {
+        header: "Target",
+        right: false,
+        cell: |pair| pair.target.to_owned(),
+    },
+    Column {
+        header: "Formulas evaluated",
+        right: true,
+        cell: |pair| pair.total.formulas.to_string(),
+    },
+    Column {
+        header: "Converted without fallback",
+        right: true,
+        cell: |pair| percent(pair.total.clean, pair.total.formulas),
+    },
+    Column {
+        header: "Accepted by KaTeX",
+        right: true,
+        cell: |pair| rendered(pair, pair.total.latex.katex),
+    },
+    Column {
+        header: "Accepted by MathJax",
+        right: true,
+        cell: |pair| rendered(pair, pair.total.latex.mathjax),
+    },
+    Column {
+        header: "Renders like author TeX",
+        right: true,
+        cell: |pair| like_reference(pair, "author"),
+    },
+    Column {
+        header: "Renders like normalised TeX",
+        right: true,
+        cell: |pair| like_reference(pair, "normalised"),
+    },
+];
+
+/// The share of the formulas of a pair that a renderer accepts; a dash
+/// for a target that is not LaTeX.
+fn rendered(pair: &Pair, accepted: u64) -> String {
+    if pair.renders {
+        percent(accepted, pair.total.formulas)
+    } else {
+        "-".to_owned()
+    }
+}
+
+/// The share of the compared references of one kind whose output renders
+/// the same; a dash when there are none.
+fn like_reference(pair: &Pair, kind: &str) -> String {
+    pair.total
+        .latex
+        .agreement
+        .get(kind)
+        .map_or_else(|| "-".to_owned(), |a| percent(a.same_render, a.compared()))
+}
+
+/// A share as a percentage with one decimal, rounded down so that 100.0%
+/// means every formula.
+pub fn percent(part: u64, total: u64) -> String {
+    if total == 0 {
+        return "-".to_owned();
+    }
+    let tenths = part * 1000 / total;
+    format!("{}.{}%", tenths / 10, tenths % 10)
+}
+
+/// The coverage table with the lines that name the corpus.
+pub fn table(pairs: &[Pair]) -> String {
+    let mut out = String::new();
+    let row = |cells: Vec<String>| format!("| {} |\n", cells.join(" | "));
+    out.push_str(&row(COLUMNS.iter().map(|c| c.header.to_owned()).collect()));
+    out.push_str(&row(COLUMNS
+        .iter()
+        .map(|c| if c.right { "---:" } else { "---" }.to_owned())
+        .collect()));
+    for pair in pairs {
+        out.push_str(&row(COLUMNS.iter().map(|c| (c.cell)(pair)).collect()));
+    }
+    let _ = write!(
+        out,
+        "\nFormulas are from the [mathconv corpus]({DATASET_URL}/tree/{REVISION}) \
+         at revision `{}`. A formula is converted without fallback when the \
+         engine converts all of it and reports no fallback code, so no element \
+         is kept only as text or left out. The renderer columns give the share \
+         of LaTeX outputs that KaTeX and MathJax accept with their default \
+         settings. The reference columns give the share of formulas with \
+         reference TeX whose output KaTeX renders like the reference; a dash \
+         means the corpus has none.\n",
+        REVISION.get(..12).unwrap_or(REVISION)
+    );
+    out
+}
+
+/// The detailed scorecard: per pair, per corpus source and per producer,
+/// and the most frequent failures of each kind.
+pub fn scorecard(pairs: &[Pair]) -> String {
+    let mut out = String::new();
+    for pair in pairs {
+        let _ = writeln!(out, "== {} -> {} ==", pair.source, pair.target);
+        write_tally(&mut out, "", pair, &pair.total, TOP_TOTAL);
+        out.push_str("\nby corpus source:\n");
+        for (name, tally) in &pair.by_source {
+            let _ = writeln!(out, "\n  -- {name}");
+            write_tally(&mut out, "  ", pair, tally, TOP_GROUP);
+        }
+        out.push_str("\nby producer:\n");
+        for (name, tally) in &pair.by_producer {
+            let _ = writeln!(out, "\n  -- {name}");
+            write_measures(&mut out, "  ", pair, tally);
+        }
+        out.push('\n');
+    }
+    out
+}
+
+/// The measures and the failure lists of one group.
+fn write_tally(out: &mut String, indent: &str, pair: &Pair, tally: &Tally, top: usize) {
+    write_measures(out, indent, pair, tally);
+    let _ = writeln!(out, "{indent}fallback codes (formulas with the code):");
+    let mut codes: Vec<_> = tally.codes.iter().collect();
+    codes.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
+    for (code, count) in codes {
+        let _ = writeln!(
+            out,
+            "{indent}  {code}: {count} ({})",
+            percent(*count, tally.formulas)
+        );
+    }
+    write_top(
+        out,
+        indent,
+        "most frequent fallbacks (code `detail`: formulas, examples)",
+        &tally.signatures,
+        top,
+        &|(code, detail): &(&str, String)| format!("{code} `{}`", visible(detail)),
+    );
+    if !pair.renders {
+        return;
+    }
+    write_top(
+        out,
+        indent,
+        "most frequent renderer rejections (renderer, message: formulas, examples)",
+        &tally.latex.rejections,
+        top,
+        &|(renderer, message): &(&str, String)| format!("{renderer}: {}", visible(message)),
+    );
+    for (kind, agreement) in &tally.latex.agreement {
+        let show = |(output, reference): &(String, String)| {
+            format!(
+                "output `{}` vs reference `{}`",
+                visible(output),
+                visible(reference)
+            )
+        };
+        write_top(
+            out,
+            indent,
+            &format!("{kind} TeX: first differences of outputs that render differently"),
+            &agreement.differently_rendered,
+            top,
+            &show,
+        );
+        write_top(
+            out,
+            indent,
+            &format!("{kind} TeX: first differences of outputs that render the same"),
+            &agreement.differently_spelled,
+            top,
+            &show,
+        );
+    }
+}
+
+/// The text with each character that has no visible form, such as a
+/// private-use code point or a combining mark, written as `\u{…}`.
+fn visible(text: &str) -> String {
+    text.chars().fold(String::new(), |mut out, c| {
+        if c.escape_debug().to_string().starts_with("\\u") || c.is_control() {
+            let _ = write!(out, "\\u{{{:x}}}", u32::from(c));
+        } else {
+            out.push(c);
+        }
+        out
+    })
+}
+
+/// The count lines of a group.
+fn write_measures(out: &mut String, indent: &str, pair: &Pair, tally: &Tally) {
+    let _ = write!(
+        out,
+        "{indent}formulas {}, without fallback {}",
+        tally.formulas,
+        percent(tally.clean, tally.formulas)
+    );
+    let seconds = tally.elapsed.as_secs_f64();
+    if seconds > 0.0 {
+        #[allow(clippy::cast_precision_loss)]
+        let rate = tally.formulas as f64 / seconds;
+        let _ = write!(out, ", throughput {rate:.0} formulas/s on one core");
+    }
+    out.push('\n');
+    if !pair.renders {
+        return;
+    }
+    let _ = writeln!(
+        out,
+        "{indent}accepted by KaTeX {}, by MathJax {}",
+        percent(tally.latex.katex, tally.formulas),
+        percent(tally.latex.mathjax, tally.formulas)
+    );
+    for (kind, agreement) in &tally.latex.agreement {
+        write_agreement(out, indent, kind, agreement);
+    }
+}
+
+fn write_agreement(out: &mut String, indent: &str, kind: &str, agreement: &Agreement) {
+    let compared = agreement.compared();
+    let _ = writeln!(
+        out,
+        "{indent}{kind} TeX: {} references, {} not rendered by KaTeX and excluded; of {compared} compared, \
+         renders the same {}, identical after normalisation {}",
+        agreement.references,
+        agreement.unrenderable,
+        percent(agreement.same_render, compared),
+        percent(agreement.identical, compared),
+    );
+}
+
+/// The `top` most frequent entries of a failure map, most frequent
+/// first, ties by key.
+fn write_top<K: Ord>(
+    out: &mut String,
+    indent: &str,
+    title: &str,
+    failures: &HashMap<K, Example>,
+    top: usize,
+    show: &dyn Fn(&K) -> String,
+) {
+    if failures.is_empty() {
+        return;
+    }
+    let mut entries: Vec<_> = failures.iter().collect();
+    entries.sort_by(|a, b| b.1.count.cmp(&a.1.count).then_with(|| a.0.cmp(b.0)));
+    let _ = writeln!(out, "{indent}{title}:");
+    for (key, example) in entries.into_iter().take(top) {
+        let _ = writeln!(
+            out,
+            "{indent}  {}: {}, e.g. {}",
+            show(key),
+            example.count,
+            example.ids.join(", ")
+        );
+    }
+}

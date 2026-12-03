@@ -42,6 +42,22 @@ pub fn prepare() -> Result<PathBuf, Error> {
     Ok(directory)
 }
 
+/// The installed versions of KaTeX and MathJax, read from their
+/// packages without starting Node.js.
+pub fn versions() -> Result<String, Error> {
+    let modules = prepare()?.join("node_modules");
+    let mut found = Vec::new();
+    for package in ["katex", "@mathjax/src"] {
+        let text = std::fs::read_to_string(modules.join(package).join("package.json"))?;
+        let manifest: Value = serde_json::from_str(&text)?;
+        let version = manifest["version"]
+            .as_str()
+            .ok_or_else(|| format!("{package} has no version"))?;
+        found.push(format!("{package} {version}"));
+    }
+    Ok(found.join(", "))
+}
+
 /// A running render check that answers batches of requests.
 pub struct Renderer {
     child: Child,

@@ -5,7 +5,7 @@ same conversion checks:
 
 - **test cases**: small inputs with the exact output expected for them;
 - **corpus evaluation**: converting a **corpus**, a large collection of
-  real formulas from one source, and measuring the results;
+  real formulas, and measuring the results;
 - **fuzzing**: generated inputs that search for crashes and failing
   checks;
 - **the benchmark**: a fixed set of formulas whose conversion speed is
@@ -112,7 +112,7 @@ an unrecoverable internal error.
 | Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, arbitrary input, fuzzing |
 | Bounded time             | a conversion takes at most a fixed time plus a time in proportion to the length of the input | arbitrary input, fuzzing |
 | Renderers accept         | KaTeX and MathJax both accept the converted LaTeX, as described below | cases, corpus |
-| Reference match          | the output matches the reference TeX | cases with `reference`; corpus formulas with carried TeX |
+| Reference match          | the output matches the reference TeX | cases with `reference`; corpus formulas with a `tex` field |
 
 **Characters accounted for.** Built with its `ledger` feature, as the
 case runner and the arbitrary input test build it, the engine keeps a
@@ -152,12 +152,13 @@ message. The same check runs in `cargo xtask check`, which fails with
 installation instructions when Node.js or the packages are missing.
 
 **Reference match.** A **reference TeX** is LaTeX known to show the same
-formula: the `reference` field of a case, or the carried TeX of a
-corpus formula. The output matches it when KaTeX renders both to the
+formula: the `reference` field of a case, or the `tex` field of a
+corpus row. The output matches it when KaTeX renders both to the
 same MathML, after both are reduced to element names and text, so `x^2`
 matches `x^{2}`. A mismatch fails a case; in a corpus, the match rate
-is a measurement, because carried TeX is often written differently from
-the markup beside it.
+is a measurement, because reference TeX is often written differently from
+the markup beside it. [Corpus evaluation](#corpus-evaluation) describes
+the measurement.
 
 ## Corpus evaluation
 
@@ -177,42 +178,123 @@ redistribution, so they stay outside the repository too.
 ```sh
 cargo xtask eval                  # the pinned public corpus; rewrites the README table
 cargo xtask eval --check          # fails if the README table is out of date
-cargo xtask eval --corpus <path>  # a local corpus file; prints the scorecard only
+cargo xtask eval --corpus <path>  # a local corpus; prints the scorecard only
 ```
 
-A corpus file is JSON Lines: one object per line with at least the
-fields `id`, `mathml` and `source`, as in the public corpus. The
-command streams the file, skips duplicate `id` values, and converts
-each remaining formula for every pair of a source
+A corpus is a JSON Lines file, or a directory whose `.jsonl` files
+are read in name order. Each line is an object with at least the
+fields `id`, `mathml` and `source`, as in the public corpus. Three
+optional fields add measurements:
+
+| Field      | Holds |
+|------------|-------|
+| `producer` | the tool or publisher that wrote the MathML; the scorecard groups by it as well as by `source` |
+| `tex`      | reference TeX for the formula, or null |
+| `tex_kind` | `author` for TeX written by a person, `normalised` for TeX produced by a tool that rewrites it |
+
+The command streams the files, skips an `id` that repeats within a
+file, and converts each remaining formula for every pair of a source
 format and a target format that the engine supports, with default
-options. It prints a **scorecard** and writes it to
-`target/eval/scorecard.txt`. For each pair the scorecard gives:
+options. For the LaTeX target it also sends every output to the render
+check. It prints a **scorecard** and writes it to
+`target/eval/scorecard.txt`; `--corpus` never touches the README.
 
-- the number of formulas evaluated and the share converted without
-  fallback;
-- the number and share of formulas with each fallback code;
-- the same figures for each `source` value of the corpus, which shows
-  where conversion fails most;
-- the 20 most frequent failure signatures, each a fallback code with
-  its detail (usually an element name) and one example formula id,
-  which show what to implement next;
+### Measures
+
+For each pair, for the whole corpus, for each `source` value and for
+each `producer` value, the scorecard gives:
+
+- the number of formulas evaluated and the share **converted without
+  fallback**, that is, with no fallback code recorded, so that every
+  element, entity and character was converted;
 - the throughput in formulas per second on one core, measured on a
-  release build with one reused workspace.
+  release build with one reused workspace;
+- for the LaTeX target, the share of outputs **accepted** by KaTeX and
+  by MathJax, with the settings of the [render check](#conversion-checks);
+- for formulas with a `tex` field, separately for each `tex_kind`, the
+  agreement with the reference at two levels:
+  - **renders the same**: the render check's comparison of output and
+    reference, which renders both with KaTeX and compares the MathML;
+  - **identical after normalisation**: string equality of the output
+    and the reference after both pass through the normalisation below.
 
-A formula is **converted without fallback** when conversion records no
-fallback code, so every element, entity and character was converted.
+  A reference that KaTeX rejects, such as one that uses macros defined
+  elsewhere in its document, cannot be compared. It is counted
+  separately and left out of both denominators.
+
+Beside the measures, the scorecard lists what to fix first. For the
+whole corpus it lists the 20 most frequent entries of each kind, and for
+each group the 5 most frequent, each with its number of formulas and up
+to three example ids:
+
+- **fallback signatures**: a fallback code with its detail, usually an
+  element name or a character;
+- **renderer rejections**: the renderer and its error message, with the
+  position and the quoted input removed so that equal errors group;
+- **first differences**: for outputs that disagree with their
+  reference, the output's token and the reference's token at the first
+  place the two normalised strings differ, for example output `\limits`
+  vs reference `_`. One list holds outputs that render differently and
+  one holds outputs that render the same but are spelled differently.
+
+### Normalisation and clusters
+
+The normalisation changes the spelling of a TeX string and nothing
+that affects how it renders. It applies to the output as well as the
+reference, so a difference in white space or in the braces below never
+counts against the output:
+
+- white space is removed, except one space after a control word that
+  a letter follows (`\alpha x`) and inside the argument of a text
+  command (`\text`, `\textrm`, `\mbox` and similar), where a run of
+  white space becomes one space;
+- the braces around a script that is a single character, control word
+  or control symbol, or one font or accent command with its argument
+  (`\text`, `\mathrm`, `\mathbf`, `\hat` and similar), are removed, so
+  `x^{2}` becomes `x^2` and `x_{\text{a}}` becomes `x_\text{a}`.
+
+Braces around other command arguments (`\frac{a}{b}`), around longer
+scripts and around a base are kept, as are all commands. A reference
+that spells a thing another way, such as `\dfrac` or `\displaystyle`,
+therefore differs, and the first-difference lists show it.
+
+The first difference is found on the normalised strings split into
+tokens: a control word or control symbol, the whole argument of a text
+command (shown as `{text}`, so two `{text}` tokens mean the text
+differs), or any other single character. The clusters are the pairs of
+the output's and the reference's first differing token, with `(end)` for
+a string that ends first. The pair depends only on the two strings, so
+runs agree, and ordering by count then by pair makes the lists
+deterministic. The method is deliberately plain: it names the first
+point of disagreement, which is usually the style choice, and a pair
+that appears in many unrelated formulas is a systematic difference.
+
+### The render cache
+
+Rendering is the slowest part of the evaluation. Answers are kept in
+`target/eval/render-cache-<digest>.jsonl`, keyed by the digest of the
+request, which holds the output, the reference and the display flag.
+The digest in the file name covers the KaTeX and MathJax versions and
+`render-check.mjs`, so a new renderer or new settings start a new cache
+and delete the old one. With a warm cache the evaluation does not
+start Node.js. Node.js and the packages of the render check must still
+be installed, and their absence is an error with installation
+instructions, as for `cargo xtask render`.
 
 ### The coverage table
 
 The README holds a table with one row per supported pair: the formulas
-evaluated and the share converted without fallback, measured on the
-pinned public corpus. The table sits between the marker comments
+evaluated, the share converted without fallback, the share accepted by
+KaTeX and by MathJax (a dash for a target that is not LaTeX), and the
+share that renders like the reference for each reference kind (a dash
+when the corpus has no reference of that kind). The table sits
+between the marker comments
 `<!-- coverage:start -->` and `<!-- coverage:end -->` and is never
 edited by hand. `cargo xtask eval` rewrites it, and `cargo xtask check`
 fails when it differs from a fresh evaluation, so a change that alters
 coverage includes the new table. Each column is one entry in the
-`COLUMNS` list of `xtask/src/eval.rs`, so adding a measurement means
-adding an entry.
+`COLUMNS` list of `xtask/src/eval/report.rs`, so adding a measurement
+means adding an entry.
 
 The corpus is pinned in `xtask/src/eval.rs` by the commit of the
 dataset and the SHA-256 checksum of `data/formulas.jsonl` at that

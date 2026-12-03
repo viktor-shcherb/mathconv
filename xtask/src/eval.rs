@@ -5,17 +5,28 @@
 //! The public corpus is pinned by commit and checksum. Its coverage table
 //! is written into the README between two marker comments, and
 //! `--check` fails when the README differs from a fresh evaluation.
+//!
+//! Besides the fallbacks of each conversion, the LaTeX output of every
+//! formula goes through the render check, and the output of a formula
+//! that carries reference TeX is compared with the reference.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
-use std::fmt::Write as _;
+mod cache;
+mod reference;
+mod report;
+mod tally;
+
+use std::collections::{BTreeMap, HashSet};
 use std::io::BufRead as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use mathconv::{Converter, Source, Target, Workspace};
 use serde::Deserialize;
+use serde_json::{Value, json};
 
 use crate::{Error, download, root};
+use cache::RenderCache;
+use tally::{Comparison, Tally, Verdict};
 
 /// Commit of the Hugging Face dataset `viktor-shcherb/mathconv-corpus`
 /// that `data/formulas.jsonl` comes from.
@@ -27,10 +38,9 @@ const README: &str = "README.md";
 const TABLE_START: &str = "<!-- coverage:start -->";
 const TABLE_END: &str = "<!-- coverage:end -->";
 
-/// Formulas converted together; the unit of the timing measurement.
+/// Formulas converted together; the unit of the timing measurement and
+/// of a batch for the render check.
 const CHUNK: usize = 2048;
-/// Failure signatures listed per pair.
-const SIGNATURES_SHOWN: usize = 20;
 
 /// What `cargo xtask eval` is asked to do.
 pub enum Mode {
@@ -38,39 +48,9 @@ pub enum Mode {
     Update,
     /// Evaluate the pinned corpus and fail if the README table differs.
     Check,
-    /// Evaluate a local corpus file and print the scorecard.
-    File(PathBuf),
-}
-
-/// The columns of the README table. A further measurement is one more
-/// entry here.
-const COLUMNS: &[Column] = &[
-    Column {
-        header: "Source",
-        right: false,
-        cell: |pair| pair.source.to_owned(),
-    },
-    Column {
-        header: "Target",
-        right: false,
-        cell: |pair| pair.target.to_owned(),
-    },
-    Column {
-        header: "Formulas evaluated",
-        right: true,
-        cell: |pair| pair.total.formulas.to_string(),
-    },
-    Column {
-        header: "Converted without fallback",
-        right: true,
-        cell: |pair| percent(pair.total.clean, pair.total.formulas),
-    },
-];
-
-struct Column {
-    header: &'static str,
-    right: bool,
-    cell: fn(&Pair) -> String,
+    /// Evaluate a local corpus file, or the files of a directory, and
+    /// print the scorecard.
+    Local(PathBuf),
 }
 
 /// One row of a corpus file; other fields are ignored.
@@ -79,44 +59,41 @@ struct Formula {
     id: String,
     mathml: String,
     source: String,
+    producer: Option<String>,
+    /// Reference TeX and what kind it is: `author` or `normalised`.
+    tex: Option<String>,
+    tex_kind: Option<String>,
 }
 
-/// Counts of the formulas of one group.
-#[derive(Default)]
-struct Tally {
-    formulas: u64,
-    /// Formulas converted with no fallback at all.
-    clean: u64,
-    /// Formulas with at least one fallback of the code, by code.
-    codes: BTreeMap<&'static str, u64>,
+/// The results of one source-to-target pair.
+pub struct Pair {
+    source: &'static str,
+    target: &'static str,
+    /// Whether the target is LaTeX, so that the renderers apply.
+    renders: bool,
+    total: Tally,
+    by_source: BTreeMap<String, Tally>,
+    by_producer: BTreeMap<String, Tally>,
 }
 
-impl Tally {
-    fn add(&mut self, codes: &[(&'static str, &str)]) {
-        self.formulas += 1;
-        if codes.is_empty() {
-            self.clean += 1;
-        }
-        let mut last = None;
-        for (code, _) in codes {
-            if last != Some(code) {
-                *self.codes.entry(code).or_default() += 1;
-                last = Some(code);
-            }
+impl Pair {
+    /// Applies `change` to the tallies of the whole corpus, of the
+    /// formula's source and of its producer.
+    fn each(&mut self, formula: &Formula, mut change: impl FnMut(&mut Tally)) {
+        change(&mut self.total);
+        change(self.by_source.entry(formula.source.clone()).or_default());
+        if let Some(producer) = &formula.producer {
+            change(self.by_producer.entry(producer.clone()).or_default());
         }
     }
 }
 
-/// The results of one source-to-target pair.
-struct Pair {
-    source: &'static str,
-    target: &'static str,
-    total: Tally,
-    by_source: BTreeMap<String, Tally>,
-    /// Formulas with a fallback signature: its count and one formula id.
-    signatures: HashMap<(&'static str, String), (u64, String)>,
-    /// Time spent converting; zero when it was not measured.
-    elapsed: Duration,
+/// The conversion of one formula.
+struct Outcome {
+    /// Distinct fallback codes with their details.
+    codes: Vec<(&'static str, String)>,
+    output: String,
+    display: bool,
 }
 
 /// Runs the evaluation the mode asks for.
@@ -125,34 +102,27 @@ pub fn run(mode: &Mode) -> Result<(), Error> {
     if measure && cfg!(debug_assertions) {
         return rerun_in_release(mode);
     }
-    let path = match mode {
-        Mode::File(path) => path.clone(),
-        Mode::Update | Mode::Check => download::pinned(
+    let files = match mode {
+        Mode::Local(path) => corpus_files(path)?,
+        Mode::Update | Mode::Check => vec![download::pinned(
             &format!("{DATASET_URL}/resolve/{REVISION}/data/formulas.jsonl"),
             &format!("corpus-{REVISION}.jsonl"),
             SHA256,
-        )?,
+        )?],
     };
-    let pairs = evaluate(&path, measure)?;
+    let pairs = evaluate(&files, measure)?;
     match mode {
-        Mode::File(_) => {
-            println!("{}", scorecard(&pairs));
-            Ok(())
-        }
+        Mode::Local(_) => write_scorecard(&pairs),
         Mode::Update => {
-            let scorecard = scorecard(&pairs);
-            let directory = root().join("target/eval");
-            std::fs::create_dir_all(&directory)?;
-            std::fs::write(directory.join("scorecard.txt"), &scorecard)?;
-            println!("{scorecard}");
+            write_scorecard(&pairs)?;
             let readme = root().join(README);
             let text = std::fs::read_to_string(&readme)?;
-            std::fs::write(&readme, replace_table(&text, &table(&pairs))?)?;
+            std::fs::write(&readme, replace_table(&text, &report::table(&pairs))?)?;
             Ok(())
         }
         Mode::Check => {
             let text = std::fs::read_to_string(root().join(README))?;
-            if replace_table(&text, &table(&pairs))? == text {
+            if replace_table(&text, &report::table(&pairs))? == text {
                 Ok(())
             } else {
                 Err(format!(
@@ -165,21 +135,51 @@ pub fn run(mode: &Mode) -> Result<(), Error> {
     }
 }
 
+/// Prints the scorecard and writes it to `target/eval/scorecard.txt`.
+fn write_scorecard(pairs: &[Pair]) -> Result<(), Error> {
+    let scorecard = report::scorecard(pairs);
+    let directory = root().join("target/eval");
+    std::fs::create_dir_all(&directory)?;
+    std::fs::write(directory.join("scorecard.txt"), &scorecard)?;
+    println!("{scorecard}");
+    Ok(())
+}
+
+/// The corpus file itself, or the JSON Lines files of a directory.
+fn corpus_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
+    if !path.is_dir() {
+        return Ok(vec![path.to_path_buf()]);
+    }
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(path)? {
+        let file = entry?.path();
+        if file.is_file() && file.extension().is_some_and(|e| e == "jsonl") {
+            files.push(file);
+        }
+    }
+    files.sort();
+    if files.is_empty() {
+        return Err(format!("{} holds no .jsonl files", path.display()).into());
+    }
+    Ok(files)
+}
+
 /// Throughput is measured on a release build, so a debug build of the
 /// command runs itself again as one.
 fn rerun_in_release(mode: &Mode) -> Result<(), Error> {
     let mut arguments = vec!["--release", "--quiet", "--package", "xtask", "--", "eval"];
     let path;
-    if let Mode::File(file) = mode {
+    if let Mode::Local(file) = mode {
         path = file.to_string_lossy().into_owned();
         arguments.extend(["--corpus", &path]);
     }
     crate::run("cargo", &[&["run"], arguments.as_slice()].concat())
 }
 
-/// Converts every formula of the corpus file for every supported pair,
-/// reading it in chunks so that memory stays bounded.
-fn evaluate(path: &Path, measure: bool) -> Result<Vec<Pair>, Error> {
+/// Converts every formula of the corpus files for every supported pair,
+/// reading them in chunks so that memory stays bounded. Identifiers
+/// repeated within a file are skipped.
+fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
     let mut converters = Vec::new();
     for source in Source::ALL {
         for target in Target::ALL {
@@ -193,108 +193,152 @@ fn evaluate(path: &Path, measure: bool) -> Result<Vec<Pair>, Error> {
         .map(|&(_, source, target)| Pair {
             source,
             target,
+            renders: target == "latex",
             total: Tally::default(),
             by_source: BTreeMap::new(),
-            signatures: HashMap::new(),
-            elapsed: Duration::ZERO,
+            by_producer: BTreeMap::new(),
         })
         .collect();
+    let mut cache = RenderCache::open()?;
     let mut workspace = Workspace::new();
-    let mut seen = HashSet::new();
-    let mut lines = std::io::BufReader::new(std::fs::File::open(path)?).lines();
-    let mut chunk: Vec<Formula> = Vec::with_capacity(CHUNK);
-    loop {
-        chunk.clear();
-        while chunk.len() < CHUNK {
-            let Some(line) = lines.next() else { break };
-            let line = line?;
-            if line.trim().is_empty() {
-                continue;
-            }
-            let formula: Formula = serde_json::from_str(&line)
-                .map_err(|e| format!("{}: not a corpus row: {e}", path.display()))?;
-            if seen.insert(formula.id.clone()) {
-                chunk.push(formula);
-            }
-        }
-        if chunk.is_empty() {
-            return Ok(pairs);
-        }
-        for ((converter, _, _), pair) in converters.iter().zip(&mut pairs) {
-            if measure {
-                let start = Instant::now();
-                for formula in &chunk {
-                    let result = converter.convert(&formula.mathml, &mut workspace);
-                    std::hint::black_box(result.output.len());
+    for path in files {
+        let mut seen = HashSet::new();
+        let mut lines = std::io::BufReader::new(std::fs::File::open(path)?).lines();
+        let mut chunk: Vec<Formula> = Vec::with_capacity(CHUNK);
+        loop {
+            chunk.clear();
+            while chunk.len() < CHUNK {
+                let Some(line) = lines.next() else { break };
+                let line = line?;
+                if line.trim().is_empty() {
+                    continue;
                 }
-                pair.elapsed += start.elapsed();
+                let formula: Formula = serde_json::from_str(&line)
+                    .map_err(|e| format!("{}: not a corpus row: {e}", path.display()))?;
+                if seen.insert(formula.id.clone()) {
+                    chunk.push(formula);
+                }
             }
-            for formula in &chunk {
-                let result = converter.convert(&formula.mathml, &mut workspace);
-                let mut found: Vec<(&'static str, &str)> = result
-                    .fallbacks
+            if chunk.is_empty() {
+                break;
+            }
+            for ((converter, _, _), pair) in converters.iter().zip(&mut pairs) {
+                if measure {
+                    time(*converter, &chunk, &mut workspace, pair);
+                }
+                let outcomes: Vec<Outcome> = chunk
                     .iter()
-                    .map(|fallback| (fallback.code.name(), fallback.detail))
+                    .map(|formula| outcome(*converter, formula, &mut workspace))
                     .collect();
-                found.sort_unstable();
-                found.dedup();
-                pair.total.add(&found);
-                add_to_group(&mut pair.by_source, &formula.source, &found);
-                for (code, detail) in found {
-                    let entry = pair
-                        .signatures
-                        .entry((code, detail.to_owned()))
-                        .or_insert_with(|| (0, formula.id.clone()));
-                    entry.0 += 1;
+                let verdicts = if pair.renders {
+                    judge(&chunk, &outcomes, &mut cache)?
+                } else {
+                    Vec::new()
+                };
+                for (index, (formula, outcome)) in chunk.iter().zip(&outcomes).enumerate() {
+                    let verdict = verdicts.get(index);
+                    pair.each(formula, |tally| {
+                        tally.add(&formula.id, &outcome.codes, verdict);
+                    });
                 }
             }
         }
+        if files.len() > 1 {
+            eprintln!("eval: {}", path.display());
+        }
+    }
+    cache.finish()?;
+    Ok(pairs)
+}
+
+/// Converts the chunk once more and adds the time to the tallies.
+fn time(converter: Converter, chunk: &[Formula], workspace: &mut Workspace, pair: &mut Pair) {
+    for formula in chunk {
+        let start = Instant::now();
+        let result = converter.convert(&formula.mathml, workspace);
+        std::hint::black_box(result.output.len());
+        let elapsed: Duration = start.elapsed();
+        pair.each(formula, |tally| tally.elapsed += elapsed);
     }
 }
 
-/// Adds a formula to the tally of the named group, making the tally on
-/// first use.
-fn add_to_group(groups: &mut BTreeMap<String, Tally>, name: &str, found: &[(&'static str, &str)]) {
-    if let Some(tally) = groups.get_mut(name) {
-        tally.add(found);
-    } else {
-        let mut tally = Tally::default();
-        tally.add(found);
-        groups.insert(name.to_owned(), tally);
-    }
-}
-
-/// A share as a percentage with one decimal, rounded down so that 100.0%
-/// means every formula.
-fn percent(part: u64, total: u64) -> String {
-    if total == 0 {
-        return "-".to_owned();
-    }
-    let tenths = part * 1000 / total;
-    format!("{}.{}%", tenths / 10, tenths % 10)
-}
-
-/// The coverage table with the lines that name the corpus.
-fn table(pairs: &[Pair]) -> String {
-    let mut out = String::new();
-    let row = |cells: Vec<String>| format!("| {} |\n", cells.join(" | "));
-    out.push_str(&row(COLUMNS.iter().map(|c| c.header.to_owned()).collect()));
-    out.push_str(&row(COLUMNS
+fn outcome(converter: Converter, formula: &Formula, workspace: &mut Workspace) -> Outcome {
+    let result = converter.convert(&formula.mathml, workspace);
+    let mut codes: Vec<(&'static str, String)> = result
+        .fallbacks
         .iter()
-        .map(|c| if c.right { "---:" } else { "---" }.to_owned())
-        .collect()));
-    for pair in pairs {
-        out.push_str(&row(COLUMNS.iter().map(|c| (c.cell)(pair)).collect()));
+        .map(|fallback| (fallback.code.name(), fallback.detail.to_owned()))
+        .collect();
+    codes.sort_unstable();
+    codes.dedup();
+    Outcome {
+        codes,
+        output: result.output.to_owned(),
+        display: result.display,
     }
-    let _ = write!(
-        out,
-        "\nFormulas are from the [mathconv corpus]({DATASET_URL}/tree/{REVISION}) \
-         at revision `{}`. A formula is converted without fallback when the \
-         engine converts all of it and reports no fallback code, so no element \
-         is kept only as text or left out.\n",
-        REVISION.get(..12).unwrap_or(REVISION)
-    );
-    out
+}
+
+/// Asks the renderers about the LaTeX outputs of the chunk and compares
+/// the outputs with their references.
+fn judge(
+    chunk: &[Formula],
+    outcomes: &[Outcome],
+    cache: &mut RenderCache,
+) -> Result<Vec<Verdict>, Error> {
+    let mut requests = Vec::new();
+    for (formula, outcome) in chunk.iter().zip(outcomes) {
+        requests.push(json!({ "tex": outcome.output, "display": outcome.display }));
+        if let Some(tex) = &formula.tex {
+            requests.push(json!({ "compare": [outcome.output, tex], "display": outcome.display }));
+        }
+    }
+    let mut answers = cache.ask(&requests)?.into_iter();
+    let mut verdicts = Vec::with_capacity(chunk.len());
+    for (formula, outcome) in chunk.iter().zip(outcomes) {
+        let accepted = answers.next().ok_or("missing answer")?;
+        let reference = match &formula.tex {
+            Some(tex) => {
+                let compared = answers.next().ok_or("missing answer")?;
+                let kind = formula.tex_kind.as_deref().unwrap_or("unspecified");
+                Some((kind.to_owned(), compare(&compared, &outcome.output, tex)))
+            }
+            None => None,
+        };
+        verdicts.push(Verdict {
+            katex: rejection(&accepted["katex"]),
+            mathjax: rejection(&accepted["mathjax"]),
+            reference,
+        });
+    }
+    Ok(verdicts)
+}
+
+/// The message of a renderer that rejects the output, without the
+/// position and the quoted input that make messages differ.
+fn rejection(answer: &Value) -> Option<String> {
+    let message = answer.as_str()?;
+    Some(
+        message
+            .split(" at position ")
+            .next()
+            .unwrap_or(message)
+            .to_owned(),
+    )
+}
+
+/// How an output compares with its reference, from the answer of the
+/// render check.
+fn compare(answer: &Value, output: &str, tex: &str) -> Comparison {
+    // The reference is the second string of the comparison.
+    if answer["errors"][1].is_string() {
+        return Comparison::Unrenderable;
+    }
+    let (output, reference) = (reference::normalise(output), reference::normalise(tex));
+    Comparison::Compared {
+        same: answer["same"] == true,
+        identical: output == reference,
+        difference: reference::first_difference(&output, &reference),
+    }
 }
 
 /// Replaces the text between the two marker comments of the README.
@@ -313,64 +357,4 @@ fn replace_table(readme: &str, table: &str) -> Result<String, Error> {
         table,
         readme.get(end..).unwrap_or_default()
     ))
-}
-
-/// The detailed scorecard: per pair and per corpus source, and the most
-/// frequent failure signatures.
-fn scorecard(pairs: &[Pair]) -> String {
-    let mut out = String::new();
-    for pair in pairs {
-        let _ = writeln!(out, "== {} -> {} ==", pair.source, pair.target);
-        let _ = write!(
-            out,
-            "formulas {}, without fallback {}",
-            pair.total.formulas,
-            percent(pair.total.clean, pair.total.formulas)
-        );
-        let seconds = pair.elapsed.as_secs_f64();
-        if seconds > 0.0 {
-            #[allow(clippy::cast_precision_loss)]
-            let rate = pair.total.formulas as f64 / seconds;
-            let _ = write!(out, ", throughput {rate:.0} formulas/s on one core");
-        }
-        out.push_str("\n\nfallback codes (formulas with the code):\n");
-        write_codes(&mut out, "  ", &pair.total);
-        out.push_str("\nby corpus source:\n");
-        for (name, tally) in &pair.by_source {
-            let _ = writeln!(
-                out,
-                "  {name}: {} formulas, without fallback {}",
-                tally.formulas,
-                percent(tally.clean, tally.formulas)
-            );
-            write_codes(&mut out, "      ", tally);
-        }
-        let mut signatures: Vec<_> = pair.signatures.iter().collect();
-        signatures.sort_by(|a, b| b.1.0.cmp(&a.1.0).then_with(|| a.0.cmp(b.0)));
-        let _ = write!(
-            out,
-            "\nmost frequent failures (code, detail, formulas, example id):\n"
-        );
-        for ((code, detail), (count, id)) in signatures.into_iter().take(SIGNATURES_SHOWN) {
-            let _ = writeln!(
-                out,
-                "  {code} `{}`: {count}, e.g. {id}",
-                detail.escape_debug()
-            );
-        }
-        out.push('\n');
-    }
-    out
-}
-
-fn write_codes(out: &mut String, indent: &str, tally: &Tally) {
-    let mut codes: Vec<_> = tally.codes.iter().collect();
-    codes.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
-    for (code, count) in codes {
-        let _ = writeln!(
-            out,
-            "{indent}{code}: {count} ({})",
-            percent(*count, tally.formulas)
-        );
-    }
 }

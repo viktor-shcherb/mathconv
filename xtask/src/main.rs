@@ -26,6 +26,7 @@ commands:
                    evaluate the pinned corpus and write the coverage table
                    of the README; with --check, fail if the table differs;
                    with --corpus, print the scorecard of a local corpus file
+                   or of the .jsonl files of a directory
   bench            measure conversion speed on the benchmark formulas
   gate [--base <rev>]
                    fail if the tree runs more instructions than its base commit
@@ -45,7 +46,7 @@ fn main() -> ExitCode {
             ("eval", []) => eval::run(&eval::Mode::Update),
             ("eval", [flag]) if flag == "--check" => eval::run(&eval::Mode::Check),
             ("eval", [flag, path]) if flag == "--corpus" => {
-                eval::run(&eval::Mode::File(PathBuf::from(path)))
+                eval::run(&eval::Mode::Local(PathBuf::from(path)))
             }
             ("bench", []) => bench::report(),
             ("gate", []) => bench::gate(None),
