@@ -334,13 +334,9 @@ fn accented_letter(w: &mut Writer<'_, Latex>, character: char) {
 fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<usize>) {
     let mut in_text = false;
     let start = range.start;
-    let mut characters = text
-        .get(range)
-        .unwrap_or("")
-        .char_indices()
-        .map(|(offset, character)| (start + offset, character))
-        .peekable();
+    let mut characters = text.get(range).unwrap_or("").char_indices();
     while let Some((offset, character)) = characters.next() {
+        let offset = start + offset;
         // A space character inside a name is a space of rule S4; inside
         // a number it is the thin space of rule C7.
         if token.class != Class::Number
@@ -379,9 +375,10 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
         // A relation followed by the combining slash is struck by
         // `\not`, which comes before it.
         let struck = matches!(spelling, Spelling::Char(_) | Spelling::Command(_))
-            && characters
-                .next_if(|(_, next)| *next == NEGATION_OVERLAY)
-                .is_some();
+            && characters.as_str().starts_with(NEGATION_OVERLAY);
+        if struck {
+            characters.next();
+        }
         if struck {
             w.command("\\not");
         }
