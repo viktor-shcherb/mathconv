@@ -1,0 +1,4 @@
+input = '''<math><mover><mrow><mover><mo>∑</mo><mo>⏞</mo></mover></mrow><mn>2</mn></mover></math>'''
+expected = '\overset{2}{\sum^{⏞}}'
+tags = ["under-over"]
+origin = "hand-written"

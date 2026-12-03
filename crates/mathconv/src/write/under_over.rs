@@ -288,7 +288,8 @@ pub fn shape<F: Format>(w: &Writer<'_, F>, id: NodeId) -> Shape {
 }
 
 /// Whether node `id` is an `UnderOver` node that sets a horizontal
-/// brace on the side `below` and nothing on the other.
+/// brace on the side `below` and nothing on the other, written as a
+/// brace command: a base that takes limits has the brace as a limit.
 fn has_brace<F: Format>(w: &Writer<'_, F>, id: NodeId, below: bool) -> bool {
     let Kind::UnderOver(_) = w.tree.kind(id) else {
         return false;
@@ -296,6 +297,9 @@ fn has_brace<F: Format>(w: &Writer<'_, F>, id: NodeId, below: bool) -> bool {
     let Some(items) = items(w, id) else {
         return false;
     };
+    if limits(w, items.base).is_some() {
+        return false;
+    }
     let (brace, other) = if below {
         (items.below, items.above)
     } else {

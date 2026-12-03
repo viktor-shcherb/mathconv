@@ -729,7 +729,9 @@ written as its script. An arrow with an item above it is `\xrightarrow`,
 `\xleftarrow` or `\xmapsto` with that item as the argument; an item
 below goes in square brackets before it. These are the arrows that
 both renderers draw this way; others follow rule U4. A space set as an
-item only widens the label and is not written.
+item only widens the label and is not written. A base that takes limits,
+such as a sum, carries the brace as a limit (rule U1), so a label beyond
+it follows rule U4.
 
 So an arrow is `\to` as a symbol (C1), `\vec` or
 `\overrightarrow` as an accent (U2), and `\xrightarrow` when it carries
@@ -741,6 +743,7 @@ a label.
 | `<mover><mo>→</mo><mi>f</mi></mover>`                                                     | `\xrightarrow{f}`   |
 | `<munderover><mo>→</mo><mi>a</mi><mi>b</mi></munderover>`                                 | `\xrightarrow[a]{b}` |
 | `<mover><mo>⇒</mo><mi>f</mi></mover>`                                                     | `\overset{f}{\Rightarrow}` |
+| `<mover><mrow><mover><mo>∑</mo><mo>⏞</mo></mover></mrow><mn>2</mn></mover>`                | `\overset{2}{\sum^{⏞}}` |
 
 ### U4. Anything else set below or above uses `\underset` and `\overset`
 
