@@ -1,0 +1,4 @@
+input = '<math><apply><ci>f</ci><ci>x</ci><ci>y</ci></apply></math>'
+expected = 'f(x, y)'
+tags = ["content", "content:functions"]
+origin = "hand-written"

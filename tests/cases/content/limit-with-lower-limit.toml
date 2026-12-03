@@ -1,0 +1,4 @@
+input = '<math><apply><limit/><bvar><ci>x</ci></bvar><lowlimit><cn>0</cn></lowlimit><apply><sin/><ci>x</ci></apply></apply></math>'
+expected = '\lim_{x \to 0}\sin x'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><apply><times/><ci>kf</ci><ci>A</ci></apply></math>'
+expected = 'kf ⋅ A'
+target = "text"
+tags = ["content", "output:text"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><apply><sum/><bvar><ci>x</ci></bvar><condition><apply><in/><ci>x</ci><ci>B</ci></apply></condition><apply><ci>f</ci><ci>x</ci></apply></apply></math>'
+expected = '\sum_{x \in B} f(x)'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

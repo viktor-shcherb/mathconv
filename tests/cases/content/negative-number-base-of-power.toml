@@ -1,0 +1,4 @@
+input = '<math><apply><power/><cn>-1</cn><ci>n</ci></apply></math>'
+expected = '(-1)^n'
+tags = ["content", "content:parentheses"]
+origin = "hand-written"

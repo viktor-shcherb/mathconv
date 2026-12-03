@@ -1,0 +1,4 @@
+input = '<math><apply><diff/><bvar><ci>x</ci><degree><cn>2</cn></degree></bvar><ci>y</ci></apply></math>'
+expected = '\frac{d^{2}y}{dx^2}'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

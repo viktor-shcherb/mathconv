@@ -1,0 +1,4 @@
+input = '<math><apply><ln/><ci>x</ci></apply></math>'
+expected = '\ln x'
+tags = ["content", "content:functions"]
+origin = "hand-written"

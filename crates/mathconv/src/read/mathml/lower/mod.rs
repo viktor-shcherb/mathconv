@@ -11,6 +11,7 @@
 //! may stand is that item. The forms of the operators are then those the
 //! flattened markup gives them.
 
+mod content;
 mod fence;
 mod fraction;
 mod root;
@@ -54,6 +55,7 @@ pub fn lower(
         inherited: Inherited::default(),
         spliced: false,
         joined: false,
+        trailing: content::Trailing::Nothing,
     };
     match document.root() {
         Some(root) => lowering.element(root, 0, Form::Infix, Slot::Row),
@@ -98,6 +100,10 @@ struct Lowering<'a> {
     /// Whether the element lowered last was a row that added its items
     /// to the row around it.
     joined: bool,
+    /// Whether factors of a product follow the content element being
+    /// lowered, which decides whether a function writes its argument
+    /// without parentheses.
+    trailing: content::Trailing,
 }
 
 /// A row or unknown content being lowered: its node, or none when it is
@@ -185,7 +191,7 @@ impl Lowering<'_> {
             | Name::Menclose
             | Name::Mspace
             | Name::Mglyph => self.style(at),
-            Name::Content(_) => self.unknown(at, FallbackCode::ContentMarkup),
+            Name::Content(content) => self.content(at, content),
             Name::ElementaryMath => self.unknown(at, FallbackCode::ElementaryMath),
             Name::Other => self.unknown(at, FallbackCode::UnknownElement),
         }

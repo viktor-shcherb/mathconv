@@ -1,0 +1,5 @@
+input = '<math><bvar><ci>x</ci></bvar></math>'
+expected = 'x'
+fallbacks = ["content-markup"]
+tags = ["content", "content:malformed", "fallback:content-markup"]
+origin = "hand-written"

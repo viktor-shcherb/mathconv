@@ -1,0 +1,4 @@
+input = '<math><apply><plus/><mi>x</mi><mn>2</mn></apply></math>'
+expected = 'x + 2'
+tags = ["content", "content:mixed"]
+origin = "hand-written"

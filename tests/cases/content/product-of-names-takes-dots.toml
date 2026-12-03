@@ -1,0 +1,4 @@
+input = '<math><apply><times/><ci>kf</ci><ci>A</ci><ci>B</ci></apply></math>'
+expected = '\mathrm{kf} \cdot A \cdot B'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

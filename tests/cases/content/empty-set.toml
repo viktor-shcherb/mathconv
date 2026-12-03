@@ -1,0 +1,4 @@
+input = '<math><apply><eq/><ci>A</ci><emptyset/></apply></math>'
+expected = 'A = \emptyset'
+tags = ["content", "content:constants"]
+origin = "hand-written"

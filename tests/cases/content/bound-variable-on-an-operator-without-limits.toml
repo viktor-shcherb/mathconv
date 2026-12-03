@@ -1,0 +1,4 @@
+input = '<math><apply><plus/><bvar><ci>i</ci></bvar><lowlimit><cn>1</cn></lowlimit><uplimit><ci>n</ci></uplimit><ci>i</ci></apply></math>'
+expected = '+_{i=1}^n i'
+tags = ["content", "content:malformed"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><apply><divide/><apply><power/><ci>x</ci><cn>2</cn></apply><cn>2</cn></apply></math>'
+expected = '(x^2)/2'
+target = "text"
+tags = ["content", "output:text"]
+origin = "hand-written"

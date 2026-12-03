@@ -1,0 +1,4 @@
+input = '<math><set><bvar><ci>x</ci></bvar><condition><apply><lt/><ci>x</ci><cn>5</cn></apply></condition></set></math>'
+expected = '\{x \mid x < 5\}'
+tags = ["content", "content:sets"]
+origin = "hand-written"

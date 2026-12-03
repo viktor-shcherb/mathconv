@@ -1,0 +1,4 @@
+input = '<math><apply><forall/><bvar><ci>x</ci></bvar><apply><geq/><apply><power/><ci>x</ci><cn>2</cn></apply><cn>0</cn></apply></apply></math>'
+expected = '\forall x: x^2 \geq 0'
+tags = ["content", "content:logic"]
+origin = "hand-written"

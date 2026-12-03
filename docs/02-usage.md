@@ -55,6 +55,15 @@ everything before and after it. Further `math` elements after the first
 are ignored too, and the fallback `extra-math` records how many. Input
 with no `math` element gives empty output and the fallback `no-math`.
 
+The `mathml` source reads presentation markup and content markup alike,
+in the same formula. Content markup is written in the notation of
+hand-written mathematics, as [LaTeX output style](04-latex-style.md#content-markup)
+describes. A `semantics` element that holds both is converted from its
+presentation markup: its first child when that is presentation markup,
+or else its first `annotation-xml` with presentation markup. Content
+markup is converted only when no presentation markup is there.
+`prefer_carried_tex` keeps its precedence over both.
+
 Broken markup is not an error. mathconv repairs what it can, converts
 what it understands, and records a fallback for the rest.
 
@@ -78,10 +87,10 @@ such as `mstack` or `&foo;`. The codes are:
 | `no-math`              | the input has no `math` element                          | nothing             |
 | `extra-math`           | further `math` elements after the first; the detail is their number | nothing |
 | `unknown-element`      | an element that is not presentation MathML, or one the reader does not convert | its text |
-| `content-markup`       | content markup with no presentation markup beside it     | its text            |
+| `content-markup`       | content markup that the reader does not convert, such as `declare` or a qualifier outside an `apply` | its text |
 | `elementary-math`      | `mstack`, `mlongdiv` or one of their parts               | its text            |
 | `glyph`                | an `mglyph`                                              | its `alt` text      |
-| `child-count`          | a layout element with too few or too many children       | empty groups for missing children; extra children after the element |
+| `child-count`          | a layout element with too few or too many children, or an operator of content markup with too few or too many arguments | empty groups for missing children; extra children after the element |
 | `error-element`        | an `merror`                                              | its converted content |
 | `unknown-entity`       | an entity name that HTML does not define                 | the entity as literal text |
 | `unmapped-character`   | a character with no LaTeX command                        | the character in text mode |

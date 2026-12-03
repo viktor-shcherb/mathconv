@@ -1,5 +1,4 @@
-input = '<math><semantics><apply><ci>a</ci></apply><annotation encoding="TeX">a</annotation></semantics></math>'
-expected = 'a'
-fallbacks = ["content-markup"]
-tags = ["annotation", "fallback:content-markup"]
+input = '<math><semantics><apply><plus/><ci>a</ci><ci>b</ci></apply><annotation encoding="TeX">a+b</annotation></semantics></math>'
+expected = 'a + b'
+tags = ["annotation", "content"]
 origin = "hand-written"

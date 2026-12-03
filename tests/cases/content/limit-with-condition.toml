@@ -1,0 +1,4 @@
+input = '<math><apply><limit/><bvar><ci>x</ci></bvar><condition><apply><tendsto/><ci>x</ci><infinity/></apply></condition><ci>f</ci></apply></math>'
+expected = '\lim_{x \to \infty}f'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><apply><times/><apply><inverse/><ci>f</ci></apply><apply><transpose/><ci>A</ci></apply></apply></math>'
+expected = 'f^{-1}A^T'
+tags = ["content", "content:functions"]
+origin = "hand-written"

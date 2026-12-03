@@ -1,0 +1,4 @@
+input = '<math><apply><int/><bvar><ci>x</ci></bvar><apply><plus/><ci>x</ci><cn>1</cn></apply></apply></math>'
+expected = '\int (x + 1)\,dx'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

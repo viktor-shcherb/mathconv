@@ -1,0 +1,4 @@
+input = '<math><lambda><bvar><ci>x</ci></bvar><bvar><ci>y</ci></bvar><apply><plus/><ci>x</ci><ci>y</ci></apply></lambda></math>'
+expected = '(x, y) \mapsto x + y'
+tags = ["content", "content:functions"]
+origin = "hand-written"

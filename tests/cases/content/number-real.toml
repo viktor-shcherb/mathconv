@@ -1,0 +1,4 @@
+input = '<math><cn>0.25</cn></math>'
+expected = '0.25'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><apply><csymbol definitionURL="http://www.sbml.org/sbml/symbols/delay">delay</csymbol><ci>x</ci><cn>2</cn></apply></math>'
+expected = '\operatorname{delay}(x, 2)'
+tags = ["content", "content:functions"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><apply><power/><ci>x</ci><apply><plus/><ci>n</ci><cn>1</cn></apply></apply></math>'
+expected = 'x^{n+1}'
+tags = ["content", "content:parentheses"]
+origin = "hand-written"

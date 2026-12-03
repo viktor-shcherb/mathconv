@@ -1,0 +1,5 @@
+input = '<math><cn type="e-notation">2<sep/>-5</cn></math>'
+expected = '2 × 10^-5'
+target = "text"
+tags = ["content", "output:text"]
+origin = "hand-written"

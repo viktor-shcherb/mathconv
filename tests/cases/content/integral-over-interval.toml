@@ -1,0 +1,4 @@
+input = '<math><apply><int/><interval><ci>a</ci><ci>b</ci></interval><cos/></apply></math>'
+expected = '\int_a^b \cos'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

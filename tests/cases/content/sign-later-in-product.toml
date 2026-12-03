@@ -1,0 +1,4 @@
+input = '<math><apply><times/><ci>x</ci><apply><minus/><ci>y</ci></apply></apply></math>'
+expected = 'x(-y)'
+tags = ["content", "content:parentheses"]
+origin = "hand-written"

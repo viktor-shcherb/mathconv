@@ -25,6 +25,7 @@ concerns them.
 | M    | Matrices and tables        | environments, cells and rows |
 | E    | Enclosures                 | boxes, strikes and lines around content |
 | P    | Phantoms and other content | phantoms, unknown content |
+| K    | Content markup             | products, parentheses, functions, calculus, constructors and numbers of content markup |
 | D    | Delimiters                 | delimiters around the body |
 
 ## Characters
@@ -930,6 +931,143 @@ one token per character, so it follows the rules for tokens.
 
 A `Verbatim` node, which no current reader produces, is written as its
 head followed by its arguments in their recorded brackets.
+
+## Content markup
+
+Content markup lowers to the same nodes as presentation markup, so every
+rule above applies to it. The rules in this section decide the notation
+that lowering chooses for content markup, as described in
+[Architecture](03-architecture.md#content-markup). Inputs are shown
+without the surrounding `<math>` element.
+
+### K1. A product is written side by side, or with `\cdot` throughout
+
+The factors of a product stand side by side, as in `2x` and `ab`, when
+no two neighbours would run together. Neighbours run together when
+either is a name of several characters, when the second starts with a
+number, and when a fraction follows a number, which would read as a
+mixed number. A product with any such pair separates all its factors
+with `\cdot`, so that names of species and parameters stay apart. A
+product inside a product is one product.
+
+| Input                                                                  | Output                      |
+|------------------------------------------------------------------------|-----------------------------|
+| `<apply><times/><cn>2</cn><ci>x</ci></apply>`                          | `2x`                        |
+| `<apply><times/><ci>k</ci><ci>A</ci><ci>B</ci></apply>`                | `kAB`                       |
+| `<apply><times/><ci>kf</ci><ci>A</ci><ci>B</ci></apply>`               | `\mathrm{kf} \cdot A \cdot B` |
+| `<apply><times/><ci>x</ci><cn>2</cn></apply>`                          | `x \cdot 2`                 |
+
+### K2. Parentheses stand only where the binding requires them
+
+An argument is put in parentheses when it binds more loosely than its
+place requires, following the usual order: relations bind more loosely
+than sums, sums than products, products than powers. A sum in a
+product, a difference on the right of a difference, a sign after the
+first term, a power base that is not a single token or fence, and a
+relation inside a relation get parentheses; a product in a sum, a sum
+in a fraction or an exponent, and a sign that starts a product or
+follows a relation get none. A negation takes parentheses around a
+relation, and a large operator that more factors follow takes them
+around itself.
+
+| Input                                                                                    | Output             |
+|------------------------------------------------------------------------------------------|--------------------|
+| `<apply><times/><ci>a</ci><apply><plus/><ci>b</ci><ci>c</ci></apply></apply>`            | `a(b + c)`         |
+| `<apply><plus/><apply><times/><ci>a</ci><ci>b</ci></apply><ci>c</ci></apply>`            | `ab + c`           |
+| `<apply><minus/><ci>a</ci><apply><minus/><ci>b</ci><ci>c</ci></apply></apply>`           | `a - (b - c)`      |
+| `<apply><plus/><ci>a</ci><apply><minus/><ci>b</ci></apply></apply>`                      | `a + (-b)`         |
+| `<apply><power/><apply><plus/><ci>a</ci><ci>b</ci></apply><cn>2</cn></apply>`            | `(a + b)^2`        |
+| `<apply><divide/><apply><plus/><ci>a</ci><ci>b</ci></apply><ci>c</ci></apply>`           | `\frac{a + b}{c}`  |
+| `<apply><not/><apply><eq/><ci>a</ci><ci>b</ci></apply></apply>`                          | `\neg(a = b)`      |
+
+### K3. A function takes a single token without parentheses
+
+A function name before a single token, such as an identifier or a
+number, is followed by it directly, as in `\sin x`; any other argument,
+and several arguments, are in parentheses. When further factors of a
+product follow, other than one that starts with a function name, the
+argument is in parentheses, so that `\sin(x)y` is not read as the sine
+of `xy`. An identifier of several letters applied as a function is a
+function name; an identifier of one letter is followed by its
+arguments in parentheses. `exp` is a power of `e`, and `log` with a
+`logbase` has the base as its subscript.
+
+| Input                                                                                | Output                   |
+|--------------------------------------------------------------------------------------|--------------------------|
+| `<apply><sin/><ci>x</ci></apply>`                                                    | `\sin x`                 |
+| `<apply><sin/><apply><plus/><ci>x</ci><cn>1</cn></apply></apply>`                    | `\sin(x + 1)`            |
+| `<apply><times/><apply><sin/><ci>x</ci></apply><apply><cos/><ci>x</ci></apply></apply>` | `\sin x\cos x`        |
+| `<apply><times/><apply><sin/><ci>x</ci></apply><ci>y</ci></apply>`                   | `\sin(x)y`               |
+| `<apply><ci>f</ci><ci>x</ci><ci>y</ci></apply>`                                      | `f(x, y)`                |
+| `<apply><ci>sgn</ci><ci>x</ci></apply>`                                              | `\operatorname{sgn}(x)`  |
+| `<apply><exp/><apply><minus/><ci>x</ci></apply></apply>`                             | `e^{-x}`                 |
+| `<apply><log/><logbase><cn>2</cn></logbase><ci>x</ci></apply>`                       | `\log_{2}x`              |
+
+### K4. Bound variables become limits, differentials and derivatives
+
+A sum or a product writes its bound variable and lower limit as
+`i = 1` below and its upper limit above; a `condition` or a
+`domainofapplication` stands below instead. An integral writes its
+limits alone and ends with `\,dx` for each bound variable. A limit
+writes `x \to a`. A derivative of a token is a fraction with the
+token in the numerator, and of any other expression the operator
+`\frac{d}{dx}` before it; without a bound variable it is a prime. Partial
+derivatives write the total degree on `\partial`.
+
+| Input                                                                                                                              | Output                     |
+|------------------------------------------------------------------------------------------------------------------------------------|----------------------------|
+| `<apply><sum/><bvar><ci>i</ci></bvar><lowlimit><cn>1</cn></lowlimit><uplimit><ci>n</ci></uplimit><ci>i</ci></apply>`               | `\sum_{i=1}^n i`           |
+| `<apply><int/><bvar><ci>x</ci></bvar><lowlimit><cn>0</cn></lowlimit><uplimit><cn>1</cn></uplimit><ci>f</ci></apply>`               | `\int_0^1 f\,dx`           |
+| `<apply><limit/><bvar><ci>x</ci></bvar><lowlimit><cn>0</cn></lowlimit><ci>f</ci></apply>`                                          | `\lim_{x \to 0}f`         |
+| `<apply><diff/><bvar><ci>x</ci></bvar><ci>y</ci></apply>`                                                                          | `\frac{dy}{dx}`            |
+| `<apply><diff/><bvar><ci>x</ci></bvar><apply><sin/><ci>x</ci></apply></apply>`                                                     | `\frac{d}{dx}\sin x`       |
+| `<apply><diff/><ci>f</ci></apply>`                                                                                                 | `f'`                       |
+| `<apply><partialdiff/><bvar><ci>x</ci></bvar><bvar><ci>y</ci></bvar><ci>f</ci></apply>`                                            | `\frac{\partial^{2}f}{\partial x\partial y}` |
+
+### K5. A piecewise definition is `cases`
+
+Each `piece` is a row of its value and "if" with its condition, and
+`otherwise` a row of its value and "otherwise".
+
+```
+input:  <piecewise>
+          <piece><apply><minus/><ci>x</ci></apply><apply><lt/><ci>x</ci><cn>0</cn></apply></piece>
+          <otherwise><ci>x</ci></otherwise>
+        </piecewise>
+output: \begin{cases}-x & \text{if }x < 0 \\ x & \text{otherwise}\end{cases}
+```
+
+### K6. Intervals, sets, lists, vectors and matrices have their delimiters
+
+An interval is closed by default; its `closure` chooses round or square
+brackets on each side. A set is in braces, with a condition after
+`\mid`; a list is in parentheses. A vector is a column and a matrix a
+grid, both in parentheses. A lambda maps its bound variables to its
+expression.
+
+| Input                                                                                                             | Output                                   |
+|-------------------------------------------------------------------------------------------------------------------|------------------------------------------|
+| `<interval closure="open-closed"><cn>0</cn><cn>1</cn></interval>`                                                 | `(0, 1]`                                 |
+| `<set><bvar><ci>x</ci></bvar><condition><apply><lt/><ci>x</ci><cn>5</cn></apply></condition></set>`               | `\{x \mid x < 5\}`                       |
+| `<vector><ci>a</ci><ci>b</ci></vector>`                                                                           | `\begin{pmatrix}a \\ b\end{pmatrix}`     |
+| `<lambda><bvar><ci>x</ci></bvar><bvar><ci>y</ci></bvar><apply><plus/><ci>x</ci><ci>y</ci></apply></lambda>`       | `(x, y) \mapsto x + y`                   |
+
+### K7. Numbers, identifiers and symbols
+
+A `cn` is written as an `mn` and a `ci` as an `mi`, so a name of
+several letters is upright (L4). A number in e-notation is written in
+scientific notation, a rational number as a fraction, and a number in
+another base with the base as its subscript. A `csymbol` that names a
+known symbol is written as that symbol: the time of a model is `t`
+whatever its text. Any other `csymbol` is written as its text.
+
+| Input                                                                                    | Output                    |
+|------------------------------------------------------------------------------------------|---------------------------|
+| `<cn type="e-notation">1.5<sep/>-3</cn>`                                                 | `1.5 \times 10^{-3}`      |
+| `<cn type="rational">22<sep/>7</cn>`                                                     | `\frac{22}{7}`            |
+| `<ci>kcat</ci>`                                                                          | `\mathrm{kcat}`           |
+| `<csymbol definitionURL="http://www.sbml.org/sbml/symbols/time">time</csymbol>`          | `t`                       |
+| `<apply><in/><ci>n</ci><naturalnumbers/></apply>`                                        | `n \in \mathbb{N}`        |
 
 ## Delimiters
 

@@ -1,0 +1,4 @@
+input = '<math><apply><product/><bvar><ci>k</ci></bvar><lowlimit><cn>1</cn></lowlimit><uplimit><ci>n</ci></uplimit><ci>k</ci></apply></math>'
+expected = '\prod_{k=1}^n k'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

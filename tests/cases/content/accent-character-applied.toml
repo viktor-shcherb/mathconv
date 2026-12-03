@@ -1,0 +1,4 @@
+input = '<math><apply><ci>&#x2192;</ci><ci>F</ci></apply></math>'
+expected = '\vec{F}'
+tags = ["content", "content:functions"]
+origin = "hand-written"

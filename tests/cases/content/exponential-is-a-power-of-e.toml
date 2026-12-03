@@ -1,0 +1,4 @@
+input = '<math><apply><exp/><apply><minus/><ci>x</ci></apply></apply></math>'
+expected = 'e^{-x}'
+tags = ["content", "content:functions"]
+origin = "hand-written"

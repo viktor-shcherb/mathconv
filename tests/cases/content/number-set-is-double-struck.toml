@@ -1,0 +1,4 @@
+input = '<math><apply><in/><ci>n</ci><naturalnumbers/></apply></math>'
+expected = 'n \in \mathbb{N}'
+tags = ["content", "content:constants"]
+origin = "hand-written"

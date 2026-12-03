@@ -1,0 +1,4 @@
+input = '<math><apply><csymbol cd="ambiguous">subscript</csymbol><apply><csymbol cd="ambiguous">superscript</csymbol><ci>C</ci><ci>J</ci></apply><ci>i</ci></apply></math>'
+expected = 'C_i^J'
+tags = ["content", "content:constructors"]
+origin = "hand-written"

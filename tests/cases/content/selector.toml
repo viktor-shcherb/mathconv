@@ -1,0 +1,4 @@
+input = '<math><apply><selector/><ci>A</ci><ci>i</ci><ci>j</ci></apply></math>'
+expected = 'A_{i,j}'
+tags = ["content", "content:constructors"]
+origin = "hand-written"

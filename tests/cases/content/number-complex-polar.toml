@@ -1,0 +1,4 @@
+input = '<math><cn type="complex-polar">2<sep/>3</cn></math>'
+expected = '2e^{i3}'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

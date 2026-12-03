@@ -1,0 +1,5 @@
+input = '<math><cn type="bigfloat">1<sep/>2</cn></math>'
+expected = '1, 2'
+fallbacks = ["content-markup"]
+tags = ["content", "content:tokens", "fallback:content-markup"]
+origin = "hand-written"

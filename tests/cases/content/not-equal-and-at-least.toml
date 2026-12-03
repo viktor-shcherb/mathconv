@@ -1,0 +1,4 @@
+input = '<math><apply><and/><apply><neq/><ci>a</ci><ci>b</ci></apply><apply><geq/><ci>c</ci><ci>d</ci></apply></apply></math>'
+expected = 'a \neq b \wedge c \geq d'
+tags = ["content", "content:relations"]
+origin = "hand-written"

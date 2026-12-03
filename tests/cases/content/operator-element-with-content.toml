@@ -1,0 +1,5 @@
+input = '<math><plus>x</plus></math>'
+expected = '+x'
+fallbacks = ["child-count"]
+tags = ["content", "content:malformed", "fallback:child-count"]
+origin = "hand-written"

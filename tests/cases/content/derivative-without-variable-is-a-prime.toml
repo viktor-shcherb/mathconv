@@ -1,0 +1,4 @@
+input = '<math><apply><diff/><ci>f</ci></apply></math>'
+expected = '''f''''
+tags = ["content", "content:calculus"]
+origin = "hand-written"

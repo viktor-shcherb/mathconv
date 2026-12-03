@@ -1,0 +1,4 @@
+input = '<math><apply><exists/><bvar><ci>x</ci></bvar><domainofapplication><integers/></domainofapplication><apply><eq/><ci>x</ci><cn>0</cn></apply></apply></math>'
+expected = '\exists x \in \mathbb{Z}: x = 0'
+tags = ["content", "content:logic"]
+origin = "hand-written"

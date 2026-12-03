@@ -1,0 +1,4 @@
+input = '<math><apply><union/><ci>A</ci><apply><intersect/><ci>B</ci><ci>C</ci></apply></apply></math>'
+expected = 'A \cup B \cap C'
+tags = ["content", "content:sets"]
+origin = "hand-written"

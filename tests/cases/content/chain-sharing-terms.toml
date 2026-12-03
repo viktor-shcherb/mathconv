@@ -1,0 +1,4 @@
+input = '<math><apply><and/><apply><eq/><ci>a</ci><ci>b</ci></apply><apply><eq/><share href="#b"/><ci>c</ci></apply></apply></math>'
+expected = 'a = b = c'
+tags = ["content", "content:logic"]
+origin = "hand-written"

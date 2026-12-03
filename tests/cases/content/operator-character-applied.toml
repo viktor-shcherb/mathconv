@@ -1,0 +1,4 @@
+input = '<math><apply><ci>&#x22C5;</ci><ci>a</ci><ci>b</ci></apply></math>'
+expected = 'a \cdot b'
+tags = ["content", "content:functions"]
+origin = "hand-written"

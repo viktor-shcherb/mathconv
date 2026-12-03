@@ -1,0 +1,4 @@
+input = '<math><apply><apply><csymbol cd="ambiguous">superscript</csymbol><apply><csymbol cd="ambiguous">subscript</csymbol><int/><cn>0</cn></apply><cn>1</cn></apply><apply><times/><ci>f</ci><apply><csymbol cd="latexml">differential-d</csymbol><ci>t</ci></apply></apply></apply></math>'
+expected = '\int_0^1 f\,dt'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

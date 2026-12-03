@@ -1,0 +1,4 @@
+input = '<math><ci>kcat</ci></math>'
+expected = '\mathrm{kcat}'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

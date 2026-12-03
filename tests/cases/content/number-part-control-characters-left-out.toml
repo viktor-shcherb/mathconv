@@ -1,0 +1,4 @@
+input = "<math><cn type=\"e-notation\">2<sep/>\u0001-5</cn></math>"
+expected = '2 \times 10^{-5}'
+tags = ["content", "content:tokens"]
+origin = "fuzzing"

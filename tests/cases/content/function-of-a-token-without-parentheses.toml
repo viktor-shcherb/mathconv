@@ -1,0 +1,4 @@
+input = '<math><apply><sin/><ci>x</ci></apply></math>'
+expected = '\sin x'
+tags = ["content", "content:functions"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><apply><tendsto/><ci>x</ci><cn>0</cn></apply></math>'
+expected = 'x \to 0'
+tags = ["content", "content:relations"]
+origin = "hand-written"

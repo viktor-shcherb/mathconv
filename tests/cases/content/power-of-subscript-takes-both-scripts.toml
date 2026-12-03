@@ -1,0 +1,4 @@
+input = '<math><apply><power/><apply><csymbol cd="ambiguous">subscript</csymbol><ci>x</ci><ci>i</ci></apply><cn>2</cn></apply></math>'
+expected = 'x_i^2'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

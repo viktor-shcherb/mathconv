@@ -1,0 +1,4 @@
+input = '<math><apply><neq/><true/><notanumber/></apply></math>'
+expected = '\mathrm{true} \neq \mathrm{NaN}'
+tags = ["content", "content:constants"]
+origin = "hand-written"

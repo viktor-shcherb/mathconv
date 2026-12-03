@@ -1,0 +1,4 @@
+input = '<math><apply><lt/><cn>0</cn><ci>x</ci><cn>1</cn></apply></math>'
+expected = '0 < x < 1'
+tags = ["content", "content:relations"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><apply><setdiff/><ci>A</ci><ci>B</ci></apply></math>'
+expected = 'A \setminus B'
+tags = ["content", "content:sets"]
+origin = "hand-written"

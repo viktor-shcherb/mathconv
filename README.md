@@ -4,7 +4,8 @@ mathconv converts mathematical formulas between formats. Readers
 translate each input format into a shared intermediate representation,
 and writers generate each output format from it. mathconv reads MathML,
 the markup used for mathematics in web pages, e-books and scientific
-articles, and writes LaTeX or readable plain Unicode text.
+articles, both its presentation markup and its content markup, and
+writes LaTeX or readable plain Unicode text.
 
 The LaTeX output follows one consistent style, close to what a careful
 author writes by hand, and the same formula always produces the same
@@ -118,8 +119,8 @@ test split at a pinned revision and generates the table below.
 
 | Source | Target | Formulas evaluated | Converted without fallback | Accepted by KaTeX | Accepted by MathJax | Renders like author TeX | Renders like normalised TeX |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | latex | 20000 | 91.0% | 99.9% | 99.9% | 77.5% | 37.8% |
-| mathml | text | 20000 | 96.4% | - | - | - | - |
+| mathml | latex | 20000 | 94.4% | 99.9% | 99.9% | 78.1% | 37.8% |
+| mathml | text | 20000 | 99.8% | - | - | - | - |
 
 The formulas are the evaluation sample of the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/f84cf205ba12d02f5dc8558dcdf70896e026f66a) at revision `f84cf205ba12`: 20000 formulas drawn from its test split, stratified by source and producer. A formula is converted without fallback when the engine converts all of it and reports no fallback code, so no element is kept only as text or left out. The renderer columns give the share of LaTeX outputs that KaTeX and MathJax accept with their default settings. The reference columns give the share of formulas with reference TeX whose output KaTeX renders like the reference; a dash means the sample has none.
 

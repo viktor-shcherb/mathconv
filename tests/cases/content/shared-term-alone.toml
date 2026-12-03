@@ -1,0 +1,5 @@
+input = '<math><share href="#a"/></math>'
+expected = ''
+fallbacks = ["content-markup"]
+tags = ["content", "content:malformed", "fallback:content-markup"]
+origin = "hand-written"

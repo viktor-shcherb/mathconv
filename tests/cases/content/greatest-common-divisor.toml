@@ -1,0 +1,4 @@
+input = '<math><apply><gcd/><ci>a</ci><ci>b</ci></apply></math>'
+expected = '\gcd(a, b)'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><csymbol definitionURL="http://www.sbml.org/sbml/symbols/time">time</csymbol></math>'
+expected = 't'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

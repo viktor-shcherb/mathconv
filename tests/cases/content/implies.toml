@@ -1,0 +1,4 @@
+input = '<math><apply><implies/><ci>A</ci><ci>B</ci></apply></math>'
+expected = 'A \Rightarrow B'
+tags = ["content", "content:logic"]
+origin = "hand-written"

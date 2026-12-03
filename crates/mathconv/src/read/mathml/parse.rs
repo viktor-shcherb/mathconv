@@ -54,6 +54,14 @@ pub struct Text {
     pub unknown_entities: bool,
 }
 
+impl Element {
+    /// The element read as an element of another name, with its own
+    /// attributes and content, as a `ci` is read as an `mi`.
+    pub fn with_name(self, name: Name) -> Self {
+        Self { name, ..self }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 struct Attribute {
     name: Attr,

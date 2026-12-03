@@ -1,0 +1,4 @@
+input = '<math><apply><cn>2</cn><ci>x</ci></apply></math>'
+expected = '2(x)'
+tags = ["content", "content:malformed"]
+origin = "hand-written"

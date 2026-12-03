@@ -1,0 +1,4 @@
+input = '<math><matrix><matrixrow><ci>a</ci><ci>b</ci></matrixrow><matrixrow><ci>c</ci></matrixrow></matrix></math>'
+expected = '\begin{pmatrix}a & b \\ c &\end{pmatrix}'
+tags = ["content", "content:constructors"]
+origin = "hand-written"

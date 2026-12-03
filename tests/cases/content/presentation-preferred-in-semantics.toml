@@ -1,0 +1,4 @@
+input = '<math><semantics><mi>y</mi><annotation-xml encoding="MathML-Content"><ci>x</ci></annotation-xml></semantics></math>'
+expected = 'y'
+tags = ["content", "content:mixed"]
+origin = "hand-written"

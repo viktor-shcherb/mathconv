@@ -1,0 +1,4 @@
+input = '<math><apply><conjugate/><ci>z</ci></apply></math>'
+expected = '\overline{z}'
+tags = ["content", "content:functions"]
+origin = "hand-written"

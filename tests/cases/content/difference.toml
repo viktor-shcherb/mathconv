@@ -1,0 +1,4 @@
+input = '<math><apply><minus/><ci>a</ci><ci>b</ci></apply></math>'
+expected = 'a - b'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

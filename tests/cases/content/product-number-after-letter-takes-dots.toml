@@ -1,0 +1,4 @@
+input = '<math><apply><times/><ci>x</ci><cn>2</cn></apply></math>'
+expected = 'x \cdot 2'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

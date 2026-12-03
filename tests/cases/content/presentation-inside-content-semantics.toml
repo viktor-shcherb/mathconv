@@ -1,0 +1,4 @@
+input = '<math><apply><plus/><semantics><ci>x</ci><annotation-xml encoding="MathML-Presentation"><msub><mi>x</mi><mn>0</mn></msub></annotation-xml></semantics><ci>y</ci></apply></math>'
+expected = 'x_0 + y'
+tags = ["content", "content:mixed"]
+origin = "hand-written"

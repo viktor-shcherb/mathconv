@@ -1,0 +1,5 @@
+input = '<math><apply><sin/></apply></math>'
+expected = '\sin'
+fallbacks = ["child-count"]
+tags = ["content", "content:malformed", "fallback:child-count"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><piecewise><piece><apply><minus/><ci>x</ci></apply><apply><lt/><ci>x</ci><cn>0</cn></apply></piece><otherwise><ci>x</ci></otherwise></piecewise></math>'
+expected = '\begin{cases}-x & \text{if }x < 0 \\ x & \text{otherwise}\end{cases}'
+tags = ["content", "content:constructors"]
+origin = "hand-written"

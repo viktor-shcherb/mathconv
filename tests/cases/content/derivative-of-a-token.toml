@@ -1,0 +1,4 @@
+input = '<math><apply><diff/><bvar><ci>x</ci></bvar><ci>y</ci></apply></math>'
+expected = '\frac{dy}{dx}'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

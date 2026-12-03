@@ -58,7 +58,7 @@ impl Lowering<'_> {
 
     /// Appends a delimiter of a fence: a stretchy fence operator, empty
     /// when the fence has none on that side.
-    fn delimiter(&mut self, text: TextRef, form: Form) {
+    pub(super) fn delimiter(&mut self, text: TextRef, form: Form) {
         let operator = Operator {
             form,
             properties: OperatorProperties::STRETCHY.union(OperatorProperties::FENCE),

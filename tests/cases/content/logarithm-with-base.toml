@@ -1,0 +1,4 @@
+input = '<math><apply><log/><logbase><cn>2</cn></logbase><ci>x</ci></apply></math>'
+expected = '\log_{2}x'
+tags = ["content", "content:functions"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><ci><msub><mi>k</mi><mn>1</mn></msub></ci></math>'
+expected = 'k_1'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><cs>abc</cs></math>'
+expected = '\text{"abc"}'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

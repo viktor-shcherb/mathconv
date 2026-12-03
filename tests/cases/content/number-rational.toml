@@ -1,0 +1,4 @@
+input = '<math><cn type="rational">22<sep/>7</cn></math>'
+expected = '\frac{22}{7}'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

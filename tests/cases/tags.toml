@@ -43,6 +43,22 @@ table = "matrices, tables and their environments"
 
 style = "mstyle, mpadded, mphantom, merror, maction, menclose, ms, mspace and mglyph"
 
+# Content markup
+
+content = "content markup: apply, operators, tokens, qualifiers and constructors"
+"content:tokens" = "ci, cn with its types, csymbol and cs"
+"content:constants" = "constants such as pi, infinity and the number sets"
+"content:arithmetic" = "sums, products, fractions, powers, roots and other arithmetic"
+"content:parentheses" = "where content lowering writes parentheses and where it does not"
+"content:relations" = "relations and their chains"
+"content:logic" = "logical operators and quantifiers"
+"content:sets" = "set operators, sets, lists and intervals"
+"content:functions" = "functions applied to arguments, lambda and function operators"
+"content:calculus" = "sums, products, integrals, derivatives and limits with bound variables"
+"content:constructors" = "vectors, matrices, piecewise definitions and scripts"
+"content:mixed" = "content and presentation markup in one formula"
+"content:malformed" = "content markup with missing, extra or misplaced parts"
+
 # Rewrite rules
 
 "rule:drop-invisible-operators" = "the rewrite rule that drops invisible operators"
@@ -57,7 +73,7 @@ fallback = "content that is not converted, and its fallback codes"
 "fallback:no-math" = "an input without a math element"
 "fallback:extra-math" = "further math elements after the first one"
 "fallback:unknown-element" = "an element that is not presentation MathML"
-"fallback:content-markup" = "content markup without presentation markup beside it"
+"fallback:content-markup" = "content markup that the reader does not convert"
 "fallback:elementary-math" = "an elementary math element"
 "fallback:glyph" = "an mglyph element"
 "fallback:child-count" = "a layout element with too few or too many children"

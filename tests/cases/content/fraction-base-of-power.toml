@@ -1,0 +1,4 @@
+input = '<math><apply><power/><apply><divide/><ci>a</ci><ci>b</ci></apply><cn>2</cn></apply></math>'
+expected = '\left(\frac{a}{b}\right)^2'
+tags = ["content", "content:parentheses"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><apply><determinant/><ci>A</ci></apply></math>'
+expected = '\det A'
+tags = ["content", "content:functions"]
+origin = "hand-written"

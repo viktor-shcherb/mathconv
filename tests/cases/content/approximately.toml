@@ -1,0 +1,4 @@
+input = '<math><apply><approx/><pi/><cn type="rational">22<sep/>7</cn></apply></math>'
+expected = '\pi \approx \frac{22}{7}'
+tags = ["content", "content:relations"]
+origin = "hand-written"

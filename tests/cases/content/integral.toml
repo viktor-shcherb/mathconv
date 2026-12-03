@@ -1,0 +1,5 @@
+input = '<math><apply><int/><bvar><ci>x</ci></bvar><lowlimit><cn>0</cn></lowlimit><uplimit><cn>1</cn></uplimit><ci>f</ci></apply></math>'
+expected = '∫_0^1 fdx'
+target = "text"
+tags = ["content", "output:text"]
+origin = "hand-written"

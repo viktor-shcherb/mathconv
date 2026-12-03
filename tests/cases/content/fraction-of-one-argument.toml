@@ -1,0 +1,5 @@
+input = '<math><apply><divide/><ci>a</ci></apply></math>'
+expected = '\frac{a}{}'
+fallbacks = ["child-count"]
+tags = ["content", "content:malformed", "fallback:child-count"]
+origin = "hand-written"

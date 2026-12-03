@@ -1,0 +1,4 @@
+input = '<math><apply><diff/><bvar><ci>x</ci></bvar><apply><sin/><ci>x</ci></apply></apply></math>'
+expected = '\frac{d}{dx}\sin x'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

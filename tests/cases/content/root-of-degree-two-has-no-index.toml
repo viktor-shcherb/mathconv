@@ -1,0 +1,4 @@
+input = '<math><apply><root/><degree><cn>2</cn></degree><ci>x</ci></apply></math>'
+expected = '\sqrt{x}'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

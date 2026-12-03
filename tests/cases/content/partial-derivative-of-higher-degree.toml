@@ -1,0 +1,4 @@
+input = '<math><apply><partialdiff/><bvar><ci>x</ci><degree><cn>2</cn></degree></bvar><ci>f</ci></apply></math>'
+expected = '\frac{\partial^{2}f}{\partial x^2}'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

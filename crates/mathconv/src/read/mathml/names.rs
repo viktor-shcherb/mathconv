@@ -274,10 +274,16 @@ pub enum Attr {
     AltText,
     /// `background`
     Background,
+    /// `base`
+    Base,
     /// `bevelled`
     Bevelled,
+    /// `cd`
+    Cd,
     /// `close`
     Close,
+    /// `closure`
+    Closure,
     /// `color`
     Color,
     /// `columnalign`
@@ -298,6 +304,8 @@ pub enum Attr {
     Depth,
     /// `dir`
     Dir,
+    /// `definitionURL`
+    DefinitionUrl,
     /// `display`
     Display,
     /// `displaystyle`
@@ -388,6 +396,8 @@ pub enum Attr {
     SuperscriptShift,
     /// `symmetric`
     Symmetric,
+    /// `type`
+    Type,
     /// `voffset`
     Voffset,
     /// `width`
@@ -407,8 +417,11 @@ impl Attr {
             b"alt" => Attr::Alt,
             b"alttext" => Attr::AltText,
             b"background" => Attr::Background,
+            b"base" => Attr::Base,
             b"bevelled" => Attr::Bevelled,
+            b"cd" => Attr::Cd,
             b"close" => Attr::Close,
+            b"closure" => Attr::Closure,
             b"color" => Attr::Color,
             b"columnalign" => Attr::ColumnAlign,
             b"columnlines" => Attr::ColumnLines,
@@ -419,6 +432,7 @@ impl Attr {
             b"denomalign" => Attr::DenomAlign,
             b"depth" => Attr::Depth,
             b"dir" => Attr::Dir,
+            b"definitionurl" => Attr::DefinitionUrl,
             b"display" => Attr::Display,
             b"displaystyle" => Attr::DisplayStyle,
             b"encoding" => Attr::Encoding,
@@ -464,6 +478,7 @@ impl Attr {
             b"subscriptshift" => Attr::SubscriptShift,
             b"superscriptshift" => Attr::SuperscriptShift,
             b"symmetric" => Attr::Symmetric,
+            b"type" => Attr::Type,
             b"voffset" => Attr::Voffset,
             b"width" => Attr::Width,
             _ => return None,

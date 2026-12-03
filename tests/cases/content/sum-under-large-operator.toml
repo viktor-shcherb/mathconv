@@ -1,0 +1,4 @@
+input = '<math><apply><sum/><bvar><ci>i</ci></bvar><apply><plus/><ci>a</ci><ci>b</ci></apply></apply></math>'
+expected = '\sum_i (a + b)'
+tags = ["content", "content:parentheses"]
+origin = "hand-written"

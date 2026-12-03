@@ -1,0 +1,4 @@
+input = '<math><apply><partialdiff/><list><cn>1</cn><cn>2</cn></list><ci>f</ci></apply></math>'
+expected = 'D_{1,2}f'
+tags = ["content", "content:calculus"]
+origin = "hand-written"

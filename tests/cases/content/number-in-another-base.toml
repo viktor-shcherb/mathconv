@@ -1,0 +1,4 @@
+input = '<math><cn type="integer" base="16">7FE0</cn></math>'
+expected = '\mathrm{7FE0}_{16}'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

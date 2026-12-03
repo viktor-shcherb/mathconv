@@ -1,0 +1,4 @@
+input = '<math><ci> k_1 </ci></math>'
+expected = '\mathrm{k\_1}'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

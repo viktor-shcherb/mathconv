@@ -1,0 +1,5 @@
+input = '<math><piecewise><piece><cn>1</cn><apply><gt/><ci>x</ci><cn>0</cn></apply></piece><otherwise><cn>0</cn></otherwise></piecewise></math>'
+expected = '{1, if x > 0; 0, otherwise'
+target = "text"
+tags = ["content", "output:text"]
+origin = "hand-written"

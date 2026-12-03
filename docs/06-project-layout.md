@@ -38,6 +38,7 @@ different files:
 | fences | `fence.rs`: `fence` | `fence.rs`: `fence` |
 | tables | `table.rs`: `table` | `table.rs`: `table` |
 | style and the remaining elements | `style.rs`: `style` | `style.rs`: `enclosure`, `phantom` |
+| content markup | `content/`: `content`, with `apply.rs`, `binding.rs`, `calculus.rs`, `constructors.rs` and `tokens.rs` | none: it lowers to the nodes above |
 
 `lower/mod.rs` dispatches each element name to its family's function.
 `write/mod.rs` dispatches each node kind to its format's function and
@@ -79,6 +80,7 @@ mathconv/
 │   │   │   │       ├── names.rs       element and attribute names
 │   │   │   │       ├── parse.rs       parser and MathML tree
 │   │   │   │       ├── annotation.rs  annotation selection and carried TeX
+│   │   │   │       ├── operators.rs   the operator table of content markup
 │   │   │   │       └── lower/         lowering into the math tree, one file per element family
 │   │   │   ├── rewrite/       one file per rewrite rule; mod.rs holds the walker and lists the rules in running order
 │   │   │   ├── write/         the shared walk and spacing

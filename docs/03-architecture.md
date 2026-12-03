@@ -190,12 +190,13 @@ by annotations: `annotation` elements with text and `annotation-xml`
 elements with markup, each naming its notation in its `encoding`
 attribute.
 
-**The formula to convert** is the first child of `semantics` when that
-is presentation markup. When it is content markup, the first
-`annotation-xml` with the encoding `MathML-Presentation` or
-`application/mathml-presentation+xml` is the formula. When neither
-exists, the first child is the formula and its content markup becomes a
-fallback.
+**The formula to convert** is the presentation markup of `semantics`
+when it has any: its first child when that is presentation markup, or
+else the first `annotation-xml` with the encoding `MathML-Presentation`
+or `application/mathml-presentation+xml`. Presentation markup is
+preferred because it shows the notation the author chose. Only when
+neither exists is the formula the first child, and its content markup
+is converted.
 
 **Carried TeX** is the text of an `annotation` whose encoding is one of
 `application/x-tex`, `application/x-latex`, `application/tex`,
@@ -241,13 +242,13 @@ parent, according to this table:
 | `maction`                      | the child it shows: the one `selection` counts from 1 for a toggle, else the first |
 | `semantics`                    | the formula chosen as described above           |
 | `mglyph`                       | `Unknown` holding the `alt` text; code `glyph`  |
-| content markup                 | `Unknown`; code `content-markup`                |
+| content markup                 | the nodes of its notation, as [below](#content-markup) |
 | elementary math                | `Unknown`; code `elementary-math`               |
 | any other element              | `Unknown`; code `unknown-element`               |
 
-The reader converts every element of this table; content markup,
-elementary math, `mglyph` and any other element are the ones it keeps
-as an `Unknown`.
+The reader converts every element of this table; elementary math,
+`mglyph`, the content elements it does not convert and any other
+element are the ones it keeps as an `Unknown`.
 
 An `Unknown` node holds the children of its element, lowered by the
 same table. Text directly inside the element, or directly inside a row
@@ -386,7 +387,10 @@ Lowering also resolves what MathML leaves to defaults:
   cell are dropped as well.
 - **Errors.** An `merror` keeps its content and records
   `error-element`.
-- **Depth.** Elements nested deeper than 256 levels become one
+- **Depth.** The arguments of content markup count three levels below
+  their element, because lowering may set an argument in a fence
+  inside a script of its operator's node. Elements nested deeper than
+  256 levels become one
   `Unknown` holding their flattened text as one token per character,
   with `depth-limit`. An element adds at most two levels to the math
   tree, so the tree stays below its own limit of 1,024 levels, which
@@ -394,6 +398,96 @@ Lowering also resolves what MathML leaves to defaults:
   text of deeper markup joins the deepest element it keeps, and each
   closing tag of deeper markup is absorbed, so deep markup takes time
   in proportion to its length.
+
+### Content markup
+
+Content markup arrives in the same `math` element as presentation
+markup, mixed with it in both directions: content inside a presentation
+row or `semantics`, presentation tokens inside `ci` and `cn`. It
+therefore belongs to the MathML reader, which parses both alike, as a
+second lowering path chosen per element; the `mathml` source covers
+both. Lowering writes content markup in the notation of hand-written
+mathematics, out of the same node kinds as presentation markup:
+`Token`, `Row`, `Fraction`, `Script`, `UnderOver`, `Root`, `Fence`,
+`Table`, `Space` and `Text`. The rewrite rules and the writers see no
+difference, and the rules of
+[LaTeX output style](04-latex-style.md#content-markup) say which
+notation each construct takes. The notation follows the default
+renderings of the MathML 3 specification, chapter 4.
+
+**The operator table.** Each operator and constant of content markup is
+one row of the operator table in `read/mathml/operators.rs`, found by
+the name of its empty element, such as `<plus/>`, or by the name of a
+`csymbol`: the last part of its `definitionURL`, or else its text, such
+as `<csymbol cd="arith1">plus</csymbol>`. A row gives the operator's
+**notation**, its **arity** (the number of arguments it takes) and,
+through the notation, its **binding**: how tightly the written
+expression holds together. The notations are:
+
+| Notation | Writes | Rows |
+|----------|--------|------|
+| constant | an identifier | `pi`, `infinity`, `true`, the number sets, the time of a model |
+| infix | the symbol between the arguments, associative or strict, with a large form under bound variables | relations, `plus`, `and`, `or`, `union`, `compose`, `rem` |
+| product | the factors side by side or between `⋅` | `times` |
+| minus | a sign before one argument, a difference of more | `minus` |
+| prefix, postfix | the symbol before or after the argument | `not`, `factorial` |
+| function | a function name before its arguments, with limits below it | `sin` and the other elementary functions, `ln`, `gcd`, `max`, `limit` |
+| fraction, power, root, exp, log | a `Fraction`, `Script` or `Root` | `divide`, `power`, `root`, `exp`, `log` |
+| fenced | the arguments between delimiters | `abs`, `floor`, `ceiling`, `card` |
+| mark, overline, selector | a fixed superscript, a line above, a subscript of indices | `transpose`, `inverse`, `conjugate`, `selector` |
+| large operator | the symbol with its limits, then the body | `sum`, `product`, `int` |
+| derivative | a fraction of differentials, or a prime | `diff`, `partialdiff` |
+| quantifier | the symbol, the bound variables, a colon and the body | `forall`, `exists` |
+| script, sequence, others | a subscript or superscript, arguments in turn | the subscripts and sequences of `csymbol` |
+
+Adding an operator is adding a row. The constructors `interval`, `set`,
+`list`, `vector`, `matrix`, `piecewise` and `lambda`, the tokens `ci`,
+`cn`, `csymbol` and `cs`, and `apply` itself are content elements of
+their own.
+
+**Bindings and parentheses.** The bindings are ordered from the loosest
+to the tightest: lambda, quantifier and sequence; implication;
+disjunction; conjunction; relation; negation; set operation; sum; sign;
+product; an operator that extends to the right, such as `\sin x` or a
+large operator with its body; fraction and root; power and script;
+atom. Each argument has a **place**: the loosest binding that stands
+there without parentheses, whether it may begin with a sign, and what
+follows it in a product. Lowering puts an argument in parentheses
+exactly when its binding is looser than its place, so parentheses
+appear where the reading requires them and nowhere else. A strict infix
+operator, such as a relation, places its own binding in parentheses; an
+associative one does not. A sign is allowed only where a term starts,
+as first in a sum or a product, or after a relation.
+
+**Products.** Before writing a product, lowering finds what each factor
+starts and ends with: a letter, a name of several characters, a number,
+a sign, a delimiter, a fraction, a command or a script. When any two
+neighbours would run together side by side, every factor is separated
+by `⋅`; otherwise they stand side by side. Products inside a product are
+its factors.
+
+**Applications.** `apply` writes its head by the head's notation. An
+operator character in a `ci`, such as `→`, is written as an accent over
+one argument, before one argument, or between several; any other head
+is a function applied to its arguments in parentheses, and a head that
+is a large operator or a function name with scripts, such as
+`\int_0^1` or `\sin^2`, takes its arguments as a body. An `and` whose
+later arguments each begin with `share` is a chain of relations that
+share their middle terms, `a = b = c`.
+
+**Tokens.** A `ci` is lowered as an `mi`, and a `cn` as an `mn`, so
+they get the same variants, characters and accents; presentation markup
+inside them is lowered as it stands. A `cn` with `sep` is a number in
+e-notation, a rational number or a complex number by its `type`. A
+`csymbol` that names a row is written as that row, and its own text is
+left out; any other `csymbol` is written by its text.
+
+**Unconverted content.** Nothing is dropped. A qualifier that its
+operator does not take, a qualifier outside an `apply`, `declare`,
+`share`, `sep` and `cbytes` out of place become `Unknown` with the code
+`content-markup`; an operator with the wrong number of arguments writes
+what it has and records `child-count`; `cerror` records
+`error-element` and writes its arguments.
 
 ## Rewrite
 

@@ -23,6 +23,7 @@ any other item is **compound**.
 | M    | Matrices and tables        | rows and cells |
 | E    | Enclosures                 | boxes, strikes and lines |
 | P    | Phantoms and other content | phantoms, unknown content |
+| K    | Content markup             | products, numbers and piecewise definitions of content markup |
 
 ## Characters and spacing
 
@@ -241,3 +242,24 @@ followed by its arguments in their recorded brackets.
 | Input                                       | Output |
 |---------------------------------------------|--------|
 | `<mi>a</mi><mphantom><mi>x</mi></mphantom>` | `a`    |
+
+## Content markup
+
+### K1. Content markup is written as the nodes it lowers to
+
+Content markup lowers to the nodes of presentation markup, by the
+notation of LaTeX rules [K1](04-latex-style.md#k1-a-product-is-written-side-by-side-or-with-cdot-throughout)
+to [K7](04-latex-style.md#k7-numbers-identifiers-and-symbols), and the
+rules above write them. A product whose factors would run together is
+written with `⋅` between them, a number in e-notation with `×`, a
+derivative as a fraction of differentials, and a piecewise definition
+as a table after its `{`, with "if" before each condition.
+
+| Input                                                                                                                              | Output                       |
+|------------------------------------------------------------------------------------------------------------------------------------|------------------------------|
+| `<apply><times/><ci>kf</ci><ci>A</ci></apply>`                                                                                     | `kf ⋅ A`                     |
+| `<apply><times/><cn>2</cn><ci>x</ci></apply>`                                                                                      | `2x`                         |
+| `<cn type="e-notation">2<sep/>-5</cn>`                                                                                             | `2 × 10^-5`                  |
+| `<apply><diff/><bvar><ci>x</ci></bvar><ci>y</ci></apply>`                                                                          | `(dy)/(dx)`                  |
+| `<lambda><bvar><ci>x</ci></bvar><apply><power/><ci>x</ci><cn>2</cn></apply></lambda>`                                              | `x ↦ x^2`                    |
+| `<piecewise><piece><cn>1</cn><apply><gt/><ci>x</ci><cn>0</cn></apply></piece><otherwise><cn>0</cn></otherwise></piecewise>`        | `{1, if x > 0; 0, otherwise` |

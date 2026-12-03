@@ -1,0 +1,4 @@
+input = '<math><cn type="complex-cartesian">2<sep/>3</cn></math>'
+expected = '2 + 3i'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

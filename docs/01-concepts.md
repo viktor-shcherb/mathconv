@@ -60,7 +60,12 @@ are both α.
 appear and where they sit. The example above is presentation markup.
 **Content markup** describes what a formula means, such as "apply
 addition to a and b": `<apply><plus/><ci>a</ci><ci>b</ci></apply>`.
-mathconv converts presentation markup.
+Its elements name operators, such as `plus`, and constants, such as
+`pi`; `ci` holds an identifier, `cn` a number and `csymbol` a symbol
+from a **content dictionary**, a published list of symbols and their
+meanings. **Qualifiers** such as `bvar` (a bound variable) and
+`lowlimit` add the variable and limits of a sum or an integral.
+mathconv converts both kinds of markup, and a formula may mix them.
 
 ### Tokens
 
@@ -253,8 +258,8 @@ reach the output.
 
 ## Fallback and raw tags
 
-When mathconv encounters an element it cannot convert, such as content
-markup or `mstack`, it outputs the element's text instead, along with
+When mathconv encounters an element it cannot convert, such as
+`mstack`, it outputs the element's text instead, along with
 any structure inside it that it can convert. This is a **fallback**,
 and each one is recorded with a code that describes it.
 

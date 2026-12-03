@@ -1,0 +1,5 @@
+input = '<math><cerror><csymbol cd="ambiguous">fragments</csymbol><ci>a</ci><ci>b</ci></cerror></math>'
+expected = 'ab'
+fallbacks = ["error-element"]
+tags = ["content", "content:malformed", "fallback:error-element"]
+origin = "hand-written"

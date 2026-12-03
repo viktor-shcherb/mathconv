@@ -1,0 +1,4 @@
+input = '<math><apply><plus/><exponentiale/><imaginaryi/></apply></math>'
+expected = 'e + i'
+tags = ["content", "content:constants"]
+origin = "hand-written"

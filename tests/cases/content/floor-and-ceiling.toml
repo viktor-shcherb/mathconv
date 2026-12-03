@@ -1,0 +1,4 @@
+input = '<math><apply><plus/><apply><floor/><ci>x</ci></apply><apply><ceiling/><ci>y</ci></apply></apply></math>'
+expected = '\lfloor x\rfloor + \lceil y\rceil'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

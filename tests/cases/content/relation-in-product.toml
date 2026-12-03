@@ -1,0 +1,4 @@
+input = '<math><apply><times/><ci>P</ci><apply><leq/><ci>X</ci><ci>x</ci></apply></apply></math>'
+expected = 'P(X \leq x)'
+tags = ["content", "content:parentheses"]
+origin = "hand-written"

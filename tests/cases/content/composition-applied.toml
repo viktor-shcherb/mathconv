@@ -1,0 +1,4 @@
+input = '<math><apply><apply><compose/><ci>f</ci><ci>g</ci></apply><ci>x</ci></apply></math>'
+expected = '(f \circ g)(x)'
+tags = ["content", "content:functions"]
+origin = "hand-written"

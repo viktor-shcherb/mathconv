@@ -1,0 +1,4 @@
+input = '<math><mrow><mi>y</mi><mo>=</mo><apply><times/><cn>2</cn><ci>x</ci></apply></mrow></math>'
+expected = 'y = 2x'
+tags = ["content", "content:mixed"]
+origin = "hand-written"

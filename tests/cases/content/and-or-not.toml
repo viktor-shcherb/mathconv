@@ -1,0 +1,4 @@
+input = '<math><apply><or/><apply><and/><ci>a</ci><ci>b</ci></apply><apply><not/><ci>c</ci></apply></apply></math>'
+expected = 'a \wedge b \vee \neg c'
+tags = ["content", "content:logic"]
+origin = "hand-written"

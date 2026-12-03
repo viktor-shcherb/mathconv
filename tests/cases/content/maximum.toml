@@ -1,0 +1,4 @@
+input = '<math><apply><max/><ci>a</ci><ci>b</ci></apply></math>'
+expected = '\max(a, b)'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

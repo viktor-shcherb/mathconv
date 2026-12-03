@@ -1,0 +1,4 @@
+input = '<math><apply><and/><apply><in/><ci>x</ci><ci>A</ci></apply><apply><subset/><ci>A</ci><ci>B</ci></apply></apply></math>'
+expected = 'x \in A \wedge A \subseteq B'
+tags = ["content", "content:relations"]
+origin = "hand-written"

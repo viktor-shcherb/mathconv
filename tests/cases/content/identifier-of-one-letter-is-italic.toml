@@ -1,0 +1,4 @@
+input = '<math><ci>x</ci></math>'
+expected = 'x'
+tags = ["content", "content:tokens"]
+origin = "hand-written"

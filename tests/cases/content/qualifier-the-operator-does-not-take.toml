@@ -1,0 +1,5 @@
+input = '<math><apply><plus/><degree><cn>2</cn></degree><ci>a</ci><ci>b</ci></apply></math>'
+expected = 'a + b2'
+fallbacks = ["content-markup"]
+tags = ["content", "content:malformed", "fallback:content-markup"]
+origin = "hand-written"

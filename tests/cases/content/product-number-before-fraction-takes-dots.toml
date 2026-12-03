@@ -1,0 +1,4 @@
+input = '<math><apply><times/><cn>2</cn><apply><divide/><ci>a</ci><ci>b</ci></apply></apply></math>'
+expected = '2 \cdot \frac{a}{b}'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"

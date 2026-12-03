@@ -1,0 +1,4 @@
+input = '<math><apply><power/><apply><plus/><ci>a</ci><ci>b</ci></apply><cn>2</cn></apply></math>'
+expected = '(a + b)^2'
+tags = ["content", "content:parentheses"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><apply><root/><ci>x</ci></apply></math>'
+expected = '\sqrt{x}'
+tags = ["content", "content:arithmetic"]
+origin = "hand-written"
