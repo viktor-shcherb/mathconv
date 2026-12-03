@@ -119,7 +119,7 @@ test split at a pinned revision and generates the table below.
 
 | Source | Target | Formulas evaluated | Converted without fallback | Accepted by KaTeX | Accepted by MathJax | Looks like author TeX | Looks like normalised TeX |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | latex | 20000 | 99.5% | 99.9% | 99.9% | 79.0% | 54.2% |
+| mathml | latex | 20000 | 99.5% | 100.0% | 100.0% | 79.9% | 54.1% |
 | mathml | text | 20000 | 99.8% | - | - | - | - |
 
 The formulas are the evaluation sample of the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/f84cf205ba12d02f5dc8558dcdf70896e026f66a) at revision `f84cf205ba12`: 20000 formulas drawn from its test split, stratified by source and producer. A formula is converted without fallback when the engine converts all of it and reports no fallback code, so no element is kept only as text or left out. The renderer columns give the share of LaTeX outputs that KaTeX and MathJax accept with their default settings. The reference columns give the share of formulas with reference TeX whose output looks like the reference: MathJax draws both with the same glyphs and rules, and none lies more than 0.1 em from its counterpart. A dash means the sample has none.
