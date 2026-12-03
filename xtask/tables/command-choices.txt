@@ -53,10 +53,11 @@ U+210F \hbar
 U+2216 \setminus
 
 # Bars. \mid 171, \vert 29, \shortmid 1. \| 80, \parallel 7, \lVert 7,
-# \rVert 5, \Vert 4: both double bars are \|.
+# \rVert 5, \Vert 4: the double bar is \|
+# and the parallel sign, which is a relation between items, \parallel.
 U+2223 \mid
 U+2016 \|
-U+2225 \|
+U+2225 \parallel
 
 # Shapes. \Box 16, \square 7. \triangle 22, \bigtriangleup 2.
 # \bigtriangledown 3, \triangledown 0. \lozenge 0 and \Diamond 2, but

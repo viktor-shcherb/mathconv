@@ -69,10 +69,17 @@ enum Role {
     Either,
 }
 
-/// The divides sign, which several producers use as the vertical bar.
-/// Between two items it stays the relation `\mid`; where a delimiter
-/// stands it is a bar.
-const DIVIDES: &str = "\u{2223}";
+/// The divides sign and the parallel sign, which several producers use
+/// as the vertical bar and the double bar. Between two items each stays a
+/// relation, `\mid` and `\parallel`; where a delimiter stands it is the
+/// bar.
+fn plain_bar(text: &str) -> &str {
+    match text {
+        "\u{2223}" => "|",
+        "\u{2225}" => "\u{2016}",
+        _ => text,
+    }
+}
 
 fn classify(text: &str) -> Option<(Family, Role)> {
     Some(match text {
@@ -88,8 +95,8 @@ fn classify(text: &str) -> Option<(Family, Role)> {
         "\u{2309}" => (Family::Ceiling, Role::Close),
         "\u{230a}" => (Family::Floor, Role::Open),
         "\u{230b}" => (Family::Floor, Role::Close),
-        "|" | DIVIDES => (Family::Bar, Role::Either),
-        "\u{2016}" => (Family::DoubleBar, Role::Either),
+        "|" | "\u{2223}" => (Family::Bar, Role::Either),
+        "\u{2016}" | "\u{2225}" => (Family::DoubleBar, Role::Either),
         _ => return None,
     })
 }
@@ -564,7 +571,7 @@ fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
             });
             let between = after_operand && before_item;
             let form = if between
-                && (is_divides(tree, id, texts) || in_braces(tree, row, id, marks, texts))
+                && (is_relation_bar(tree, id, texts) || in_braces(tree, row, id, marks, texts))
             {
                 Form::Infix
             } else if after_operand {
@@ -575,7 +582,7 @@ fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
             // The dictionary lists the divides sign in infix form only,
             // so it takes the spaces of a bar in any other form here.
             if current_form(tree, id) != Some(form)
-                || (is_divides(tree, id, texts) && form != Form::Infix)
+                || (is_relation_bar(tree, id, texts) && form != Form::Infix)
             {
                 set(marks, id, Mark::Lone(form));
             }
@@ -596,8 +603,8 @@ fn in_braces(tree: &Tree, row: NodeId, id: NodeId, marks: &[Mark], texts: Texts)
     }
 }
 
-fn is_divides(tree: &Tree, id: NodeId, texts: Texts) -> bool {
-    matches!(tree.kind(id), Kind::Token(Token { text, .. }) if texts.get(text) == DIVIDES)
+fn is_relation_bar(tree: &Tree, id: NodeId, texts: Texts) -> bool {
+    matches!(tree.kind(id), Kind::Token(Token { text, .. }) if plain_bar(texts.get(text)) != texts.get(text))
 }
 
 fn current_form(tree: &Tree, id: NodeId) -> Option<Form> {
@@ -642,15 +649,14 @@ fn stretchy(tree: &Tree, id: NodeId, opening: bool, texts: Texts) -> bool {
         return false;
     };
     let side = if opening { Form::Prefix } else { Form::Postfix };
-    let bar = matches!(classify(texts.get(text)), Some((Family::Bar, Role::Either)));
-    let entry = if texts.get(text) == DIVIDES {
-        "|"
-    } else {
-        texts.get(text)
-    };
+    let bar = matches!(
+        classify(texts.get(text)),
+        Some((Family::Bar | Family::DoubleBar, Role::Either))
+    );
+    let entry = plain_bar(texts.get(text));
     operator.properties.contains(OperatorProperties::STRETCHY)
         || (bar
-            && (operator.form == Form::Infix || texts.get(text) == DIVIDES)
+            && (operator.form == Form::Infix || entry != texts.get(text))
             && tables::operator(entry, side)
                 .is_some_and(|entry| entry.properties.contains(OperatorProperties::STRETCHY)))
 }
@@ -659,7 +665,7 @@ fn stretchy(tree: &Tree, id: NodeId, opening: bool, texts: Texts) -> bool {
 /// spaces are the dictionary's for the form, and the form stays whatever
 /// row the operator is moved to.
 fn operator_in(text: &str, form: Form, token: Token) -> Operator {
-    let entry = if text == DIVIDES { "|" } else { text };
+    let entry = plain_bar(text);
     let (space_before, space_after) = tables::operator(entry, form)
         .map_or((0, 0), |entry| (entry.space_before, entry.space_after));
     let properties = match token.class {

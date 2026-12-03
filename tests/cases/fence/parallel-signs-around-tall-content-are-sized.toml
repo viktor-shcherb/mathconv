@@ -1,0 +1,4 @@
+input = '<math><mo>∥</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>∥</mo></math>'
+expected = '\left\|\frac{a}{b}\right\|'
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

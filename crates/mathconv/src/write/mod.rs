@@ -340,6 +340,7 @@ impl<'a, F: Format> Writer<'a, F> {
                 // A fence is delimited by a vertical bar whichever
                 // character the source used.
                 "\u{2223}" => "|",
+                "\u{2225}" => "\u{2016}",
                 text => text,
             },
             _ => "",

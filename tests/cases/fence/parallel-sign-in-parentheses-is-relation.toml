@@ -1,0 +1,4 @@
+input = '<math><mi>D</mi><mo>(</mo><mi>p</mi><mo>∥</mo><mi>q</mi><mo>)</mo></math>'
+expected = 'D(p \parallel q)'
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

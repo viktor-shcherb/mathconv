@@ -79,7 +79,7 @@ pairs are, and the output uses the command in the second column:
 | `\hbar`, `\hslash`            | `\hbar`      |
 | `\emptyset`, `\varnothing`    | `\emptyset`  |
 | `\vDash`, `\models`           | `\models`    |
-| `\|`, `\Vert`, `\parallel`     | `\|`         |
+| `\|`, `\Vert`                 | `\|`         |
 
 Where the commands draw different characters, each character keeps its
 own command: `\cdots` is U+22EF and `\dots` is U+2026, and U+2300, which
@@ -822,7 +822,10 @@ output: a|x| + |y|
 
 The divides sign counts as a vertical bar here, so `∣x∣` is `|x|`, a
 tall one is `\left|…\right|`, and a bar of either character pairs with a
-bar of the other.
+bar of the other. The parallel sign `∥` (U+2225) is the same for the double
+bar `‖`: around content it is `\|x\|`, a tall one is `\left\|…\right\|`,
+and between two items it is the relation `\parallel`, as in
+`D(p \parallel q)`.
 
 ### B7. A script on a closing delimiter applies to the fence
 

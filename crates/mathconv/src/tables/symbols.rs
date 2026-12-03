@@ -708,7 +708,7 @@ pub(super) static SYMBOLS: &[(char, &str)] = &[
     ('\u{2222}', "\\sphericalangle"),
     ('\u{2223}', "\\mid"),
     ('\u{2224}', "\\nmid"),
-    ('\u{2225}', "\\|"),
+    ('\u{2225}', "\\parallel"),
     ('\u{2226}', "\\nparallel"),
     ('\u{2227}', "\\wedge"),
     ('\u{2228}', "\\vee"),

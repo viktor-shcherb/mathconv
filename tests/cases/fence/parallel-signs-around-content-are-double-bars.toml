@@ -1,0 +1,4 @@
+input = '<math><mo>∥</mo><mi>x</mi><mo>∥</mo><mo>=</mo><mn>1</mn></math>'
+expected = '\|x\| = 1'
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

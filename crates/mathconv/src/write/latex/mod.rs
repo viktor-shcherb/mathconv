@@ -96,11 +96,16 @@ impl Format for Latex {
             w.ask_space();
             return;
         }
-        let divides_bar = text == "\u{2223}"
+        let relation_bar = matches!(text, "\u{2223}" | "\u{2225}")
             && matches!(token.class, Class::Operator(operator) if operator.form != Form::Infix);
-        if divides_bar {
-            // Where a delimiter stands the divides sign is a plain bar.
-            w.char('|');
+        if relation_bar {
+            // Where a delimiter stands the divides sign and the parallel
+            // sign are the plain bars.
+            if text == "\u{2223}" {
+                w.char('|');
+            } else {
+                w.command("\\|");
+            }
             w.ledger.written(token.text, 0);
             return;
         }
