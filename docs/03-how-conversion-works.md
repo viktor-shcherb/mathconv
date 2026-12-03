@@ -243,16 +243,9 @@ into its parent, by a fixed table:
 | elementary math                | `Unknown`; code `elementary-math`               |
 | any other element              | `Unknown`; code `unknown-element`               |
 
-The reader converts every element of this table except the following,
-which it lowers as an `Unknown` with the code `unknown-element`:
-
-- under and over: `munder`, `mover`, `munderover`;
-<<<<<<< HEAD
-- style and the remaining elements: `menclose`, `mphantom`, `maction`,
-  `ms`, `mspace`.
-=======
-- tables: `mtable`, `mtr`, `mlabeledtr`, `mtd`.
->>>>>>> b6eea5b (Lower and write spacing, strings, phantoms, enclosures and actions)
+The reader converts every element of this table; content markup,
+elementary math, `mglyph` and any other element are the ones it keeps
+as an `Unknown`.
 
 An `Unknown` node holds the children of its element, lowered by the
 same table. Text directly inside the element, or directly inside a row
@@ -362,14 +355,11 @@ Lowering also settles what MathML leaves to defaults:
   aligned right: such an empty column carries nothing, and a right
   aligned one holds the left sides of aligned equations.
 - **Dropped settings.** Colours, sizes, `lspace` and `rspace`, `mpadded`
-  dimensions, `scriptlevel`, `displaystyle` (once tables have their
-<<<<<<< HEAD
-  role), line breaks and table row labels are dropped. Of a table
-  the settings `rowalign`, `align`, `frame`, spacing, widths, spans and
-  the `columnalign` of a row or a cell are dropped as well.
-=======
-  role) and table row labels are dropped.
->>>>>>> b6eea5b (Lower and write spacing, strings, phantoms, enclosures and actions)
+  dimensions, `scriptlevel`, `displaystyle` of anything but a table, and
+  table row labels are dropped; the line breaks that matter are the
+  `mspace` ones above. Of a table the settings `rowalign`, `align`,
+  `frame`, spacing, widths, spans and the `columnalign` of a row or a
+  cell are dropped as well.
 - **Errors.** An `merror` keeps its content and records
   `error-element`.
 - **Depth.** Elements nested deeper than 256 levels become one
