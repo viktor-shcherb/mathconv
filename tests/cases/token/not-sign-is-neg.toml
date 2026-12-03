@@ -1,0 +1,4 @@
+input = '<math><mo>¬</mo><mi>p</mi></math>'
+expected = '\neg p'
+tags = ["token"]
+origin = "hand-written"

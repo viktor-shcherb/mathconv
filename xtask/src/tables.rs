@@ -24,6 +24,9 @@ const FUNCTION_NAMES_DOCUMENT: &str = "docs/01-concepts.md";
 /// The elements of `unicode.xml` that offer a LaTeX command for a character.
 const OFFERED: [&str; 4] = ["latex", "mathlatex", "AMS", "IEEE"];
 
+/// The Mathematical Alphanumeric Symbols block of Unicode.
+const MATH_ALPHANUMERICS: std::ops::RangeInclusive<char> = '\u{1d400}'..='\u{1d7ff}';
+
 /// The operator forms in the order of the engine's `Form`, which the
 /// operator table is sorted by.
 const FORMS: [&str; 3] = ["prefix", "infix", "postfix"];
@@ -283,7 +286,9 @@ fn child_texts<'a>(node: Node<'a, '_>, name: &'a str) -> impl Iterator<Item = &'
 /// One command per character outside ASCII: the choice when there is
 /// one, otherwise the first command that `unicode.xml` offers and both
 /// renderers accept. Combining marks are left out, because their
-/// commands take an argument.
+/// commands take an argument, and so are the mathematical alphanumeric
+/// symbols, which the table of styled letters maps to a plain letter
+/// and a variant.
 fn symbols(
     document: &Document,
     accepted: &BTreeSet<String>,
@@ -299,7 +304,7 @@ fn symbols(
             .find(|child| child.has_tag_name("unicodedata"))
             .and_then(|data| data.attribute("category"))
             .is_some_and(|category| category.starts_with('M'));
-        if character.is_ascii() || combining {
+        if character.is_ascii() || combining || MATH_ALPHANUMERICS.contains(&character) {
             continue;
         }
         let offered = OFFERED
