@@ -1,0 +1,1 @@
+Conversion is about 14% faster than in 0.1.0a1, measured in instructions on the benchmark set by the benchmark gate in continuous integration; typical formulas convert at about 530,000 a second through `Converter.convert_batch` on one core of a GitHub-hosted runner.
