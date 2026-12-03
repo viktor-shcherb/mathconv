@@ -1,0 +1,5 @@
+input = '<math><mo>(</mo><mi>a</mi><mo>)</mo><mo>-</mo><mi>b</mi></math>'
+expected = '(a) - b'
+target = "text"
+tags = ["output:text", "row"]
+origin = "hand-written"

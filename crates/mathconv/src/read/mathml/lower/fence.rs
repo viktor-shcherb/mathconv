@@ -98,6 +98,6 @@ impl Lowering<'_> {
             text,
             variant: Variant::Normal,
         }));
-        items.add(Some(OperatorItem { id, element: None }));
+        items.add(Some(OperatorItem { id, element: None }), Some(id));
     }
 }

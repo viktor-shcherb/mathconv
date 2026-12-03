@@ -1,0 +1,4 @@
+input = '<math><mo>{</mo><mo>-</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo>}</mo></math>'
+expected = '\{-1, +1\}'
+tags = ["fence"]
+origin = "hand-written"

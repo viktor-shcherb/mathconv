@@ -41,7 +41,7 @@ impl Lowering<'_> {
             }
             Name::Menclose => self.enclosure(at),
             Name::Maction => match self.selected_child(at.id) {
-                Some(child) => self.element(child, at.depth + 1, at.place, at.slot),
+                Some(child) => self.element(child, at.depth + 1, at.position, at.slot),
                 None => self.empty_row(at.slot),
             },
             _ => self.unknown(at, FallbackCode::UnknownElement),

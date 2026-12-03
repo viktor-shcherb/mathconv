@@ -1,0 +1,4 @@
+input = '<math><mi>n</mi><mo>!</mo><mo>-</mo><mn>1</mn></math>'
+expected = 'n! - 1'
+tags = ["row"]
+origin = "hand-written"

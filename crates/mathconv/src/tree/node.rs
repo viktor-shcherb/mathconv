@@ -206,19 +206,27 @@ pub enum Form {
 pub struct Position {
     pub index: usize,
     pub count: usize,
+    /// The item before it that is not invisible: the nearest one that is
+    /// neither an invisible operator nor a space. None when nothing is
+    /// before it.
+    pub previous: Option<NodeId>,
 }
 
 impl Position {
     /// The only item of a row.
-    pub const ALONE: Self = Self { index: 0, count: 1 };
+    pub const ALONE: Self = Self {
+        index: 0,
+        count: 1,
+        previous: None,
+    };
 }
 
 impl Form {
-    /// The form that the place of an operator among the items of its row
+    /// The form that the index of an operator among the items of its row
     /// gives it: the only item is infix, the first of several prefix, the
     /// last postfix, any other infix.
-    pub fn at(place: Position) -> Self {
-        match (place.index, place.count) {
+    pub(super) fn at(position: Position) -> Self {
+        match (position.index, position.count) {
             (_, 1) => Form::Infix,
             (0, _) => Form::Prefix,
             (i, n) if i + 1 == n => Form::Postfix,

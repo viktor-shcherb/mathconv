@@ -284,6 +284,37 @@ Lowering also resolves what MathML leaves to defaults:
   dictionary does not list gets the space of a relation, 5 eighteenths
   of an em on each side, in infix form and no space in prefix or
   postfix form.
+
+  A **sign** is an operator that the dictionary lists in prefix and in
+  infix form and not in postfix form: `+`, `-`, `±` and `∓`. A sign
+  between other items of a row is prefix when the item before it cannot
+  end an operand, whatever the markup says about its position. Such an
+  item is an operator that the dictionary lists in no postfix form:
+  a relation, a binary operator, a comma, an opening bracket or another
+  sign. An operator with limits or scripts, such as `∑` with its bounds,
+  counts as the operator. Every other item can end an operand:
+  identifiers, numbers, text, fences, closing brackets, an operator the
+  dictionary lists in postfix form, such as `!` and `′`, and an operator
+  it does not list, such as `…`. Invisible operators and spaces are
+  skipped when looking for the item before the sign, because the
+  rewrite stage drops the invisible operators. An explicit `form`
+  attribute wins.
+
+  | Row                          | Form of the sign                           |
+  |------------------------------|--------------------------------------------|
+  | `a = -b`                     | prefix, after a relation                   |
+  | `x → -∞`, `a × -b`           | prefix, after a binary operator            |
+  | `(a, -b)`, `[-1, 1]`         | prefix, after a comma or an opening bracket |
+  | `a - -b`                     | the first infix, the second prefix         |
+  | `∑ᵢ -aᵢ`                     | prefix, after a large operator with limits |
+  | `(a) - b`, `n! - 1`, `a - b` | infix, after an item that ends an operand  |
+  | `a +`                        | last item of the row, as before            |
+
+  One function of the math tree states the rule. Lowering applies it as
+  each operator is read, and the rewrite stage applies it whenever the
+  operators of a row are settled again, as when rows join or a fence is
+  paired. Content markup writes its operators in infix form and settles
+  them as each row closes, so `eq(a, minus(b))` gives `a = -b`.
 - **Flat rows.** Rows come out as the rule that flattens rows leaves
   them: a row that is an item of another row adds its items to that
   row, and a row in a fixed position that holds one node is that node.

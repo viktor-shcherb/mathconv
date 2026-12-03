@@ -195,15 +195,57 @@ pub fn is_invisible_operator(text: &str) -> bool {
     !text.is_empty() && text.chars().all(|c| matches!(c, '\u{2061}'..='\u{2064}'))
 }
 
+/// The forms in which the dictionary lists an operator, as a set of bits.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Listed(u8);
+
+impl Listed {
+    const fn bit(form: Form) -> u8 {
+        match form {
+            Form::Prefix => 1,
+            Form::Infix => 2,
+            Form::Postfix => 4,
+        }
+    }
+
+    fn has(self, form: Form) -> bool {
+        self.0 & Self::bit(form) != 0
+    }
+}
+
+fn listed(text: &str) -> Listed {
+    let start = operators::OPERATORS
+        .partition_point(|(known, ..)| compare(known, text) == std::cmp::Ordering::Less);
+    Listed(
+        operators::OPERATORS
+            .get(start..)
+            .into_iter()
+            .flatten()
+            .take_while(|(known, ..)| *known == text)
+            .fold(0, |forms, (_, form, ..)| forms | Listed::bit(*form)),
+    )
+}
+
 /// Whether the dictionary lists the operator in exactly this form.
 pub fn lists(text: &str, form: Form) -> bool {
-    let start = operators::OPERATORS.partition_point(|(known, ..)| *known < text);
-    operators::OPERATORS
-        .get(start..)
-        .into_iter()
-        .flatten()
-        .take_while(|(known, ..)| *known == text)
-        .any(|(_, known_form, ..)| *known_form == form)
+    listed(text).has(form)
+}
+
+/// Whether an operator is a sign: the dictionary lists it in prefix and
+/// in infix form and never as a postfix operator, as it does `+`, `-`,
+/// `±` and `∓`. A sign that follows an operator is a prefix operator.
+pub fn is_sign(text: &str) -> bool {
+    let forms = listed(text);
+    forms.has(Form::Prefix) && forms.has(Form::Infix) && !forms.has(Form::Postfix)
+}
+
+/// Whether an operator can end an operand: the dictionary lists it in
+/// postfix form, as it does a closing bracket and `!`, or does not list
+/// it. An operator that the dictionary lists only in other forms, such
+/// as `=`, `,` or an opening bracket, cannot.
+pub fn ends_operand(text: &str) -> bool {
+    let forms = listed(text);
+    forms == Listed(0) || forms.has(Form::Postfix)
 }
 
 /// The operator dictionary entry for an operator in a form.
@@ -289,6 +331,27 @@ mod tests {
         assert!(lists("+", Form::Prefix));
         assert!(!lists("+", Form::Postfix));
         assert!(!lists("nosuchoperator", Form::Infix));
+        for sign in ["+", "-", "\u{b1}", "\u{2213}", "\u{2212}"] {
+            assert!(is_sign(sign), "{sign} is a sign");
+        }
+        for other in [
+            "=",
+            ",",
+            "(",
+            "!",
+            "|",
+            "\u{2211}",
+            "\u{ac}",
+            "nosuchoperator",
+        ] {
+            assert!(!is_sign(other), "{other} is no sign");
+        }
+        for ends in [")", "]", "!", "\u{2032}", "|", "\u{221e}", "nosuchoperator"] {
+            assert!(ends_operand(ends), "{ends} can end an operand");
+        }
+        for cannot in ["=", ",", "(", "+", "\u{2192}", "\u{2211}", "\u{2061}"] {
+            assert!(!ends_operand(cannot), "{cannot} cannot end an operand");
+        }
         assert_eq!(function_command("sin"), Some("\\sin"));
         assert_eq!(function_command("Pr"), Some("\\Pr"));
         assert_eq!(function_command("sgn"), None);

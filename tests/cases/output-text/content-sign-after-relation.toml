@@ -1,0 +1,5 @@
+input = '<math><apply><eq/><ci>a</ci><apply><minus/><ci>b</ci></apply></apply></math>'
+expected = 'a = -b'
+target = "text"
+tags = ["output:text", "content"]
+origin = "hand-written"

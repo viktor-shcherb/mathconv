@@ -27,9 +27,7 @@ use super::names::Name;
 use super::parse::{Document, Element, ItemData, Text, unknown_references};
 use crate::ledger::Ledger;
 use crate::tables;
-use crate::tree::{
-    Class, Form, Kind, NodeId, Position, Slot, TextRef, Texts, Token, Tree, Variant,
-};
+use crate::tree::{Class, Kind, NodeId, Position, Slot, TextRef, Texts, Token, Tree, Variant};
 use crate::{FallbackCode, Recorded};
 use fence::Separators;
 
@@ -82,7 +80,7 @@ struct At {
     /// The nesting depth of the element.
     depth: u32,
     /// Where it stands among the items of its row.
-    place: Position,
+    position: Position,
     /// The slot its node stands in.
     slot: Slot,
 }
@@ -142,9 +140,9 @@ impl Lowering<'_> {
         self.tree.leaf(kind)
     }
 
-    /// Lowers one element at nesting `depth` into `slot`. `place` is where
+    /// Lowers one element at nesting `depth` into `slot`. `position` is where
     /// it stands among the items of its row.
-    fn element(&mut self, id: u32, depth: u32, place: Position, slot: Slot) {
+    fn element(&mut self, id: u32, depth: u32, position: Position, slot: Slot) {
         let Some(element) = self.document.element(id) else {
             self.empty_row(slot);
             return;
@@ -157,13 +155,13 @@ impl Lowering<'_> {
             id,
             element,
             depth,
-            place,
+            position,
             slot,
         };
         match element.name {
             Name::Math | Name::Mrow => self.row_node(id, depth, slot),
             Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
-                Formula::Element(child) => self.element(child, depth + 1, place, slot),
+                Formula::Element(child) => self.element(child, depth + 1, position, slot),
                 Formula::ChildrenOf(annotation) => self.row_node(annotation, depth + 1, slot),
                 Formula::Nothing => self.empty_row(slot),
             },
@@ -282,16 +280,26 @@ impl Lowering<'_> {
                         self.separator(separators, &mut items);
                     }
                     let start = self.tree.next_id();
-                    self.element(child, depth + 1, items.place(), Slot::Item);
+                    self.element(child, depth + 1, items.position(), Slot::Item);
                     // The items of a row that joined this one are not
                     // operators of this row before it is settled.
-                    let operator = if std::mem::take(&mut self.joined) {
+                    let joined = std::mem::take(&mut self.joined);
+                    let operator = if joined {
                         None
                     } else {
                         self.operator_element(child)
                             .and_then(|mo| self.operator_item(start, Some(mo)))
                     };
-                    items.add(operator);
+                    // The items of a row that joined this one are settled
+                    // with the row.
+                    let visible = self.tree.next_id() > start
+                        && (joined
+                            || !matches!(
+                                element.name,
+                                Name::Mo | Name::Mspace | Name::Semantics | Name::Maction
+                            )
+                            || !self.tree.is_invisible(start, self.texts()));
+                    items.add(operator, visible.then_some(start));
                 }
                 Some(ItemData::Text(text)) => {
                     self.record_unknown_entities(text);
@@ -340,10 +348,9 @@ impl Lowering<'_> {
                     (piece, Class::Identifier, Variant::Italic)
                 } else {
                     let mut buffer = [0; 4];
-                    let operator = tables::dictionary_operator(
-                        character.encode_utf8(&mut buffer),
-                        Form::at(items.place()),
-                    );
+                    let text = character.encode_utf8(&mut buffer);
+                    let form = self.tree.form_at(items.position(), text, self.texts());
+                    let operator = tables::dictionary_operator(text, form);
                     (piece, Class::Operator(operator), Variant::Normal)
                 };
             let id = self.leaf(Kind::Token(Token {
@@ -351,9 +358,10 @@ impl Lowering<'_> {
                 text: piece,
                 variant,
             }));
-            items.add(
-                matches!(class, Class::Operator(_)).then_some(OperatorItem { id, element: None }),
-            );
+            let operator =
+                matches!(class, Class::Operator(_)).then_some(OperatorItem { id, element: None });
+            let visible = operator.is_none() || !self.tree.is_invisible(id, self.texts());
+            items.add(operator, visible.then_some(id));
         }
     }
 
@@ -389,16 +397,20 @@ impl Lowering<'_> {
     /// Gives the operators at the ends of a finished row their forms: the
     /// only item of a row is infix, and the last of several postfix.
     fn settle_forms(&mut self, items: &RowItems) {
-        let form = Form::at(Position {
-            index: items.count.saturating_sub(1),
-            count: items.count,
-        });
         let Some(item) = items.last else {
             return;
         };
         let Kind::Token(token) = self.tree.kind(item.id) else {
             return;
         };
+        let position = Position {
+            index: items.count.saturating_sub(1),
+            count: items.count,
+            previous: items.previous,
+        };
+        let form = self
+            .tree
+            .form_at(position, self.texts().get(token.text), self.texts());
         let operator = match item.element {
             Some(element) => self.operator(element, token.text, form),
             None => tables::dictionary_operator(self.texts().get(token.text), form),
@@ -565,6 +577,8 @@ impl Lowering<'_> {
 struct RowItems {
     count: usize,
     last: Option<OperatorItem>,
+    /// The last item that is not invisible.
+    previous: Option<NodeId>,
 }
 
 /// An operator token that is an item of a row.
@@ -577,16 +591,22 @@ struct OperatorItem {
 
 impl RowItems {
     /// The form of the next item until the row is settled.
-    fn place(&self) -> Position {
+    fn position(&self) -> Position {
         Position {
             index: self.count,
             count: usize::MAX,
+            previous: self.previous,
         }
     }
 
-    fn add(&mut self, operator: Option<OperatorItem>) {
+    /// Adds an item. `visible` is its node, or none for an item that is
+    /// invisible.
+    fn add(&mut self, operator: Option<OperatorItem>, visible: Option<NodeId>) {
         self.last = operator;
         self.count += 1;
+        if visible.is_some() {
+            self.previous = visible;
+        }
     }
 }
 

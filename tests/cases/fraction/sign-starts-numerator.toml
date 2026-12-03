@@ -1,0 +1,4 @@
+input = '<math><mfrac><mrow><mo>-</mo><mi>b</mi></mrow><mn>2</mn></mfrac></math>'
+expected = '\frac{-b}{2}'
+tags = ["fraction"]
+origin = "hand-written"

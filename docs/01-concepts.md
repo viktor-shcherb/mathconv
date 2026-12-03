@@ -140,7 +140,9 @@ An operator's properties depend on its **form**, which follows from its
 position in its row: the first item is in **prefix** form, the last in
 **postfix** form, and any other in **infix** form. A minus sign before
 `x` is prefix; between `a` and `b` it is infix. The `form` attribute
-sets the form directly. When the dictionary lists an operator only in
+sets the form directly. mathconv also treats a sign that follows a
+relation or another operator, as in `a = -b`, as prefix, which
+[Architecture](03-architecture.md#storage) describes. When the dictionary lists an operator only in
 another form, that form's properties apply: `=` at the start of a row
 is still spaced as a relation.
 

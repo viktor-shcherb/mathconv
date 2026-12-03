@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>=</mo><mrow><mo>-</mo><mi>b</mi></mrow></math>'
+expected = 'a = -b'
+tags = ["row", "rule:flatten-rows"]
+origin = "hand-written"

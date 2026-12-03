@@ -1,0 +1,4 @@
+input = '<math><mi>x</mi><mo>→</mo><mo>-</mo><mo>∞</mo></math>'
+expected = 'x \to -\infty'
+tags = ["row"]
+origin = "hand-written"

@@ -239,6 +239,12 @@ gives it space in its form:
   sides: `a = b`, `a + b`;
 - commas and semicolons get a space after them only: `f(x, y)`;
 - prefix and postfix operators get none: `-x`, `n!`;
+- a sign (`+`, `-`, `±`, `∓`) directly after an operator that cannot end
+  an operand, such as a relation, a binary operator, a comma or an
+  opening bracket, is a prefix operator, so it gets none either:
+  `a = -b`, `x \to -\infty`, `(a, -b)`. After an item that ends an
+  operand, such as an identifier, a closing bracket or `!`, it is a
+  binary operator: `(a) - b`, `n! - 1`;
 - brackets get none: `(a)`;
 - inside a script, a limit or a root index, operators written as one
   character get no spaces, and operators written as commands keep
@@ -248,6 +254,8 @@ gives it space in its form:
 |----------------------------------------------------------------------|-------------|
 | `<mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi>`                 | `a + b = c` |
 | `<mi>f</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>`       | `f(x, y)`   |
+| `<mi>a</mi><mo>=</mo><mo>-</mo><mi>b</mi>`                           | `a = -b`    |
+| `<mo>(</mo><mi>a</mi><mo>)</mo><mo>-</mo><mi>b</mi>`                 | `(a) - b`   |
 | `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>` | `x^{n+1}`   |
 
 ### S3. No space at the edge of a group

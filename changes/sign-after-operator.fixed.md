@@ -1,0 +1,1 @@
+A plus or minus sign that follows a relation, a binary operator, a comma or an opening bracket is written as a prefix operator, without a space after it, as in `a = -b`, `x \to -\infty` and `(a, -b)`.

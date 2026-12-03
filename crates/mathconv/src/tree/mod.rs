@@ -258,22 +258,87 @@ impl Tree {
         }
     }
 
+    /// Whether node `id`, an item of a row, can end an operand. An
+    /// operator cannot when the dictionary lists it in no postfix form,
+    /// as it does a relation, a binary operator, a comma, an opening
+    /// bracket and a sign; an operator the dictionary does not list can.
+    /// Limits or scripts set on an operator do not change that. Every
+    /// other item can.
+    fn ends_operand(&self, id: NodeId, texts: Texts) -> bool {
+        match self.kind(id) {
+            Kind::Token(Token {
+                class: Class::Operator(_),
+                text,
+                ..
+            }) => tables::ends_operand(texts.get(text)),
+            Kind::Script { .. } | Kind::UnderOver(_) => {
+                self.ends_operand(id.saturating_add(1), texts)
+            }
+            _ => true,
+        }
+    }
+
+    /// Whether node `id`, an item of a row, is invisible: an invisible
+    /// operator, which the rewrite stage drops, or a space. The forms of
+    /// the operators around it follow from the items beside it.
+    pub fn is_invisible(&self, id: NodeId, texts: Texts) -> bool {
+        match self.kind(id) {
+            Kind::Token(Token {
+                class: Class::Operator(_),
+                text,
+                ..
+            }) => tables::is_invisible_operator(texts.get(text)),
+            Kind::Space { .. } => true,
+            _ => false,
+        }
+    }
+
+    /// The form that the position of the operator `text` among the items
+    /// of its row gives it: the only item is infix, the first of several
+    /// prefix, the last postfix, any other infix. A sign, an operator that
+    /// the dictionary lists in prefix and infix form and not in postfix
+    /// form, is prefix instead of infix when the item before it cannot end
+    /// an operand, as in `a = -b` and `(a, -b)`.
+    pub fn form_at(&self, position: Position, text: &str, texts: Texts) -> Form {
+        let form = Form::at(position);
+        let among_items = position.index > 0 && position.count > 1;
+        let after_operator = || {
+            position
+                .previous
+                .is_none_or(|previous| !self.ends_operand(previous, texts))
+        };
+        if form == Form::Infix && among_items && after_operator() && tables::is_sign(text) {
+            Form::Prefix
+        } else {
+            form
+        }
+    }
+
     /// Gives the operators among the items of a row the forms their
     /// positions give them. An operator whose form the markup states
     /// keeps it.
     pub fn settle_forms(&mut self, row: NodeId, texts: Texts) {
         let count = self.children(row).count();
         let mut index = 0_usize;
+        let mut previous = None;
         let mut id = row.saturating_add(1);
         let end = self.end(row);
         while id < end {
-            if let Kind::Token(token) = self.kind(id)
+            let kind = self.kind(id);
+            let mut visible = !matches!(kind, Kind::Space { .. });
+            if let Kind::Token(token) = kind
                 && let Class::Operator(operator) = token.class
-                && !operator.form_fixed
             {
-                let form = Form::at(Position { index, count });
-                if form != operator.form {
-                    let operator = tables::operator_in_form(operator, texts.get(token.text), form);
+                let text = texts.get(token.text);
+                visible = !tables::is_invisible_operator(text);
+                let position = Position {
+                    index,
+                    count,
+                    previous,
+                };
+                let form = self.form_at(position, text, texts);
+                if !operator.form_fixed && form != operator.form {
+                    let operator = tables::operator_in_form(operator, text, form);
                     self.replace(
                         id,
                         Kind::Token(Token {
@@ -284,6 +349,9 @@ impl Tree {
                 }
             }
             index += 1;
+            if visible {
+                previous = Some(id);
+            }
             id = self.end(id).max(id.saturating_add(1));
         }
     }

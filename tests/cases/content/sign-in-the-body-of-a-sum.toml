@@ -1,0 +1,4 @@
+input = '<math><apply><sum/><bvar><ci>i</ci></bvar><lowlimit><cn>1</cn></lowlimit><apply><minus/><ci>i</ci></apply></apply></math>'
+expected = '\sum_{i=1} -i'
+tags = ["content", "content:calculus"]
+origin = "hand-written"
