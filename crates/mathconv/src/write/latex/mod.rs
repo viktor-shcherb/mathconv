@@ -366,7 +366,6 @@ fn spelling(character: char, class: Class) -> Spelling {
         ('{', _) => Spelling::Command("\\{"),
         ('}', _) => Spelling::Command("\\}"),
         ('\\', _) => Spelling::Command("\\backslash"),
-        ('\u{2016}', _) => Spelling::Command("\\|"),
         ('^', _) => Spelling::Command("\\hat{}"),
         ('~', _) => Spelling::Command("\\sim"),
         // A prime is written as apostrophes, one for each prime.

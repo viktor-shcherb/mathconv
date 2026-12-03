@@ -80,7 +80,7 @@ pub(super) static SYMBOLS: &[(char, &str)] = &[
     ('\u{2003}', "\\quad"),
     ('\u{2009}', "\\thinspace"),
     ('\u{2010}', "-"),
-    ('\u{2016}', "\\Vert"),
+    ('\u{2016}', "\\|"),
     ('\u{2020}', "\\dagger"),
     ('\u{2021}', "\\ddagger"),
     ('\u{2022}', "\\bullet"),

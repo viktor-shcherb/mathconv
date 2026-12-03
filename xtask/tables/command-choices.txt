@@ -6,6 +6,8 @@
 # text.
 U+00AC \neg
 U+2260 \neq
+# The double bar is written as authors type it.
+U+2016 \|
 # Letters that LaTeX draws in another form than the plain letter command.
 U+03B5 \varepsilon
 # A reversed esh loop is not eth.
