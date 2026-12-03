@@ -117,6 +117,7 @@ pub fn dictionary_operator(text: &str, form: Form) -> Operator {
         properties: entry.map_or(OperatorProperties::NONE, |e| e.properties),
         space_before: entry.map_or(default_space, |e| e.space_before),
         space_after: entry.map_or(default_space, |e| e.space_after),
+        form_fixed: false,
     }
 }
 

@@ -235,6 +235,7 @@ impl<'a> Walk<'a, '_> {
                         properties: OperatorProperties::NONE,
                         space_before: 0,
                         space_after: 0,
+                        form_fixed: false,
                     }),
                 };
                 self.out.leaf(Kind::Token(Token {

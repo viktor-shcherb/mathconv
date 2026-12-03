@@ -255,12 +255,12 @@ impl Lowering<'_> {
     /// position, the operator dictionary, and the property attributes.
     pub(super) fn operator(&self, element: Element, text: TextRef, form: Form) -> Operator {
         let texts = self.texts();
-        let form = self
+        let attribute = self
             .document
             .attribute(element, Attr::Form, texts)
-            .and_then(|name| Form::from_name(name.trim()))
-            .unwrap_or(form);
-        let mut operator = tables::dictionary_operator(texts.get(text), form);
+            .and_then(|name| Form::from_name(name.trim()));
+        let mut operator = tables::dictionary_operator(texts.get(text), attribute.unwrap_or(form));
+        operator.form_fixed = attribute.is_some();
         for (name, property) in [
             (Attr::Stretchy, OperatorProperties::STRETCHY),
             (Attr::LargeOp, OperatorProperties::LARGE_OPERATOR),

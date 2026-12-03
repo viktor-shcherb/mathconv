@@ -187,6 +187,9 @@ pub struct Operator {
     pub space_before: u8,
     /// Space after the operator, in eighteenths of an em, at most 7.
     pub space_after: u8,
+    /// Whether the `form` attribute gave the form. Such a form stays
+    /// when the operator's position in its row changes.
+    pub form_fixed: bool,
 }
 
 /// The form of an operator. The order is the order of the operator
@@ -580,7 +583,8 @@ impl Node {
                         .put(form_number(operator.form), 2)
                         .put(u32::from(operator.properties.0), PROPERTY_BITS)
                         .put(u32::from(operator.space_before), 3)
-                        .put(u32::from(operator.space_after), 3),
+                        .put(u32::from(operator.space_after), 3)
+                        .flag(operator.form_fixed),
                 };
                 (head.0, a, b)
             }
@@ -658,6 +662,7 @@ impl Node {
                         ),
                         space_before: u8::try_from(fields.take(3)).unwrap_or(0),
                         space_after: u8::try_from(fields.take(3)).unwrap_or(0),
+                        form_fixed: fields.flag(),
                     }),
                 };
                 Kind::Token(Token {
@@ -756,6 +761,7 @@ mod tests {
                         .union(OperatorProperties::ACCENT),
                     space_before: 7,
                     space_after: 3,
+                    form_fixed: true,
                 }),
                 text,
                 variant: Variant::Stretched,
