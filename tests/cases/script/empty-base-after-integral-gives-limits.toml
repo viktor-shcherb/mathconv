@@ -1,0 +1,4 @@
+input = '<math><mo>∫</mo><msubsup><mrow></mrow><mn>0</mn><mn>1</mn></msubsup><mi>f</mi></math>'
+expected = '\int_0^1 f'
+tags = ["script"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>=</mo><msup><mrow></mrow><mtext>def</mtext></msup><mi>b</mi></math>'
+expected = 'a =^{\text{def}} b'
+tags = ["script"]
+origin = "hand-written"

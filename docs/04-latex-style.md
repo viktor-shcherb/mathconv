@@ -418,10 +418,13 @@ Such a script, without left scripts, attaches to the preceding item in
 the row, and the empty base is not written, when that item is a token
 other than an operator, a text, a fence, or a script with one pair,
 and the scripts do not clash: the item holds no script of the same
-kind, and no subscript would follow its superscript. Otherwise,
-including at the start of a row, after an operator and after an item
-that holds a script of the same kind, the script follows an empty
-group so that it does not attach to the preceding item.
+kind, and no subscript would follow its superscript. An operator that
+carries scripts of its own is such a token too: a large operator, which
+takes limits, and a relation or an arrow, which has thick space on both
+sides in the operator dictionary. Otherwise, including at the start of
+a row, after any other operator, such as a sign, and after an item that
+holds a script of the same kind, the script follows an empty group so
+that it does not attach to the preceding item.
 
 | Input                                                         | Output          |
 |---------------------------------------------------------------|-----------------|
@@ -431,6 +434,8 @@ group so that it does not attach to the preceding item.
 | `<msup><mi>x</mi><mn>2</mn></msup><msup><mi/><mo>∘</mo></msup>` | `x^2{}^{\circ}` |
 | `<msup><mi>x</mi><mn>2</mn></msup><msub><mi/><mn>1</mn></msub>` | `x^2{}_1`       |
 | `<mo>+</mo><msup><mi/><mn>2</mn></msup>`                      | `+{}^2`         |
+| `<mo>∑</mo><msubsup><mrow/><mi>i</mi><mi>n</mi></msubsup>`    | `\sum_i^n`      |
+| `<mi>a</mi><mo>=</mo><msup><mrow/><mi>f</mi></msup><mi>b</mi>`  | `a =^f b`       |
 
 ### G8. Several pairs of scripts on one side
 

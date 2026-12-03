@@ -1,0 +1,4 @@
+input = '<math><mo>∑</mo><msubsup><mrow></mrow><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>a</mi><mi>i</mi></msub></math>'
+expected = '\sum_{i=1}^n a_i'
+tags = ["script"]
+origin = "hand-written"

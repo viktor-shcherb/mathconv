@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>→</mo><msup><mrow></mrow><mi>f</mi></msup><mi>b</mi></math>'
+expected = 'a \to^f b'
+tags = ["script"]
+origin = "hand-written"

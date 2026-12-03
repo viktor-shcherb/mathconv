@@ -2,7 +2,7 @@
 //! one base with one subscript and one superscript, as limits do.
 
 use super::{Latex, under_over, variant_command};
-use crate::tree::{Class, Kind, NodeId, Token};
+use crate::tree::{Class, Form, Kind, NodeId, Operator, OperatorProperties, Token};
 use crate::write::Writer;
 
 /// Writes a script node: the left pairs, then the base, then the right
@@ -63,14 +63,19 @@ fn first_pair(
 
 /// Whether scripts `sub` and `sup` can attach to node `before`, the item
 /// before an empty base, without an empty group between them. That holds
-/// when `before` is a token that is not an operator, a text, a fence, or
+/// when `before` is a token that is not an operator or is one that takes
+/// scripts (see [`takes_scripts`]), a text, a fence, or
 /// a script with one pair whose scripts do not clash: the new scripts
 /// may not repeat a script it holds, and a subscript may not follow its
 /// superscript.
 fn attaches(w: &Writer<'_, Latex>, before: NodeId, sub: NodeId, sup: NodeId) -> bool {
     match w.tree.kind(before) {
         Kind::Token(Token { class, text, .. }) => {
-            !matches!(class, Class::Operator(_)) && !w.texts.get(text).is_empty()
+            let operator = match class {
+                Class::Operator(operator) => takes_scripts(operator),
+                _ => true,
+            };
+            operator && !w.texts.get(text).is_empty()
         }
         Kind::Text { text, .. } => !w.texts.get(text).is_empty(),
         Kind::Fence { .. } => true,
@@ -90,6 +95,18 @@ fn attaches(w: &Writer<'_, Latex>, before: NodeId, sub: NodeId, sup: NodeId) -> 
         }
         _ => false,
     }
+}
+
+/// Whether an operator carries scripts of its own: a large operator, which
+/// takes limits, and a relation or an arrow, which the dictionary sets
+/// apart with thick space on both sides and over which marks are set.
+/// Any other operator, such as a sign, is no base for a script that
+/// stands on an empty group.
+fn takes_scripts(operator: Operator) -> bool {
+    operator
+        .properties
+        .contains(OperatorProperties::LARGE_OPERATOR)
+        || (operator.form == Form::Infix && operator.space_before >= 5 && operator.space_after >= 5)
 }
 
 /// Whether node `id` is written starting with a Latin letter or a digit
