@@ -546,6 +546,9 @@ impl Lowering<'_> {
             .and_then(|name| Form::from_name(name.trim()));
         let mut operator = tables::dictionary_operator(texts.get(text), attribute.unwrap_or(form));
         operator.form_fixed = attribute.is_some();
+        if !element.has_attributes() {
+            return operator;
+        }
         for (name, property) in [
             (Attr::Stretchy, OperatorProperties::STRETCHY),
             (Attr::LargeOp, OperatorProperties::LARGE_OPERATOR),

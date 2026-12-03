@@ -49,6 +49,11 @@ impl Element {
     pub fn named(self, name: Name) -> Self {
         Self { name, ..self }
     }
+
+    /// Whether the element has attributes that the reader uses.
+    pub fn has_attributes(self) -> bool {
+        self.attributes_len > 0
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
