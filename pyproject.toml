@@ -1,0 +1,55 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "mathconv"
+dynamic = ["version"]
+description = "Converts MathML formulas to LaTeX and plain text"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+keywords = ["mathml", "latex", "math", "formula", "conversion"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Text Processing :: Markup :: XML",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/viktor-shcherb/mathconv"
+Documentation = "https://github.com/viktor-shcherb/mathconv/blob/main/docs/02-using-mathconv.md"
+Source = "https://github.com/viktor-shcherb/mathconv"
+Issues = "https://github.com/viktor-shcherb/mathconv/issues"
+
+[tool.maturin]
+manifest-path = "crates/mathconv-python/Cargo.toml"
+python-source = "python"
+module-name = "mathconv._mathconv"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+check_untyped_defs = true
+warn_unused_ignores = true

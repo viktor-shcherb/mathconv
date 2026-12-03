@@ -1,0 +1,21 @@
+[package]
+name = "mathconv-python"
+version.workspace = true
+description = "Python binding of the mathconv engine"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "_mathconv"
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+mathconv = { path = "../mathconv" }
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+
+[lints]
+workspace = true
