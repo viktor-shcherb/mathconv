@@ -1,0 +1,131 @@
+name: wheels
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and test the package from the source distribution
+        run: |
+          python -m venv .venv-sdist
+          .venv-sdist/bin/pip install dist/*.tar.gz pytest
+          .venv-sdist/bin/python -I -m pytest tests/python
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  wheels:
+    name: wheel ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, runner: ubuntu-latest, target: x86_64-unknown-linux-gnu, manylinux: auto }
+          - { name: linux-aarch64, runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, manylinux: auto }
+          - { name: musllinux-x86_64, runner: ubuntu-latest, target: x86_64-unknown-linux-musl, manylinux: musllinux_1_2 }
+          - { name: musllinux-aarch64, runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, manylinux: musllinux_1_2 }
+          - { name: macos-x86_64, runner: macos-15-intel, target: x86_64-apple-darwin, manylinux: "off" }
+          - { name: macos-arm64, runner: macos-latest, target: aarch64-apple-darwin, manylinux: "off" }
+          - { name: windows-x86_64, runner: windows-latest, target: x86_64-pc-windows-msvc, manylinux: "off" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist/*.whl
+
+  test:
+    name: test ${{ matrix.name }} on Python ${{ matrix.python }}
+    needs: wheels
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [linux-x86_64, linux-aarch64, macos-x86_64, macos-arm64, windows-x86_64]
+        python: ["3.10", "3.14"]
+        include:
+          - { name: linux-x86_64, runner: ubuntu-latest }
+          - { name: linux-aarch64, runner: ubuntu-24.04-arm }
+          - { name: macos-x86_64, runner: macos-15-intel }
+          - { name: macos-arm64, runner: macos-latest }
+          - { name: windows-x86_64, runner: windows-latest }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the wheel and run the tests
+        shell: bash
+        run: |
+          python -m venv .venv-test
+          . .venv-test/*/activate
+          pip install pytest
+          pip install --no-index --no-deps dist/*.whl
+          python -I -c "import mathconv; print(mathconv.convert('<math><mi>x</mi></math>'))"
+          python -I -m pytest tests/python
+
+  test-musllinux:
+    name: test ${{ matrix.name }} on Python ${{ matrix.python }}
+    needs: wheels
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [musllinux-x86_64, musllinux-aarch64]
+        python: ["3.10", "3.14"]
+        include:
+          - { name: musllinux-x86_64, runner: ubuntu-latest }
+          - { name: musllinux-aarch64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist
+      - name: Install the wheel in Alpine and run the tests
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work python:${{ matrix.python }}-alpine sh -c '
+            python -m venv /venv &&
+            /venv/bin/pip install pytest &&
+            /venv/bin/pip install --no-index --no-deps dist/*.whl &&
+            /venv/bin/python -I -m pytest tests/python'
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [sdist, wheels, test, test-musllinux]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
