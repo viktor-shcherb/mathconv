@@ -279,6 +279,10 @@ gives it space in its form:
   `a = -b`, `x \to -\infty`, `(a, -b)`. After an item that ends an
   operand, such as an identifier, a closing bracket or `!`, it is a
   binary operator: `(a) - b`, `n! - 1`;
+- a prefix sign is tight against whatever follows, including a large
+  operator, which would otherwise take the space its dictionary entry
+  gives before it: `-\sum y`, `a = -\oint y`, but `a - \sum y` where the
+  sign is binary;
 - brackets get none: `(a)`;
 - inside a script, a limit or a root index, operators written as one
   character get no spaces, and operators written as commands keep
@@ -292,6 +296,7 @@ gives it space in its form:
 | `<mi>x</mi><mo>=</mo><mn>1</mn><mo>.</mo>`                           | `x = 1.`    |
 | `<mn>3</mn><mo>.</mo><mn>14</mn>`                                    | `3.14`      |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mi>b</mi>`                           | `a = -b`    |
+| `<mi>a</mi><mo>=</mo><mo>-</mo><mo>∮</mo><mi>y</mi>`                 | `a = -\oint y` |
 | `<mo>(</mo><mi>a</mi><mo>)</mo><mo>-</mo><mi>b</mi>`                 | `(a) - b`   |
 | `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>` | `x^{n+1}`   |
 

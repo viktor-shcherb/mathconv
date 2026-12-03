@@ -1,0 +1,4 @@
+input = '<math><msup><mi>e</mi><mrow><mo>-</mo><mo>∫</mo><mi>f</mi></mrow></msup></math>'
+expected = 'e^{-\int f}'
+tags = ["row"]
+origin = "hand-written"

@@ -12,6 +12,7 @@ mod under_over;
 pub use under_over::Composed;
 
 use crate::ledger::Ledger;
+use crate::tables;
 use crate::tree::{
     Children, Class, Dimensions, Form, FractionLine, Kind, Line, NodeId, Notations,
     OperatorProperties, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant,
@@ -113,6 +114,9 @@ pub struct Writer<'a, F> {
     before: Option<NodeId>,
     /// The table that a `{` just written opens as `cases`, if any.
     cases: NodeId,
+    /// Whether the last item written is a prefix sign, which stands
+    /// tight against what follows.
+    after_sign: bool,
     format: std::marker::PhantomData<F>,
 }
 
@@ -136,6 +140,7 @@ impl<'a, F: Format> Writer<'a, F> {
             row: NodeId::MAX,
             item: NodeId::MAX,
             before: None,
+            after_sign: false,
             cases: NodeId::MAX,
             format: std::marker::PhantomData,
         }
@@ -155,6 +160,14 @@ impl<'a, F: Format> Writer<'a, F> {
 
     /// Writes node `id`, whose kind is `kind`.
     fn node_of(&mut self, id: NodeId, kind: Kind) {
+        // Only the first token after a sign sees it; a node that does
+        // not lead to one ends it.
+        if !matches!(
+            kind,
+            Kind::Token(_) | Kind::Row | Kind::Unknown | Kind::Script { .. } | Kind::UnderOver(_)
+        ) {
+            self.after_sign = false;
+        }
         match kind {
             Kind::Token(token) => self.token(id, token),
             Kind::Text { text, variant } => F::text(self, text, variant),
@@ -440,9 +453,16 @@ impl<'a, F: Format> Writer<'a, F> {
             }
             _ => None,
         };
+        let after_sign = std::mem::take(&mut self.after_sign);
+        let large = matches!(
+            token.class,
+            Class::Operator(operator) if operator.properties.contains(OperatorProperties::LARGE_OPERATOR)
+        );
         if let Some(operator) = spacing {
             if operator.space_before > 0 {
-                self.pending_space = true;
+                if !(after_sign && large) {
+                    self.pending_space = true;
+                }
             } else if operator.properties.contains(OperatorProperties::SEPARATOR) {
                 // Punctuation touches the item before it, whatever space
                 // that item asked for: `\dots,`.
@@ -450,6 +470,10 @@ impl<'a, F: Format> Writer<'a, F> {
             }
         }
         F::token(self, token, text);
+        self.after_sign = matches!(
+            token.class,
+            Class::Operator(operator) if operator.form == Form::Prefix && tables::is_sign(text)
+        );
         if token.class == Class::FunctionName && self.last != Last::ControlWord {
             self.last = Last::FunctionName;
         }

@@ -1,0 +1,4 @@
+input = '<math><mo>(</mo><mo>-</mo><munderover><mo>∑</mo><mi>i</mi><mi>n</mi></munderover><mi>a</mi><mo>)</mo></math>'
+expected = '\left(-\sum_i^n a\right)'
+tags = ["row"]
+origin = "hand-written"

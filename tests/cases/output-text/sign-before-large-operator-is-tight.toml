@@ -1,0 +1,5 @@
+input = '<math><mo>-</mo><mo>∑</mo><mi>y</mi></math>'
+expected = '-∑ y'
+target = "text"
+tags = ["output:text", "row"]
+origin = "hand-written"

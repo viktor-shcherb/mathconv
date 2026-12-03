@@ -1,0 +1,4 @@
+input = '<math><mo>-</mo><mo>∑</mo><mi>y</mi></math>'
+expected = '-\sum y'
+tags = ["row"]
+origin = "hand-written"
