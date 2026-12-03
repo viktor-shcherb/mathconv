@@ -1,0 +1,4 @@
+input = '<math><mfenced><mi>n</mi><mo>!</mo><mi>m</mi></mfenced></math>'
+expected = '(n!, m)'
+tags = ["fence"]
+origin = "hand-written"

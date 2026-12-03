@@ -1,0 +1,4 @@
+input = '<math><mfenced><mi>J</mi><mo>(</mo><mi>G</mi><mo>)</mo><mi>M</mi></mfenced></math>'
+expected = '(J(G)M)'
+tags = ["fence"]
+origin = "hand-written"

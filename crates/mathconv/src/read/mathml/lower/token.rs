@@ -439,7 +439,7 @@ impl Lowering<'_> {
 
     /// The text of a token element. Text the parser could not keep in one
     /// piece is joined in the scratch buffer.
-    fn token_text(&mut self, id: u32) -> TextRef {
+    pub(super) fn token_text(&mut self, id: u32) -> TextRef {
         let mut pieces = self.document.texts_inside(id);
         let Some(first) = pieces.next() else {
             return TextRef::EMPTY;

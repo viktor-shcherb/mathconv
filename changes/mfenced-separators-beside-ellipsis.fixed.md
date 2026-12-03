@@ -1,0 +1,1 @@
+An `mfenced` keeps its separators next to an ellipsis, an infinity sign or another child that is not an operator taking operands, so `(a, \dots, b)` keeps its commas, and a bar listed in `separators` stays a bar.

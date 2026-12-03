@@ -280,17 +280,21 @@ impl Lowering<'_> {
         for child in ids {
             match self.document.item(child) {
                 Some(ItemData::Element(element)) if !is_dropped(element.name) => {
-                    // An operator among the items already separates what
-                    // is next to it.
-                    let operator = separators.is_some() && self.operator_element(child).is_some();
+                    // An operator that takes operands already separates
+                    // them from the items next to it.
+                    let (closes_before, closes_after) = if separators.is_some() {
+                        self.operator_binds(child)
+                    } else {
+                        (false, false)
+                    };
                     if items.count > 0
-                        && !operator
+                        && !closes_before
                         && !after_operator
                         && let Some(separators) = separators.as_mut()
                     {
                         self.separator(separators, &mut items);
                     }
-                    after_operator = operator;
+                    after_operator = closes_after;
                     let start = self.tree.next_id();
                     self.element(child, depth + 1, items.position(), Slot::Item);
                     // The items of a row that joined this one are not
@@ -300,7 +304,7 @@ impl Lowering<'_> {
                         None
                     } else {
                         self.operator_element(child)
-                            .and_then(|mo| self.operator_item(start, Some(mo)))
+                            .and_then(|(_, mo)| self.operator_item(start, Some(mo)))
                     };
                     // The items of a row that joined this one are settled
                     // with the row.
@@ -379,11 +383,11 @@ impl Lowering<'_> {
 
     /// The `mo` element that an element lowers to: the element itself, or
     /// the formula of a `semantics` element.
-    fn operator_element(&self, mut id: u32) -> Option<Element> {
+    fn operator_element(&self, mut id: u32) -> Option<(u32, Element)> {
         loop {
             let element = self.document.element(id)?;
             match self.reinterpreted(id, element).name {
-                Name::Mo => return Some(element),
+                Name::Mo => return Some((id, element)),
                 Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
                     Formula::Element(child) => id = child,
                     _ => return None,

@@ -1,0 +1,4 @@
+input = '<math><mfenced><mi>a</mi><mo>sin</mo><mi>x</mi></mfenced></math>'
+expected = '(a\sin x)'
+tags = ["fence"]
+origin = "hand-written"

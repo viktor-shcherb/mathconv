@@ -1,0 +1,4 @@
+input = '<math><mfenced><mi>a</mi><mo>…</mo><mi>b</mi></mfenced></math>'
+expected = '(a, \dots, b)'
+tags = ["fence"]
+origin = "hand-written"

@@ -430,15 +430,23 @@ Lowering also resolves what MathML leaves to defaults:
   author never wrote would leave the formula unbalanced. The characters
   of `separators`, ignoring whitespace, separate successive children in
   turn, and the last one repeats for any remaining children; the
-  default is `,`, and an empty value means no separators. No separator
-  is written next to a child that is an operator, whether the default or
-  an explicit one: such a child, like the `+` of
+  default is `,`, and an empty value means no separators. A child that
+  is an operator taking operands already separates them from its
+  neighbours, so no separator is written beside it, whether the
+  separator is the default or an explicit one. The operator dictionary
+  decides. An operator listed in infix form, such as the `+` of
   `<mfenced><mi>a</mi><mo>+</mo><mi>b</mi></mfenced>` or the comma of
-  `<mfenced><mi>t</mi><mo>,</mo><mi>a</mi></mfenced>`, already separates
-  its neighbours, and producers that write the operators of the content
-  as children do not mean a comma between each. A separator character
-  is used only where one is written, so the next gap takes the next
-  character. A child that is a row beginning or ending with an operator
+  `<mfenced><mi>t</mi><mo>,</mo><mi>a</mi></mfenced>`, takes the items
+  on both sides, and so does a bracket or bar, and a name made of
+  letters, such as `<mo>sin</mo>`. One listed in postfix but not infix
+  form, like `!`, takes the item before it; one listed only in prefix
+  form, like `∀`, the item after it. A child that the dictionary does
+  not list and that holds no letter or digit, such as an ellipsis or
+  `∞`, is an operand like an identifier and keeps its separators:
+  `<mfenced><mi>a</mi><mo>…</mo><mi>b</mi></mfenced>` is
+  `(a, \dots, b)`. A separator character is used only where one is
+  written, so the next gap takes the next character. A child that is a
+  row beginning or ending with an operator
   is not an operator child and keeps its separators. Each delimiter and
   separator is a single token.
 - **Tables.** The cells of a table are the `mtd` elements of its `mtr`

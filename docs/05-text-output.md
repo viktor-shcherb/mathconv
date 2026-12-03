@@ -177,7 +177,7 @@ its base counts as simple, so it takes no parentheses as a script base.
 A fence is written as its opening delimiter, its content and its
 closing delimiter; a missing delimiter is not written. An `mfenced`
 with only one of `open` and `close` has no delimiter on the other side,
-and it writes no separator next to a child that is an operator, as in
+and it writes no separator next to a child that is an operator taking operands, as in
 LaTeX rules [B2](04-latex-style.md#b2-a-missing-side-is-a-dot). The
 divides sign `∣` pairs as a bar and keeps its character. A lone bar is
 written `|`, with a space on each side when it stands between two items

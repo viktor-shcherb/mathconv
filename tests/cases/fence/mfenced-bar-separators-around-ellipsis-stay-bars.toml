@@ -1,0 +1,4 @@
+input = '<math><mfenced separators=",,,||" open="{" close="}"><mn>1</mn><mn>2</mn><mn>3</mn><mo>…</mo><mi>r</mi><mrow/></mfenced></math>'
+expected = '\{1, 2, 3, \dots |r|\}'
+tags = ["fence"]
+origin = "hand-written"

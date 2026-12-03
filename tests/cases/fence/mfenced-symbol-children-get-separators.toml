@@ -1,0 +1,4 @@
+input = '<math><mfenced><mo>∞</mo><mn>1</mn><mo>⋯</mo><mi>n</mi></mfenced></math>'
+expected = '(\infty, 1, \cdots, n)'
+tags = ["fence"]
+origin = "hand-written"

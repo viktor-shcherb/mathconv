@@ -77,6 +77,39 @@ impl Lowering<'_> {
         }));
     }
 
+    /// Whether an `mfenced` child that lowers to an operator takes the
+    /// item before it and the item after it as operands, so that the
+    /// separator beside each is already there. The operator dictionary
+    /// decides. An operator listed in infix form, such as a comma, a sign
+    /// or a relation, takes both; a bracket or bar stands between the
+    /// items of the row it opens or closes, and takes both too. One
+    /// listed in postfix form but not in infix form, like `!`, takes the
+    /// item before it, and one listed only in prefix form, like `∀`, the
+    /// item after it. A name made of letters, such as `sin`, applies to
+    /// the item after it and stands in a product with the one before it.
+    /// A child that the dictionary does not list and that holds no
+    /// letter or digit, such as an ellipsis or `∞`, is an operand like
+    /// an identifier and gets its separators.
+    pub(super) fn operator_binds(&mut self, child: u32) -> (bool, bool) {
+        let Some((id, _)) = self.operator_element(child) else {
+            return (false, false);
+        };
+        let text = self.token_text(id);
+        let text = self.texts().get(text).trim_matches(is_whitespace);
+        let Some(entry) = tables::operator(text, Form::Infix) else {
+            let name = text.chars().any(char::is_alphanumeric);
+            return (name, name);
+        };
+        if entry.properties.contains(OperatorProperties::FENCE) || tables::lists(text, Form::Infix)
+        {
+            (true, true)
+        } else if tables::lists(text, Form::Postfix) {
+            (true, false)
+        } else {
+            (false, true)
+        }
+    }
+
     /// Appends the separator that goes between two elements: the next
     /// character of the separators, or the last one again.
     pub(super) fn separator(&mut self, separators: &mut Separators, items: &mut RowItems) {
