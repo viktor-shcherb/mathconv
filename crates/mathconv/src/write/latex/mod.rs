@@ -212,11 +212,7 @@ impl Writer<'_> {
             '_' => self.command("\\_"),
             '{' => self.command("\\{"),
             '}' => self.command("\\}"),
-            '\\' => self.command("\\textbackslash"),
-            '~' => self.command("\\textasciitilde"),
-            '^' => self.command("\\textasciicircum"),
-            '<' => self.command("\\textless"),
-            '>' => self.command("\\textgreater"),
+            '\\' | '~' | '^' | '<' | '>' => self.math_in_text(character),
             ' ' | '\u{a0}' => {
                 // A space directly after a control word would end the
                 // word and vanish; an empty group keeps it.
@@ -228,6 +224,18 @@ impl Writer<'_> {
             }
             _ => self.char(character),
         }
+    }
+
+    /// Writes a character that has no text-mode spelling both renderers
+    /// accept as its math-mode spelling between `$` marks.
+    fn math_in_text(&mut self, character: char) {
+        self.char('$');
+        match spelling(character, Class::Identifier) {
+            Spelling::Command(command) => self.command(command),
+            Spelling::Char(character) => self.char(character),
+            Spelling::Unmapped => {}
+        }
+        self.char('$');
     }
 
     /// Writes the space asked for between items, and the spaces that keep

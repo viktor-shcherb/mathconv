@@ -1,0 +1,4 @@
+input = '<math><mtext>\~^</mtext></math>'
+expected = '\text{$\backslash$$\sim$$\hat{}$}'
+tags = ["text"]
+origin = "hand-written"

@@ -416,14 +416,15 @@ kept and written as an ordinary space.
 
 ### T3. Special characters in text
 
-Inside text, `#`, `$`, `%`, `&`, `_`, `{` and `}` get a backslash, and
-`\`, `~`, `^`, `<` and `>` are written `\textbackslash`,
-`\textasciitilde`, `\textasciicircum`, `\textless` and `\textgreater`.
+Inside text, `#`, `$`, `%`, `&`, `_`, `{` and `}` get a backslash. `\`,
+`~`, `^`, `<` and `>` have no text command that both KaTeX and MathJax
+accept, so they are written as in math, between `$` marks: `$\backslash$`,
+`$\sim$`, `$\hat{}$`, `$<$` and `$>$`.
 
-| Input                      | Output                           |
-|----------------------------|----------------------------------|
-| `<mtext>50% off</mtext>`   | `\text{50\% off}`                |
-| `<mtext>&lt;b&gt;</mtext>` | `\text{\textless b\textgreater}` |
+| Input                      | Output            |
+|----------------------------|-------------------|
+| `<mtext>50% off</mtext>`   | `\text{50\% off}` |
+| `<mtext>&lt;b&gt;</mtext>` | `\text{$<$b$>$}`  |
 
 ### T4. String literals keep their quotes
 

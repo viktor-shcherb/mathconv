@@ -1,4 +1,4 @@
 input = '<math><mtext>&lt;b&gt;</mtext></math>'
-expected = '\text{\textless b\textgreater}'
+expected = '\text{$<$b$>$}'
 tags = ["text"]
 origin = "hand-written"
