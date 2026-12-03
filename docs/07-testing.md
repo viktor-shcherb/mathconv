@@ -287,8 +287,8 @@ cargo xtask gate
 builds the driver from the current tree and from the commit the change
 is based on, runs both on the current tree's formulas, and compares the
 instructions of one pass, for each file and pair. The base is the merge
-base with `origin/main`; for a tree that is already on `main` it is the
-previous commit; `--base <revision>` names another.
+base with `origin/dev`; for a tree that is already on `dev` or `main`
+it is the previous commit; `--base <revision>` names another.
 
 A change that teaches the engine to convert something it used to skip
 makes it run more instructions without being slower at the same work.
@@ -320,8 +320,8 @@ The count is the same on every run of the same code, so the limits
 carry no allowance for noise.
 
 Continuous integration runs the gate on every pull request, against the
-`main` commit it is based on, and on every push to `main`, against the
-previous commit. On other systems than Linux the command compares wall
+`dev` commit it is based on, and on every push to `dev` or `main`,
+against the previous commit. On other systems than Linux the command compares wall
 clock times instead, with the same two groups, labels the comparison as
 such, and only warns when the total grows by more than 5% or a file and
 pair by more than 25%; the authoritative gate is the one in continuous

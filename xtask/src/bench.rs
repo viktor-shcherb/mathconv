@@ -414,7 +414,7 @@ fn output(command: &mut Command) -> Result<String, Error> {
     Ok(String::from_utf8_lossy(&result.stdout).into_owned())
 }
 
-fn git(root: &Path, arguments: &[&str]) -> Result<String, Error> {
+pub fn git(root: &Path, arguments: &[&str]) -> Result<String, Error> {
     Ok(
         output(Command::new("git").args(arguments).current_dir(root))?
             .trim()
@@ -423,8 +423,9 @@ fn git(root: &Path, arguments: &[&str]) -> Result<String, Error> {
 }
 
 /// The commit the gate compares against: the one given, else the merge
-/// base with `origin/main`. A tree that is already part of `main` and
-/// has no uncommitted changes is compared with the commit before it.
+/// base with `origin/dev`. A tree that is already part of `dev` or
+/// `main` and has no uncommitted changes is compared with the commit
+/// before it.
 fn base_revision(root: &Path, given: Option<&str>) -> Result<String, Error> {
     if let Some(revision) = given {
         return git(
@@ -432,16 +433,18 @@ fn base_revision(root: &Path, given: Option<&str>) -> Result<String, Error> {
             &["rev-parse", "--verify", &format!("{revision}^{{commit}}")],
         );
     }
-    let on_main = Command::new("git")
-        .args(["merge-base", "--is-ancestor", "HEAD", "origin/main"])
-        .current_dir(root)
-        .status()?
-        .success();
+    let landed = ["origin/dev", "origin/main"].iter().any(|branch| {
+        Command::new("git")
+            .args(["merge-base", "--is-ancestor", "HEAD", branch])
+            .current_dir(root)
+            .status()
+            .is_ok_and(|status| status.success())
+    });
     let clean = git(root, &["status", "--porcelain"])?.is_empty();
-    let base = if on_main && clean {
+    let base = if landed && clean {
         git(root, &["rev-parse", "--verify", "HEAD^1"])
     } else {
-        git(root, &["merge-base", "HEAD", "origin/main"])
+        git(root, &["merge-base", "HEAD", "origin/dev"])
     };
     base.map_err(|error| {
         format!("cannot find the base commit ({error}); give one with --base").into()

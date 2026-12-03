@@ -2,7 +2,7 @@ name: check
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
 
 jobs:
@@ -22,9 +22,9 @@ jobs:
       - run: cargo xtask check
 
   # Compares the instructions of the tree with those of its base commit.
-  # A pull request is compared with the `main` commit it is based on, a
-  # push to `main` with the previous commit, so the whole history is
-  # fetched.
+  # A pull request is compared with the `dev` commit it is based on, a
+  # push to `dev` or `main` with the previous commit, so the whole
+  # history is fetched.
   benchmark-gate:
     runs-on: ubuntu-latest
     steps:
