@@ -382,8 +382,9 @@ Lowering also resolves what MathML leaves to defaults:
   `error-element`.
 - **Depth.** Elements nested deeper than 256 levels become one
   `Unknown` holding their flattened text as one token per character,
-  with `depth-limit`. This bound limits the stack depth of every later
-  stage. The parser keeps no element below that depth: the
+  with `depth-limit`. An element adds at most two levels to the math
+  tree, so the tree stays below its own limit of 1,024 levels, which
+  bounds the stack depth of every later stage. The parser keeps no element below that depth: the
   text of deeper markup joins the deepest element it keeps, and each
   closing tag of deeper markup is absorbed, so deep markup takes time
   in proportion to its length.
@@ -413,7 +414,8 @@ rule:
 - is stated in terms of the math tree only;
 - does one job, relying only on the rules before it;
 - is idempotent: applied to its own output, it gives the same tree;
-- produces a valid tree;
+- produces a valid tree no deeper than 1,024 levels: the walker
+  leaves siblings as they are where enclosing them would go deeper;
 - records every token character it removes, so that tests can account
   for all input characters; the walker records the characters of every
   node a rule drops.

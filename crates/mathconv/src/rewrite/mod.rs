@@ -28,7 +28,8 @@ pub use pair_fences::Mark;
 
 use crate::ledger::Ledger;
 use crate::tree::{
-    Children, Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TextRef, Texts,
+    Children, Class, Form, Kind, MAX_TREE_DEPTH, NodeId, Operator, OperatorProperties, Slot,
+    TextRef, Texts,
 };
 use crate::tree::{Token, Tree, Variant};
 use std::ops::Range;
@@ -176,6 +177,7 @@ pub fn rewrite(
                 out: spare,
                 context: &mut context,
                 spliced: false,
+                depth: 0,
             };
             walk.root(root);
             std::mem::swap(tree, spare);
@@ -229,6 +231,8 @@ struct Walk<'a, 'b> {
     context: &'a mut Context<'b>,
     /// Whether children were unwrapped into the node being copied.
     spliced: bool,
+    /// The number of nodes open in the copy: the depth of the next node.
+    depth: u32,
 }
 
 /// The siblings of a node that a walk has not reached yet, with each
@@ -330,7 +334,10 @@ impl<'a> Walk<'a, '_> {
                     }
                 }
                 Action::Enclose { node, close } => {
-                    if slot == Slot::Item {
+                    // The new node and its content row go two levels
+                    // deeper; where that passes the tree's depth limit
+                    // the siblings stay as they are.
+                    if slot == Slot::Item && self.depth + 2 < MAX_TREE_DEPTH {
                         self.enclose(id, kind, node, close, siblings);
                         return;
                     }
@@ -397,8 +404,10 @@ impl<'a> Walk<'a, '_> {
         siblings: &mut Siblings<'a>,
     ) {
         let enclosing = self.out.open_from(self.from, node);
+        self.depth += 1;
         self.copy(open, open_kind);
         let content = self.out.open(Kind::Row);
+        self.depth += 1;
         while let Some(&(_, next)) = siblings.peek() {
             if next == close {
                 break;
@@ -406,6 +415,7 @@ impl<'a> Walk<'a, '_> {
             siblings.next();
             self.node(next, Slot::Item, siblings);
         }
+        self.depth -= 1;
         self.out.close(content);
         self.out.settle_forms(content, self.context.texts());
         // The fence is one item of the row that holds it, so the
@@ -417,6 +427,7 @@ impl<'a> Walk<'a, '_> {
         } else {
             self.leave(open_kind, Slot::Delimiter);
         }
+        self.depth -= 1;
         self.out.close(enclosing);
     }
 
@@ -426,10 +437,12 @@ impl<'a> Walk<'a, '_> {
         let copied = self.out.open_from(self.from, kind);
         let outer = std::mem::take(&mut self.spliced);
         let mut children = Siblings::of(self.from, id);
+        self.depth += 1;
         while let Some((index, child)) = children.next() {
             let last = children.peek().is_none();
             self.node(child, kind.slot(index, last), &mut children);
         }
+        self.depth -= 1;
         self.out.close(copied);
         if self.spliced && matches!(kind, Kind::Row | Kind::Unknown) {
             self.out.settle_forms(copied, self.context.texts());
@@ -566,6 +579,7 @@ mod tests {
             out: &mut out,
             context: &mut context,
             spliced: false,
+            depth: 0,
         };
         walk.root(0);
         out
@@ -803,6 +817,7 @@ mod tests {
             out: &mut out,
             context: &mut context,
             spliced: false,
+            depth: 0,
         };
         walk.root(0);
         assert_eq!(shape_of(&out), "row(fence(x y z ) y y )");

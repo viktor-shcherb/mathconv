@@ -235,6 +235,11 @@ fn long_inputs_convert_in_bounded_time() {
         format!("<math>{}", "<!--".repeat(n)),
         format!("<math>{}", "x\u{1d431}<b>".repeat(n)),
         format!("<math><mi>x{}</mi></math>", "\u{302}".repeat(50_000)),
+        format!(
+            "<math>{}{}</math>",
+            "<mo>(</mo><mi>x</mi>".repeat(20_000),
+            "<mo>)</mo>".repeat(20_000)
+        ),
     ] {
         check(&input, &mut workspace);
     }

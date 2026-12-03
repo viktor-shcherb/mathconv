@@ -8,6 +8,13 @@
 
 mod node;
 
+/// The deepest a math tree is: a node has at most this many ancestors.
+/// Lowering stays well within it, since an element adds at most a few
+/// levels and elements nest at most 256 deep; a rewrite rule that would
+/// nest nodes beyond it leaves them as they are. Every stage that walks
+/// the tree recursively relies on this bound for its stack.
+pub const MAX_TREE_DEPTH: u32 = 1024;
+
 /// The invisible operator that says a function is applied to its
 /// argument.
 pub const FUNCTION_APPLICATION: char = '\u{2061}';
