@@ -1,4 +1,4 @@
 input = '<math><mi>a</mi><mspace width="12pt"/><mspace width="1cm"/><mi>b</mi></math>'
-expected = 'a\quad\qquad\;b'
+expected = 'a\quad\qquad\ b'
 tags = ["space", "style"]
 origin = "hand-written"

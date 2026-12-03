@@ -267,15 +267,16 @@ space wider than `\qquad` is `\qquad` followed by the rest, by the same
 rule. A negative space is `\!` as many times as comes closest to its
 width, and at least once.
 
-| Command                        | `\!` | `\,` | `\ ` | `\;` | `\quad` | `\qquad` |
-|--------------------------------|------|------|------|------|---------|----------|
-| Width in eighteenths of an em  | −3   | 3    | 4    | 5    | 18      | 36       |
+| Command                        | `\!` | `\,` | `\ `  | `\;` | `\ `  | `\quad` | `\qquad` |
+|--------------------------------|------|------|-------|------|-------|---------|----------|
+| Width in eighteenths of an em  | −3   | 3    | 4     | 5    | 6     | 18      | 36       |
 
 The commands are the ones authors type: of a sample of 20,000 formulas,
 `\,` is in 2,312, `\ ` in 926, `\;` in 765, `\!` in 474, `\quad` in 371
 and `\qquad` in 157, and none has `\:`. The medium space of 4
-eighteenths is therefore written `\ `, and so is a no-break space
-(U+00A0) that is the whole content of a token. `~`, which is in 167
+eighteenths is therefore written `\ `, and so are the interword space
+of 6 eighteenths and a no-break space (U+00A0) that is the whole
+content of a token. `~`, which is in 167
 formulas, is written the same way, because the markup does not tell it
 from a control space.
 
