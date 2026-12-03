@@ -31,7 +31,7 @@ any other item is **compound**.
 Characters of tokens and text are written as they are. Operators are
 spaced as in LaTeX rule [S2](04-latex-style.md#s2-operators-are-spaced-as-the-operator-dictionary-spaces-them),
 except that inside scripts, limits and indices no operator gets spaces.
-A function name is set apart by a space from a letter or digit on
+A function name is separated by a space from a letter or digit on
 either side.
 Text keeps its whitespace as in LaTeX rule
 [T2](04-latex-style.md#t2-whitespace-in-text-follows-mathml). A `Space`
@@ -79,9 +79,10 @@ subscript first. A compound script or a compound base is put in
 parentheses; a text of one word counts as simple. Primes are
 apostrophes, as in LaTeX rule
 [C6](04-latex-style.md#c6-primes-are-apostrophes). An empty base is not
-written. Left scripts are written before the base, after and followed
-by a space. A token or text script that a letter or a digit directly
-follows is put in parentheses too, so that `x^(2)3` is not read as `x^23`.
+written. Left scripts are written before the base, with a space before
+and after them. A token or text script directly followed by a letter
+or digit is also put in parentheses, so that `x^(2)3` is not read as
+`x^23`.
 
 | Input                                                                          | Output    |
 |--------------------------------------------------------------------------------|-----------|
@@ -122,9 +123,9 @@ they never get others.
 ### F2. Roots use `sqrt` and `root`
 
 A square root is `sqrt(radicand)`; a root with an index is
-`root(index, radicand)`. No operator in the index gets spaces. A name
+`root(index, radicand)`. Operators in the index get no spaces. A name
 such as `sqrt`, `root` or `stack` directly after a letter, a digit or a
-closing bracket gets a space before it.
+closing bracket is preceded by a space.
 
 | Input                                 | Output       |
 |---------------------------------------|--------------|
