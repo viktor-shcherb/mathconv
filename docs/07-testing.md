@@ -229,6 +229,15 @@ input cut at twelve points, and long inputs such as deep nesting closed
 by unmatched tags. Each conversion must also finish within two seconds,
 which catches superlinear behaviour.
 
+## Documentation examples
+
+`tests/python/test_documents.py` runs the Python examples of the README
+and of [Usage](02-usage.md) against the installed package. An example
+is a statement followed by its value in a comment, as in
+`# 'x^2'`, either on the same line or on the next, and the value may be
+followed by `:` and an explanation. The test fails when a statement
+gives another value, so the documents cannot drift from the engine.
+
 ## Fuzzing
 
 Fuzzing runs the conversion checks that need no renderer on large
