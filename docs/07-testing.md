@@ -512,8 +512,8 @@ The README holds a table with one row per supported pair: the formulas
 evaluated, the share converted without fallback, the share accepted by
 KaTeX and by MathJax (a dash for a target that is not LaTeX), and the
 share that looks like the reference for each reference kind (a dash
-when the corpus has no reference of that kind). The sentence under the
-table defines the measure. The table sits
+when the corpus has no reference of that kind). The text under the
+table defines the measures. The table sits
 between the marker comments
 `<!-- coverage:start -->` and `<!-- coverage:end -->` and is never
 edited by hand. `cargo xtask eval` rewrites it, and `cargo xtask check`

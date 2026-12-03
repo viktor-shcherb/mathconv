@@ -7,7 +7,6 @@ use super::html;
 use super::rules::Rule;
 use super::tally::{Agreement, Cluster, Example, Tally};
 use super::{DATASET_URL, Pair, REVISION};
-use crate::render::TOLERANCE;
 
 /// Entries listed per failure kind for the whole corpus and for a group.
 const TOP_TOTAL: usize = 20;
@@ -24,22 +23,22 @@ struct Column {
 /// entry here.
 const COLUMNS: &[Column] = &[
     Column {
-        header: "Source",
+        header: "From",
         right: false,
         cell: |pair| pair.source.to_owned(),
     },
     Column {
-        header: "Target",
+        header: "To",
         right: false,
         cell: |pair| pair.target.to_owned(),
     },
     Column {
-        header: "Formulas evaluated",
+        header: "Formulas",
         right: true,
-        cell: |pair| pair.total.formulas.to_string(),
+        cell: |pair| thousands(pair.total.formulas),
     },
     Column {
-        header: "Converted without fallback",
+        header: "Fully converted",
         right: true,
         cell: |pair| percent(pair.total.clean, pair.total.formulas),
     },
@@ -54,12 +53,12 @@ const COLUMNS: &[Column] = &[
         cell: |pair| rendered(pair, pair.total.latex.mathjax),
     },
     Column {
-        header: "Looks like author TeX",
+        header: "Looks like author's LaTeX",
         right: true,
         cell: |pair| like_reference(pair, "author"),
     },
     Column {
-        header: "Looks like normalised TeX",
+        header: "Looks like normalised LaTeX",
         right: true,
         cell: |pair| like_reference(pair, "normalised"),
     },
@@ -83,6 +82,19 @@ fn like_reference(pair: &Pair, kind: &str) -> String {
         .agreement
         .get(kind)
         .map_or_else(|| "-".to_owned(), |a| percent(a.alike, a.compared()))
+}
+
+/// A count with commas between groups of three digits, as in `20,000`.
+fn thousands(count: u64) -> String {
+    let digits = count.to_string();
+    let mut out = String::new();
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(digit);
+    }
+    out
 }
 
 /// A share as a percentage with one decimal, rounded down so that 100.0%
@@ -110,19 +122,20 @@ pub fn table(pairs: &[Pair]) -> String {
     let evaluated = pairs.first().map_or(0, |pair| pair.total.formulas);
     let _ = write!(
         out,
-        "\nThe formulas are the evaluation sample of the \
-         [mathconv corpus]({DATASET_URL}/tree/{REVISION}) at revision `{}`: \
-         {evaluated} formulas drawn from its test split, stratified by \
-         source and producer. A formula is converted without fallback when the \
-         engine converts all of it and reports no fallback code, so no element \
-         is kept only as text or left out. The renderer columns give the share \
-         of LaTeX outputs that KaTeX and MathJax accept with their default \
-         settings. The reference columns give the share of formulas with \
-         reference TeX whose output looks like the reference: MathJax draws \
-         both with the same glyphs and rules, and none lies more than {} em \
-         from its counterpart. A dash means the sample has none.\n",
+        "\nThe table measures {} formulas from the part of the \
+         [mathconv corpus]({DATASET_URL}/tree/{REVISION}) held out for \
+         testing, at revision `{}`, with each source and producing tool \
+         represented in proportion. *Fully converted* means that mathconv \
+         reported nothing it could not convert. The KaTeX and MathJax columns \
+         give the share of LaTeX outputs that each renderer displays without \
+         error, with its default settings. The last two columns count only \
+         formulas whose source also gives LaTeX, either as the author wrote it \
+         or as normalised (rewritten) by a conversion tool: they give the share \
+         for which MathJax draws the output and that LaTeX with the same \
+         symbols in the same places, within a small tolerance. A dash marks a \
+         measure that does not apply.\n",
+        thousands(evaluated),
         REVISION.get(..12).unwrap_or(REVISION),
-        TOLERANCE
     );
     out
 }
