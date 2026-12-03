@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">P&#x2061;</mi><mo>(</mo><mi>A</mi><mo>)</mo></math>'
+expected = '\operatorname{P}(A)'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

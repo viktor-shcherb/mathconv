@@ -1,6 +1,6 @@
 //! Recognises function names: an upright identifier that spells a known
-//! function name, any other upright identifier of several letters that
-//! function application follows, and a run of one-letter identifiers
+//! function name, any other upright identifier that function application
+//! follows, and a run of one-letter identifiers
 //! that spells a known function name with function application after it.
 //! The function application itself stays for the rule that drops
 //! invisible operators, except at the end of a token's own text, where
@@ -29,12 +29,14 @@ fn changes(_: &Tree, _: NodeId, kind: Kind, texts: Texts) -> bool {
     match kind {
         Kind::Token(token) if is_candidate(token.class) => {
             let text = texts.get(token.text);
-            // A name has two letters at least, and function application
-            // is three bytes.
-            text.len() >= 2
+            // A name that function application follows is one letter at
+            // least; a known name has two. Function application is three
+            // bytes.
+            (text.len() >= 2
                 && (text.ends_with(FUNCTION_APPLICATION)
                     || (token.variant == Variant::Normal
-                        && tables::function_command(text).is_some()))
+                        && tables::function_command(text).is_some())))
+                || (token.variant == Variant::Normal && text.len() == 1)
         }
         _ => false,
     }
@@ -60,8 +62,7 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
     }
     if token.variant == Variant::Normal
         && letters
-        && name.len() >= 2
-        && (applied || is_function_use(tree, id, name, context))
+        && (applied || (name.len() >= 2 && is_function_use(tree, id, name, context)))
     {
         return Action::Replace(function_name(name_ref));
     }

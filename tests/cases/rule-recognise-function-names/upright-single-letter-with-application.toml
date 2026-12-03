@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">E</mi><mo>&#x2061;</mo><mo>(</mo><mi>X</mi><mo>)</mo></math>'
+expected = '\operatorname{E}(X)'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

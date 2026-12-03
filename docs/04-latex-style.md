@@ -456,7 +456,8 @@ Which tokens are function names is decided by the
 [rewrite stage](03-architecture.md#rewrite): an upright
 identifier that spells a known function name is one, with or without
 function application after it, and so is any other upright identifier of
-several ASCII letters that function application follows. A run of
+ASCII letters that function application follows, even a single letter,
+as in `\operatorname{E}(X)`. A run of
 one-letter identifiers is one only when function application follows
 it. An italic or bold identifier is not one.
 
@@ -474,6 +475,7 @@ is an ordinary upright identifier of several letters, by rule L4.
 | `<mi>log&#x2061;</mi><mi>x</mi>`                            | `\log x`               |
 | `<mi>l</mi><mi>o</mi><mi>g</mi><mo>&#x2061;</mo><mi>x</mi>` | `\log x`               |
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\operatorname{sgn} x` |
+| `<mi mathvariant="normal">E</mi><mo>&#x2061;</mo><mi>X</mi>` | `\operatorname{E} X` |
 | `<mi>s</mi><mi>i</mi><mi>n</mi><mi>x</mi>`                  | `sinx`                 |
 | `<mi mathvariant="italic">sin</mi><mi>x</mi>`               | `\mathit{sin}x`        |
 | `<mn>5</mn><mi>min</mi>`                                    | `5\mathrm{min}`        |
