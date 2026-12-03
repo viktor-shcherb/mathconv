@@ -33,7 +33,10 @@ pub fn symbol(character: char) -> Option<&'static str> {
 pub fn plain_letter(styled: char) -> Option<(char, Variant)> {
     // Most characters lie below the first styled letter, so most lookups
     // end here.
-    if letters::STYLED.first().is_none_or(|(first, ..)| styled < *first) {
+    if letters::STYLED
+        .first()
+        .is_none_or(|(first, ..)| styled < *first)
+    {
         return None;
     }
     letters::STYLED

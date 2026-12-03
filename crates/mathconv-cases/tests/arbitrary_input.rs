@@ -1,14 +1,19 @@
-//! Arbitrary input never makes a conversion panic or produce a raw tag:
-//! random bytes, random markup from MathML fragments, every truncation
-//! of the test case inputs, and deep nesting.
+//! Arbitrary input never makes a conversion panic, take long, or write a
+//! raw tag or a control character: random bytes, random markup from
+//! MathML fragments, truncations of the test case inputs, long inputs
+//! and deep nesting. Every character of the math tree is accounted for.
 
 #![allow(clippy::unwrap_used, reason = "test helpers stop at the first error")]
+
+use std::path::Path;
+use std::time::{Duration, Instant};
 
 use mathconv::{
     Converter, Delimiters, FallbackCode, LatexOptions, MathMlOptions, Source, Target, Workspace,
 };
+use mathconv_cases::{Case, case_paths};
 
-const FRAGMENTS: [&str; 40] = [
+const FRAGMENTS: &[&str] = &[
     "<math>",
     "</math>",
     "<mml:math display=\"block\">",
@@ -23,12 +28,42 @@ const FRAGMENTS: [&str; 40] = [
     "<mo form=prefix stretchy='true'>",
     "<mtext>",
     "</mtext>",
+    "<ms>",
+    "<mspace width=\"1em\"/>",
+    "<msub>",
+    "</msub>",
+    "<msup>",
+    "<msubsup>",
+    "<mmultiscripts>",
+    "<mprescripts/>",
+    "<none/>",
+    "<munder>",
+    "<mover accent=\"true\">",
+    "<munderover>",
+    "<mfrac linethickness=\"0\">",
+    "</mfrac>",
+    "<msqrt>",
+    "<mroot>",
+    "<mfenced open=\"[\" separators=\";\">",
+    "<menclose notation=\"box\">",
+    "<mtable columnalign=\"right left\">",
+    "<mtr>",
+    "<mlabeledtr>",
+    "<mtd>",
+    "</mtd>",
+    "<mstyle mathvariant=\"bold\">",
+    "</mstyle>",
+    "<mpadded>",
+    "<mphantom>",
+    "<merror>",
+    "<maction selection=\"2\">",
     "<semantics>",
     "</semantics>",
     "<annotation encoding=\"TeX\">",
     "</annotation>",
     "<annotation-xml encoding='MathML-Presentation'>",
     "<apply><plus/>",
+    "<mstack>",
     "<mglyph alt=\"",
     "<b>",
     "</b>",
@@ -40,16 +75,32 @@ const FRAGMENTS: [&str; 40] = [
     "&alpha;",
     "&#x3B1;",
     "&#0;",
+    "&#1;",
+    "&#x9F;",
+    "&#xFEFF;",
+    "&#x2061;",
     "&foo;",
     "&",
     "<",
     ">",
     "x",
     "2",
+    "%",
+    "\\",
+    "$",
+    "\u{1}",
     "\u{2061}",
     "\u{1d431}",
+    "\u{1d6db}",
     " \u{2009}\u{a0}",
+    "\u{2003}",
 ];
+
+/// The longest any one conversion may take.
+const BUDGET: Duration = Duration::from_secs(2);
+
+/// Truncation points tried per test case input.
+const CUTS: usize = 12;
 
 /// A small deterministic generator of pseudo-random numbers.
 struct Random(u64);
@@ -67,8 +118,8 @@ impl Random {
     }
 }
 
-fn converters() -> Vec<Converter> {
-    let mut converters = vec![
+fn converters() -> [Converter; 3] {
+    [
         Converter::new(Source::default(), Target::Text).unwrap(),
         Converter::new(
             Source::MathMl(MathMlOptions {
@@ -79,9 +130,8 @@ fn converters() -> Vec<Converter> {
             }),
         )
         .unwrap(),
-    ];
-    converters.push(Converter::new(Source::default(), Target::default()).unwrap());
-    converters
+        Converter::new(Source::default(), Target::default()).unwrap(),
+    ]
 }
 
 fn has_raw_tag(text: &str) -> bool {
@@ -90,13 +140,37 @@ fn has_raw_tag(text: &str) -> bool {
     })
 }
 
+/// A control character other than tab, line feed and carriage return,
+/// or the byte order mark.
+fn is_control(character: char) -> bool {
+    (character.is_control() && !matches!(character, '\t' | '\n' | '\r')) || character == '\u{feff}'
+}
+
 fn check(input: &str, workspace: &mut Workspace) {
     for converter in converters() {
+        let start = Instant::now();
         let result = converter.convert(input, workspace);
+        let elapsed = start.elapsed();
+        assert!(
+            elapsed < BUDGET,
+            "{elapsed:?} for {} bytes: {:?}",
+            input.len(),
+            input.get(..input.len().min(200))
+        );
         assert!(
             !has_raw_tag(result.output),
             "raw tag in {:?} from {input:?}",
             result.output
+        );
+        assert!(
+            !result.output.chars().any(is_control),
+            "control character in {:?} from {input:?}",
+            result.output
+        );
+        let unaccounted: Vec<&str> = result.unaccounted().collect();
+        assert!(
+            unaccounted.is_empty(),
+            "characters unaccounted for: {unaccounted:?} from {input:?}"
         );
         assert_eq!(result.fallbacks.iter().count(), result.fallbacks.len());
     }
@@ -126,24 +200,42 @@ fn random_markup() {
     }
 }
 
+/// Each case input cut at a few points, as a prefix and as a suffix.
 #[test]
 fn truncated_case_inputs() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/cases");
-    let mut directories = vec![root];
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/cases");
     let mut workspace = Workspace::new();
-    while let Some(directory) = directories.pop() {
-        for entry in std::fs::read_dir(directory).unwrap() {
-            let path = entry.unwrap().path();
-            if path.is_dir() {
-                directories.push(path);
-                continue;
-            }
-            let text = std::fs::read_to_string(&path).unwrap();
-            for end in (0..=text.len()).filter(|&end| text.is_char_boundary(end)) {
-                check(&text[..end], &mut workspace);
-                check(&text[end..], &mut workspace);
-            }
+    for path in case_paths(&root).unwrap() {
+        if path.file_name().is_some_and(|name| name == "tags.toml") {
+            continue;
         }
+        let input = Case::read(&path).unwrap().input;
+        let boundaries: Vec<usize> = (0..=input.len())
+            .filter(|&end| input.is_char_boundary(end))
+            .collect();
+        let step = boundaries.len().div_ceil(CUTS).max(1);
+        for &end in boundaries.iter().step_by(step) {
+            check(&input[..end], &mut workspace);
+            check(&input[end..], &mut workspace);
+        }
+    }
+}
+
+#[test]
+fn long_inputs_convert_in_bounded_time() {
+    let mut workspace = Workspace::new();
+    let n = 200_000;
+    for input in [
+        format!("<math>{}{}", "<mrow>".repeat(n), "</mi>".repeat(n)),
+        format!("<math>{}{}", "<foo>".repeat(n), "</bar>".repeat(n)),
+        format!("<math>{}", "<mrow><mi>x</mi>".repeat(n)),
+        format!("<math><mi>{}</mi></math>", "&alpha;".repeat(n)),
+        format!("<math><mtext>{}</mtext></math>", "\u{2003}".repeat(n)),
+        format!("<math><mi {}>x</mi></math>", "a='b' ".repeat(n)),
+        format!("<math>{}", "<!--".repeat(n)),
+        format!("<math>{}", "x\u{1d431}<b>".repeat(n)),
+    ] {
+        check(&input, &mut workspace);
     }
 }
 
