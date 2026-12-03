@@ -1,0 +1,4 @@
+input = '<math><mi>X</mi><mrow><mover><mo><mspace width="0.2778em"></mspace><mo>⟹</mo><mspace width="0.2778em"></mspace></mo><mi>d</mi></mover></mrow><mi>Y</mi></math>'
+expected = 'X\overset{d}{\Longrightarrow}Y'
+tags = ["under-over"]
+origin = "hand-written"

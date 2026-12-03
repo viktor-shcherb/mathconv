@@ -370,15 +370,26 @@ impl<'a, F: Format> Writer<'a, F> {
     }
 
     /// The item that node `id` stands for: itself, or the only item of a
-    /// row, such as the one a function name and its application leave.
+    /// row that has no other that holds something, such as the one a
+    /// function name and its application leave.
     pub fn sole(&self, id: NodeId) -> NodeId {
         let mut id = id;
         while self.tree.kind(id) == Kind::Row {
-            let mut children = self.tree.children(id);
-            match (children.next(), children.next()) {
-                (Some(only), None) => id = only,
+            let tree = self.tree;
+            let mut items = tree.children(id).filter(|&item| !tree.is_empty(item));
+            let mut children = tree.children(id);
+            let only_child = match (children.next(), children.next()) {
+                (Some(only), None) => Some(only),
+                _ => None,
+            };
+            id = match (items.next(), items.next()) {
+                (Some(only), None) => only,
+                (None, None) => match only_child {
+                    Some(only) => only,
+                    None => break,
+                },
                 _ => break,
-            }
+            };
         }
         id
     }

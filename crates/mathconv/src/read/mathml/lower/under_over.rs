@@ -5,7 +5,7 @@ use super::{At, Lowering};
 use crate::read::mathml::names::{Attr, Name};
 use crate::tables;
 use crate::tree::{
-    Class, Form, Kind, NodeId, OperatorProperties, TextRef, Token, UnderOver, Variant,
+    Class, Form, Kind, NodeId, OperatorProperties, TextRef, Token, Tree, UnderOver, Variant,
 };
 
 impl Lowering<'_> {
@@ -22,6 +22,7 @@ impl Lowering<'_> {
             Name::Mover => self.operands_with_empty(at, flags, 3, 1),
             _ => self.operands(at, flags, 3),
         };
+        self.drop_base_spaces(node);
         // Space set below or above a base only widens it: it is no item.
         let scripts: [Option<NodeId>; 2] = {
             let mut items = self.tree.children(node).skip(1);
@@ -41,6 +42,50 @@ impl Lowering<'_> {
         }
         let kind = self.under_over_flags(at, node);
         self.tree.replace(node, kind);
+    }
+
+    /// Space at either end of a base that is a row of one operator only
+    /// widens it, so it is left out: a labelled arrow is still the arrow
+    /// when it is padded. Space around other content, as in
+    /// `\widehat{r\,}`, widens the mark over it and stays.
+    fn drop_base_spaces(&mut self, node: NodeId) {
+        let Some(base) = self.tree.children(node).next() else {
+            return;
+        };
+        if self.tree.kind(base) != Kind::Row {
+            return;
+        }
+        let is_space = |tree: &Tree, id| matches!(tree.kind(id), Kind::Space { .. });
+        let first = self
+            .tree
+            .children(base)
+            .find(|&id| !is_space(self.tree, id));
+        let last = self
+            .tree
+            .children(base)
+            .filter(|&id| !is_space(self.tree, id))
+            .last();
+        let (Some(first), Some(last)) = (first, last) else {
+            return;
+        };
+        let operator = matches!(
+            self.tree.kind(first),
+            Kind::Token(Token {
+                class: Class::Operator(_),
+                ..
+            })
+        );
+        if first != last || !operator {
+            return;
+        }
+        let mut id = base.saturating_add(1);
+        let end = self.tree.end(base);
+        while id < end {
+            if is_space(self.tree, id) && (id < first || id > last) {
+                self.tree.replace(id, Kind::Row);
+            }
+            id = self.tree.end(id).max(id.saturating_add(1));
+        }
     }
 
     /// Makes item `id`, a text or an identifier, the operator that its

@@ -459,6 +459,25 @@ impl Lowering<'_> {
             .children(at.id)
             .filter(|&child| self.is_operand(child))
             .count();
+        // Beside the operands of an under or over, space and invisible
+        // operators, which some producers write there, only widen or
+        // separate: they are no operands.
+        let skips_spacing = found > expected
+            && matches!(
+                at.element.name,
+                Name::Munder | Name::Mover | Name::Munderover
+            );
+        let is_operand = |lowering: &Self, child| {
+            lowering.is_operand(child) && !(skips_spacing && lowering.is_spacing(child))
+        };
+        let found = if skips_spacing {
+            document
+                .children(at.id)
+                .filter(|&child| is_operand(self, child))
+                .count()
+        } else {
+            found
+        };
         if found != expected {
             self.fallbacks.push(Recorded {
                 code: FallbackCode::ChildCount,
@@ -472,7 +491,7 @@ impl Lowering<'_> {
             let child = if index == empty {
                 None
             } else {
-                self.next_operand(&mut children)
+                children.find(|&child| is_operand(self, child))
             };
             match child {
                 Some(child) => self.operand(child, at.depth + 1, Slot::Fixed),
@@ -482,7 +501,7 @@ impl Lowering<'_> {
             }
         }
         self.tree.close(node);
-        while let Some(child) = self.next_operand(&mut children) {
+        while let Some(child) = children.find(|&child| is_operand(self, child)) {
             self.operand(child, at.depth + 1, Slot::Item);
             self.joined = false;
         }
@@ -509,6 +528,21 @@ impl Lowering<'_> {
                 .chars()
                 .any(|character| !is_whitespace(character)),
             None => false,
+        }
+    }
+
+    /// Whether a child is an `mspace`, or an `mo` that holds invisible
+    /// operators only.
+    fn is_spacing(&self, child: u32) -> bool {
+        match self.document.element(child).map(|element| element.name) {
+            Some(Name::Mspace) => true,
+            Some(Name::Mo) => {
+                let mut texts = self.document.texts_inside(child).peekable();
+                texts.peek().is_some()
+                    && texts
+                        .all(|text| tables::is_invisible_operator(self.texts().get(text.decoded)))
+            }
+            _ => false,
         }
     }
 

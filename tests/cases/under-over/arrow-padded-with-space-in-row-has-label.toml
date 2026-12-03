@@ -1,0 +1,4 @@
+input = '<math><mover><mrow><mspace width="1em"/><mo>→</mo><mspace width="1em"/></mrow><mi>f</mi></mover></math>'
+expected = '\xrightarrow{f}'
+tags = ["under-over"]
+origin = "hand-written"

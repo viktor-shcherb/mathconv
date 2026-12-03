@@ -1,0 +1,4 @@
+input = '<math><munder><mrow><mo>arg</mo></mrow><mo>⁡</mo><mspace width="0.1667em"/><mrow><mi>x</mi></mrow></munder><mi>f</mi></math>'
+expected = '\underset{x}{\arg}f'
+tags = ["under-over"]
+origin = "hand-written"

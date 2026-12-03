@@ -175,8 +175,9 @@ rules:
   of any MathML element closes an open token element that already holds
   text. A token element that holds nothing but whitespace when a MathML
   element opens inside it is an `mrow` instead, so
-  `<mo><mover>…</mover></mo>`, which some producers write around a
-  layout element, keeps the layout element as its child. Other markup
+  `<mo><mover>…</mover></mo>` and `<mo><mspace/><mo>⟹</mo><mspace/></mo>`,
+  which some producers write around a layout element or around an
+  operator with space, keep what is inside as children. Other markup
   inside a token element, such as an HTML `<b>`, adds its text to the
   token.
 - **Everything else.** Comments, processing instructions and
@@ -369,9 +370,16 @@ Lowering also resolves what MathML leaves to defaults:
   accent property is read as that operator, so `<mtext>→</mtext>` and
   `<mo>→</mo>` over a base are the same accent.
 - **Space as an item.** A space set below or above a base only widens
-  it; it becomes an empty row. This rule and the two above read the
-  base and the items as flattening rows leaves them, so a row holding
-  only an operator or a space counts as that operator or space.
+  it; it becomes an empty row. Space at either end of a base that is a
+  row holding one operator, as in
+  `<mrow><mspace/><mo>⟹</mo><mspace/></mrow>`, only widens it too, so
+  the base is the arrow; space around other content widens the mark
+  over it and stays. Children beyond the base and its
+  items that are `mspace` or an `mo` of invisible operators only, as
+  Temml writes after `arg` in `\operatorname*{arg\,max}`, are not
+  operands and record no `child-count`. This rule and the two above
+  read the base and the items as flattening rows leaves them, so a row
+  holding only an operator or a space counts as that operator or space.
 - **Scripts.** `msub`, `msup` and `msubsup` become a `Script` with one
   right pair, and a missing script is an empty row. In
   `mmultiscripts`, the pairs before `mprescripts` are right pairs and

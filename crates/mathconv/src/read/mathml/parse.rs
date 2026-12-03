@@ -426,7 +426,7 @@ impl Parser<'_> {
         if !matches!(
             element.name,
             Name::Mi | Name::Mn | Name::Mo | Name::Mtext | Name::Ms
-        ) || matches!(name, Name::Mspace | Name::Mglyph)
+        ) || name == Name::Mglyph
         {
             return false;
         }
