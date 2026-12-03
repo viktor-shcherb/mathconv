@@ -4,7 +4,12 @@
 //! mathconv-bench list  <dir>                       file, pair and formula count per line
 //! mathconv-bench time  <dir>                       best time of one pass per file and pair
 //! mathconv-bench count <dir> <file> <pair> <passes> converts the file `passes` times
+//! mathconv-bench digest <dir> <file> <pair>        one digest of the result per formula
 //! ```
+//!
+//! A digest covers the output, the display flag, where the output came
+//! from and the fallbacks, so two trees that print the same digests do
+//! the same conversion.
 //!
 //! All output goes to standard output as tab-separated lines. `count` is
 //! the program Cachegrind runs: the instructions of one pass are the
@@ -36,8 +41,9 @@ fn main() -> ExitCode {
             println!("{}\t{}\t{formulas}\t{seconds:e}", file.name, pair.name);
         }),
         ["count", directory, file, pair, passes] => count(directory, file, pair, passes),
+        ["digest", directory, file, pair] => digest(directory, file, pair),
         _ => Err(
-            "usage: mathconv-bench list|time <dir>, or count <dir> <file> <pair> <passes>"
+            "usage: mathconv-bench list|time <dir>, count <dir> <file> <pair> <passes>, or digest <dir> <file> <pair>"
                 .to_owned(),
         ),
     };
@@ -94,10 +100,8 @@ fn time(file: &FormulaFile, pair: &Pair) -> (usize, f64) {
     (file.formulas.len(), best)
 }
 
-fn count(directory: &str, file: &str, pair: &str, passes: &str) -> Result<(), String> {
-    let passes: u32 = passes
-        .parse()
-        .map_err(|_| format!("bad pass count {passes}"))?;
+/// The named file and pair of a directory.
+fn select(directory: &str, file: &str, pair: &str) -> Result<(FormulaFile, Pair), String> {
     let file = load(Path::new(directory))?
         .into_iter()
         .find(|candidate| candidate.name == file)
@@ -106,10 +110,57 @@ fn count(directory: &str, file: &str, pair: &str, passes: &str) -> Result<(), St
         .into_iter()
         .find(|candidate| candidate.name == pair)
         .ok_or_else(|| format!("no pair {pair}"))?;
+    Ok((file, pair))
+}
+
+fn count(directory: &str, file: &str, pair: &str, passes: &str) -> Result<(), String> {
+    let passes: u32 = passes
+        .parse()
+        .map_err(|_| format!("bad pass count {passes}"))?;
+    let (file, pair) = select(directory, file, pair)?;
     let mut workspace = Workspace::new();
     for _ in 0..passes {
         convert_pass(&file, &pair, &mut workspace);
     }
     println!("{}\t{}\t{}", file.name, pair.name, file.formulas.len());
     Ok(())
+}
+
+/// Prints one digest per formula of the file.
+fn digest(directory: &str, file: &str, pair: &str) -> Result<(), String> {
+    let (file, pair) = select(directory, file, pair)?;
+    let mut workspace = Workspace::new();
+    for formula in &file.formulas {
+        let result = pair.converter.convert(formula, &mut workspace);
+        let mut hash = Fnv::new();
+        hash.add(result.output.as_bytes());
+        hash.add(&[u8::from(result.display)]);
+        hash.add(result.taken_from.name().as_bytes());
+        for fallback in result.fallbacks.iter() {
+            hash.add(fallback.code.name().as_bytes());
+            hash.add(fallback.detail.as_bytes());
+        }
+        println!("{:016x}", hash.finish());
+    }
+    Ok(())
+}
+
+/// The FNV-1a hash. Each added part is followed by a separator byte, so
+/// that moving a byte between parts changes the hash.
+struct Fnv(u64);
+
+impl Fnv {
+    fn new() -> Self {
+        Self(0xcbf2_9ce4_8422_2325)
+    }
+
+    fn add(&mut self, bytes: &[u8]) {
+        for byte in bytes.iter().chain(&[0xff]) {
+            self.0 = (self.0 ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+
+    fn finish(&self) -> u64 {
+        self.0
+    }
 }

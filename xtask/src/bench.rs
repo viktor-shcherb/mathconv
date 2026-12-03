@@ -10,8 +10,15 @@
 //! Where Cachegrind runs (Linux with Valgrind), the measure is executed
 //! instructions, which do not vary from run to run. Elsewhere the gate
 //! compares wall-clock times and only warns.
+//!
+//! A change that makes the engine do more work, such as converting an
+//! element it used to skip, raises the instruction count without being a
+//! regression. The gate therefore compares the digests of the converted
+//! outputs of the two trees, formula by formula. Only the formulas whose
+//! output is the same in both trees are held to the limits; the others
+//! are reported.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -21,16 +28,20 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::{Error, root};
 
-/// The gate fails when the instructions of all files together grow by
-/// more than this many percent.
+/// The gate fails when the instructions of all formulas with unchanged
+/// output grow by more than this many percent.
 const TOTAL_LIMIT: f64 = 1.0;
-/// The gate fails when the instructions for one file and pair grow by
-/// more than this many percent.
+/// The gate fails when the instructions of the formulas of one file and
+/// pair with unchanged output grow by more than this many percent.
 const FILE_LIMIT: f64 = 3.0;
 /// The same limits for wall-clock times, which only warn. Times on a
 /// shared machine vary by several percent.
 const TOTAL_TIME_LIMIT: f64 = 5.0;
 const FILE_TIME_LIMIT: f64 = 25.0;
+
+/// The text the driver's source contains when it has every command the
+/// gate uses.
+const DRIVER_COMMANDS_MARKER: &str = "\"digest\"";
 
 /// One benchmark file converted with one pair of formats.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -57,7 +68,7 @@ pub fn report() -> Result<(), Error> {
     let times = wall_clock(&binary, &formulas)?;
     print!("{}", throughput_table(&times));
     if cachegrind_available() {
-        let counts = instructions(&binary, &formulas, &work)?;
+        let counts = instructions(&binary, &formulas, &work, None)?;
         print!("\n{}", instruction_table(&counts));
     } else {
         println!("\nCachegrind is not available here; instruction counts are not reported.");
@@ -75,44 +86,311 @@ pub fn gate(base: Option<&str>) -> Result<(), Error> {
     let base_source = extract(&root, &base, &work.join("base-source"))?;
     let base_binary = build(&base_source, &work.join("base"))?;
     let formulas = root.join("bench/formulas");
-    if cfg!(target_os = "linux") {
+    let (kind, enforce) = if cfg!(target_os = "linux") {
         if !cachegrind_available() {
             return Err("the gate needs Valgrind, which was not found; install it".into());
         }
-        let before = instructions(&base_binary, &formulas, &work)?;
-        let after = instructions(&current, &formulas, &work)?;
-        compare(
-            &before,
-            &after,
-            "instructions",
-            TOTAL_LIMIT,
-            FILE_LIMIT,
-            true,
-        )
+        (Kind::Instructions, true)
     } else {
         println!(
             "gate: Cachegrind runs on Linux only. This is a wall-clock comparison, which only\n\
              warns; the authoritative gate runs in continuous integration."
         );
-        // Interleave the runs so that drift of the machine affects both.
-        let mut before = wall_clock(&base_binary, &formulas)?;
-        let mut after = wall_clock(&current, &formulas)?;
-        for (older, newer) in [(&mut before, &base_binary), (&mut after, &current)] {
-            for (cell, measure) in wall_clock(newer, &formulas)? {
-                if let Some(kept) = older.get_mut(&cell) {
-                    kept.value = kept.value.min(measure.value);
+        (Kind::Time, false)
+    };
+    let (before, after) = measure_both(kind, &base_binary, &current, &formulas, &work, None)?;
+
+    // Which formulas convert to the same result in both trees.
+    let mut classes = BTreeMap::new();
+    for cell in after.keys() {
+        let older = digests(&base_binary, &formulas, cell)?;
+        let newer = digests(&current, &formulas, cell)?;
+        classes.insert(cell.clone(), classify(&older, &newer)?);
+    }
+
+    let subsets = measure_unchanged(kind, &base_binary, &current, &formulas, &work, &classes)?;
+
+    let mut limited = Vec::new();
+    let mut reported = Vec::new();
+    for (cell, now) in &after {
+        let then = before.get(cell).ok_or_else(|| {
+            format!(
+                "the base commit has no measure for {} {}",
+                cell.file, cell.pair
+            )
+        })?;
+        let row = |note: String, then: &Measure, now: &Measure| Row {
+            cell: cell.clone(),
+            before: then.value,
+            after: now.value,
+            note,
+        };
+        match classes.get(cell) {
+            Some(Class::Changed { changed, .. }) => {
+                if let Some((then_kept, now_kept)) = subsets.get(cell) {
+                    limited.push(row(
+                        format!(
+                            "{} of {} formulas unchanged",
+                            now_kept.formulas, now.formulas
+                        ),
+                        then_kept,
+                        now_kept,
+                    ));
                 }
+                reported.push(row(
+                    format!("output changed for {changed} of {} formulas", now.formulas),
+                    then,
+                    now,
+                ));
+            }
+            _ => limited.push(row(String::new(), then, now)),
+        }
+    }
+    let (limits, unit) = match kind {
+        Kind::Instructions => ((TOTAL_LIMIT, FILE_LIMIT), "instructions"),
+        Kind::Time => ((TOTAL_TIME_LIMIT, FILE_TIME_LIMIT), "time"),
+    };
+    let exceeded = print_gate(&limited, &reported, unit, limits);
+    if exceeded.is_empty() {
+        println!("gate: passed");
+        Ok(())
+    } else if enforce {
+        Err(format!("gate: failed\n  {}", exceeded.join("\n  ")).into())
+    } else {
+        println!("gate: warning, not a failure (wall-clock times are noisy)");
+        for line in exceeded {
+            println!("  {line}");
+        }
+        Ok(())
+    }
+}
+
+/// The unchanged formulas of each file with changed formulas, measured
+/// as a file of their own in both trees.
+fn measure_unchanged(
+    kind: Kind,
+    base_binary: &Path,
+    current: &Path,
+    formulas: &Path,
+    work: &Path,
+    classes: &BTreeMap<Cell, Class>,
+) -> Result<BTreeMap<Cell, (Measure, Measure)>, Error> {
+    let mut subsets: BTreeMap<Cell, (Measure, Measure)> = BTreeMap::new();
+    let pairs: BTreeSet<&str> = classes.keys().map(|cell| cell.pair.as_str()).collect();
+    for pair in pairs {
+        let directory = work.join(format!("unchanged-{pair}"));
+        if directory.exists() {
+            fs::remove_dir_all(&directory)?;
+        }
+        fs::create_dir_all(&directory)?;
+        for (cell, class) in classes.iter().filter(|(cell, _)| cell.pair == pair) {
+            let Class::Changed { unchanged, .. } = class else {
+                continue;
+            };
+            if unchanged.is_empty() {
+                continue;
+            }
+            let text = fs::read_to_string(formulas.join(&cell.file))?;
+            let lines: Vec<&str> = text.lines().collect();
+            let kept: String = unchanged
+                .iter()
+                .filter_map(|index| lines.get(*index))
+                .flat_map(|line| [*line, "\n"])
+                .collect();
+            fs::write(directory.join(&cell.file), kept)?;
+        }
+        if fs::read_dir(&directory)?.next().is_none() {
+            continue;
+        }
+        let (older, newer) =
+            measure_both(kind, base_binary, current, &directory, work, Some(pair))?;
+        for (cell, now) in newer {
+            if let Some(then) = older.get(&cell) {
+                subsets.insert(cell, (*then, now));
             }
         }
-        compare(
-            &before,
-            &after,
-            "time",
-            TOTAL_TIME_LIMIT,
-            FILE_TIME_LIMIT,
-            false,
-        )
     }
+    Ok(subsets)
+}
+
+/// What is measured.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Instructions,
+    Time,
+}
+
+/// Measures the base and the current driver on a directory of formulas,
+/// optionally for one pair only.
+fn measure_both(
+    kind: Kind,
+    base: &Path,
+    current: &Path,
+    formulas: &Path,
+    work: &Path,
+    pair: Option<&str>,
+) -> Result<(Measures, Measures), Error> {
+    let keep = |mut measures: Measures| {
+        measures.retain(|cell, _| pair.is_none_or(|pair| cell.pair == pair));
+        measures
+    };
+    match kind {
+        Kind::Instructions => Ok((
+            instructions(base, formulas, work, pair)?,
+            instructions(current, formulas, work, pair)?,
+        )),
+        Kind::Time => {
+            // Interleave the runs so that drift of the machine affects both.
+            let mut before = keep(wall_clock(base, formulas)?);
+            let mut after = keep(wall_clock(current, formulas)?);
+            for (older, binary) in [(&mut before, base), (&mut after, current)] {
+                for (cell, measure) in keep(wall_clock(binary, formulas)?) {
+                    if let Some(kept) = older.get_mut(&cell) {
+                        kept.value = kept.value.min(measure.value);
+                    }
+                }
+            }
+            Ok((before, after))
+        }
+    }
+}
+
+/// How the results of the two trees compare for one file and pair.
+#[derive(Debug, PartialEq, Eq)]
+enum Class {
+    /// Every formula converts to the same result.
+    Unchanged,
+    /// Some formulas convert differently. `unchanged` holds the
+    /// positions of the others.
+    Changed {
+        changed: usize,
+        unchanged: Vec<usize>,
+    },
+}
+
+/// Compares the digests of the base tree with those of the current tree.
+fn classify(base: &[String], current: &[String]) -> Result<Class, String> {
+    if base.len() != current.len() {
+        return Err(format!(
+            "the trees convert {} and {} formulas of one file",
+            base.len(),
+            current.len()
+        ));
+    }
+    let unchanged: Vec<usize> = (0..base.len())
+        .filter(|&i| base.get(i) == current.get(i))
+        .collect();
+    Ok(if unchanged.len() == base.len() {
+        Class::Unchanged
+    } else {
+        Class::Changed {
+            changed: base.len() - unchanged.len(),
+            unchanged,
+        }
+    })
+}
+
+/// The digests of the results of a file and pair, one per formula.
+fn digests(binary: &Path, formulas: &Path, cell: &Cell) -> Result<Vec<String>, Error> {
+    let text = output(
+        Command::new(binary)
+            .arg("digest")
+            .arg(formulas)
+            .arg(&cell.file)
+            .arg(&cell.pair),
+    )?;
+    Ok(text.lines().map(str::to_owned).collect())
+}
+
+/// One line of the comparison: a file and pair, or the formulas of one
+/// that convert the same in both trees.
+struct Row {
+    cell: Cell,
+    before: f64,
+    after: f64,
+    note: String,
+}
+
+/// Prints the comparison and returns the limits that are exceeded. The
+/// limited rows are held to `limits`, the reported rows are shown only.
+fn print_gate(
+    limited: &[Row],
+    reported: &[Row],
+    unit: &str,
+    (total_limit, file_limit): (f64, f64),
+) -> Vec<String> {
+    let shown = |value: f64| {
+        if unit == "instructions" {
+            grouped(value)
+        } else {
+            format!("{:.1} us", value * 1e6)
+        }
+    };
+    let print = |rows: &[Row], limited: bool| {
+        println!(
+            "{:<18}{:<15}{:>16}{:>16}{:>9}",
+            "file", "pair", "base", "current", "change"
+        );
+        for row in rows {
+            let percent = change(row.before, row.after);
+            let flag = if limited && percent > file_limit {
+                "  over the limit"
+            } else {
+                ""
+            };
+            println!(
+                "{:<18}{:<15}{:>16}{:>16}{percent:>+8.1}%{flag}  {}",
+                row.cell.file,
+                row.cell.pair,
+                shown(row.before),
+                shown(row.after),
+                row.note
+            );
+        }
+    };
+    println!("\n{unit} of one pass, base commit against current tree");
+    println!("\nformulas with unchanged output (limits apply)\n");
+    print(limited, true);
+    let sum = |rows: &[Row]| {
+        rows.iter()
+            .fold((0.0, 0.0), |(b, a), row| (b + row.before, a + row.after))
+    };
+    let (before, after) = sum(limited);
+    let percent = change(before, after);
+    println!("\ntotal change of unchanged formulas: {percent:+.2}% (limit {total_limit}%)");
+    if !reported.is_empty() {
+        println!("\nfiles with changed output (reported, not limited)\n");
+        print(reported, false);
+        let (before, after) = sum(reported);
+        println!(
+            "\ntotal change of these files: {:+.2}%",
+            change(before, after)
+        );
+    }
+    violations(limited, unit, (total_limit, file_limit))
+}
+
+/// The limits that the rows exceed: each row's own, and the total.
+fn violations(limited: &[Row], unit: &str, (total_limit, file_limit): (f64, f64)) -> Vec<String> {
+    let mut exceeded = Vec::new();
+    for row in limited {
+        let percent = change(row.before, row.after);
+        if percent > file_limit {
+            exceeded.push(format!(
+                "{} {}: {percent:+.1}% {unit}, limit {file_limit}%",
+                row.cell.file, row.cell.pair
+            ));
+        }
+    }
+    let before: f64 = limited.iter().map(|row| row.before).sum();
+    let after: f64 = limited.iter().map(|row| row.after).sum();
+    let percent = change(before, after);
+    if percent > total_limit {
+        exceeded.push(format!(
+            "all formulas with unchanged output: {percent:+.2}% {unit}, limit {total_limit}%"
+        ));
+    }
+    exceeded
 }
 
 /// The directory for build output and extracted sources.
@@ -190,9 +468,14 @@ fn extract(root: &Path, revision: &str, directory: &Path) -> Result<PathBuf, Err
     if !archive.wait()?.success() || !status.success() {
         return Err(format!("cannot extract {revision}").into());
     }
-    // A commit from before the driver existed is measured with the
-    // current driver, which uses only the engine's public interface.
-    if !directory.join("bench/Cargo.toml").exists() {
+    // A commit whose driver lacks a command the gate uses is measured
+    // with the current driver, which uses only the engine's public
+    // interface.
+    let driver = fs::read_to_string(directory.join("bench/src/main.rs")).unwrap_or_default();
+    if !driver.contains(DRIVER_COMMANDS_MARKER) {
+        if directory.join("bench/src").exists() {
+            fs::remove_dir_all(directory.join("bench/src"))?;
+        }
         copy_directory(&root.join("bench/src"), &directory.join("bench/src"))?;
         fs::copy(
             root.join("bench/Cargo.toml"),
@@ -200,8 +483,10 @@ fn extract(root: &Path, revision: &str, directory: &Path) -> Result<PathBuf, Err
         )?;
         let manifest = directory.join("Cargo.toml");
         let text = fs::read_to_string(&manifest)?;
-        let text = text.replacen("members = [", "members = [\"bench\", ", 1);
-        fs::write(manifest, text)?;
+        if !text.contains("\"bench\"") {
+            let text = text.replacen("members = [", "members = [\"bench\", ", 1);
+            fs::write(manifest, text)?;
+        }
     }
     Ok(directory.to_owned())
 }
@@ -281,7 +566,12 @@ fn cachegrind_available() -> bool {
 /// second run twice; the difference is one pass over a workspace that
 /// has already grown, without the start of the program and the reading
 /// of the file.
-fn instructions(binary: &Path, formulas: &Path, work: &Path) -> Result<Measures, Error> {
+fn instructions(
+    binary: &Path,
+    formulas: &Path,
+    work: &Path,
+    only_pair: Option<&str>,
+) -> Result<Measures, Error> {
     let listing = output(Command::new(binary).arg("list").arg(formulas))?;
     let mut cells = Vec::new();
     for line in listing.lines() {
@@ -289,13 +579,15 @@ fn instructions(binary: &Path, formulas: &Path, work: &Path) -> Result<Measures,
         let [file, pair, count] = fields.as_slice() else {
             return Err(format!("unexpected driver output: {line}").into());
         };
-        cells.push((
-            Cell {
-                file: (*file).to_owned(),
-                pair: (*pair).to_owned(),
-            },
-            count.parse::<u32>()?,
-        ));
+        if only_pair.is_none_or(|only| only == *pair) {
+            cells.push((
+                Cell {
+                    file: (*file).to_owned(),
+                    pair: (*pair).to_owned(),
+                },
+                count.parse::<u32>()?,
+            ));
+        }
     }
     // Cachegrind runs are independent and single-threaded.
     let next = AtomicUsize::new(0);
@@ -513,84 +805,6 @@ fn change(before: f64, after: f64) -> f64 {
     }
 }
 
-/// Prints the comparison and, when `enforce` is set, fails if a limit is
-/// exceeded; otherwise it only warns.
-fn compare(
-    before: &Measures,
-    after: &Measures,
-    unit: &str,
-    total_limit: f64,
-    file_limit: f64,
-    enforce: bool,
-) -> Result<(), Error> {
-    println!("\n{unit} of one pass, base commit against current tree\n");
-    println!(
-        "{:<18}{:<15}{:>16}{:>16}{:>9}",
-        "file", "pair", "base", "current", "change"
-    );
-    let mut exceeded = Vec::new();
-    let mut totals: BTreeMap<&str, (f64, f64)> = BTreeMap::new();
-    for (cell, now) in after {
-        let Some(then) = before.get(cell) else {
-            return Err(format!(
-                "the base commit has no measure for {} {}",
-                cell.file, cell.pair
-            )
-            .into());
-        };
-        let percent = change(then.value, now.value);
-        let flag = if percent > file_limit {
-            exceeded.push(format!(
-                "{} {}: {percent:+.1}% {unit}, limit {file_limit}%",
-                cell.file, cell.pair
-            ));
-            "  over the limit"
-        } else {
-            ""
-        };
-        let shown = |value: f64| {
-            if unit == "instructions" {
-                grouped(value)
-            } else {
-                format!("{:.1} us", value * 1e6)
-            }
-        };
-        println!(
-            "{:<18}{:<15}{:>16}{:>16}{percent:>+8.1}%{flag}",
-            cell.file,
-            cell.pair,
-            shown(then.value),
-            shown(now.value)
-        );
-        let sum = totals.entry(cell.pair.as_str()).or_default();
-        sum.0 += then.value;
-        sum.1 += now.value;
-    }
-    let (all_before, all_after) = totals
-        .values()
-        .fold((0.0, 0.0), |(b, a), (x, y)| (b + x, a + y));
-    let percent = change(all_before, all_after);
-    println!("\ntotal change over all files and pairs: {percent:+.2}% (limit {total_limit}%)");
-    if percent > total_limit {
-        exceeded.push(format!(
-            "all files together: {percent:+.2}% {unit}, limit {total_limit}%"
-        ));
-    }
-    if exceeded.is_empty() {
-        println!("gate: passed");
-        return Ok(());
-    }
-    if enforce {
-        Err(format!("gate: failed\n  {}", exceeded.join("\n  ")).into())
-    } else {
-        println!("gate: warning, not a failure (wall-clock times are noisy)");
-        for line in exceeded {
-            println!("  {line}");
-        }
-        Ok(())
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -610,5 +824,85 @@ mod tests {
         assert_eq!(grouped(0.0), "0");
         assert_eq!(grouped(1234.0), "1,234");
         assert_eq!(grouped(12_345_678.0), "12,345,678");
+    }
+
+    fn digests(items: &[&str]) -> Vec<String> {
+        items.iter().map(|item| (*item).to_owned()).collect()
+    }
+
+    #[test]
+    fn identical_digests_are_unchanged() {
+        let same = digests(&["a", "b"]);
+        assert_eq!(classify(&same, &same), Ok(Class::Unchanged));
+        assert_eq!(classify(&[], &[]), Ok(Class::Unchanged));
+    }
+
+    #[test]
+    fn different_digests_are_changed_and_keep_the_others() {
+        let class = classify(
+            &digests(&["a", "b", "c", "d"]),
+            &digests(&["a", "x", "c", "y"]),
+        );
+        assert_eq!(
+            class,
+            Ok(Class::Changed {
+                changed: 2,
+                unchanged: vec![0, 2]
+            })
+        );
+        let all = classify(&digests(&["a"]), &digests(&["b"]));
+        assert_eq!(
+            all,
+            Ok(Class::Changed {
+                changed: 1,
+                unchanged: vec![]
+            })
+        );
+    }
+
+    #[test]
+    fn different_formula_counts_are_an_error() {
+        assert!(classify(&digests(&["a"]), &digests(&["a", "b"])).is_err());
+    }
+
+    fn row(file: &str, before: f64, after: f64) -> Row {
+        Row {
+            cell: Cell {
+                file: file.to_owned(),
+                pair: "mathml-latex".to_owned(),
+            },
+            before,
+            after,
+            note: String::new(),
+        }
+    }
+
+    #[test]
+    fn limits_apply_to_rows_and_to_their_total() {
+        let limits = (1.0, 3.0);
+        // Within both limits.
+        let fine = [row("a.txt", 1000.0, 1020.0), row("b.txt", 1000.0, 1000.0)];
+        assert_eq!(
+            violations(&fine, "instructions", limits),
+            Vec::<String>::new()
+        );
+        // One row over its limit, and the total within.
+        let one = [
+            row("a.txt", 1000.0, 1040.0),
+            row("b.txt", 100_000.0, 100_000.0),
+        ];
+        let found = violations(&one, "instructions", limits);
+        assert_eq!(found.len(), 1);
+        assert!(found.iter().all(|line| line.starts_with("a.txt")));
+        // Every row within its limit and the total over.
+        let spread = [row("a.txt", 1000.0, 1025.0), row("b.txt", 1000.0, 1025.0)];
+        let found = violations(&spread, "instructions", limits);
+        assert_eq!(found.len(), 1);
+        assert!(found.iter().all(|line| line.starts_with("all formulas")));
+        // Fewer instructions never fail.
+        assert_eq!(
+            violations(&[row("a.txt", 1000.0, 10.0)], "instructions", limits),
+            Vec::<String>::new()
+        );
     }
 }

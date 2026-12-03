@@ -127,7 +127,7 @@ which runs them on every pull request and on every commit of `main`.
 | Render check   | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel          | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | Fuzz           | each fuzz target runs for two minutes without a finding |
-| Benchmark gate | `cargo xtask gate`: instruction counts stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate) |
+| Benchmark gate | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate); formulas whose output changes are reported |
 
 The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
 `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,

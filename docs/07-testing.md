@@ -288,10 +288,30 @@ builds the driver from the current tree and from the commit the change
 is based on, runs both on the current tree's formulas, and compares the
 instructions of one pass, for each file and pair. The base is the merge
 base with `origin/main`; for a tree that is already on `main` it is the
-previous commit; `--base <revision>` names another. The gate fails when
-the change executes more than 1% more instructions in total, or more
-than 3% more for any one file and pair, and prints which file and pair
-regressed and by how much.
+previous commit; `--base <revision>` names another.
+
+A change that teaches the engine to convert something it used to skip
+makes it run more instructions without being slower at the same work.
+The gate therefore compares the converted results of the two trees
+before it applies a limit. For every formula, the driver computes a
+digest of the output, the display flag, where the output came from and
+the fallbacks, in both trees. A formula whose digest is the same in both
+trees is done by the same job, and a formula whose digest differs has
+changed behaviour.
+
+- The formulas with unchanged results are held to the limits. The gate
+  fails when they execute more than 1% more instructions in total, or
+  more than 3% more in any one file and pair. In a file where some
+  formulas changed, the unchanged ones are measured as a file of their
+  own, so a slowdown of conversion that has not changed still fails.
+- The files with changed results are printed in a second group, with
+  their change and the number of formulas whose result changed, and are
+  not limited. A large cost there is visible in the report, and a change
+  that touches few formulas but costs a lot shows as a small count next
+  to a large increase.
+
+The report prints both groups, and names the file, the pair and the
+increase of every limit that fails.
 
 A pass is measured as the difference between a run that converts the
 file twice and one that converts it once, which leaves out the start of
@@ -302,9 +322,10 @@ carry no allowance for noise.
 Continuous integration runs the gate on every pull request, against the
 `main` commit it is based on, and on every push to `main`, against the
 previous commit. On other systems than Linux the command compares wall
-clock times instead, labels the comparison as such, and only warns when
-the total grows by more than 5% or a file and pair by more than 25%;
-the authoritative gate is the one in continuous integration.
+clock times instead, with the same two groups, labels the comparison as
+such, and only warns when the total grows by more than 5% or a file and
+pair by more than 25%; the authoritative gate is the one in continuous
+integration.
 
 ### The allocation check
 
