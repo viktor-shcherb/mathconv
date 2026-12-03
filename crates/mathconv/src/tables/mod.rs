@@ -80,10 +80,11 @@ pub fn is_omitted(character: char) -> bool {
     in_ranges(symbols::OMITTED, character)
 }
 
-/// Whether the character changes nothing of what is drawn, so that the
-/// output leaves it out silently.
-pub fn is_ignored(character: char) -> bool {
-    in_ranges(symbols::IGNORED, character)
+/// Whether the character changes nothing of what is drawn, so that
+/// lowering leaves it out of every token and text.
+pub fn is_dropped(character: char) -> bool {
+    // Every character that is dropped lies above the soft hyphen.
+    character >= '\u{ad}' && in_ranges(symbols::DROPPED, character)
 }
 
 fn in_ranges(ranges: &[(char, char)], character: char) -> bool {
@@ -189,10 +190,11 @@ pub fn operator(text: &str, form: Form) -> Option<OperatorEntry> {
 /// operator gets no space in prefix or postfix form.
 const DEFAULT_OPERATOR_SPACE: u8 = 5;
 
-/// Whether the text is made of invisible operators only: function
-/// application, invisible times, invisible separator and invisible plus.
+/// Whether an operator with this text is invisible: it is empty, or
+/// made of invisible operators only (function application, invisible
+/// times, invisible separator and invisible plus).
 pub fn is_invisible_operator(text: &str) -> bool {
-    !text.is_empty() && text.chars().all(|c| matches!(c, '\u{2061}'..='\u{2064}'))
+    text.chars().all(|c| matches!(c, '\u{2061}'..='\u{2064}'))
 }
 
 /// The forms in which the dictionary lists an operator, as a set of bits.

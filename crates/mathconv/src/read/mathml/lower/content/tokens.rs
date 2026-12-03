@@ -3,7 +3,7 @@
 
 use super::apply::bare_symbol;
 use super::{OPERAND_LEVELS, child_of_kind};
-use crate::read::mathml::is_control;
+use crate::read::mathml::is_left_out;
 use crate::read::mathml::lower::{At, Lowering, is_whitespace};
 use crate::read::mathml::names::{Content, Name};
 use crate::read::mathml::operators::{Notation, Operator, OperatorId};
@@ -116,7 +116,7 @@ impl Lowering<'_> {
             ..token
         });
         let digits = self.trimmed(base);
-        let digits = self.drop_characters(digits, "control-characters", |c, _| is_control(c));
+        let digits = self.drop_characters(digits, "dropped-characters", |c, _| is_left_out(c));
         self.leaf(Kind::Token(Token {
             class: Class::Number,
             text: digits,
@@ -236,7 +236,7 @@ impl Lowering<'_> {
                     }
                     self.record_unknown_entities(text);
                     found = Some(
-                        self.drop_characters(trimmed, "control-characters", |c, _| is_control(c)),
+                        self.drop_characters(trimmed, "dropped-characters", |c, _| is_left_out(c)),
                     );
                 }
                 _ => {}

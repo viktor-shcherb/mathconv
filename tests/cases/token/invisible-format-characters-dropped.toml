@@ -1,0 +1,4 @@
+input = '<math><mn>1&#x2060;&#x200E;&#xAD;&#x202B;2&#x2067;</mn><mi>&#x61C;x</mi></math>'
+expected = '12x'
+tags = ["token"]
+origin = "hand-written"

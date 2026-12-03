@@ -3,7 +3,7 @@
 //! and `mglyph`.
 
 use super::{At, Inherited, Lowering, RowItems, is_dropped};
-use crate::read::mathml::is_control;
+use crate::read::mathml::is_left_out;
 use crate::read::mathml::names::{Attr, Name};
 use crate::tree::{Dimensions, Kind, MAX_SPACE, Notations, Slot, TextRef, Variant};
 use crate::{FallbackCode, Recorded};
@@ -161,8 +161,8 @@ impl Lowering<'_> {
         let mut position = quote.start();
         while let Some(character) = self.char_at(quote, position) {
             position += character.len_utf8();
-            if is_control(character) {
-                self.ledger.left_out("control-characters", character);
+            if is_left_out(character) {
+                self.ledger.left_out("dropped-characters", character);
             } else {
                 self.scratch.push(character);
             }

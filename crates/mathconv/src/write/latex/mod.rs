@@ -71,9 +71,6 @@ enum Spelling {
     Unmapped,
     /// A character that no renderer can show, which is left out.
     Omitted,
-    /// A character that changes nothing of what is drawn, which is left
-    /// out without a record.
-    Ignored,
 }
 
 /// The combining character that strikes the character before it, which
@@ -263,7 +260,7 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
     while let Some((offset, character)) = characters.next() {
         let spelling = spelling(character, token.class);
         let textual = matches!(spelling, Spelling::Text(_) | Spelling::Unmapped);
-        if in_text != textual && !matches!(spelling, Spelling::Omitted | Spelling::Ignored) {
+        if in_text != textual && !matches!(spelling, Spelling::Omitted) {
             if textual {
                 w.command("\\text");
                 w.open_group();
@@ -295,7 +292,6 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
                 code: FallbackCode::UnmappedCharacter,
                 detail: token.text.slice(offset, offset + character.len_utf8()),
             }),
-            Spelling::Ignored => {}
         }
         w.ledger.written(token.text, offset);
         if struck {
@@ -371,7 +367,6 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
             }
             w.char_in_place(' ');
         }
-        _ if tables::is_ignored(character) => {}
         _ if tables::is_math_only(character) => math_in_text(w, character),
         _ => w.char(character),
     }
@@ -393,7 +388,7 @@ fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
     match spelling(character, Class::Identifier) {
         Spelling::Command(command) => w.command(command),
         Spelling::Char(character) => w.char(character),
-        Spelling::Text(_) | Spelling::Unmapped | Spelling::Omitted | Spelling::Ignored => {}
+        Spelling::Text(_) | Spelling::Unmapped | Spelling::Omitted => {}
     }
     w.char('$');
 }
@@ -401,7 +396,6 @@ fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
 /// How a character of a token of this class is written in math mode.
 fn spelling(character: char, class: Class) -> Spelling {
     match (character, class) {
-        _ if tables::is_ignored(character) => Spelling::Ignored,
         _ if tables::is_omitted(character) => Spelling::Omitted,
         (',', Class::Number) => Spelling::Command("{,}"),
         (' ', Class::Number) => Spelling::Command("\\,"),

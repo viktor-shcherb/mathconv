@@ -157,9 +157,43 @@ U+F0000-U+FFFFD omit
 U+100000-U+10FFFD omit
 U+2028-U+2029 omit
 
-# A variation selector chooses a form of the character before it; the
-# command of that character draws the form that authors type.
-U+FE00-U+FE0F ignore
+# Invisible characters change nothing of what is drawn, and a person
+# never types one; lowering leaves them out of every token and text and
+# records them in the ledger. They are the format characters (general
+# category Cf) that Unicode marks as default ignorable, the combining
+# grapheme joiner, the variation selectors and the tag characters:
+#   U+00AD soft hyphen, U+034F combining grapheme joiner, U+061C Arabic
+#   letter mark, U+180E Mongolian vowel separator, U+200B to U+200D zero
+#   width space, non-joiner and joiner, U+200E and U+200F left-to-right
+#   and right-to-left marks, U+202A to U+202E and U+2066 to U+2069 the
+#   embeddings, overrides and isolates of the bidirectional algorithm,
+#   U+2060 word joiner, U+206A to U+206F the deprecated format controls,
+#   U+FE00 to U+FE0F and U+E0100 to U+E01EF variation selectors (the
+#   command of the character before one draws the form that authors
+#   type), U+FEFF byte order mark, U+1BCA0 to U+1BCA3 shorthand format
+#   controls, U+E0001 and U+E0020 to U+E007F tag characters.
+# The invisible operators U+2061 to U+2064 are format characters too, but
+# they mean function application, a product, a separator and a sum, so
+# the rewrite stage reads them before it drops them. The format
+# characters that draw something are kept: the Arabic and Syriac number
+# signs and end of ayah (U+0600 to U+0605, U+06DD, U+070F, U+0890,
+# U+0891, U+08E2), the Kaithi number signs, the interlinear annotation
+# anchors (U+FFF9 to U+FFFB), and the Egyptian hieroglyph and musical
+# format controls.
+U+00AD drop
+U+034F drop
+U+061C drop
+U+180E drop
+U+200B-U+200F drop
+U+202A-U+202E drop
+U+2060 drop
+U+2066-U+206F drop
+U+FE00-U+FE0F drop
+U+FEFF drop
+U+1BCA0-U+1BCA3 drop
+U+E0001 drop
+U+E0020-U+E007F drop
+U+E0100-U+E01EF drop
 
 # The combining low lines draw the line that \underline draws.
 U+0331 \underline{}

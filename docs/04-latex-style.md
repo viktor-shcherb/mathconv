@@ -134,9 +134,13 @@ these that applies:
 4. A character that no renderer can show is left out, and the fallback
    `unmapped-character` records its code point. These are the
    private-use characters, the line separator and the paragraph
-   separator. A variation selector is left out without a record,
-   because the command of the character before it draws the form that
-   authors type.
+   separator.
+
+Invisible characters, such as the zero width space and joiner, the
+directional marks and the variation selectors, never reach the writer:
+the reader leaves them out of every token and text, as the
+[architecture](03-architecture.md#lower) describes, so they take no
+rule of their own: `<mi>a</mi><mo>&#x200B;</mo><mi>b</mi>` is `ab`.
 
 Inside `\text{}`, a symbol that only math mode draws, such as `‼`, goes
 between `$` marks, and a combining mark with no letter before it is

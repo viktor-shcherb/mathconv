@@ -1,0 +1,4 @@
+input = '<math><mi>a&#x200D;</mi><mo>+</mo><mi>b&#x200C;</mi></math>'
+expected = 'a + b'
+tags = ["token"]
+origin = "hand-written"

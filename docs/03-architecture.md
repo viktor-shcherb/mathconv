@@ -268,8 +268,26 @@ Lowering also resolves what MathML leaves to defaults:
   row of one node per run, so `𝐱y` becomes a bold `x` and an italic
   `y`.
 - **Characters left out.** Control characters other than tab, line
-  feed and carriage return, and the byte order mark U+FEFF, are left
-  out of every token and of loose text. Invisible operators are left
+  feed and carriage return, and the invisible format characters, are
+  left out of every token and of loose text, and each is recorded in
+  the ledger. The invisible format characters are the format characters
+  (Unicode general category Cf) that Unicode marks as default ignorable
+  and that draw nothing, plus the combining grapheme joiner and the
+  variation selectors: the soft hyphen U+00AD, the zero width space,
+  non-joiner and joiner (U+200B to U+200D), the left-to-right and
+  right-to-left marks and the other directional controls (U+200E,
+  U+200F, U+061C, U+202A to U+202E, U+2066 to U+2069), the word joiner
+  U+2060, the deprecated controls U+206A to U+206F, the byte order mark
+  U+FEFF, the tag characters and a few more; `command-choices.txt`
+  lists them all. Producers such as LaTeXML write the zero width space
+  where they mean an invisible product, so it is left out like the
+  invisible times. A variation selector selects a form of the character
+  before it, and the command of that character draws the form that
+  authors type. The format characters that draw something stay: the
+  Arabic number signs and the interlinear annotation anchors, for
+  example. A token left with no text is an empty token: an empty
+  operator is dropped like an invisible operator, so a sign that
+  follows it is still prefix after a relation. Invisible operators are left
   out of the text of every token that holds other characters, and out
   of `mtext` and `ms`, where they mean nothing; a token that holds
   only invisible operators, such as an `mo` with function application,

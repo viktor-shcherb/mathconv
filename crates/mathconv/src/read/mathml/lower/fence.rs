@@ -1,7 +1,7 @@
 //! Fenced content: `mfenced`.
 
 use super::{At, Lowering, OperatorItem, RowItems, is_whitespace};
-use crate::read::mathml::is_control;
+use crate::read::mathml::is_left_out;
 use crate::read::mathml::names::Attr;
 use crate::tables;
 use crate::tree::{Class, Form, Kind, Operator, OperatorProperties, Slot, TextRef, Token, Variant};
@@ -53,7 +53,7 @@ impl Lowering<'_> {
         let start = full.len() - full.trim_start_matches(is_whitespace).len();
         let end = full.trim_end_matches(is_whitespace).len().max(start);
         let trimmed = value.slice(start, end);
-        self.drop_characters(trimmed, "control-characters", |c, _| is_control(c))
+        self.drop_characters(trimmed, "dropped-characters", |c, _| is_left_out(c))
     }
 
     /// Appends a delimiter of a fence: a stretchy fence operator, empty

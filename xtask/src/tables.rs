@@ -420,8 +420,8 @@ struct Choices {
     /// out of the output with a fallback.
     omitted: Vec<(char, char)>,
     /// Ranges of characters that change nothing of what is drawn, which
-    /// are left out without a fallback.
-    ignored: Vec<(char, char)>,
+    /// lowering leaves out of every token, without a fallback.
+    dropped: Vec<(char, char)>,
 }
 
 impl Choices {
@@ -456,7 +456,7 @@ fn read_choices() -> Result<Choices, Error> {
             continue;
         }
         let parts: Vec<&str> = line.split_whitespace().collect();
-        if let [range, kind @ ("omit" | "ignore")] = parts[..] {
+        if let [range, kind @ ("omit" | "drop")] = parts[..] {
             let bad = || format!("{COMMAND_CHOICES}: bad range `{range}`");
             let (first, last) = range.split_once('-').unwrap_or((range, range));
             let point = |text: &str| text.strip_prefix("U+").and_then(code_point).ok_or_else(bad);
@@ -464,7 +464,7 @@ fn read_choices() -> Result<Choices, Error> {
             if kind == "omit" {
                 choices.omitted.push(range);
             } else {
-                choices.ignored.push(range);
+                choices.dropped.push(range);
             }
             continue;
         }
@@ -653,9 +653,9 @@ fn append_other_tables(
             &choices.omitted,
         ),
         (
-            "IGNORED",
-            "that change nothing of what is drawn, which are left out silently",
-            &choices.ignored,
+            "DROPPED",
+            "that change nothing of what is drawn, which lowering leaves out",
+            &choices.dropped,
         ),
     ] {
         let mut ranges = ranges.clone();

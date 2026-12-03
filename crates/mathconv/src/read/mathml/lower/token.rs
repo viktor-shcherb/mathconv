@@ -1,7 +1,7 @@
 //! Token elements: `mi`, `mn`, `mo` and `mtext`.
 
 use super::{At, Lowering, is_whitespace};
-use crate::read::mathml::is_control;
+use crate::read::mathml::is_left_out;
 use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::Element;
 use crate::tables;
@@ -27,7 +27,7 @@ impl Lowering<'_> {
             self.run(at, text, None, variant);
             return;
         }
-        let text = self.drop_characters(text, "control-characters", |c, _| is_control(c));
+        let text = self.drop_characters(text, "dropped-characters", |c, _| is_left_out(c));
         // Invisible operators carry meaning only as operators: a token of
         // their own, such as an `mo` holding function application, is one.
         // Inside the text of any other token, among other characters,

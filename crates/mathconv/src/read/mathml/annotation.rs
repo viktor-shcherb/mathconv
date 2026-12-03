@@ -165,7 +165,7 @@ fn usable(text: TextRef, texts: Texts, delimiters: Delimiters) -> bool {
     let body = texts.get(text);
     !body.is_empty()
         && !crate::write::has_raw_tag(body)
-        && !body.chars().any(super::is_control)
+        && !body.chars().any(super::is_left_out)
         && fits(body, delimiters)
 }
 

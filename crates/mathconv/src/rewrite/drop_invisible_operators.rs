@@ -1,9 +1,10 @@
-//! Drops tokens that hold only invisible operators: function application,
-//! invisible times, invisible separator and invisible plus.
+//! Drops tokens that hold only invisible operators (function application,
+//! invisible times, invisible separator and invisible plus) and operators
+//! without text, such as one that held only invisible characters.
 
 use super::{Action, Context, Reach, Rule};
 use crate::tables;
-use crate::tree::{Kind, NodeId, Texts, Tree};
+use crate::tree::{Class, Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "drop-invisible-operators",
@@ -28,5 +29,9 @@ fn is_invisible(kind: Kind, texts: Texts) -> bool {
     let Kind::Token(token) = kind else {
         return false;
     };
-    tables::is_invisible_operator(texts.get(token.text))
+    let text = texts.get(token.text);
+    // An empty token of another class stands for a missing item, which
+    // other rules and the writers handle.
+    (matches!(token.class, Class::Operator(_)) || !text.is_empty())
+        && tables::is_invisible_operator(text)
 }

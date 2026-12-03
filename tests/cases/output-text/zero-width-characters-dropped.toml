@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><mo>&#x200B;</mo><mi>b&#x200D;</mi></math>'
+expected = 'ab'
+target = "text"
+tags = ["output:text"]
+origin = "hand-written"

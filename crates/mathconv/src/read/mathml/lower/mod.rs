@@ -22,7 +22,7 @@ mod token;
 mod under_over;
 
 use super::annotation::{self, Formula};
-use super::is_control;
+use super::is_left_out;
 use super::names::Name;
 use super::parse::{Document, Element, ItemData, Text, unknown_references};
 use crate::ledger::Ledger;
@@ -328,8 +328,8 @@ impl Lowering<'_> {
             if is_whitespace(character) {
                 continue;
             }
-            if is_control(character) {
-                self.ledger.left_out("control-characters", character);
+            if is_left_out(character) {
+                self.ledger.left_out("dropped-characters", character);
                 continue;
             }
             let (piece, class, variant) =
