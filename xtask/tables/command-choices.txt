@@ -78,6 +78,14 @@ U+2251 \doteqdot
 # Letters. \varepsilon 366, \epsilon 178 for U+03B5; \epsilon is U+03F5.
 U+03B5 \varepsilon
 
+# Characters that generators write for an ASCII character that authors
+# type. The asterisk operator is the TeX meaning of `*`: of 645
+# formulas whose markup holds U+2217, 625 have a `*` and 20 an \ast
+# (in the sample, 345 formulas have `*` and 13 \ast). The division
+# slash is the `/` of all 141 formulas that hold it.
+U+2217 *
+U+2215 /
+
 # A reversed esh loop is not eth.
 U+01AA none
 

@@ -1,0 +1,4 @@
+input = '<math><msup><mi>a</mi><mo>∗</mo></msup></math>'
+expected = 'a^{*}'
+tags = ["token"]
+origin = "hand-written"

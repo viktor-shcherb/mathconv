@@ -167,8 +167,9 @@ space after it. A space inside a number is written `\,`.
 Some characters are written the way authors usually type them. The
 micro sign is `\mu`, the degree sign is the ring operator as a
 superscript on an empty base, which rule G7 attaches to the preceding
-item, the minus sign is `-`, Å is a ring over A, and a medium black
-circle, used as a radical dot, is `\bullet`. Angle brackets from every
+item, the minus sign is `-`, the asterisk operator is `*`, the division slash
+is `/`, Å is a ring over A, and a medium black circle, used as a radical
+dot, is `\bullet`. Angle brackets from every
 Unicode block are `\langle` and `\rangle`. A macron or overline character
 alone, such as `¯` or `‾`, and a combining accent alone, such as U+0303,
 are written as their accent on an empty group. A token whose text
@@ -182,6 +183,8 @@ style the whole text would have had.
 | `<mn>30</mn><mi>°</mi><mi mathvariant="normal">C</mi>` | `30^{\circ}\mathrm{C}` |
 | `<mi>°C</mi>`                                  | `{}^{\circ}\mathrm{C}` |
 | `<mi>a</mi><mo>−</mo><mi>b</mi>` | `a - b`             |
+| `<msup><mi>a</mi><mo>∗</mo></msup>`            | `a^{*}`             |
+| `<mi>m</mi><mo>∕</mo><mi>s</mi>`               | `m / s`             |
 | `<mn>5</mn><mi>Å</mi>`                         | `5\mathring{A}`     |
 | `<mo>〈</mo><mi>a</mi><mo>〉</mo>`              | `\langle a\rangle` |
 | `<mi>&#x303;</mi>`                             | `\tilde{}`          |
