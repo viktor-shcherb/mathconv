@@ -1,0 +1,34 @@
+[package]
+name = "mathconv-fuzz"
+version = "0.0.0"
+description = "Fuzz targets of mathconv"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+arbitrary = "1"
+libfuzzer-sys = "0.4"
+mathconv = { path = "../crates/mathconv", features = ["ledger"] }
+mathconv-cases = { path = "../crates/mathconv-cases", features = ["checks"] }
+
+# The fuzz crate is a workspace of its own, built by `cargo fuzz` with a
+# nightly toolchain, so the main workspace and its lints do not apply.
+[workspace]
+
+[[bin]]
+name = "parse_and_convert"
+path = "fuzz_targets/parse_and_convert.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "structured"
+path = "fuzz_targets/structured.rs"
+test = false
+doc = false
+bench = false
