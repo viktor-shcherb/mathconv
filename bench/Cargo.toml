@@ -9,7 +9,14 @@ publish = false
 mathconv = { path = "../crates/mathconv" }
 
 [dev-dependencies]
+# CodSpeed's build of divan: the same attributes and `cargo bench`, plus
+# measurement by `cargo codspeed`.
+divan = { package = "codspeed-divan-compat", version = "6.1" }
 toml_edit = "0.23"
+
+[[bench]]
+name = "convert"
+harness = false
 
 # The driver prints its measurements, and the allocation test installs a
 # counting allocator, which needs `unsafe` in one module.
