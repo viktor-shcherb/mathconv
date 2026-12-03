@@ -10,11 +10,6 @@ use crate::tree::{
     append_text,
 };
 
-/// Space on each side of an infix operator that the dictionary does not
-/// list, in eighteenths of an em: the space of a relation. Such an
-/// operator gets no space in prefix or postfix form.
-const DEFAULT_OPERATOR_SPACE: u8 = 5;
-
 /// The degree sign, which lowers as a script on an empty base.
 const DEGREE_SIGN: &str = "\u{b0}";
 
@@ -73,7 +68,7 @@ impl Lowering<'_> {
         let start = self.scratch.len();
         self.scratch.push('\u{2218}');
         let ring = TextRef::scratch(start, self.scratch.len());
-        let operator = dictionary_operator("\u{2218}", Form::Infix);
+        let operator = tables::dictionary_operator("\u{2218}", Form::Infix);
         let script = self.tree.open(Kind::Script {
             right_pairs: 1,
             left_pairs: 0,
@@ -265,7 +260,7 @@ impl Lowering<'_> {
             .attribute(element, Attr::Form, texts)
             .and_then(|name| Form::from_name(name.trim()))
             .unwrap_or(form);
-        let mut operator = dictionary_operator(texts.get(text), form);
+        let mut operator = tables::dictionary_operator(texts.get(text), form);
         for (name, property) in [
             (Attr::Stretchy, OperatorProperties::STRETCHY),
             (Attr::LargeOp, OperatorProperties::LARGE_OPERATOR),
@@ -281,22 +276,6 @@ impl Lowering<'_> {
             }
         }
         operator
-    }
-}
-
-/// The operator dictionary entry for an operator in a form.
-pub(super) fn dictionary_operator(text: &str, form: Form) -> Operator {
-    let entry = tables::operator(text, form);
-    let default_space = if form == Form::Infix {
-        DEFAULT_OPERATOR_SPACE
-    } else {
-        0
-    };
-    Operator {
-        form,
-        properties: entry.map_or(OperatorProperties::NONE, |e| e.properties),
-        space_before: entry.map_or(default_space, |e| e.space_before),
-        space_after: entry.map_or(default_space, |e| e.space_after),
     }
 }
 

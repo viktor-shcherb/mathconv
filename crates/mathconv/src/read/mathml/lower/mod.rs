@@ -254,7 +254,7 @@ impl Lowering<'_> {
             } else {
                 let mut buffer = [0; 4];
                 let operator =
-                    token::dictionary_operator(character.encode_utf8(&mut buffer), items.form());
+                    tables::dictionary_operator(character.encode_utf8(&mut buffer), items.form());
                 (piece, Class::Operator(operator), Variant::Normal)
             };
             let id = self.leaf(Kind::Token(Token {
@@ -312,7 +312,7 @@ impl Lowering<'_> {
         };
         let operator = match item.element {
             Some(element) => self.operator(element, token.text, form),
-            None => token::dictionary_operator(self.texts().get(token.text), form),
+            None => tables::dictionary_operator(self.texts().get(token.text), form),
         };
         self.tree.replace(
             item.id,

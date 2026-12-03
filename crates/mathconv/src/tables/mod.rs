@@ -8,7 +8,7 @@ mod letters;
 mod operators;
 mod symbols;
 
-use crate::tree::{Form, OperatorProperties, Variant};
+use crate::tree::{Form, Operator, OperatorProperties, Variant};
 
 /// The characters an HTML entity name stands for.
 pub fn entity(name: &str) -> Option<&'static str> {
@@ -97,6 +97,27 @@ pub fn operator(text: &str, form: Form) -> Option<OperatorEntry> {
         }
     }
     chosen.map(|(_, entry)| entry)
+}
+
+/// Space on each side of an infix operator that the dictionary does not
+/// list, in eighteenths of an em: the space of a relation. Such an
+/// operator gets no space in prefix or postfix form.
+const DEFAULT_OPERATOR_SPACE: u8 = 5;
+
+/// The operator dictionary entry for an operator in a form.
+pub fn dictionary_operator(text: &str, form: Form) -> Operator {
+    let entry = operator(text, form);
+    let default_space = if form == Form::Infix {
+        DEFAULT_OPERATOR_SPACE
+    } else {
+        0
+    };
+    Operator {
+        form,
+        properties: entry.map_or(OperatorProperties::NONE, |e| e.properties),
+        space_before: entry.map_or(default_space, |e| e.space_before),
+        space_after: entry.map_or(default_space, |e| e.space_after),
+    }
 }
 
 #[cfg(test)]

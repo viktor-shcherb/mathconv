@@ -1,7 +1,8 @@
 //! Fenced content: `mfenced`.
 
-use super::{At, Lowering, OperatorItem, RowItems, is_whitespace, token};
+use super::{At, Lowering, OperatorItem, RowItems, is_whitespace};
 use crate::read::mathml::names::Attr;
+use crate::tables;
 use crate::tree::{Class, Form, Kind, Operator, OperatorProperties, TextRef, Token, Variant};
 
 /// The separator characters of an `mfenced` and where the next one is
@@ -86,7 +87,7 @@ impl Lowering<'_> {
         let Some(text) = text else {
             return;
         };
-        let mut operator = token::dictionary_operator(self.texts().get(text), Form::Infix);
+        let mut operator = tables::dictionary_operator(self.texts().get(text), Form::Infix);
         operator.properties.set(OperatorProperties::SEPARATOR, true);
         let id = self.leaf(Kind::Token(Token {
             class: Class::Operator(operator),
