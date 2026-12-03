@@ -309,10 +309,7 @@ impl<'a, F: Format> Writer<'a, F> {
         };
         self.separate(first);
         self.out.push_str(command);
-        let word = command
-            .strip_prefix('\\')
-            .is_some_and(|name| !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphabetic()));
-        self.last = if word {
+        self.last = if ends_with_control_word(command) {
             Last::ControlWord
         } else {
             command.chars().next_back().map_or(self.last, Last::Char)
@@ -357,6 +354,13 @@ pub fn prime_count(character: char) -> usize {
         '\u{2057}' => 4,
         _ => 0,
     }
+}
+
+/// Whether a command ends with a control word, such as `\\alpha` or
+/// `{}^\\circ`, which a following letter would extend.
+fn ends_with_control_word(command: &str) -> bool {
+    let name = command.trim_end_matches(|c: char| c.is_ascii_alphabetic());
+    name.len() < command.len() && name.ends_with('\\')
 }
 
 /// Whether a character after `<` would make the pair look like a markup
