@@ -60,10 +60,9 @@ mathconv/
 │   │   │   │   ├── latex/     the LaTeX writer
 │   │   │   │   └── text/      the text writer
 │   │   │   └── tables/        generated tables: symbols, styled letters, entities, operator dictionary
-│   │   ├── tests/
-│   │   │   ├── cases.rs       the test case runner
-│   │   │   └── arbitrary_input.rs  random and broken input never panics
-│   │   └── benches/           the benchmark driver
+│   │   └── tests/
+│   │       ├── cases.rs       the test case runner
+│   │       └── arbitrary_input.rs  random and broken input never panics
 │   └── mathconv-python/       the binding crate: Python objects to engine types, the GIL
 │       └── src/lib.rs
 ├── python/
@@ -74,8 +73,10 @@ mathconv/
 ├── tests/
 │   ├── cases/                 test cases: inputs with expected outputs, one TOML file each
 │   └── python/                tests of the installed package
-├── bench/
-│   └── formulas/              formula files whose conversion speed is measured
+├── bench/                     the benchmark crate
+│   ├── src/                   the driver that cargo xtask bench and gate run, and the formula loader
+│   ├── tests/                 the allocation test and the manifest check
+│   └── formulas/              the benchmark set: formula files, manifest.toml, ATTRIBUTION.md
 ├── fuzz/                      fuzzing targets, which feed the engine generated inputs
 ├── tools/
 │   └── render-check/          Node.js package that runs KaTeX and MathJax on the output
@@ -94,7 +95,8 @@ The commands in `xtask/` are:
 |----------|------|
 | `check`  | runs every check listed in [Contributing](../CONTRIBUTING.md#the-checks) |
 | `bless`  | rewrites the `expected` fields of the given test cases |
-| `bench`  | measures conversion speed on the benchmark formulas |
+| `bench`  | measures conversion speed and instruction counts on the benchmark formulas |
+| `gate`   | compares the instruction counts of the tree with those of its base commit, as the [benchmark gate](07-testing.md#the-benchmark-gate) |
 | `eval`   | converts a corpus, reports the results and writes the README coverage table; with `--check`, fails if the table is out of date |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
 

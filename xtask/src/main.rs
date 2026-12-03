@@ -1,5 +1,6 @@
 //! Project commands, run as `cargo xtask <command>`.
 
+mod bench;
 mod check;
 mod download;
 mod eval;
@@ -20,6 +21,9 @@ commands:
                    evaluate the pinned corpus and write the coverage table
                    of the README; with --check, fail if the table differs;
                    with --corpus, print the scorecard of a local corpus file
+  bench            measure conversion speed on the benchmark formulas
+  gate [--base <rev>]
+                   fail if the tree runs more instructions than its base commit
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ";
 
@@ -34,6 +38,9 @@ fn main() -> ExitCode {
             ("eval", [flag, path]) if flag == "--corpus" => {
                 eval::run(&eval::Mode::File(PathBuf::from(path)))
             }
+            ("bench", []) => bench::report(),
+            ("gate", []) => bench::gate(None),
+            ("gate", [flag, revision]) if flag == "--base" => bench::gate(Some(revision)),
             ("tables", []) => tables::run(false),
             ("tables", [flag]) if flag == "--check" => tables::run(true),
             _ => Err(USAGE.into()),

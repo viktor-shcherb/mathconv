@@ -214,27 +214,80 @@ and becomes a test case in `tests/cases/fuzz/`, together with the fix.
 
 ## The benchmark
 
-The benchmark measures throughput: formulas converted per second on one
-processor core, as one batch with one workspace. Its formula set is the
-inputs of all test cases plus the files in `bench/formulas/`, which hold
-real formulas, one per line, in the mix found in practice: mostly short
-inline formulas, some long display formulas and tables.
-`bench/formulas/manifest.toml` lists each file with its source and
-licence; only redistributable formulas are included.
+The benchmark measures how fast mathconv converts a fixed set of
+formulas. The set lives in `bench/formulas/`, one file per kind of
+formula and one formula per line, and is frozen: it changes only in a
+commit that says why. It is weighted like real data, where the median
+formula has 5 elements and one in a hundred has more than 48. Of the
+2,147 formulas of the set, 82% have at most 8 elements and the median
+is 5.
+
+| File | Formulas | Holds |
+|------|----------|-------|
+| `tokens-small.txt` | 1200 | real formulas of at most 8 elements without scripts, fractions or tables: single tokens, signs, units, short rows |
+| `scripts.txt` | 700 | real formulas with subscripts, superscripts, accents, fractions and roots, up to 60 elements |
+| `rows.txt` | 100 | real formulas of 9 to 20 elements made of rows, text, fences and spaces |
+| `tables.txt` | 22 | real tables, and synthetic matrices and labelled equation systems |
+| `large.txt` | 26 | real formulas of more than 60 elements, and synthetic formulas of about 1,000 elements |
+| `malformed.txt` | 87 | synthetic broken markup: truncated, unclosed and misordered tags, bad entities, stray text, unusual structure |
+| `pathological.txt` | 12 | synthetic formulas that stress one dimension: nesting up to and beyond the depth limit, a row of 3,001 children, 1,100 entity references, a text run of 16,000 characters, 300 attributes |
+
+`bench/formulas/manifest.toml` lists every file and, for each line, its
+source: a row of the public corpus, with its document, source and
+licence, or a described synthetic formula. A test checks that every
+line has exactly one entry. `ATTRIBUTION.md` credits the documents the
+real formulas come from. Only formulas whose source licence permits
+redistribution are included.
 
 ```sh
 cargo xtask bench
 ```
 
-prints formulas per second for each file of the set.
+builds the benchmark driver in release mode and prints, for each file
+and each pair of source and target formats, the formulas converted per
+second on one core with a reused workspace, the best of several runs.
+Where Cachegrind runs, it also prints the instructions executed by one
+pass over each file. The whole command takes under a minute.
 
 ### The benchmark gate
 
 Time measurements on shared machines vary by several percent from run
 to run, so the gate counts executed processor instructions instead,
-using Valgrind's Cachegrind, which runs on Linux; on other systems the
-gate runs inside a Linux container. It builds the engine from the
-change and from the `main` commit the change is based on, runs both on
-the change's benchmark set, and fails when the change executes more
-than 1% more instructions in total, or more than 3% more on any one
-file.
+using Valgrind's Cachegrind, which runs on Linux.
+
+```sh
+cargo xtask gate
+```
+
+builds the driver from the current tree and from the commit the change
+is based on, runs both on the current tree's formulas, and compares the
+instructions of one pass, for each file and pair. The base is the merge
+base with `origin/main`; for a tree that is already on `main` it is the
+previous commit; `--base <revision>` names another. The gate fails when
+the change executes more than 1% more instructions in total, or more
+than 3% more for any one file and pair, and prints which file and pair
+regressed and by how much.
+
+A pass is measured as the difference between a run that converts the
+file twice and one that converts it once, which leaves out the start of
+the program, the reading of the file and the growth of the workspace.
+The count is the same on every run of the same code, so the limits
+carry no allowance for noise.
+
+Continuous integration runs the gate on every pull request, against the
+`main` commit it is based on, and on every push to `main`, against the
+previous commit. On other systems than Linux the command compares wall
+clock times instead, labels the comparison as such, and only warns when
+the total grows by more than 5% or a file and pair by more than 25%;
+the authoritative gate is the one in continuous integration.
+
+### The allocation check
+
+The design rule that no memory is allocated per node or per character
+is verified by a test in `bench/tests/allocation.rs`. It installs a
+counting allocator, converts the whole benchmark set once to warm the
+workspace up, converts it again, and counts the allocations of the
+second pass for each pair. The count is zero. The test records the
+count it expects and fails when the engine allocates a different number
+of times, so a change that adds an allocation to the conversion path
+fails `cargo xtask check`.

@@ -65,6 +65,13 @@ cargo xtask check
 in [Project layout](docs/06-project-layout.md#the-tree). The first run
 builds the workspace and takes a few minutes; later runs are faster.
 
+The benchmark gate counts instructions with Valgrind's Cachegrind,
+which runs on Linux. On Linux, install Valgrind with your package
+manager, such as `sudo apt-get install valgrind`, to run the gate as
+continuous integration does. On other systems `cargo xtask gate`
+compares wall-clock times and only warns, and the gate in continuous
+integration decides.
+
 ## Make a change
 
 1. Create a branch from the latest `main`, named after what it does,
@@ -100,13 +107,13 @@ which runs them on every pull request and on every commit of `main`.
 |----------------|--------------|
 | Format         | `cargo fmt --check` for Rust, and the Python formatter for the package and its tests |
 | Lints          | Clippy with every warning an error, under the strict lint set in the workspace manifest; the Python linter and type checker likewise |
-| Tests          | unit tests, the test case runner and the Python tests |
+| Tests          | unit tests, the test case runner, the allocation check and the Python tests |
 | Tables         | the generated tables match a fresh run of the generator |
 | Coverage       | the coverage table in the README matches a fresh evaluation of the pinned corpus; a change that alters coverage regenerates it with `cargo xtask eval` |
 | Render check   | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel          | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | Fuzz           | each fuzz target runs for two minutes without a finding |
-| Benchmark gate | instruction counts stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate) |
+| Benchmark gate | `cargo xtask gate`: instruction counts stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate) |
 
 The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
 `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,
