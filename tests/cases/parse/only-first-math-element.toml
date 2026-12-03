@@ -1,4 +1,5 @@
 input = 'x <math><mi>y</mi></math> <math><mi>z</mi></math>'
 expected = 'y'
+fallbacks = ["extra-math"]
 tags = ["parse"]
 origin = "hand-written"

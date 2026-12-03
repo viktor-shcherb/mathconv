@@ -19,6 +19,8 @@ pub struct Document {
     attributes: Vec<Attribute>,
     /// Indices of the open elements while parsing.
     open: Vec<u32>,
+    /// The number of `math` elements that follow the first one.
+    extra_math: u32,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -59,6 +61,11 @@ struct Attribute {
 }
 
 impl Document {
+    /// The number of `math` elements after the root, which are ignored.
+    pub fn extra_math(&self) -> u32 {
+        self.extra_math
+    }
+
     /// The root `math` element, when the input has one.
     pub fn root(&self) -> Option<u32> {
         (!self.items.is_empty()).then_some(0)
@@ -141,12 +148,14 @@ impl Document {
 }
 
 /// Parses the first `math` element of the input into `document`,
-/// writing decoded text to `scratch`. Leaves `document` empty when the
-/// input has no `math` element.
+/// writing decoded text to `scratch`, and counts the `math` elements
+/// after it. Leaves `document` empty when the input has no `math`
+/// element.
 pub fn parse(input: &str, document: &mut Document, scratch: &mut String) {
     document.items.clear();
     document.attributes.clear();
     document.open.clear();
+    document.extra_math = 0;
     let mut parser = Parser {
         input,
         bytes: input.as_bytes(),
@@ -155,6 +164,7 @@ pub fn parse(input: &str, document: &mut Document, scratch: &mut String) {
         scratch,
         merge_target: None,
         ignored: 0,
+        closed: false,
     };
     parser.run();
 }
@@ -170,6 +180,9 @@ struct Parser<'a> {
     merge_target: Option<usize>,
     /// The number of open elements nested too deep to be kept.
     ignored: u32,
+    /// Whether the root element has closed; the tags that follow only
+    /// count further `math` elements.
+    closed: bool,
 }
 
 /// Elements nested deeper than this many levels below the root are not
@@ -196,7 +209,7 @@ impl Parser<'_> {
             }
             self.position = next;
             if next < self.bytes.len() && self.markup() {
-                return;
+                self.closed = true;
             }
         }
         self.close_all();
@@ -326,10 +339,17 @@ impl Parser<'_> {
             .input
             .get(tag.local_name.start()..tag.local_name.end())
             .unwrap_or("");
+        let name = Name::of(local);
+        if self.closed {
+            if !tag.closing && name == Name::Math {
+                self.document.extra_math = self.document.extra_math.saturating_add(1);
+            }
+            self.document.attributes.truncate(tag.attributes_start);
+            return false;
+        }
         if tag.closing {
             return self.apply_closing(local);
         }
-        let name = Name::of(local);
         let started = !self.document.items.is_empty();
         if !started && name != Name::Math {
             self.document.attributes.truncate(tag.attributes_start);

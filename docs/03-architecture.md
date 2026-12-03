@@ -179,7 +179,9 @@ rules:
   Anything before the first `math` element or after its end is ignored.
 
 Input with no `math` element ends the conversion here, with the
-fallback `no-math`.
+fallback `no-math`. Each further `math` element after the end of the
+first is counted, and a count above zero is recorded as the fallback
+`extra-math` once the conversion is done, with the count as its detail.
 
 ### Carried TeX
 

@@ -51,9 +51,9 @@ The input is a `str` holding one formula. To convert `bytes`, decode
 them first, as in `data.decode("utf-8")`.
 
 mathconv converts the first `math` element of the input and ignores
-everything before and after it, including any further `math` elements.
-Input with no `math` element gives empty output and the fallback
-`no-math`.
+everything before and after it. Further `math` elements after the first
+are ignored too, and the fallback `extra-math` records how many. Input
+with no `math` element gives empty output and the fallback `no-math`.
 
 Broken markup is not an error. mathconv repairs what it can, converts
 what it understands, and records a fallback for the rest.
@@ -76,6 +76,7 @@ such as `mstack` or `&foo;`. The codes are:
 | Code                   | Meaning                                                  | The output contains |
 |------------------------|----------------------------------------------------------|---------------------|
 | `no-math`              | the input has no `math` element                          | nothing             |
+| `extra-math`           | further `math` elements after the first; the detail is their number | nothing |
 | `unknown-element`      | an element that is not presentation MathML, or one the reader does not convert | its text |
 | `content-markup`       | content markup with no presentation markup beside it     | its text            |
 | `elementary-math`      | `mstack`, `mlongdiv` or one of their parts               | its text            |

@@ -216,6 +216,7 @@ def test_reprs_show_the_fields():
     ("text", "code", "detail", "output"),
     [
         ("<mi>x</mi>", "no-math", "", ""),
+        ("<math><mi>a</mi></math><math><mi>b</mi></math>", "extra-math", "1", "a"),
         ("<math><foo>ab</foo></math>", "unknown-element", "foo", "ab"),
         ('<math><mglyph alt="ab"/></math>', "glyph", None, "ab"),
         ("<math><mi>&foo;</mi></math>", "unknown-entity", "&foo;", None),
@@ -257,7 +258,7 @@ def test_only_the_first_math_element_is_converted():
     text = "text <math><mi>a</mi></math> middle <math><mi>b</mi></math> end"
     result = mathconv.Converter().result(text)
     assert result.output == "a"
-    assert result.fallbacks == []
+    assert [(f.code, f.detail) for f in result.fallbacks] == [("extra-math", "1")]
 
 
 def test_input_without_math_gives_empty_output_and_no_math():

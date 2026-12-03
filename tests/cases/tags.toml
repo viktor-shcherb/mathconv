@@ -55,6 +55,7 @@ style = "mstyle, mpadded, mphantom, merror, maction, menclose, ms, mspace and mg
 
 fallback = "content that is not converted, and its fallback codes"
 "fallback:no-math" = "an input without a math element"
+"fallback:extra-math" = "further math elements after the first one"
 "fallback:unknown-element" = "an element that is not presentation MathML"
 "fallback:content-markup" = "content markup without presentation markup beside it"
 "fallback:elementary-math" = "an elementary math element"

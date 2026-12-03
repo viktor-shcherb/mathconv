@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi></math><math><mi>b</mi></math><mml:math><mi>c</mi></mml:math>'
+expected = 'a'
+fallbacks = ["extra-math"]
+tags = ["fallback", "fallback:extra-math"]
+origin = "hand-written"

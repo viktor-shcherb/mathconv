@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi></math> and <b>more</b>'
+expected = 'a'
+tags = ["fallback", "fallback:extra-math"]
+origin = "hand-written"

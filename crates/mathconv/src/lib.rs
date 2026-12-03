@@ -250,8 +250,25 @@ impl Converter {
             Target::Text => write::text::write(tree, texts, output, fallbacks, ledger),
         }
         ledger.settle();
+        if parsed.extra_math > 0 {
+            // The detail is the count of the ignored elements.
+            let start = scratch.len();
+            push_decimal(scratch, parsed.extra_math);
+            fallbacks.push(Recorded {
+                code: FallbackCode::ExtraMath,
+                detail: TextRef::scratch(start, scratch.len()),
+            });
+        }
         (parsed.display, TakenFrom::Markup)
     }
+}
+
+/// Appends the decimal digits of `number` to `out`.
+fn push_decimal(out: &mut String, number: u32) {
+    if number >= 10 {
+        push_decimal(out, number / 10);
+    }
+    out.push(char::from(b'0' + u8::try_from(number % 10).unwrap_or(0)));
 }
 
 /// The result of one conversion.
@@ -351,6 +368,7 @@ pub struct Fallback<'a> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FallbackCode {
     NoMath,
+    ExtraMath,
     UnknownElement,
     ContentMarkup,
     ElementaryMath,
@@ -368,6 +386,7 @@ impl FallbackCode {
     pub fn name(self) -> &'static str {
         match self {
             FallbackCode::NoMath => "no-math",
+            FallbackCode::ExtraMath => "extra-math",
             FallbackCode::UnknownElement => "unknown-element",
             FallbackCode::ContentMarkup => "content-markup",
             FallbackCode::ElementaryMath => "elementary-math",

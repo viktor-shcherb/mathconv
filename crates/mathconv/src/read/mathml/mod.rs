@@ -26,6 +26,8 @@ pub struct Parsed {
     /// The usable carried TeX and where it was found, when it was asked
     /// for.
     pub carried_tex: Option<(TextRef, TakenFrom)>,
+    /// The number of `math` elements after the first, which are ignored.
+    pub extra_math: u32,
 }
 
 /// Parses the input into `document`. Returns `None` when the input has
@@ -51,5 +53,6 @@ pub fn parse(
     Some(Parsed {
         display,
         carried_tex,
+        extra_math: document.extra_math(),
     })
 }
