@@ -91,8 +91,8 @@ fn closes(open: Family, close: Family) -> bool {
             && matches!(close, Family::Round | Family::Square))
 }
 
-fn changes(tree: &Tree, id: NodeId, _: Kind, texts: Texts) -> bool {
-    delimiter(tree, id, texts).is_some()
+fn changes(_: &Tree, _: NodeId, kind: Kind, texts: Texts) -> bool {
+    delimiter_of(kind, texts).is_some()
 }
 
 fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
@@ -155,7 +155,13 @@ fn is_brace(tree: &Tree, open: NodeId, close: NodeId, texts: Texts) -> bool {
 
 /// The family and role of the delimiter at `id`, when it is one.
 fn delimiter(tree: &Tree, id: NodeId, texts: Texts) -> Option<(Family, Role)> {
-    match tree.kind(id) {
+    delimiter_of(tree.kind(id), texts)
+}
+
+/// The family and role of a node of kind `kind` as a delimiter, when it
+/// is one.
+fn delimiter_of(kind: Kind, texts: Texts) -> Option<(Family, Role)> {
+    match kind {
         Kind::Token(Token {
             class: Class::Operator(_),
             text,

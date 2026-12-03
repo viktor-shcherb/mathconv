@@ -124,7 +124,12 @@ impl<'a, F: Format> Writer<'a, F> {
 
     /// Writes one node by its kind.
     pub fn node(&mut self, id: NodeId) {
-        match self.tree.kind(id) {
+        self.node_of(id, self.tree.kind(id));
+    }
+
+    /// Writes node `id`, whose kind is `kind`.
+    fn node_of(&mut self, id: NodeId, kind: Kind) {
+        match kind {
             Kind::Token(token) => self.token(id, token),
             Kind::Text { text, variant } => F::text(self, text, variant),
             Kind::Space { width } => F::space(self, width),
@@ -158,9 +163,10 @@ impl<'a, F: Format> Writer<'a, F> {
             self.row = id;
             self.item = child;
             self.before = before.replace(child);
+            let kind = tree.kind(child);
             if plain > 0 {
                 plain -= 1;
-            } else if let Some((len, composed)) = self.run(child, items.clone()) {
+            } else if let Some((len, composed)) = self.run(child, kind, items.clone()) {
                 if composed {
                     F::text_run(
                         self,
@@ -173,15 +179,15 @@ impl<'a, F: Format> Writer<'a, F> {
                 }
                 plain = len - 1;
             }
-            self.node(child);
+            self.node_of(child, kind);
         }
     }
 
-    /// The length of the run of pieces of text that starts at `first`,
-    /// with the items `rest` after it, and whether the run holds a
-    /// composed character. A node that is no piece starts no run.
-    fn run(&self, first: NodeId, mut rest: Children<'_>) -> Option<(usize, bool)> {
-        let mut composed = matches!(self.piece(first)?, Piece::Composed(_));
+    /// The length of the run of pieces of text that starts at `first`, of
+    /// kind `kind`, with the items `rest` after it, and whether the run
+    /// holds a composed character. A node that is no piece starts no run.
+    fn run(&self, first: NodeId, kind: Kind, mut rest: Children<'_>) -> Option<(usize, bool)> {
+        let mut composed = matches!(self.piece_of(first, kind)?, Piece::Composed(_));
         let mut len = 1;
         while let Some(piece) = rest.next().and_then(|next| self.piece(next)) {
             composed |= matches!(piece, Piece::Composed(_));
@@ -193,7 +199,12 @@ impl<'a, F: Format> Writer<'a, F> {
     /// The piece of text that node `id` is: text, or an accent over a
     /// letter of text that composes to one character.
     pub fn piece(&self, id: NodeId) -> Option<Piece> {
-        match self.tree.kind(id) {
+        self.piece_of(id, self.tree.kind(id))
+    }
+
+    /// The piece of text that node `id`, of kind `kind`, is.
+    fn piece_of(&self, id: NodeId, kind: Kind) -> Option<Piece> {
+        match kind {
             Kind::Text {
                 text,
                 variant: Variant::Normal,
