@@ -388,10 +388,20 @@ Lowering also resolves what MathML leaves to defaults:
 - **Quotes.** An `ms` becomes `Text` with `lquote` before and `rquote`
   after its content, each defaulting to `"`.
 - **Space characters.** An `mo` or `mtext` holding only space
-  characters becomes a `Space` of their total width: U+2009 thin space
-  is 3 eighteenths of an em, U+2003 em space is 18, a space or a
-  no-break space is 6, a third of an em, and the four-per-em space
-  U+2005, which KaTeX writes for a medium space, is 4. An invisible
+  characters becomes a `Space` of their total width. The characters and
+  their widths in eighteenths of an em are:
+
+  | Character | Width | Character | Width |
+  |-----------|------:|-----------|------:|
+  | U+0020 space, U+00A0 no-break space | 6 | U+2005 four-per-em space | 4 |
+  | U+2000 en quad, U+2002 en space, U+2007 figure space | 9 | U+2006 six-per-em space, U+2009 thin space, U+202F narrow no-break space | 3 |
+  | U+2001 em quad, U+2003 em space, U+3000 ideographic space | 18 | U+2008 punctuation space | 5 |
+  | U+2004 three-per-em space | 6 | U+200A hair space | 1 |
+  | U+205F medium mathematical space | 4 | | |
+
+  The widths of the space and the no-break space are the interword
+  space, a third of an em; the four-per-em space is the medium space
+  that KaTeX writes for `\;`. An invisible
   separator (U+2063) after the space characters makes the width
   negative, as KaTeX writes `\!`. An `mtext` or `ms` keeps one space at
   each end of its text and turns each run of whitespace inside it into
@@ -607,7 +617,7 @@ The rules run in this order:
    not upright, such as one in the italic or bold variant, is never a
    function name.
 4. **Drop invisible operators.** Tokens holding only invisible
-   operators are removed. This runs after function names are
+   operators, and operators without text, are removed. This runs after function names are
    recognised, because recognition reads function application.
 5. **Pair fences.** In a row, an opening bracket operator and the
    closing one after it become a `Fence` around the nodes between them.

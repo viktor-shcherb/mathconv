@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>&#x3000;</mo><mi>b</mi></math>'
+expected = 'a\quad b'
+tags = ["space"]
+origin = "hand-written"

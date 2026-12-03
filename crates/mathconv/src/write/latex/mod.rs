@@ -354,7 +354,7 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
         '{' => w.command("\\{"),
         '}' => w.command("\\}"),
         '\\' | '~' | '^' | '<' | '>' => math_in_text(w, character),
-        ' ' | '\u{a0}' => {
+        _ if character.is_whitespace() => {
             // Spaces side by side are one, as the end of one text and the
             // start of the next are when the texts are written as one.
             if w.out.ends_with(' ') {
@@ -401,7 +401,8 @@ fn spelling(character: char, class: Class) -> Spelling {
     match (character, class) {
         _ if tables::is_omitted(character) => Spelling::Omitted,
         (',', Class::Number) => Spelling::Command("{,}"),
-        (' ', Class::Number) => Spelling::Command("\\,"),
+        // A space of any width between digits groups them.
+        (space, Class::Number) if space.is_whitespace() => Spelling::Command("\\,"),
         (' ' | '\u{a0}', _) => Spelling::Command("\\ "),
         ('#', _) => Spelling::Command("\\#"),
         ('$', _) => Spelling::Command("\\$"),

@@ -169,7 +169,7 @@ fn styled_chars(w: &mut Writer<'_, Text>, text: TextRef, characters: &str, varia
 /// Writes one character. Spaces are written only between two other
 /// characters, and never two in a row.
 fn text_char(w: &mut Writer<'_, Text>, character: char) {
-    if matches!(character, ' ' | '\u{a0}') {
+    if character.is_whitespace() {
         w.ask_space();
     } else {
         w.char(character);

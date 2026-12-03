@@ -181,12 +181,15 @@ content keeps its braces.
 ### C7. Digit group separators
 
 A comma inside a number is written `{,}`, which keeps LaTeX from adding
-space after it. A space inside a number is written `\,`.
+space after it. A space inside a number is written `\,`, whatever its
+width: the space, the no-break space and every space separator of
+Unicode (U+2000 to U+200A, U+202F, U+205F, U+3000) group digits alike.
 
 | Input            | Output    |
 |------------------|-----------|
 | `<mn>1,000</mn>` | `1{,}000` |
 | `<mn>1 000</mn>` | `1\,000`  |
+| `<mn>1&#x2009;000</mn>` | `1\,000` |
 
 ### C8. Common scientific symbols have a fixed spelling
 

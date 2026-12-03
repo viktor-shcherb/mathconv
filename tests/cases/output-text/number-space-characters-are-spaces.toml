@@ -1,0 +1,5 @@
+input = '<math><mn>1&#x2009;000&#x202F;000</mn></math>'
+expected = '1 000 000'
+target = "text"
+tags = ["output:text"]
+origin = "hand-written"

@@ -1,0 +1,1 @@
+Space characters of any width inside a number, such as the thin space and the narrow no-break space, are written `\,`, and the en quad, em quad, figure, punctuation, narrow no-break and ideographic spaces are recognised as spaces.
