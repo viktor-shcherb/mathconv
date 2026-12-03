@@ -1,21 +1,21 @@
 # mathconv
 
 mathconv converts mathematical formulas from one format to another.
-The conversion it provides reads MathML, the markup that web pages,
-e-books and scientific articles use for mathematics, and writes LaTeX,
-the notation most people type mathematics in, or readable plain
-Unicode text.
+It reads MathML, the markup that web pages, e-books and scientific
+articles use for mathematics, and writes LaTeX, the notation most
+people type mathematics in, or readable plain Unicode text.
 
 Every converted formula comes out in one consistent LaTeX style, close
 to what a careful person writes by hand. The same formula gives the
 same LaTeX, however its MathML was written. This makes mathconv suited
 to preparing text for training language models, where formulas from
-many sources should look alike. It works for any other
-task that needs LaTeX from MathML.
+many sources should look alike, and to any other task that needs LaTeX
+from MathML. KaTeX and MathJax, the two common LaTeX renderers for the
+web, accept every converted formula.
 
-mathconv is fast. Its engine is written in Rust and converts each
-formula in a single pass over a compact in-memory structure. It is used
-from Python and installs with pip as a prebuilt package:
+The engine is written in Rust and built for converting large
+collections of formulas. It is used from Python and installs with pip
+as a prebuilt package:
 
 ```sh
 pip install mathconv
@@ -23,7 +23,7 @@ pip install mathconv
 
 ## Usage
 
-Convert one formula from MathML to LaTeX:
+### Convert one formula
 
 ```python
 import mathconv
@@ -31,6 +31,11 @@ import mathconv
 mathconv.convert("<math><msup><mi>x</mi><mn>2</mn></msup></math>")
 # 'x^2'
 ```
+
+Each input is one formula. Finding formulas in a web page or in
+running text is done before calling mathconv.
+
+### Choose formats
 
 The source and target formats default to MathML and LaTeX. Name them
 to choose others:
@@ -40,22 +45,25 @@ mathconv.convert("<math><mfrac><mi>a</mi><mi>b</mi></mfrac></math>", target="tex
 # 'a/b'
 ```
 
-Create a converter when you need more than the string. It holds the
-formats and options and gives the full result:
+### Get more than a string
+
+A converter holds the formats and options and gives the full result:
 
 ```python
 converter = mathconv.Converter(source="mathml", target="latex")
 result = converter.result('<math display="block"><mfrac><mi>a</mi><mi>b</mi></mfrac></math>')
-result.output     # '\\frac{a}{b}'
-result.display    # True: the formula is set on its own line
-result.taken_from # 'markup': converted from the MathML markup
-result.fallbacks  # []: every element was converted
+result.output      # '\\frac{a}{b}'
+result.display     # True: the formula is set on its own line
+result.taken_from  # 'markup': converted from the MathML markup
+result.fallbacks   # []: every element was converted
 ```
 
-Convert many formulas in one call. The call runs on the calling thread
-and lets other Python threads run meanwhile. With
-`delimiters="paren"` each formula is wrapped in the LaTeX markers for
-inline or display mathematics:
+### Convert many
+
+A batch call converts a list of formulas and keeps their order. Other
+Python threads run while it works. With `delimiters="paren"` each
+formula is wrapped in the LaTeX markers for inline or display
+mathematics:
 
 ```python
 converter = mathconv.Converter(delimiters="paren")
@@ -63,34 +71,28 @@ converter.convert_batch(["<math><mi>a</mi></math>", '<math display="block"><mi>b
 # ['\\(a\\)', '\\[b\\]']
 ```
 
-LaTeX converted by mathconv is always accepted by the KaTeX and
-MathJax renderers.
-
-Each input is one formula. Finding formulas in a web page or in
-running text is done before calling mathconv.
-
 ## Documentation
 
-Read the documents in this order. Each one uses only terms explained in
-the documents before it.
+Read the documents in this order. Each document uses only terms
+defined in it or in the documents before it.
 
-1. [Concepts](docs/01-concepts.md): the words used everywhere else,
-   such as MathML, LaTeX, display formulas, carried TeX and fallback.
-2. [How conversion works](docs/03-how-conversion-works.md): readers
-   and writers, the four stages of a conversion, the format-neutral
-   math tree, the result and its fallback codes, and why conversion is
-   fast.
-3. [Output style](docs/04-latex-style.md): the rules that decide the
-   exact LaTeX and text written for each kind of formula.
-4. [Testing](docs/07-testing.md): test cases, the checks run on every
-   conversion, fuzzing and the benchmark.
-5. [Contributing](docs/08-contributing.md): how to take a task from
-   start to landing, and the rules for code and commits.
-6. [Project layout](docs/06-project-layout.md): where each part of the
-   project lives and where new code goes.
+1. [Concepts](docs/01-concepts.md): the words used everywhere else.
+2. [Using mathconv](docs/02-using-mathconv.md): the Python and Rust
+   interfaces, options, the result and its fallback codes.
+3. [How conversion works](docs/03-how-conversion-works.md): readers,
+   writers, the stages of a conversion and the math tree.
+4. [LaTeX style](docs/04-latex-style.md): the rules that decide the
+   exact LaTeX for each kind of formula.
+5. [Text style](docs/05-text-style.md): the rules for plain text
+   output.
+6. [Project layout](docs/06-project-layout.md): where new code goes,
+   where each part lives, generated tables, licences and packaging.
+7. [Testing](docs/07-testing.md): test cases, the checks run on every
+   conversion, corpus evaluation, fuzzing and the benchmark.
+8. [Contributing](docs/08-contributing.md): setting up, the rules for
+   code, and how to take a task from start to landing.
 
 ## Licence
 
-mathconv is published under the [MIT licence](LICENSE). Its symbol
-tables are derived from W3C data, which carries the W3C Software Notice
-in the `NOTICE` file.
+mathconv is published under the [MIT licence](LICENSE). The notice for
+the W3C data its symbol tables derive from is in `NOTICE`.
