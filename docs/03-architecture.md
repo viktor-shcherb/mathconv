@@ -106,12 +106,11 @@ means "nothing here": a missing superscript, a missing root index.
   side. Separators, such as commas, are tokens in the content.
 - **`Table`** has the **role** *matrix* (a grid of entries) or
   *equations* (lines of a multi-line formula, aligned at their
-  relations). Its children are the cells of the first row from left to
-  right, then those of the second row, and so on; the number of columns
-  and each column's alignment and line come from the table's layout.
-  Every row has one cell per column, so a row that is shorter in the
-  source has empty cells at its end. A cell is any node, and an empty
-  `Row` is an empty cell.
+  relations). Its children are the cells in row-major order; the
+  number of columns and each column's alignment and line come from the
+  table's layout. Every row has one cell per column, so rows that are
+  shorter in the source are padded with empty cells. A cell is any
+  node, and an empty `Row` is an empty cell.
 - **`Enclosure`** is content with MathML `menclose` notations drawn
   around or across it, such as a box or a diagonal strike.
 - **`Space`** has a width in eighteenths of an em, the unit in which
@@ -161,8 +160,8 @@ input, and finds the next `<` or `&` with a byte search. It reads XML
 and HTML5 MathML and recovers from errors in real-world markup by these
 rules:
 
-- **Names.** A prefix such as `mml:` is removed. Names are compared
-  without regard to case. Namespace declarations are ignored.
+- **Names.** A prefix such as `mml:` is removed, names are compared
+  case-insensitively, and namespace declarations are ignored.
 - **Attributes.** Values may be in double, single or no quotes. An
   attribute without a value has the empty value.
 - **Entities.** Every HTML entity name and character reference is
@@ -200,21 +199,22 @@ fallback.
 **Carried TeX** is the text of an `annotation` whose encoding is one of
 `application/x-tex`, `application/x-latex`, `application/tex`,
 `text/x-tex`, `text/x-latex`, `text/tex`, `TeX` or `LaTeX`, compared
-without regard to case and surrounding spaces. It counts only when its
+case-insensitively and ignoring surrounding whitespace. It counts only
+when its
 `semantics` covers the whole formula: it is the only child of `math`,
 or the only child of an `mrow` that is the only child of `math`. The
 `alttext` attribute of `math` is the other place for carried TeX.
 
 With `prefer_carried_tex`, the conversion takes the first suitable
 source in this order: the TeX annotation, `alttext`, the markup.
-Carried TeX is prepared by removing surrounding whitespace and one pair
+Carried TeX is first stripped of surrounding whitespace and one pair
 of surrounding delimiters (`$…$`, `$$…$$`, `\(…\)` or `\[…\]`). It is
-suitable when the prepared text is not empty and contains no raw tag
-and no control character. When the output gets delimiters, it must
-also leave the closing delimiter working: it may not end in an
-unpaired backslash or hold an unescaped `%`, and between dollar signs
-it may not hold an odd number of unescaped `$`. The parser looks for
-carried TeX only when the conversion prefers it.
+suitable when the stripped text is not empty and contains no raw tag
+and no control character. When the output is wrapped in delimiters, it
+must also not break the closing delimiter: it may not end in an
+unpaired backslash or contain an unescaped `%`, and between dollar
+signs it may not contain an odd number of unescaped `$`. The parser
+looks for carried TeX only when the conversion prefers it.
 
 ### Lower
 
@@ -281,10 +281,10 @@ Lowering also resolves what MathML leaves to defaults:
 - **Child counts.** A layout element with too few children gets empty
   rows in the missing positions; extra children are placed in a row
   after the node. Both record `child-count`. Whitespace and annotations
-  between the children are not children; other text directly inside the
-  element is one child, a row with one token per character. An `msqrt`
-  takes any number of children as the row of its radicand, so it never
-  records `child-count`.
+  between children are ignored, and any other text directly inside the
+  element counts as one child, a row with one token per character. An
+  `msqrt` accepts any number of children, which form its radicand, so
+  it never records `child-count`.
 - **Combining marks.** A token ending in a combining accent, such as
   `x` followed by U+0302, becomes an `UnderOver` with the accent above.
 - **Accents.** An item set above a base is an accent when the `accent`
@@ -293,14 +293,14 @@ Lowering also resolves what MathML leaves to defaults:
   entry has the accent property, as `^` and `¯` have. `accentunder`
   decides the same for the item below.
 - **Scripts.** `msub`, `msup` and `msubsup` become a `Script` with one
-  right pair; the script the element lacks is an empty row. In
+  right pair, and a missing script is an empty row. In
   `mmultiscripts`, the pairs before `mprescripts` are right pairs and
   those after it left pairs, and `none` is an empty row. A script
   position with no child, such as the second script of an odd count, is
-  an empty row, and a base-less `mmultiscripts` has an empty base; a
-  second `mprescripts` is left out. Each records `child-count`. A
-  `none` outside `mmultiscripts` is an empty row, and an `mprescripts`
-  outside it is unknown content.
+  an empty row, and an `mmultiscripts` without a base has an empty
+  base; a second `mprescripts` is left out. Each records `child-count`.
+  A `none` outside `mmultiscripts` is an empty row, and an
+  `mprescripts` outside it is unknown content.
 - **Fraction lines.** A `linethickness` of zero, in any unit, gives a
   fraction without a line; any other value gives a normal line.
   `bevelled` is dropped: a bevelled fraction is a fraction.
@@ -308,18 +308,18 @@ Lowering also resolves what MathML leaves to defaults:
   0 when it has none. A width is a number with a unit (`em`, `ex`,
   `px`, `pt`, `pc`, `in`, `cm`, `mm` or `q`) or a named width
   (`thinmathspace` and the others up to `veryverythickmathspace`, each
-  also with `negative` before it). A 16-pixel em is 12 points, an ex is
-  half an em, and an inch is 96 pixels. A number without a unit is in
-  em. The width is rounded to the nearest eighteenth of an em, halves
-  toward zero. A length not listed here, such as a percentage, is 0.
-  A `linebreak` of `newline` or `indentingnewline` makes the space at
-  least one quad wide, so that what it divides stays apart; every other
-  `linebreak` value is dropped.
+  also with a `negative` prefix). Units convert at 1 em = 16 px = 12 pt,
+  1 ex = 0.5 em and 1 in = 96 px, and a number without a unit is in em.
+  The width is rounded to the nearest eighteenth of an em, with ties
+  rounded toward zero. Any other length, such as a percentage, is 0. A
+  `linebreak` of `newline` or `indentingnewline` makes the space at
+  least one quad wide, so that the parts it separates stay apart; every
+  other `linebreak` value is dropped.
 - **Enclosures.** An `menclose` becomes an `Enclosure` of the notations
-  its `notation` attribute lists, `longdiv` when the attribute is
-  missing. A word that names no notation is ignored.
+  its `notation` attribute lists, defaulting to `longdiv`. Unrecognised
+  notation names are ignored.
 - **Quotes.** An `ms` becomes `Text` with `lquote` before and `rquote`
-  after its content, `"` for each that is missing.
+  after its content, each defaulting to `"`.
 - **Space characters.** An `mo` or `mtext` holding only space
   characters becomes a `Space` of their total width: U+2009 thin space
   is 3 eighteenths of an em, U+2003 em space is 18. A `Space` is at
@@ -327,34 +327,34 @@ Lowering also resolves what MathML leaves to defaults:
 - **Fences.** An `mfenced` becomes a `Fence` of stretchy delimiters
   around a row of its children. The `open` and `close` attributes give
   the delimiters, `(` and `)` by default; whitespace around the value is
-  removed, and an empty value means no delimiter on that side. Each
-  character of `separators`, whitespace ignored, is the separator
-  between the next two children, the last one repeating for the
-  children after it; the default is `,`, and an empty value means no
-  separators. A delimiter or separator is one token, whatever it is.
+  removed, and an empty value means no delimiter on that side. The
+  characters of `separators`, ignoring whitespace, separate successive
+  children in turn, and the last one repeats for any remaining
+  children; the default is `,`, and an empty value means no separators.
+  Each delimiter and separator is a single token.
 - **Tables.** A table has the role *equations* when it has
   `displaystyle="true"`, or when it has at least two columns and its
   columns alternate right and left: the first, third and every odd
   column aligned right, the others left. Any other table is a
   *matrix*. The cells of a table are the `mtd` elements of its `mtr`
   and `mlabeledtr` rows. The label of an `mlabeledtr`, its first child,
-  is not a cell: it is left out, and the lowering step records its
-  characters as `table-labels`. Markup that is not well formed still
-  gives a grid. Elements directly inside an `mtable` that are not rows
-  form one row together, each `mtd` among them or other element being a
-  cell, and so do the elements directly inside an `mtr`, where an
-  element other than `mtd` is the content of one cell. A row or an
-  `mtd` outside a table is a table of that row, or a row. The number of
-  columns is that of the longest row, and a shorter row gets empty cells
-  at its end. A table with no cell is an empty row. `columnalign`
-  gives the alignment of each column, `columnlines` the line after each
-  column and `rowlines` the line after each row, each as a list whose
-  last item stands for the items beyond it; an alignment other than
-  `left` or `right` is centred, and any line other than `solid` or
-  `dashed` is none. In a table of equations, columns in front that are
-  empty in every row are left out, up to the first column that is
-  aligned right: such an empty column carries nothing, and a right
-  aligned one holds the left sides of aligned equations.
+  is not a cell: it is left out, and lowering records its characters
+  as `table-labels`. Malformed markup still produces a grid. Elements
+  directly inside an `mtable` that are not rows together form one row,
+  in which each `mtd` or other element is a cell. Likewise, an element
+  other than `mtd` directly inside an `mtr` becomes the content of one
+  cell. A row outside a table becomes a table of that row, and an `mtd`
+  outside a table becomes a row. The column count is the length of the
+  longest row, and shorter rows are padded with empty cells. A table
+  with no cells is an empty row. `columnalign` gives the alignment of
+  each column, `columnlines` the line after each column and `rowlines`
+  the line after each row, each as a list whose last entry repeats for
+  any further columns or rows. An alignment other than `left` or
+  `right` is centred, and any line other than `solid` or `dashed` is
+  none. In a table of equations, leading columns that are empty in
+  every row are dropped, up to the first right-aligned column: an empty
+  leading column carries nothing, while a right-aligned one holds the
+  left-hand sides of aligned equations.
 - **Dropped settings.** Colours, sizes, `lspace` and `rspace`, `mpadded`
   dimensions, `scriptlevel`, `displaystyle` of anything but a table, and
   table row labels are dropped; the line breaks that matter are the
@@ -397,17 +397,17 @@ The rules run in this order:
 
 1. **Unwrap single-line tables.** A table of one cell is replaced by
    its cell. A table of equations with one row is replaced by a row of
-   its cells. Such a table only wraps an equation, or splits one at its
-   relation sign.
+   its cells. Such tables only wrap a single equation or split one at
+   its relation.
 2. **Flatten rows.** A row inside a row is replaced by its children. A
    row with one child, in a place where any node may stand, is replaced
    by that child. The root, the content of a fence and the cells of a
-   table stay rows, and a row of several items that is the argument of
-   a script, a fraction or another fixed place stays one item. The
-   operators among the moved children take the form their new position
-   in the row gives them, as lowering gives it, unless a `form`
-   attribute stated it: `<mi>a</mi><mrow><mo>-</mo><mi>b</mi></mrow>` is
-   `a - b`, as in the flat markup.
+   table stay rows, and a row of several items in a fixed position,
+   such as the argument of a script or a fraction, stays a single
+   child. Operators among the moved children get the form implied by
+   their new position, as in lowering, unless a `form` attribute set it
+   explicitly: `<mi>a</mi><mrow><mo>-</mo><mi>b</mi></mrow>` is `a - b`,
+   as in the flat markup.
 3. **Recognise function names.** An upright identifier that spells a
    known function name, such as `sin`, becomes a function name. So does
    any other upright identifier of at least two ASCII letters that
@@ -418,8 +418,8 @@ The rules run in this order:
    U+2061 stay four identifiers. Function application at the end of a
    token's own text, as in `<mi>log⁡</mi>`, counts as following it and
    is removed there; a separate function application is left for the
-   next rule. A token of an `mo` that holds only letters, as in
-   `<mo>max⁡</mo>`, is read like an identifier. An identifier that is
+   next rule. An `mo` token that holds only letters, as in
+   `<mo>max⁡</mo>`, is treated as an identifier. An identifier that is
    not upright, such as one in the italic or bold variant, is never a
    function name.
 4. **Drop invisible operators.** Tokens holding only invisible
@@ -441,10 +441,10 @@ The rules run in this order:
    other than a closing bracket. After anything else it closes the open
    bar of its own kind, when the nearest open delimiter is one, and
    otherwise stays a lone bar; a bar that opens and is never closed
-   stays a lone bar too. A lone bar gets the form its place gives it:
-   infix between two items, postfix after an item at the end of a
-   group, and prefix elsewhere. The writers set a bar in infix form
-   apart as a bar between items.
+   stays a lone bar too. A lone bar takes the form implied by its
+   position: infix between two items, postfix after an item at the end
+   of a group, and prefix elsewhere. The writers set an infix bar apart
+   from the items around it.
 
 ## The writers
 
