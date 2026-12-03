@@ -167,11 +167,18 @@ its base counts as simple, so it takes no parentheses as a script base.
 
 A fence is written as its opening delimiter, its content and its
 closing delimiter; a missing delimiter is not written. A lone bar is
-written `|`.
+written `|`, with a space on each side when it stands between two items
+inside braces, as `\mid` does in LaTeX rule
+[B4](04-latex-style.md#b4-a-lone-bar-is-a-plain-bar-in-a-set-it-is-mid).
 
 ```
 input:  <mo>|</mo><mi>x</mi><mo>|</mo>
 output: |x|
+```
+
+```
+input:  <mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo>
+output: {x | x > 0}
 ```
 
 ## Matrices and tables

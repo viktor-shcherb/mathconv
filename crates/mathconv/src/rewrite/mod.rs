@@ -82,6 +82,8 @@ pub struct Context<'a> {
     pub marks: &'a mut Vec<Mark>,
     /// Where the visited node stands.
     pub neighbours: Neighbours,
+    /// What may stand at the position of the visited node.
+    pub slot: Slot,
 }
 
 impl Context<'_> {
@@ -131,6 +133,7 @@ pub fn rewrite(
         ledger,
         marks,
         neighbours: Neighbours::default(),
+        slot: Slot::Row,
     };
     for rule in RULES {
         let Some(root) = tree.root() else {
@@ -216,6 +219,7 @@ impl<'a> Walk<'a, '_> {
     /// `siblings`.
     fn node(&mut self, id: NodeId, slot: Slot, siblings: &mut Siblings<'a>) {
         let kind = self.from.kind(id);
+        self.context.slot = slot;
         self.context.neighbours = if slot == Slot::Item {
             let end = siblings.end;
             Neighbours {
@@ -501,6 +505,7 @@ mod tests {
             ledger: &mut ledger,
             marks: &mut marks,
             neighbours: Neighbours::default(),
+            slot: Slot::Row,
         };
         let mut walk = Walk {
             rule,

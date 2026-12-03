@@ -1,4 +1,0 @@
-input = '<math><mfenced open="⟨" close="⟩" separators="|"><mi>a</mi><mi>b</mi></mfenced></math>'
-expected = '\langle a \mid b\rangle'
-tags = ["fence"]
-origin = "hand-written"

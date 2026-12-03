@@ -1,0 +1,4 @@
+input = '''<math><mo>{</mo><mi>x</mi><mo>|</mo><mi>y</mi></math>'''
+expected = '''\{x|y'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

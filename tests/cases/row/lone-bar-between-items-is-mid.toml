@@ -1,4 +1,0 @@
-input = '<math><mi>x</mi><mo>|</mo><mi>y</mi></math>'
-expected = 'x \mid y'
-tags = ["row"]
-origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '''<math><mi>P</mi><mo>(</mo><mi>A</mi><mo>|</mo><mi>B</mi><mo>)</mo></math>'''
+expected = '''P(A|B)'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

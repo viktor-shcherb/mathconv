@@ -466,10 +466,13 @@ The rules run in this order:
    the start of a row or after an operator other than a closing
    bracket. After anything else it closes the open bar of its own kind,
    when the nearest open delimiter is one, and otherwise stays a lone
-   bar; a bar that opens and is never closed stays a lone bar too. A lone bar takes the form implied by its
-   position: infix between two items, postfix after an item at the end
-   of a group, and prefix elsewhere. The writers set an infix bar apart
-   from the items around it.
+   bar; a bar that opens and is never closed stays a lone bar too.
+
+   A lone bar between two items inside the braces of a fence, as in the
+   set `{x | x > 0}`, is in infix form, which the writers set apart as
+   a bar between items. Any other lone bar is in postfix form after an
+   item and in prefix form elsewhere, and the writers write it as a
+   plain bar.
 
 ## The writers
 

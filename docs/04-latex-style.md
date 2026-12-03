@@ -536,15 +536,20 @@ Each delimiter is written by rules C1 to C3; the double bar `‖` is
 | `<mo>{</mo><mi>a</mi><mo>}</mo>` | `\{a\}`            |
 | `<mo>⟨</mo><mi>a</mi><mo>⟩</mo>` | `\langle a\rangle` |
 
-### B4. A lone bar between items is `\mid`
+### B4. A lone bar is a plain bar, in a set it is `\mid`
 
-A vertical bar that the rewrite stage left unpaired and that stands
-between two items is written `\mid`. An unpaired bar at the start or
-end of a group is written `|`.
+A vertical bar that the rewrite stage left without a partner is written
+`|`. Between two items inside braces it is `\mid`, as the bar of a set
+is.
 
 ```
 input:  <mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo>
 output: \{x \mid x > 0\}
+```
+
+```
+input:  <mi>P</mi><mo>(</mo><mi>A</mi><mo>|</mo><mi>B</mi><mo>)</mo>
+output: P(A|B)
 ```
 
 ### B5. Mismatched brackets are written as they are

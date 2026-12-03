@@ -7,7 +7,9 @@
 
 use super::{Action, Context, Rule};
 use crate::tables;
-use crate::tree::{Class, Form, Kind, NodeId, Operator, OperatorProperties, Texts, Token, Tree};
+use crate::tree::{
+    Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, Texts, Token, Tree,
+};
 
 pub const RULE: Rule = Rule {
     name: "pair-fences",
@@ -27,6 +29,11 @@ pub enum Mark {
     Opens(NodeId),
     /// A closing delimiter that has its partner.
     Closes,
+    /// A bar that has no partner and stands inside this open delimiter,
+    /// or inside none when the id is 0.
+    Within(NodeId),
+    /// The content row of a fence of braces.
+    Braces,
     /// A bar without a partner, with the form it has among its siblings.
     Lone(Form),
 }
@@ -92,6 +99,15 @@ fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
             scan(tree, id, context);
             Action::Keep
         }
+        Kind::Fence { .. } => {
+            if let Some(parts) = tree.fence_parts(id)
+                && is_brace(tree, parts.open, parts.close, context.texts())
+            {
+                fit(context.marks, tree);
+                set(context.marks, parts.content, Mark::Braces);
+            }
+            Action::Keep
+        }
         Kind::Token(token) => match mark(context.marks, id) {
             Mark::Opens(close) => Action::Enclose {
                 node: Kind::Fence {
@@ -104,10 +120,35 @@ fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
                 class: Class::Operator(operator_in(context.texts().get(token.text), form, token)),
                 ..token
             })),
+            _ if lone_in_slot(tree, id, context) => Action::Replace(Kind::Token(Token {
+                class: Class::Operator(operator_in(
+                    context.texts().get(token.text),
+                    Form::Prefix,
+                    token,
+                )),
+                ..token
+            })),
             _ => Action::Keep,
         },
         _ => Action::Keep,
     }
+}
+
+/// Whether the token at `id` is a bar that stands alone where one node
+/// stands, as the script of a base does, and so has no items around it.
+fn lone_in_slot(tree: &Tree, id: NodeId, context: &Context) -> bool {
+    matches!(context.slot, Slot::Fixed | Slot::Row)
+        && matches!(
+            delimiter(tree, id, context.texts()),
+            Some((_, Role::Either))
+        )
+        && current_form(tree, id) == Some(Form::Infix)
+}
+
+/// Whether `open` and `close` are the braces of a set.
+fn is_brace(tree: &Tree, open: NodeId, close: NodeId, texts: Texts) -> bool {
+    let family = |id| delimiter(tree, id, texts).map(|(family, _)| family);
+    family(open) == Some(Family::Brace) && family(close) == Some(Family::Brace)
 }
 
 /// The family and role of the delimiter at `id`, when it is one.
@@ -128,6 +169,14 @@ fn mark(marks: &[Mark], id: NodeId) -> Mark {
         .and_then(|i| marks.get(i))
         .copied()
         .unwrap_or_default()
+}
+
+/// Makes room for a mark for each node of `tree`.
+fn fit(marks: &mut Vec<Mark>, tree: &Tree) {
+    let size = usize::try_from(tree.next_id()).unwrap_or(0);
+    if marks.len() < size {
+        marks.resize(size, Mark::None);
+    }
 }
 
 fn set(marks: &mut [Mark], id: NodeId, value: Mark) {
@@ -167,10 +216,7 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
         input,
         scratch: scratch.as_str(),
     };
-    let size = usize::try_from(tree.next_id()).unwrap_or(0);
-    if marks.len() < size {
-        marks.resize(size, Mark::None);
-    }
+    fit(marks, tree);
     let family = |id| delimiter(tree, id, texts).map(|(family, _)| family);
     let mut top: NodeId = 0;
     let mut previous = Previous::Start;
@@ -201,6 +247,8 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
                         if top != 0 && family(top) == Some(bar) {
                             top = pop(marks, top, id);
                             set(marks, id, Mark::Closes);
+                        } else {
+                            set(marks, id, Mark::Within(top));
                         }
                         Previous::Operand
                     }
@@ -213,6 +261,7 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
                     set(marks, id, Mark::Closes);
                     Previous::Operand
                 } else {
+                    set(marks, id, Mark::Within(top));
                     Previous::Operator
                 }
             }
@@ -381,9 +430,10 @@ fn pop(marks: &mut [Mark], open: NodeId, close: NodeId) -> NodeId {
 }
 
 /// Gives each bar of `row` that has no partner the form its place
-/// among its siblings gives it: infix between two items, which the
-/// writers set apart as a bar between items, and prefix or postfix
-/// otherwise.
+/// among its siblings gives it. A bar between two items inside braces
+/// is infix, which the writers set apart as a bar between items, as in
+/// the set `{x | x > 0}`. Any other bar is postfix after an item and
+/// prefix elsewhere, so that the writers write it as a plain bar.
 fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
     let Context {
         input,
@@ -399,13 +449,13 @@ fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
     let mut children = tree.children(row).peekable();
     while let Some(id) = children.next() {
         let lone = matches!(delimiter(tree, id, texts), Some((_, Role::Either)))
-            && mark(marks, id) == Mark::None;
+            && matches!(mark(marks, id), Mark::None | Mark::Within(_));
         if lone {
             let after_operand = previous.is_some_and(|p| is_operand(tree, p, marks, texts));
             let before_item = children.peek().is_some_and(|&n| {
                 is_operand(tree, n, marks, texts) || is_opener(tree, n, marks, texts)
             });
-            let form = if after_operand && before_item {
+            let form = if after_operand && before_item && in_braces(tree, row, id, marks, texts) {
                 Form::Infix
             } else if after_operand {
                 Form::Postfix
@@ -417,6 +467,18 @@ fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
             }
         }
         previous = Some(id);
+    }
+}
+
+/// Whether the innermost fence around the bar at `id` is a fence of
+/// braces: the innermost pair among the delimiters of `row` that
+/// holds the bar, or else the fence that `row` is the content of.
+fn in_braces(tree: &Tree, row: NodeId, id: NodeId, marks: &[Mark], texts: Texts) -> bool {
+    match mark(marks, id) {
+        Mark::Within(open) if matches!(mark(marks, open), Mark::Opens(_)) => {
+            delimiter(tree, open, texts).is_some_and(|(family, _)| family == Family::Brace)
+        }
+        _ => mark(marks, row) == Mark::Braces,
     }
 }
 

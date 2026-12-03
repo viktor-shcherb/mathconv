@@ -81,8 +81,8 @@ impl Format for Latex {
         let lone_bar = text == "|"
             && matches!(token.class, Class::Operator(operator) if operator.form == Form::Infix);
         if lone_bar {
-            // The rewrite stage leaves a bar without a partner as a lone
-            // bar; between items it is `\mid`.
+            // The rewrite stage leaves the infix form to the bar of a set,
+            // which is `\mid`; any other lone bar has another form.
             w.command("\\mid");
             w.ledger.written(token.text, 0);
             w.ask_space();
