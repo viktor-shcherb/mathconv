@@ -46,6 +46,9 @@ pub enum Mark {
     /// A table directly before a closing delimiter without a partner;
     /// holds that delimiter.
     Surrounded(NodeId),
+    /// The letter that is the base of a script and ends the name of a
+    /// function; holds the first letter of the name.
+    NameFrom(NodeId),
 }
 
 /// The kind of bracket a delimiter is.

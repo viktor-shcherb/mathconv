@@ -83,10 +83,26 @@ fn between_brackets(tree: &Tree, context: &Context) -> bool {
     context.neighbours.after.start < context.neighbours.after.end
         && matches!(
             text_of(before),
-            "(" | "[" | "{" | "|" | "\u{2223}" | "\u{2016}" | "\u{2225}" | "\u{27e8}" | "\u{2308}" | "\u{230a}"
+            "(" | "["
+                | "{"
+                | "|"
+                | "\u{2223}"
+                | "\u{2016}"
+                | "\u{2225}"
+                | "\u{27e8}"
+                | "\u{2308}"
+                | "\u{230a}"
         )
         && matches!(
             text_of(after),
-            ")" | "]" | "}" | "|" | "\u{2223}" | "\u{2016}" | "\u{2225}" | "\u{27e9}" | "\u{2309}" | "\u{230b}"
+            ")" | "]"
+                | "}"
+                | "|"
+                | "\u{2223}"
+                | "\u{2016}"
+                | "\u{2225}"
+                | "\u{27e9}"
+                | "\u{2309}"
+                | "\u{230b}"
         )
 }

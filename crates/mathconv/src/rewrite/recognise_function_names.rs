@@ -9,7 +9,7 @@
 //! application follows, it is the base of a script or of an under and
 //! over construct, or an opening bracket or fence follows it.
 
-use super::{Action, Context, Reach, Rule};
+use super::{Action, Context, Mark, Reach, Rule};
 use crate::tables;
 use crate::tree::{
     Class, FUNCTION_APPLICATION, Kind, NodeId, TextRef, Texts, Token, Tree, Variant,
@@ -48,6 +48,9 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
     };
     if !is_candidate(token.class) {
         return Action::Keep;
+    }
+    if let Mark::NameFrom(first) = mark_of(context, id) {
+        return Action::Replace(function_name(joined_name(tree, first, id, context)));
     }
     let text = context.texts().get(token.text);
     // Function application at the end of the text applies the name.
@@ -90,7 +93,32 @@ fn strip_application(token: Token, name: TextRef) -> Action {
 /// of use besides.
 fn is_function_use(tree: &Tree, id: NodeId, name: &str, context: &Context) -> bool {
     tables::function_command(name).is_some()
-        && (!tables::is_unit_name(name) || is_base(tree, id) || opens_after(tree, context))
+        && (!tables::is_unit_name(name)
+            || is_base(tree, id)
+            || opens_after(tree, context)
+            || scripted_after(tree, context)
+            || follows_arg(tree, context))
+}
+
+/// Whether the node after the visited one is a script on an empty base,
+/// as `LaTeXML` writes the limits of `\min_x`.
+fn scripted_after(tree: &Tree, context: &Context) -> bool {
+    let after = &context.neighbours.after;
+    after.start < after.end
+        && matches!(tree.kind(after.start), Kind::Script { left_pairs: 0, .. })
+        && tree
+            .children(after.start)
+            .next()
+            .is_some_and(|base| tree.is_empty(base))
+}
+
+/// Whether the node before the visited one is `arg`, which `min` and
+/// `max` complete into one name.
+fn follows_arg(tree: &Tree, context: &Context) -> bool {
+    context.neighbours.before.is_some_and(|before| {
+        matches!(tree.kind(before), Kind::Token(token)
+            if is_candidate(token.class) && context.texts().get(token.text).trim_end_matches(FUNCTION_APPLICATION) == "arg")
+    })
 }
 
 /// Whether node `id` is the base of a script or of an under and over
@@ -106,14 +134,16 @@ fn is_base(tree: &Tree, id: NodeId) -> bool {
 /// bracket.
 fn opens_after(tree: &Tree, context: &Context) -> bool {
     let after = &context.neighbours.after;
-    after.start < after.end
-        && match tree.kind(after.start) {
-            Kind::Fence { .. } => true,
-            Kind::Token(token) => {
-                matches!(context.texts().get(token.text), "(" | "[" | "{")
-            }
-            _ => false,
-        }
+    after.start < after.end && opens_at(tree, after.start, context)
+}
+
+/// Whether node `id` is a fence or an opening bracket.
+fn opens_at(tree: &Tree, id: NodeId, context: &Context) -> bool {
+    match tree.kind(id) {
+        Kind::Fence { .. } => true,
+        Kind::Token(token) => matches!(context.texts().get(token.text), "(" | "[" | "{"),
+        _ => false,
+    }
 }
 
 fn is_candidate(class: Class) -> bool {
@@ -139,8 +169,9 @@ fn is_application(tree: &Tree, id: NodeId, context: &Context) -> bool {
         if context.texts().get(token.text).chars().eq([FUNCTION_APPLICATION]))
 }
 
-/// The letter of a one-letter identifier that is not styled.
-fn letter(tree: &Tree, id: NodeId, context: &Context) -> Option<u8> {
+/// The letter of a one-letter identifier that is not styled, and
+/// whether it is upright.
+fn letter(tree: &Tree, id: NodeId, context: &Context) -> Option<(u8, bool)> {
     let Kind::Token(token) = tree.kind(id) else {
         return None;
     };
@@ -149,17 +180,20 @@ fn letter(tree: &Tree, id: NodeId, context: &Context) -> Option<u8> {
         (Class::Identifier, Variant::Italic | Variant::Normal, [letter])
             if letter.is_ascii_alphabetic() =>
         {
-            Some(*letter)
+            Some((*letter, token.variant == Variant::Normal))
         }
         _ => None,
     }
 }
 
 /// Joins the run of one-letter identifiers that starts at the visited
-/// node when the whole run spells a known function name and function
-/// application follows it.
+/// node when the whole run spells a known function name and the markup
+/// applies it: function application follows the run, or, when the
+/// letters are upright, an opening bracket or fence follows it, or the
+/// last letter carries a script. In the last case the letters before it
+/// are left out, and the last letter becomes the name.
 fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action> {
-    let first = letter(tree, id, context)?;
+    let (first, mut upright) = letter(tree, id, context)?;
     if let Some(before) = context.neighbours.before
         && letter(tree, before, context).is_some()
     {
@@ -169,16 +203,35 @@ fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action
     let mut count = 1;
     let after = context.neighbours.after.clone();
     let mut next = after.start;
-    while next < after.end {
-        if is_application(tree, next, context) {
+    while next < after.end && !is_application(tree, next, context) {
+        let Some((letter, is_upright)) = letter(tree, next, context) else {
             break;
-        }
-        *letters.get_mut(count)? = letter(tree, next, context)?;
+        };
+        *letters.get_mut(count)? = letter;
+        upright &= is_upright;
         count += 1;
         next = tree.end(next);
     }
+    if next >= after.end {
+        return None;
+    }
+    let applied = is_application(tree, next, context);
+    let scripted = (upright && !applied)
+        .then(|| scripted_letter(tree, next, context))
+        .flatten();
+    if let Some((letter, base)) = scripted {
+        *letters.get_mut(count)? = letter;
+        let name = std::str::from_utf8(letters.get(..=count)?).ok()?;
+        tables::function_command(name)?;
+        set_mark(context, base, Mark::NameFrom(id));
+        return Some(Action::Join {
+            kind: Kind::Row,
+            until: next,
+        });
+    }
     let name = std::str::from_utf8(letters.get(..count)?).ok()?;
-    if next >= after.end || tables::function_command(name).is_none() {
+    let opens = upright && opens_at(tree, next, context);
+    if tables::function_command(name).is_none() || !(applied || opens) {
         return None;
     }
     let start = context.scratch.len();
@@ -187,4 +240,71 @@ fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action
         kind: function_name(TextRef::scratch(start, context.scratch.len())),
         until: next,
     })
+}
+
+/// The letter that is the base of the script at `id`, which has
+/// right scripts only, and the node of the letter, when it is upright.
+fn scripted_letter(tree: &Tree, id: NodeId, context: &Context) -> Option<(u8, NodeId)> {
+    let Kind::Script {
+        left_pairs: 0,
+        right_pairs,
+    } = tree.kind(id)
+    else {
+        return None;
+    };
+    let base = tree.children(id).next()?;
+    match letter(tree, base, context)? {
+        (letter, true) if right_pairs > 0 => Some((letter, base)),
+        _ => None,
+    }
+}
+
+/// The name that the upright letters spell from `first` to the script
+/// whose base is the letter at `last`.
+fn joined_name(tree: &Tree, first: NodeId, last: NodeId, context: &mut Context) -> TextRef {
+    let mut name = [0_u8; LONGEST_NAME];
+    let mut count = 0;
+    let mut id = first;
+    while id < last.saturating_sub(1) {
+        if let Some((letter, _)) = letter(tree, id, context)
+            && let Some(slot) = name.get_mut(count)
+        {
+            *slot = letter;
+            count += 1;
+        }
+        id = tree.end(id);
+    }
+    if let Some((letter, _)) = letter(tree, last, context)
+        && let Some(slot) = name.get_mut(count)
+    {
+        *slot = letter;
+        count += 1;
+    }
+    let start = context.scratch.len();
+    if let Some(text) = name
+        .get(..count)
+        .and_then(|bytes| std::str::from_utf8(bytes).ok())
+    {
+        context.scratch.push_str(text);
+    }
+    TextRef::scratch(start, context.scratch.len())
+}
+
+fn set_mark(context: &mut Context, id: NodeId, mark: Mark) {
+    if let Ok(index) = usize::try_from(id) {
+        if context.marks.len() <= index {
+            context.marks.resize(index + 1, Mark::None);
+        }
+        if let Some(slot) = context.marks.get_mut(index) {
+            *slot = mark;
+        }
+    }
+}
+
+fn mark_of(context: &Context, id: NodeId) -> Mark {
+    usize::try_from(id)
+        .ok()
+        .and_then(|index| context.marks.get(index))
+        .copied()
+        .unwrap_or_default()
 }

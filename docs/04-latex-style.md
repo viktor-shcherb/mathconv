@@ -540,14 +540,17 @@ identifier that spells a known function name is one, with or without
 function application after it, and so is any other upright identifier of
 ASCII letters that function application follows, even a single letter,
 as in `\operatorname{E}(X)`. A run of
-one-letter identifiers is one only when function application follows
-it. An italic or bold identifier is not one.
+one-letter identifiers is one when function application follows it, and
+a run of upright ones also when an opening bracket or fence follows it
+or its last letter carries a script, as for any other name. An italic or
+bold identifier is not one.
 
 A known name that is also a unit, as listed under
 [Function names that are also units](01-concepts.md#function-names-that-are-also-units),
 is a function name only when the markup shows its use: function
 application follows it, it is the base of a script or of an under and
-over construct, or an opening bracket or fence follows it. Otherwise it
+over construct, a script on an empty base follows it, `arg` precedes
+it, or an opening bracket or fence follows it. Otherwise it
 is an ordinary upright identifier of several letters, by rule L4.
 
 | Input                                                       | Output                 |
@@ -556,6 +559,9 @@ is an ordinary upright identifier of several letters, by rule L4.
 | `<mi>sin</mi><mi>x</mi>`                                    | `\sin x`               |
 | `<mi>log&#x2061;</mi><mi>x</mi>`                            | `\log x`               |
 | `<mi>l</mi><mi>o</mi><mi>g</mi><mo>&#x2061;</mo><mi>x</mi>` | `\log x`               |
+| `<mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mo>(</mo>…` | `\max(…` |
+| `<mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><msub><mi mathvariant="normal">g</mi><mn>2</mn></msub>` | `\log_2` |
+| `<mi>arg</mi><mi>min</mi><msub><mrow/><mi>x</mi></msub>`    | `\arg\min_x`          |
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\operatorname{sgn} x` |
 | `<mi mathvariant="normal">E</mi><mo>&#x2061;</mo><mi>X</mi>` | `\operatorname{E} X` |
 | `<mi>s</mi><mi>i</mi><mi>n</mi><mi>x</mi>`                  | `sinx`                 |

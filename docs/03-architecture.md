@@ -703,12 +703,15 @@ The rules run in this order:
    that a name that is also a unit, such as `min` in `5 min`, needs a
    sign of use: function application follows it, it is the base of a
    script or of an under and over construct, or an opening bracket or
-   fence follows it. Any other upright identifier of ASCII letters that
+   fence follows it, a script on an empty base follows it, or the
+   identifier `arg` precedes it. Any other upright identifier of ASCII letters that
    function application (U+2061) follows, such as `sgn` or `E`, becomes
    a function name too. A run of
    one-letter identifiers becomes one function name when the whole run
    spells a known function name and function application follows it,
-   so `s`, `i`, `n` and U+2061 give `sin`, while `x`, `s`, `i`, `n` and
+   or, for upright letters, an opening bracket or fence follows it or
+   the last letter is the base of a script, so `s`, `i`, `n` and U+2061
+   give `sin`, while `x`, `s`, `i`, `n` and
    U+2061 stay four identifiers. Function application at the end of a
    token's own text, as in `<mi>log⁡</mi>`, counts as following it and
    is removed there; a separate function application is left for the

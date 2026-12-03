@@ -1,0 +1,4 @@
+input = '<math><mi>arg</mi><mi>min</mi><msub><mrow/><mi>x</mi></msub><mi>f</mi></math>'
+expected = '\arg\min_{x}f'
+tags = ["token", "rule:recognise-function-names"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mi>x</mi></math>'
+expected = '\mathrm{max}x'
+tags = ["token", "rule:recognise-function-names"]
+origin = "hand-written"
