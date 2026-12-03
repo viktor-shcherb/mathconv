@@ -1,25 +1,71 @@
 # The tags a test case may carry, each with its meaning. A tag without a
 # colon names an area, and the area's cases sit in the directory of that
 # name; a tag with a colon is written there with `:` as `-`.
+#
+# The tags are grouped by the part of mathconv they concern. A new tag
+# goes at the end of its group.
+
+# Reading MathML
 
 parse = "tolerant parsing: prefixes, case, entities, unclosed and misordered tags"
 annotation = "annotation selection and carried TeX"
+display = "the display flag and the delimiters option"
+
+# Tokens, text and rows
+
 token = "identifiers, numbers, operators, variants and characters"
 text = "text elements and their characters"
 row = "rows and the spacing between their items"
 space = "space characters and spacing commands"
-fallback = "content that is not converted, and its fallback codes"
-display = "the display flag and the delimiters option"
 
-"output:text" = "the text target format"
+# Scripts
+
+script = "subscripts, superscripts and scripts on the left"
+
+# Under and over
+
+under-over = "limits, accents and other items set below or above a base"
+
+# Fractions and roots
+
+fraction = "fractions, with and without a line"
+root = "square roots and roots with an index"
+
+# Fences
+
+fence = "fences, mfenced, and vertical bars"
+
+# Tables
+
+table = "matrices, tables and their environments"
+
+# Style and the remaining elements
+
+style = "mstyle, mpadded, mphantom, merror, maction, menclose, ms, mspace and mglyph"
+
+# Rewrite rules
 
 "rule:drop-invisible-operators" = "the rewrite rule that drops invisible operators"
+"rule:flatten-rows" = "the rewrite rule that flattens rows"
+"rule:recognise-function-names" = "the rewrite rule that recognises function names"
+"rule:pair-fences" = "the rewrite rule that pairs fences"
 
+# Fallbacks
+
+fallback = "content that is not converted, and its fallback codes"
 "fallback:no-math" = "an input without a math element"
 "fallback:unknown-element" = "an element that is not presentation MathML"
 "fallback:content-markup" = "content markup without presentation markup beside it"
 "fallback:elementary-math" = "an elementary math element"
 "fallback:glyph" = "an mglyph element"
+"fallback:child-count" = "a layout element with too few or too many children"
+"fallback:error-element" = "an merror element"
 "fallback:unknown-entity" = "an entity name that HTML does not define"
 "fallback:unmapped-character" = "a character with no LaTeX command"
+"fallback:unsupported-notation" = "an menclose notation the target format cannot draw"
 "fallback:depth-limit" = "nesting deeper than 256 levels"
+"fallback:size-limit" = "an input longer than 256 MiB"
+
+# Target formats
+
+"output:text" = "the text target format"
