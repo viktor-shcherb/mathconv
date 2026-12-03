@@ -7,14 +7,19 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+# The conversion checks, which need the ledger of the engine.
+checks = ["mathconv/ledger"]
+
 [dependencies]
 mathconv = { path = "../mathconv" }
 toml_edit = "0.23"
 
 [dev-dependencies]
 libtest-mimic = "0.8"
-# The case runner checks that every character is accounted for.
+# The case runner and the arbitrary input test run the conversion checks.
 mathconv = { path = "../mathconv", features = ["ledger"] }
+mathconv-cases = { path = ".", features = ["checks"] }
 
 [[test]]
 name = "cases"

@@ -234,6 +234,7 @@ version = "0.0.0"
 dependencies = [
  "libtest-mimic",
  "mathconv",
+ "mathconv-cases",
  "toml_edit",
 ]
 

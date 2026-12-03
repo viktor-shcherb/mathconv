@@ -3,9 +3,14 @@
 //! The case runner and `cargo xtask` read cases through this crate, so
 //! the format has one definition.
 
+#[cfg(feature = "checks")]
+pub mod checks;
+
 use std::path::{Path, PathBuf};
 
-use mathconv::{Converter, Delimiters, LatexOptions, MathMlOptions, Source, Target, Workspace};
+use mathconv::{
+    Conversion, Converter, Delimiters, LatexOptions, MathMlOptions, Source, Target, Workspace,
+};
 use toml_edit::DocumentMut;
 
 const FIELDS: [&str; 11] = [
@@ -30,6 +35,22 @@ pub struct Outcome {
     pub display: bool,
     pub taken_from: &'static str,
     pub fallbacks: Vec<(&'static str, String)>,
+}
+
+impl Outcome {
+    /// The outcome of a conversion.
+    pub fn of(result: &Conversion) -> Self {
+        Outcome {
+            output: result.output.to_owned(),
+            display: result.display,
+            taken_from: result.taken_from.name(),
+            fallbacks: result
+                .fallbacks
+                .iter()
+                .map(|fallback| (fallback.code.name(), fallback.detail.to_owned()))
+                .collect(),
+        }
+    }
 }
 
 /// One test case, read and checked for well-formedness.
@@ -120,17 +141,7 @@ impl Case {
 
     /// Converts the input of the case.
     pub fn convert(&self, workspace: &mut Workspace) -> Outcome {
-        let result = self.converter.convert(&self.input, workspace);
-        Outcome {
-            output: result.output.to_owned(),
-            display: result.display,
-            taken_from: result.taken_from.name(),
-            fallbacks: result
-                .fallbacks
-                .iter()
-                .map(|fallback| (fallback.code.name(), fallback.detail.to_owned()))
-                .collect(),
-        }
+        Outcome::of(&self.converter.convert(&self.input, workspace))
     }
 }
 

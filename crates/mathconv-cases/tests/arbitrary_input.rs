@@ -6,11 +6,10 @@
 #![allow(clippy::unwrap_used, reason = "test helpers stop at the first error")]
 
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use mathconv::{
-    Converter, Delimiters, FallbackCode, LatexOptions, MathMlOptions, Source, Target, Workspace,
-};
+use mathconv::{Converter, FallbackCode, Source, Target, Workspace};
+use mathconv_cases::checks::{self, Limit};
 use mathconv_cases::{Case, case_paths};
 
 const FRAGMENTS: &[&str] = &[
@@ -97,7 +96,10 @@ const FRAGMENTS: &[&str] = &[
 ];
 
 /// The longest any one conversion may take.
-const BUDGET: Duration = Duration::from_secs(2);
+const LIMIT: Limit = Limit {
+    fixed: Duration::from_secs(2),
+    per_byte: Duration::ZERO,
+};
 
 /// Truncation points tried per test case input.
 const CUTS: usize = 12;
@@ -118,62 +120,8 @@ impl Random {
     }
 }
 
-fn converters() -> [Converter; 3] {
-    [
-        Converter::new(Source::default(), Target::Text).unwrap(),
-        Converter::new(
-            Source::MathMl(MathMlOptions {
-                prefer_carried_tex: true,
-            }),
-            Target::Latex(LatexOptions {
-                delimiters: Delimiters::Paren,
-            }),
-        )
-        .unwrap(),
-        Converter::new(Source::default(), Target::default()).unwrap(),
-    ]
-}
-
-fn has_raw_tag(text: &str) -> bool {
-    text.chars().zip(text.chars().skip(1)).any(|(first, next)| {
-        first == '<' && (next.is_alphabetic() || matches!(next, '/' | '!' | '?'))
-    })
-}
-
-/// A control character other than tab, line feed and carriage return,
-/// or the byte order mark.
-fn is_control(character: char) -> bool {
-    (character.is_control() && !matches!(character, '\t' | '\n' | '\r')) || character == '\u{feff}'
-}
-
 fn check(input: &str, workspace: &mut Workspace) {
-    for converter in converters() {
-        let start = Instant::now();
-        let result = converter.convert(input, workspace);
-        let elapsed = start.elapsed();
-        assert!(
-            elapsed < BUDGET,
-            "{elapsed:?} for {} bytes: {:?}",
-            input.len(),
-            input.get(..input.len().min(200))
-        );
-        assert!(
-            !has_raw_tag(result.output),
-            "raw tag in {:?} from {input:?}",
-            result.output
-        );
-        assert!(
-            !result.output.chars().any(is_control),
-            "control character in {:?} from {input:?}",
-            result.output
-        );
-        let unaccounted: Vec<&str> = result.unaccounted().collect();
-        assert!(
-            unaccounted.is_empty(),
-            "characters unaccounted for: {unaccounted:?} from {input:?}"
-        );
-        assert_eq!(result.fallbacks.iter().count(), result.fallbacks.len());
-    }
+    checks::check(input, workspace, LIMIT).unwrap();
 }
 
 #[test]
