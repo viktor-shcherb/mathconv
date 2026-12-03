@@ -1,0 +1,4 @@
+input = '<math><mover accent="false"><mi>x</mi><mo>*</mo></mover></math>'
+expected = '\overset{*}{x}'
+tags = ["under-over"]
+origin = "hand-written"

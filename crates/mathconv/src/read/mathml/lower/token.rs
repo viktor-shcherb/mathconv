@@ -557,7 +557,9 @@ impl Lowering<'_> {
         ] {
             match self.document.attribute(element, name, texts).map(str::trim) {
                 Some("true") => operator.properties.set(property, true),
-                Some("false") => operator.properties.set(property, false),
+                // `accent="false"` says where a browser puts the mark, not
+                // that it is no accent, so it leaves the property alone.
+                Some("false") if name != Attr::Accent => operator.properties.set(property, false),
                 _ => {}
             }
         }

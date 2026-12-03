@@ -1,0 +1,1 @@
+A bar, hat or tilde over a base is an accent even when the markup says `accent="false"`, and an arrow or hat written in an `mtext` over a base is an accent too, so the output has `\overline{ab}` and `\vec{r}` instead of `\overset`.

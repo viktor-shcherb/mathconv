@@ -3,7 +3,10 @@
 
 use super::{At, Lowering};
 use crate::read::mathml::names::{Attr, Name};
-use crate::tree::{Class, Kind, NodeId, OperatorProperties, UnderOver};
+use crate::tables;
+use crate::tree::{
+    Class, Form, Kind, NodeId, OperatorProperties, TextRef, Token, UnderOver, Variant,
+};
 
 impl Lowering<'_> {
     /// Lowers the element as an `UnderOver` node. `munder` lacks the item
@@ -25,19 +28,49 @@ impl Lowering<'_> {
             [items.next(), items.next()]
         };
         for item in scripts.into_iter().flatten() {
-            if matches!(self.tree.kind(item), Kind::Space { .. }) {
-                self.tree.replace(item, Kind::Row);
+            match self.tree.kind(item) {
+                Kind::Space { .. } => self.tree.replace(item, Kind::Row),
+                Kind::Text { text, .. }
+                | Kind::Token(Token {
+                    class: Class::Identifier,
+                    text,
+                    ..
+                }) => self.mark_as_operator(item, text),
+                _ => {}
             }
         }
         let kind = self.under_over_flags(at, node);
         self.tree.replace(node, kind);
     }
 
+    /// Makes item `id`, a text or an identifier, the operator that its
+    /// one character spells when the operator dictionary lists that
+    /// character as an accent: a mark that draws an accent is one in
+    /// whatever token element the markup holds it.
+    fn mark_as_operator(&mut self, id: NodeId, text: TextRef) {
+        let mut characters = self.texts().get(text).chars();
+        let (Some(_), None) = (characters.next(), characters.next()) else {
+            return;
+        };
+        let operator = tables::dictionary_operator(self.texts().get(text), Form::Postfix);
+        if operator.properties.contains(OperatorProperties::ACCENT) {
+            self.tree.replace(
+                id,
+                Kind::Token(Token {
+                    class: Class::Operator(operator),
+                    text,
+                    variant: Variant::Normal,
+                }),
+            );
+        }
+    }
+
     /// The flags of an `UnderOver` node whose children are lowered. An
     /// item is an accent when the `accent` attribute of `mover` or
     /// `munderover` (`accentunder` of `munder` or `munderover` for the
-    /// item below) says so, and otherwise when it is an operator with the
-    /// accent property.
+    /// item below) is `true`, and otherwise when it is an operator with
+    /// the accent property. The value `false` does not take the property
+    /// away: it only tells a browser where to put the item.
     fn under_over_flags(&self, at: At, node: NodeId) -> Kind {
         let name = at.element.name;
         let mut children = self.tree.children(node);
@@ -50,11 +83,7 @@ impl Lowering<'_> {
                 .attribute(at.element, attribute, self.texts())
                 .map(str::trim)
                 .filter(|_| applies);
-            match explicit {
-                Some("true") => true,
-                Some("false") => false,
-                _ => self.has_property(item, OperatorProperties::ACCENT),
-            }
+            explicit == Some("true") || self.has_property(item, OperatorProperties::ACCENT)
         };
         Kind::UnderOver(UnderOver {
             accent_below: accent(

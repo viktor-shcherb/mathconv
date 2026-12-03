@@ -358,10 +358,15 @@ Lowering also resolves what MathML leaves to defaults:
   Up to four accents at the end of a token nest this way, the last one
   outermost; accents before those stay in the text of the base.
 - **Accents.** An item set above a base is an accent when the `accent`
-  attribute of `mover` or `munderover` is `true`. Without the
-  attribute, it is an accent when it is an operator whose dictionary
-  entry has the accent property, as `^`, `¯` and `→` have. `accentunder`
-  decides the same for the item below.
+  attribute of `mover` or `munderover` is `true`, or when it is an
+  operator whose dictionary entry has the accent property, as `^`, `¯`
+  and `→` have. The value `false` does not remove the property: it tells
+  a browser where to put the mark, and authors write it on marks that
+  they mean as accents; the same holds for the attribute on the `mo`
+  itself. `accentunder` decides the same for the item
+  below. A one-character `mtext` or `mi` item whose character has the
+  accent property is read as that operator, so `<mtext>→</mtext>` and
+  `<mo>→</mo>` over a base are the same accent.
 - **Space as an item.** A space set below or above a base only widens
   it; it becomes an empty row. This rule and the two above read the
   base and the items as flattening rows leaves them, so a row holding

@@ -1,0 +1,4 @@
+input = '<math><mover><mi>x</mi><mtext>ab</mtext></mover></math>'
+expected = '\overset{\text{ab}}{x}'
+tags = ["under-over"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><mover><mi>r</mi><mtext>→</mtext></mover></math>'
+expected = 'vec(r)'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

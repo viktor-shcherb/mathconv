@@ -154,7 +154,9 @@ closing bracket is preceded by a space.
 Limits of a large operator or a function name are written as scripts,
 by rule S1. An accent is written as a name applied to its base: `hat`,
 `tilde`, `bar`, `vec`, `dot`, `ddot`, `check`, `breve`, `acute` and
-`grave` above, and `underline` below. A horizontal brace is
+`grave` above, and `underline` below. A mark is an accent whichever
+element holds it and whatever `accent` says, as in LaTeX rule
+[U2](04-latex-style.md#u2-accents-use-the-narrow-or-the-wide-command). A horizontal brace is
 `overbrace(…)` or `underbrace(…)`, with its label as a script. Anything
 else, including an arrow with a label, is `over(base, above)`,
 `under(base, below)` or `underover(base, below, above)`. A name applied to

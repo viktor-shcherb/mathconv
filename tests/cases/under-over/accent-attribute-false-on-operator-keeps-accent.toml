@@ -1,0 +1,4 @@
+input = '<math><mover><mi>x</mi><mo accent="false">¯</mo></mover></math>'
+expected = '\overline{x}'
+tags = ["under-over"]
+origin = "hand-written"

@@ -637,7 +637,11 @@ is `\underline`, and an arrow below is `\underrightarrow`,
 `\underleftarrow` or `\underleftrightarrow`; any other accent below
 follows rule U4. An item is written as an accent only when it is
 flagged as one (see [the reader](03-architecture.md#lower)) and is one
-character that LaTeX has an accent for. With an accent above and one
+character that LaTeX has an accent for. A mark that draws an accent is
+one whichever element holds it, so `<mtext>→</mtext>` over a base is
+`\vec`, and `accent="false"` does not turn a bar, a hat or a tilde into
+a label: authors who write it on these marks mean the accent, and the
+attribute only moves the mark in a browser. With an accent above and one
 below, the one below is outside.
 
 | Input                                                                      | Output               |
@@ -650,7 +654,10 @@ below, the one below is outside.
 | `<mover accent="true"><mover accent="true"><mi>a</mi><mo>^</mo></mover><mo>^</mo></mover>` | `\hat{\hat{a}}` |
 | `<mover accent="true"><msub><mi>x</mi><mn>1</mn></msub><mo>˙</mo></mover>` | `\dot{x_1}`          |
 | `<munder accentunder="true"><mi>x</mi><mo>_</mo></munder>`                 | `\underline{x}`      |
-| `<mover accent="false"><mi>x</mi><mo>^</mo></mover>`                       | `\overset{\hat{}}{x}` |
+| `<mover accent="false"><mi>x</mi><mo>^</mo></mover>`                       | `\hat{x}`            |
+| `<mover accent="false"><mrow><mi>a</mi><mi>b</mi></mrow><mo>¯</mo></mover>` | `\overline{ab}`      |
+| `<mover><mi>r</mi><mtext>→</mtext></mover>`                                | `\vec{r}`            |
+| `<mover><mi>x</mi><mtext>ab</mtext></mover>`                               | `\overset{\text{ab}}{x}` |
 
 ### U3. Horizontal braces and labelled arrows have their own commands
 
