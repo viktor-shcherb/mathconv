@@ -63,7 +63,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: astral-sh/setup-uv@v10.4.1
       # CPU simulation needs Python 3.12 or later.
-      - run: uv venv --python 3.13 target/venv-bench
+      - run: uv venv --clear --python 3.13 target/venv-bench
       - name: Build and install the wheel
         run: |
           uv build --wheel --out-dir target/wheel
