@@ -1,1 +1,0 @@
-A token that ends in a long run of combining accents, such as an `mi` with 50,000 U+0302 after its letter, converts instead of overflowing the stack and aborting the process. Up to four final accents are written as nested accents, and the accents before those stay in the base text.

@@ -1,1 +1,0 @@
-A space at the start or end of text is kept, so `<mtext>for all </mtext><mi>x</mi>` gives `\text{for all }x`, adjacent text is written as one `\text`, and text that holds only whitespace becomes a space.

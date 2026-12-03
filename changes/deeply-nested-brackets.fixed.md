@@ -1,1 +1,0 @@
-A row of tens of thousands of nested brackets converts instead of overflowing the stack and aborting the process. Pairing stops where the fences would nest more than about a thousand levels deep, and the brackets beyond that stay as written.

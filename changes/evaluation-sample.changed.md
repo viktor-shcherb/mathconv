@@ -1,1 +1,0 @@
-The README coverage table now measures an evaluation sample of 20,000 formulas from the test split of version 1 of the mathconv corpus, which covers many publishers, authoring tools and TeX converters and carries reference TeX for part of its formulas. `cargo xtask eval --split dev` evaluates the whole development split.

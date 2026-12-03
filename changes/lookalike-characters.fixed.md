@@ -1,1 +1,0 @@
-The increment sign, the colon-equals signs, the Greek question mark, the fraction slash, the low asterisk and a few other look-alikes are written as the LaTeX that authors type (`\Delta`, `:=`, `;`, `/`, `*`) instead of as raw characters.

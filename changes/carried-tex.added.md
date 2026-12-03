@@ -1,1 +1,0 @@
-With `prefer_carried_tex=True`, a formula that carries its own TeX in an annotation or in `alttext` returns that TeX instead of converted markup, when it is suitable. `Result.taken_from` says which source the output came from.

@@ -1,1 +1,0 @@
-An identifier that is a Latin letter with accents is written as the accent over the letter (`Ĥ` as `\hat{H}`), the dotless j as `\jmath`, and a Greek capital that looks like a Latin one as the upright Latin letter, instead of as text with a fallback.

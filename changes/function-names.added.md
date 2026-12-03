@@ -1,1 +1,0 @@
-Function names such as `sin` and `log` are recognised, whether the markup splits them into letters or marks them with function application, and are written as `\sin` or `\operatorname{…}`. Names that are also units, `min`, `sec` and `deg`, count as functions only when applied, used as the base of a script or followed by a bracket, so `5 min` stays a unit.
