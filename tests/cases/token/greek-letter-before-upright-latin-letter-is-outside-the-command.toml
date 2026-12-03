@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">δt</mi></math>'
+expected = '\delta\mathrm{t}'
+tags = ["token"]
+origin = "hand-written"

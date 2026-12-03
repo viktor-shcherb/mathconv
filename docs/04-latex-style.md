@@ -506,7 +506,10 @@ change only Latin letters and digits, so a sans-serif ξ is `\xi`. `\mathrm` cha
 Latin letters, so a token in the normal variant without a Latin letter
 gets no command: a digit, a symbol or a Greek letter is written alone,
 and a normal-variant α is `\alpha`, which both renderers show
-italic.
+italic. A Greek letter in a token that also holds Latin letters, in
+the normal, sans-serif and monospace variants, stands outside the
+command that covers the Latin letters around it: `\delta\mathrm{t}`,
+`\mu\mathrm{A}`.
 
 ### L2. Consecutive letters in one style share a command
 

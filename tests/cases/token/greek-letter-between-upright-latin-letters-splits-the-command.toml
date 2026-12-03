@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">tμA</mi></math>'
+expected = '\mathrm{t}\mu\mathrm{A}'
+tags = ["token"]
+origin = "hand-written"

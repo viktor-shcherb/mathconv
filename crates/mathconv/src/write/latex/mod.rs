@@ -116,10 +116,24 @@ impl Format for Latex {
             return;
         };
         characters(w, token, text, 0..start);
-        w.command(command);
-        w.open_group();
-        characters(w, token, text, start..end);
-        w.close_group();
+        // The upright, sans-serif and monospace commands leave a Greek
+        // letter as it is, so each stands outside them.
+        let mut from = start;
+        while let Some(greek) = latin_only(token.variant)
+            .then(|| text.get(from..end)?.find(tables::is_greek_letter))
+            .flatten()
+        {
+            let at = from + greek;
+            styled_run(w, token, text, command, from..at);
+            let after = at
+                + text
+                    .get(at..)
+                    .and_then(|rest| rest.chars().next())
+                    .map_or(1, char::len_utf8);
+            characters(w, token, text, at..after);
+            from = after;
+        }
+        styled_run(w, token, text, command, from..end);
         characters(w, token, text, end..text.len());
     }
 
@@ -494,6 +508,37 @@ fn symbol(character: char, class: Class) -> Option<&'static str> {
     .or_else(|| tables::symbol(character))
 }
 
+/// Writes the characters in `range` of the text in the style command,
+/// unless there are none.
+fn styled_run(
+    w: &mut Writer<'_, Latex>,
+    token: Token,
+    text: &str,
+    command: &str,
+    range: Range<usize>,
+) {
+    if range.is_empty() {
+        return;
+    }
+    w.command(command);
+    w.open_group();
+    characters(w, token, text, range);
+    w.close_group();
+}
+
+/// Whether the variant's command changes Latin letters and digits only.
+fn latin_only(variant: Variant) -> bool {
+    matches!(
+        variant,
+        Variant::Normal
+            | Variant::SansSerif
+            | Variant::BoldSansSerif
+            | Variant::SansSerifItalic
+            | Variant::SansSerifBoldItalic
+            | Variant::Monospace
+    )
+}
+
 /// The command that sets a token's characters in its variant, if any.
 fn variant_command(variant: Variant, text: &str) -> Option<&'static str> {
     style_span(variant, text).map(|(command, _, _)| command)
@@ -511,6 +556,7 @@ fn style_span(variant: Variant, text: &str) -> Option<(&'static str, usize, usiz
         Variant::Script | Variant::BoldScript | Variant::Fraktur | Variant::BoldFraktur => {
             c.is_alphabetic()
         }
+        _ if latin_only(variant) => c.is_ascii_alphanumeric(),
         _ => c.is_alphanumeric(),
     };
     let start = text.find(styled)?;
