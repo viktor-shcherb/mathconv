@@ -1,0 +1,4 @@
+input = '<math><mi>ℜ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>+</mo><mi>ℑ</mi><mo>(</mo><mi>z</mi><mo>)</mo></math>'
+expected = '\Re(z) + \Im(z)'
+tags = ["token"]
+origin = "hand-written"

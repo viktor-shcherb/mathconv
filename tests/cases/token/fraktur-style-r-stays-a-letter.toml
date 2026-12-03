@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="fraktur">R</mi></math>'
+expected = '\mathfrak{R}'
+tags = ["token"]
+origin = "hand-written"

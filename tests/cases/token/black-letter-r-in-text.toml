@@ -1,0 +1,5 @@
+input = '<math><mi>ℜ</mi><mo>(</mo><mi>z</mi><mo>)</mo></math>'
+target = 'text'
+expected = 'ℜ(z)'
+tags = ["token", "output:text"]
+origin = "hand-written"

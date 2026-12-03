@@ -205,6 +205,9 @@ Some characters are written the way authors usually type them:
   style the whole text would have had;
 - the minus sign, and the en dash, figure dash and non-breaking hyphen
   of a token, are `-`; the dash of a text stays a dash;
+- the black-letter R and I, U+211C and U+2111, are the real and the
+  imaginary part, `\Re` and `\Im`; the letters R and I in the fraktur
+  style are `\mathfrak{R}` and `\mathfrak{I}`;
 - the asterisk operator is `*` and the division slash is `/`;
 - Å is a ring over A, and a medium black circle, used as a radical dot,
   is `\bullet`;
@@ -244,6 +247,7 @@ Some characters are written the way authors usually type them:
 | `<mi>&#x2206;</mi><mi>T</mi>`                  | `\Delta T`          |
 | `<mi>&#x124;</mi>`                             | `\hat{H}`           |
 | `<mi>&#x391;</mi>`                             | `\mathrm{A}`        |
+| `<mi>&#x211C;</mi><mo>(</mo><mi>z</mi><mo>)</mo>` | `\Re(z)`         |
 | `<mi>a</mi><mo>&#x2254;</mo><mi>b</mi>`        | `a := b`            |
 
 ## Spacing

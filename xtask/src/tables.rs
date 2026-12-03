@@ -729,6 +729,9 @@ fn math_only(table: &BTreeMap<char, String>) -> Result<Vec<char>, Error> {
     Ok(rejected)
 }
 
+/// Styled letters that are symbols: the real part and the imaginary part.
+const SYMBOL_LETTERS: [char; 2] = ['\u{211c}', '\u{2111}'];
+
 /// Styled letters such as U+1D431 (bold x) with their plain letter and
 /// variant, from the `surrogate` elements. A styled letter that Unicode
 /// encodes elsewhere, such as ℝ, is named by its `bmp` element.
@@ -770,7 +773,13 @@ fn letters(document: &Document) -> Result<String, Error> {
     out.push_str("use crate::tree::Variant;\n\n");
     out.push_str("/// Styled letters with their plain letter and variant, by styled letter.\n");
     out.push_str("#[rustfmt::skip]\npub(super) static STYLED: &[(char, char, Variant)] = &[\n");
-    for (encoded, (plain, variant)) in &styled {
+    // The black-letter R and I are the symbols for the real and the
+    // imaginary part, `\Re` and `\Im`, which authors type, and not
+    // letters of the fraktur style.
+    for (encoded, (plain, variant)) in styled
+        .iter()
+        .filter(|(encoded, _)| !SYMBOL_LETTERS.contains(encoded))
+    {
         writeln!(
             out,
             "    ({}, {}, Variant::{}),",
