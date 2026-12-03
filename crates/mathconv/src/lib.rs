@@ -33,6 +33,20 @@ pub enum Source {
     MathMl(MathMlOptions),
 }
 
+impl Source {
+    /// Every source format, with its default options.
+    pub const ALL: [Source; 1] = [Source::MathMl(MathMlOptions {
+        prefer_carried_tex: false,
+    })];
+
+    /// The name of the format.
+    pub fn name(self) -> &'static str {
+        match self {
+            Source::MathMl(_) => "mathml",
+        }
+    }
+}
+
 impl Default for Source {
     fn default() -> Self {
         Source::MathMl(MathMlOptions::default())
@@ -53,6 +67,24 @@ pub struct MathMlOptions {
 pub enum Target {
     Latex(LatexOptions),
     Text,
+}
+
+impl Target {
+    /// Every target format, with its default options.
+    pub const ALL: [Target; 2] = [
+        Target::Latex(LatexOptions {
+            delimiters: Delimiters::None,
+        }),
+        Target::Text,
+    ];
+
+    /// The name of the format.
+    pub fn name(self) -> &'static str {
+        match self {
+            Target::Latex(_) => "latex",
+            Target::Text => "text",
+        }
+    }
 }
 
 impl Default for Target {
