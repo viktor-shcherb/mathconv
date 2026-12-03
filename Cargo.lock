@@ -436,7 +436,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "mathconv"
-version = "0.1.0-a2"
+version = "0.1.0-a3.dev0"
 
 [[package]]
 name = "mathconv-bench"
@@ -459,7 +459,7 @@ dependencies = [
 
 [[package]]
 name = "mathconv-python"
-version = "0.1.0-a2"
+version = "0.1.0-a3.dev0"
 dependencies = [
  "mathconv",
  "pyo3",
