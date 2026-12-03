@@ -1,0 +1,1 @@
+Formulas with `munder`, `mover` and `munderover` convert: limits on large operators and function names, accents, horizontal braces, labelled arrows, and `\overset` or `\underset` for the rest. The text output writes the same constructs as `hat(x)`, `underbrace(…)_n` and `over(base, item)`.

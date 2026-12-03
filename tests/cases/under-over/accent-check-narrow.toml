@@ -1,0 +1,4 @@
+input = '<math><mover accent="true"><mi>x</mi><mo>ˇ</mo></mover></math>'
+expected = '\check{x}'
+tags = ["under-over"]
+origin = "hand-written"

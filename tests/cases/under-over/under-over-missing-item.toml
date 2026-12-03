@@ -1,0 +1,5 @@
+input = '<math><mover><mi>x</mi></mover></math>'
+expected = 'x'
+tags = ["under-over"]
+fallbacks = ["child-count"]
+origin = "hand-written"

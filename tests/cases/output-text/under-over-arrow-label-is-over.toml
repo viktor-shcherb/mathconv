@@ -1,0 +1,5 @@
+input = '<math><mover><mo>→</mo><mi>f</mi></mover></math>'
+expected = 'over(→, f)'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

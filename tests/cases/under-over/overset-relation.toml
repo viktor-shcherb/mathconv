@@ -1,0 +1,4 @@
+input = '<math><mover><mo>=</mo><mtext>def</mtext></mover></math>'
+expected = '\overset{\text{def}}{=}'
+tags = ["under-over"]
+origin = "hand-written"

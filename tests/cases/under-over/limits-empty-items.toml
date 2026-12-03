@@ -1,0 +1,4 @@
+input = '<math><munder><mo movablelimits="false">∑</mo><mrow/></munder></math>'
+expected = '\sum'
+tags = ["under-over"]
+origin = "hand-written"

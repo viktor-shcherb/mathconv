@@ -229,9 +229,11 @@ including a single command and a number of several digits.
 |-----------------------------------------------------|---------|
 | `<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>` | `x_1^2` |
 
-### G4. A base is braced unless it is a single token, text or fence
+### G4. A base is braced unless it is a single token, text, fence or accent
 
-Any other base, such as a row, a fraction or another script, is braced.
+An accent or another command with its arguments, such as `\overline{AB}`,
+counts as one unit. Any other base, such as a row, a fraction, another
+script or a base with limits, is braced.
 
 | Input                                                                | Output            |
 |----------------------------------------------------------------------|-------------------|
@@ -239,6 +241,7 @@ Any other base, such as a row, a fraction or another script, is braced.
 | `<msup><mfrac><mi>a</mi><mi>b</mi></mfrac><mn>2</mn></msup>`         | `{\frac{a}{b}}^2` |
 | `<msup><msub><mi>x</mi><mi>i</mi></msub><mn>2</mn></msup>`           | `{x_i}^2`         |
 | `<msub><mtext>max</mtext><mi>x</mi></msub>`                          | `\text{max}_x`    |
+| `<msup><mover accent="true"><mrow><mi>A</mi><mi>B</mi></mrow><mo>¯</mo></mover><mn>2</mn></msup>` | `\overline{AB}^2` |
 
 ### G5. An empty script is left out
 
@@ -426,37 +429,53 @@ that the `]` does not end the optional argument.
 ### U1. Limits are scripts
 
 The items below and above a large operator or a function name are
-written as its subscript and superscript. When the operator does not
-have movable limits, `\limits` follows it.
+written as its subscript and superscript. When a large operator does
+not have movable limits, `\limits` follows it. A function name never
+gets `\limits`. Any other base takes its items by rule U4.
 
 | Input                                                                                      | Output                   |
 |--------------------------------------------------------------------------------------------|--------------------------|
 | `<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>` | `\sum_{i=1}^n`           |
 | `<munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>`                              | `\sum\limits_i`          |
+| `<munder><mo>∫</mo><mi>Ω</mi></munder>`                                                    | `\int\limits_{\Omega}`   |
 | `<munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`                 | `\lim_{x \rightarrow 0}` |
+| `<munder><mo movablelimits="false">lim</mo><mi>x</mi></munder>`                            | `\lim_x`                 |
 
 ### U2. Accents use the narrow or the wide command
 
-An accent over a token of one character uses the narrow command for its
-character, such as `\hat`, `\tilde`, `\bar`, `\vec`, `\dot` or `\ddot`.
-Over anything wider, `^`, `~`, `¯` and `→` use `\widehat`,
-`\widetilde`, `\overline` and `\overrightarrow`, and every other accent
-keeps its narrow command. A line below, `_` or `¯`, is `\underline`;
-any other accent below follows rule U4.
+An accent over a token of one character, or over an accent that is
+itself over such a token, uses the narrow command for its character,
+such as `\hat`, `\tilde`, `\bar`, `\vec`, `\dot` or `\ddot`. Over anything
+wider, `^`, `~`, `¯` and `→` use `\widehat`, `\widetilde`, `\overline`
+and `\overrightarrow`, and every other accent keeps its narrow command.
+Over nothing, an accent is on an empty group. A line below, `_` or `¯`,
+is `\underline`, and an arrow below is `\underrightarrow`,
+`\underleftarrow` or `\underleftrightarrow`; any other accent below
+follows rule U4. An item is written as an accent only when it is
+flagged as one (see [the reader](03-architecture.md#lower)) and is one
+character that LaTeX has an accent for. With an accent above and one
+below, the one below is outside.
 
-| Input                                                                      | Output         |
-|----------------------------------------------------------------------------|----------------|
-| `<mover accent="true"><mi>x</mi><mo>^</mo></mover>`                        | `\hat{x}`      |
-| `<mover accent="true"><mrow><mi>a</mi><mi>b</mi></mrow><mo>^</mo></mover>` | `\widehat{ab}` |
-| `<mover accent="true"><mi>v</mi><mo>→</mo></mover>`                        | `\vec{v}`      |
+| Input                                                                      | Output               |
+|----------------------------------------------------------------------------|----------------------|
+| `<mover accent="true"><mi>x</mi><mo>^</mo></mover>`                        | `\hat{x}`            |
+| `<mover accent="true"><mrow><mi>a</mi><mi>b</mi></mrow><mo>^</mo></mover>` | `\widehat{ab}`       |
+| `<mover accent="true"><mi>v</mi><mo>→</mo></mover>`                        | `\vec{v}`            |
+| `<mover><mi>x</mi><mo>¯</mo></mover>`                                      | `\bar{x}`            |
+| `<mover accent="true"><mover accent="true"><mi>a</mi><mo>^</mo></mover><mo>^</mo></mover>` | `\hat{\hat{a}}` |
+| `<mover accent="true"><msub><mi>x</mi><mn>1</mn></msub><mo>˙</mo></mover>` | `\dot{x_1}`          |
+| `<munder accentunder="true"><mi>x</mi><mo>_</mo></munder>`                 | `\underline{x}`      |
+| `<mover accent="false"><mi>x</mi><mo>^</mo></mover>`                       | `\overset{\hat{}}{x}` |
 
 ### U3. Horizontal braces and labelled arrows have their own commands
 
 A horizontal brace below or above a base is `\underbrace` or
 `\overbrace`, accent or not, and a label set beyond the brace is
-written as its script. A stretchy `→` or `←` with an item above it is
-`\xrightarrow` or `\xleftarrow` with that item as the argument; an item
-below goes in square brackets before it.
+written as its script. An arrow with an item above it is `\xrightarrow`,
+`\xleftarrow` or `\xmapsto` with that item as the argument; an item
+below goes in square brackets before it. These are the arrows that
+both renderers draw this way; others follow rule U4. A space set as an
+item only widens the label and is not written.
 
 So an arrow is `\rightarrow` as a symbol (C1), `\vec` or
 `\overrightarrow` as an accent (U2), and `\xrightarrow` when it carries
@@ -466,10 +485,14 @@ a label.
 |-------------------------------------------------------------------------------------------|---------------------|
 | `<munder><munder><mrow><mi>a</mi><mi>b</mi></mrow><mo>⏟</mo></munder><mi>n</mi></munder>` | `\underbrace{ab}_n` |
 | `<mover><mo>→</mo><mi>f</mi></mover>`                                                     | `\xrightarrow{f}`   |
+| `<munderover><mo>→</mo><mi>a</mi><mi>b</mi></munderover>`                                 | `\xrightarrow[a]{b}` |
+| `<mover><mo>⇒</mo><mi>f</mi></mover>`                                                     | `\overset{f}{\Rightarrow}` |
 
 ### U4. Anything else set below or above uses `\underset` and `\overset`
 
-With both, `\underset` is outside.
+With both, `\underset` is outside. A relation keeps its spacing under
+`\overset`, as `\overset{\text{def}}{=}`. The items are set in script
+style, so operators written as one character get no spaces.
 
 | Input                                                     | Output                         |
 |-----------------------------------------------------------|--------------------------------|
@@ -481,8 +504,8 @@ With both, `\underset` is outside.
 ### B1. `\left` and `\right` only around tall content
 
 A stretchy fence is written with `\left` and `\right` when its content
-contains a fraction, a root, a table, an under or over construct, or a
-large operator. Any other fence is written plainly, and so is a fence
+contains a fraction, a root, a table, an under or over construct other
+than an accent, or a large operator. Any other fence is written plainly, and so is a fence
 with a delimiter that one of the renderers does not accept after
 `\left` or `\right`. Both accept `(`, `)`, `[`, `]`, `{`, `}`, `|`,
 `‖`, `⟨`, `⟩`, `⌈`, `⌉`, `⌊` and `⌋`. A fence with no delimiter at all

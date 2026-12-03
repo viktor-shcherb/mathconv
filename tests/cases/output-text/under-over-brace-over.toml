@@ -1,0 +1,5 @@
+input = '<math><mover accent="true"><mrow><mi>a</mi><mi>b</mi></mrow><mo>⏞</mo></mover></math>'
+expected = 'overbrace(ab)'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

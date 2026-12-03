@@ -1,0 +1,5 @@
+input = '<math><munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder><mi>f</mi></math>'
+expected = 'lim_(x→0)f'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

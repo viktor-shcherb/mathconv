@@ -1,0 +1,4 @@
+input = '<math><munderover accent="true" accentunder="true"><mi>x</mi><mo>_</mo><mo>^</mo></munderover></math>'
+expected = '\underline{\hat{x}}'
+tags = ["under-over"]
+origin = "hand-written"

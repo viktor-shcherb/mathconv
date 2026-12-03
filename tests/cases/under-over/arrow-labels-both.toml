@@ -1,0 +1,4 @@
+input = '<math><munderover><mo>→</mo><mi>a</mi><mi>b</mi></munderover></math>'
+expected = '\xrightarrow[a]{b}'
+tags = ["under-over"]
+origin = "hand-written"

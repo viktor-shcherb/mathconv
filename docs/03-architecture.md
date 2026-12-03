@@ -295,8 +295,13 @@ Lowering also resolves what MathML leaves to defaults:
 - **Accents.** An item set above a base is an accent when the `accent`
   attribute of `mover` or `munderover` is `true`. Without the
   attribute, it is an accent when it is an operator whose dictionary
-  entry has the accent property, as `^` and `¯` have. `accentunder`
+  entry has the accent property, as `^`, `¯` and `→` have. `accentunder`
   decides the same for the item below.
+- **Limits.** The limits of a base move to script positions when its
+  operator has movable limits, by the dictionary or the
+  `movablelimits` attribute.
+- **Space as an item.** A space set below or above a base only widens
+  it; it becomes an empty row.
 - **Scripts.** `msub`, `msup` and `msubsup` become a `Script` with one
   right pair, and a missing script is an empty row. In
   `mmultiscripts`, the pairs before `mprescripts` are right pairs and

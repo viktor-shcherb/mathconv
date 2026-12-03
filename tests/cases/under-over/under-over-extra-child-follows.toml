@@ -1,0 +1,5 @@
+input = '<math><munder><mi>x</mi><mi>a</mi><mi>b</mi></munder></math>'
+expected = '\underset{a}{x}b'
+tags = ["under-over"]
+fallbacks = ["child-count"]
+origin = "hand-written"

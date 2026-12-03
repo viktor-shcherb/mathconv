@@ -1,0 +1,5 @@
+input = '<math><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover></math>'
+expected = '∑_(i=1)^n'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

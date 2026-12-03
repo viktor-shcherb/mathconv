@@ -1,0 +1,4 @@
+input = '<math><mo>(</mo><munder><mi>a</mi><mi>b</mi></munder><mo>)</mo></math>'
+expected = '\left(\underset{b}{a}\right)'
+tags = ["under-over"]
+origin = "hand-written"

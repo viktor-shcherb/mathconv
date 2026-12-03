@@ -1,0 +1,5 @@
+input = '<math><munder><mi>x</mi><mo>*</mo></munder></math>'
+expected = 'under(x, *)'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><mover><mo>=</mo><mtext>def</mtext></mover></math>'
+expected = 'over(=, def)'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

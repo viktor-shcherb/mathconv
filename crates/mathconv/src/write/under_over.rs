@@ -1,0 +1,226 @@
+//! What the writers of every format know about under and over
+//! constructs: which marks are accents and braces, and which bases take
+//! their items as limits. Each format spells the result in its own
+//! `under_over` function.
+
+use super::{Format, Writer};
+use crate::tree::{Class, Kind, NodeId, OperatorProperties, Token, UnderOver};
+
+/// The base, the item below and the item above of an `UnderOver` node.
+#[derive(Clone, Copy)]
+pub struct Items {
+    pub base: NodeId,
+    pub below: NodeId,
+    pub above: NodeId,
+}
+
+/// The children of an `UnderOver` node. A row of one item, such as the
+/// one that a function name and its application leave, stands for the
+/// item.
+pub fn items<F: Format>(w: &Writer<'_, F>, id: NodeId) -> Option<Items> {
+    let mut children = w.tree.children(id);
+    Some(Items {
+        base: sole(w, children.next()?),
+        below: sole(w, children.next()?),
+        above: sole(w, children.next()?),
+    })
+}
+
+/// The item that node `id` stands for: itself, or the only item of a row.
+fn sole<F: Format>(w: &Writer<'_, F>, id: NodeId) -> NodeId {
+    let mut id = id;
+    while w.tree.kind(id) == Kind::Row {
+        let mut children = w.tree.children(id);
+        match (children.next(), children.next()) {
+            (Some(only), None) => id = only,
+            _ => break,
+        }
+    }
+    id
+}
+
+/// The accents that LaTeX has a command for, by the mark that draws
+/// them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Accent {
+    Hat,
+    Tilde,
+    /// A line: over or under the base.
+    Bar,
+    /// An arrow pointing right, left, or both ways.
+    Right,
+    Left,
+    Both,
+    Dot,
+    Ddot,
+    Dddot,
+    Ddddot,
+    Check,
+    Breve,
+    Acute,
+    Grave,
+    Ring,
+}
+
+impl Accent {
+    /// The accent a character draws when it is set above a base.
+    fn of(character: char) -> Option<Self> {
+        Some(match character {
+            '^' | '\u{2c6}' | '\u{302}' => Accent::Hat,
+            '~' | '\u{2dc}' | '\u{303}' => Accent::Tilde,
+            '_' | '\u{af}' | '\u{2c9}' | '\u{304}' | '\u{305}' | '\u{331}' | '\u{332}'
+            | '\u{203e}' | '\u{2015}' => Accent::Bar,
+            '\u{2192}' | '\u{20d7}' => Accent::Right,
+            '\u{2190}' | '\u{20d6}' => Accent::Left,
+            '\u{2194}' | '\u{20e1}' => Accent::Both,
+            '\u{2d9}' | '\u{307}' => Accent::Dot,
+            '\u{a8}' | '\u{308}' => Accent::Ddot,
+            '\u{20db}' => Accent::Dddot,
+            '\u{20dc}' => Accent::Ddddot,
+            '\u{2c7}' | '\u{30c}' => Accent::Check,
+            '\u{2d8}' | '\u{306}' => Accent::Breve,
+            '\u{b4}' | '\u{2ca}' | '\u{301}' => Accent::Acute,
+            '`' | '\u{2cb}' | '\u{300}' => Accent::Grave,
+            '\u{2da}' | '\u{30a}' => Accent::Ring,
+            _ => return None,
+        })
+    }
+
+    /// Whether this accent can be set below a base.
+    pub fn below_base(self) -> bool {
+        matches!(
+            self,
+            Accent::Bar | Accent::Right | Accent::Left | Accent::Both
+        )
+    }
+}
+
+/// The accent that item `id` draws, when it is flagged as an accent and
+/// is one token of one character that draws one. An accent below a base
+/// is limited to the ones that can be set there.
+pub fn accent<F: Format>(
+    w: &Writer<'_, F>,
+    id: NodeId,
+    flagged: bool,
+    below: bool,
+) -> Option<Accent> {
+    let accent = flagged.then(|| Accent::of(mark(w, id)?)).flatten()?;
+    (!below || accent.below_base()).then_some(accent)
+}
+
+/// Whether item `id` is a horizontal brace: a mark of one character.
+pub fn is_brace<F: Format>(w: &Writer<'_, F>, id: NodeId) -> bool {
+    matches!(
+        mark(w, id),
+        Some('\u{23de}' | '\u{23df}' | '\u{fe37}' | '\u{fe38}')
+    )
+}
+
+/// The character of node `id` when it is a token of one character.
+pub fn mark<F: Format>(w: &Writer<'_, F>, id: NodeId) -> Option<char> {
+    let Kind::Token(Token { text, .. }) = w.tree.kind(id) else {
+        return None;
+    };
+    let mut characters = w.texts.get(text).chars();
+    let first = characters.next()?;
+    characters.next().is_none().then_some(first)
+}
+
+/// Whether the content of node `id` is as narrow as one character, so
+/// that a narrow accent fits over it: nothing, one token of one
+/// character, or such content under an accent of its own.
+pub fn is_narrow<F: Format>(w: &Writer<'_, F>, id: NodeId) -> bool {
+    let mut id = id;
+    loop {
+        match w.tree.kind(id) {
+            Kind::Token(Token { class, text, .. }) => {
+                return class != Class::FunctionName && w.texts.get(text).chars().count() <= 1;
+            }
+            Kind::Row => return w.is_blank(id),
+            Kind::UnderOver(under_over) if under_over.accent_above || under_over.accent_below => {
+                match w.tree.children(id).next() {
+                    Some(base) => id = base,
+                    None => return true,
+                }
+            }
+            _ => return false,
+        }
+    }
+}
+
+/// How the items of a base that takes limits are written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Limits {
+    /// The limits move to script positions in an inline formula.
+    Movable,
+    /// The limits stay below and above in every formula.
+    Fixed,
+}
+
+/// How the base takes what is set below and above it as limits: a
+/// function name or an operator with movable limits does, and a large
+/// operator does when `movable` is off. Any other base does not.
+pub fn limits<F: Format>(w: &Writer<'_, F>, base: NodeId, movable: bool) -> Option<Limits> {
+    let Kind::Token(Token { class, .. }) = w.tree.kind(base) else {
+        return None;
+    };
+    match class {
+        Class::FunctionName => Some(Limits::Movable),
+        Class::Operator(_) if movable => Some(Limits::Movable),
+        Class::Operator(operator)
+            if operator
+                .properties
+                .contains(OperatorProperties::LARGE_OPERATOR) =>
+        {
+            Some(Limits::Fixed)
+        }
+        _ => None,
+    }
+}
+
+/// How an `UnderOver` node is written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Shape {
+    /// As a base with limits.
+    Limits(Limits),
+    /// As a horizontal brace with its label as a script.
+    Label,
+    /// As a command or name that takes the base as an argument: an
+    /// accent, a brace, an arrow with labels or anything else set below
+    /// or above.
+    Call,
+}
+
+/// The shape of `UnderOver` node `id`.
+pub fn shape<F: Format>(w: &Writer<'_, F>, id: NodeId, flags: UnderOver) -> Shape {
+    let Some(items) = items(w, id) else {
+        return Shape::Call;
+    };
+    if let Some(limits) = limits(w, items.base, flags.movable_limits) {
+        return Shape::Limits(limits);
+    }
+    let (below, above) = (!w.is_blank(items.below), !w.is_blank(items.above));
+    let labelled = match (below, above) {
+        (true, false) => has_brace(w, items.base, true),
+        (false, true) => has_brace(w, items.base, false),
+        _ => false,
+    };
+    if labelled { Shape::Label } else { Shape::Call }
+}
+
+/// Whether node `id` is an `UnderOver` node that sets a horizontal
+/// brace on the side `below` and nothing on the other.
+fn has_brace<F: Format>(w: &Writer<'_, F>, id: NodeId, below: bool) -> bool {
+    let Kind::UnderOver(_) = w.tree.kind(id) else {
+        return false;
+    };
+    let Some(items) = items(w, id) else {
+        return false;
+    };
+    let (brace, other) = if below {
+        (items.below, items.above)
+    } else {
+        (items.above, items.below)
+    };
+    is_brace(w, brace) && w.is_blank(other)
+}

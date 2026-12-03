@@ -17,6 +17,7 @@ use crate::tree::{
     Class, Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token,
     Tree, UnderOver, Variant,
 };
+use crate::write::under_over::{Shape, shape};
 
 /// The narrowest `Space`, in eighteenths of an em, written as a space.
 const WIDE_SPACE: i32 = 5;
@@ -104,7 +105,7 @@ fn is_simple(w: &Writer<'_, Text>, id: NodeId) -> bool {
             | Kind::Fraction {
                 line: FractionLine::None
             }
-    )
+    ) || matches!(w.tree.kind(id), Kind::UnderOver(flags) if shape(w, id, flags) == Shape::Call)
 }
 
 /// Writes the name of a construct and the parenthesis that opens its

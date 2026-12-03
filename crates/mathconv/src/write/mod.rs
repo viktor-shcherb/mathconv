@@ -7,6 +7,7 @@
 
 pub mod latex;
 pub mod text;
+mod under_over;
 
 use crate::ledger::Ledger;
 use crate::tree::{
@@ -258,6 +259,16 @@ impl<'a, F: Format> Writer<'a, F> {
             if let Kind::Token(Token { text, .. }) | Kind::Text { text, .. } = self.tree.kind(node)
             {
                 self.ledger.removed("hidden-phantom", text, self.texts);
+            }
+        }
+    }
+
+    /// Accounts for the characters of the token or text at `id` as
+    /// written, for a node that a command stands for as a whole.
+    pub fn account(&mut self, id: NodeId) {
+        if let Kind::Token(Token { text, .. }) | Kind::Text { text, .. } = self.tree.kind(id) {
+            for (offset, _) in self.texts.get(text).char_indices() {
+                self.ledger.written(text, offset);
             }
         }
     }

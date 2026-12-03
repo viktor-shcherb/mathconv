@@ -1,0 +1,5 @@
+input = '<math><munderover><mi>X</mi><mi>a</mi><mi>b</mi></munderover></math>'
+expected = 'underover(X, a, b)'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

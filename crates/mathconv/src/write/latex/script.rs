@@ -4,6 +4,7 @@
 use super::{Latex, variant_command};
 use crate::tree::{Class, Kind, NodeId, Token};
 use crate::write::Writer;
+use crate::write::under_over::{self, Shape};
 
 /// Writes a script node: the left pairs, then the base, then the right
 /// pairs. Each pair of left scripts follows an empty group, and the base
@@ -82,7 +83,7 @@ fn attaches(w: &Writer<'_, Latex>, before: NodeId, sub: NodeId, sup: NodeId) -> 
 
 /// Whether node `id` is written starting with a Latin letter or a digit
 /// that no command precedes.
-fn starts_with_letter_or_digit(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+pub(super) fn starts_with_letter_or_digit(w: &Writer<'_, Latex>, id: NodeId) -> bool {
     match w.tree.kind(id) {
         Kind::Token(Token {
             class,
@@ -134,21 +135,30 @@ fn pairs(
     }
 }
 
-/// Writes the base of a script: as it is when it is one token, one text
-/// or a fence, and in braces otherwise. An empty base is an empty group,
-/// so that the scripts do not attach to the item before it.
+/// Writes the base of a script: as it is when it is one token, one text,
+/// a fence or a command with its arguments, and in braces otherwise. An
+/// empty base is an empty group, so that the scripts do not attach to the
+/// item before it.
 pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
     if w.is_blank(id) {
         w.command("{}");
-    } else if matches!(
-        w.tree.kind(id),
-        Kind::Token(_) | Kind::Text { .. } | Kind::Fence { .. }
-    ) {
+    } else if is_atom(w, id) {
         w.node(id);
     } else {
         w.open_group();
         w.node(id);
         w.close_group();
+    }
+}
+
+/// Whether node `id` is written as one unit that a script can follow: a
+/// token, a text, a fence, or an accent or other command with its
+/// arguments.
+fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    match w.tree.kind(id) {
+        Kind::Token(_) | Kind::Text { .. } | Kind::Fence { .. } => true,
+        Kind::UnderOver(flags) => under_over::shape(w, id, flags) == Shape::Call,
+        _ => false,
     }
 }
 

@@ -17,9 +17,15 @@ impl Lowering<'_> {
             left_pairs: 0,
         };
         match at.element.name {
-            Name::Msub => self.operands_with_empty(at, right, 3, 2),
-            Name::Msup => self.operands_with_empty(at, right, 3, 1),
-            Name::Msubsup => self.operands(at, right, 3),
+            Name::Msub => {
+                self.operands_with_empty(at, right, 3, 2);
+            }
+            Name::Msup => {
+                self.operands_with_empty(at, right, 3, 1);
+            }
+            Name::Msubsup => {
+                self.operands(at, right, 3);
+            }
             Name::Mmultiscripts => self.multiscripts(at),
             Name::None => {
                 self.tree.leaf(Kind::Row);

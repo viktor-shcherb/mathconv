@@ -1,0 +1,4 @@
+input = '<math><mover accent="true"><mi>v</mi><mo>→</mo></mover></math>'
+expected = '\vec{v}'
+tags = ["under-over"]
+origin = "hand-written"

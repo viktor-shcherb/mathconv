@@ -1,0 +1,4 @@
+input = '<math><mover><mover><mrow><mi>a</mi><mi>b</mi></mrow><mo>⏞</mo></mover><mtext>sum</mtext></mover></math>'
+expected = '\overbrace{ab}^{\text{sum}}'
+tags = ["under-over"]
+origin = "hand-written"

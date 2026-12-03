@@ -1,0 +1,4 @@
+input = '<math><mover accent="true"><mi>x</mi><mo>⌢</mo></mover></math>'
+expected = '\overset{\frown}{x}'
+tags = ["under-over"]
+origin = "hand-written"

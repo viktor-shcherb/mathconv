@@ -148,11 +148,18 @@ impl Tree {
     }
 
     /// Whether a node is tall: it holds, at any depth, a fraction, a
-    /// root, a table, an under or over construct, or a large operator.
-    /// A fence around tall content grows with it.
+    /// root, a table, an under or over construct that is more than
+    /// accents, or a large operator. A fence around tall content grows
+    /// with it.
     pub fn is_tall(&self, id: NodeId) -> bool {
         self.subtree(id).any(|node| match self.kind(node) {
-            Kind::Fraction { .. } | Kind::Root | Kind::Table { .. } | Kind::UnderOver(_) => true,
+            Kind::Fraction { .. } | Kind::Root | Kind::Table { .. } => true,
+            Kind::UnderOver(under_over) => {
+                let mut items = self.children(node).skip(1);
+                let below = items.next().is_some_and(|below| !self.is_empty(below));
+                let above = items.next().is_some_and(|above| !self.is_empty(above));
+                (below && !under_over.accent_below) || (above && !under_over.accent_above)
+            }
             Kind::Token(Token {
                 class: Class::Operator(operator),
                 ..
@@ -202,7 +209,8 @@ impl Tree {
         id
     }
 
-    /// Replaces the kind of node `id`, which has no children.
+    /// Replaces the kind of node `id`; its children stay, so the new
+    /// kind must take the same ones.
     pub fn replace(&mut self, id: NodeId, kind: Kind) {
         if let Some(node) = usize::try_from(id).ok().and_then(|i| self.nodes.get_mut(i)) {
             let end = node.end;
@@ -355,6 +363,25 @@ mod tests {
         assert!(tree.is_tall(inner));
         assert!(tree.is_tall(row));
         assert!(!tree.is_tall(99));
+    }
+
+    #[test]
+    fn an_under_over_is_tall_unless_its_items_are_accents() {
+        let under_over = |accent_above: bool| {
+            let mut tree = Tree::default();
+            let node = tree.open(Kind::UnderOver(UnderOver {
+                accent_below: false,
+                accent_above,
+                movable_limits: false,
+            }));
+            tree.leaf(Kind::Row);
+            tree.leaf(Kind::Row);
+            tree.leaf(Kind::Space { width: 1 });
+            tree.close(node);
+            tree.is_tall(node)
+        };
+        assert!(under_over(false));
+        assert!(!under_over(true));
     }
 
     #[test]

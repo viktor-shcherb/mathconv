@@ -1,0 +1,4 @@
+input = '<math><mover><mi>x</mi><mrow/></mover></math>'
+expected = 'x'
+tags = ["under-over"]
+origin = "hand-written"

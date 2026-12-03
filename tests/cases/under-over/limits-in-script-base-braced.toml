@@ -1,0 +1,4 @@
+input = '<math><msup><munder><mo>∑</mo><mi>i</mi></munder><mn>2</mn></msup></math>'
+expected = '{\sum_i}^2'
+tags = ["under-over"]
+origin = "hand-written"

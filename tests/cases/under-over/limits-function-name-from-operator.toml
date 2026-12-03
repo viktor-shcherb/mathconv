@@ -1,0 +1,4 @@
+input = '<math><munder><mo>max</mo><mi>x</mi></munder><mi>f</mi></math>'
+expected = '\max_{x}f'
+tags = ["under-over"]
+origin = "hand-written"

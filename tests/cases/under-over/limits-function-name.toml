@@ -1,0 +1,4 @@
+input = '<math><munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder></math>'
+expected = '\lim_{x \rightarrow 0}'
+tags = ["under-over"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><mover accent="true"><mi mathvariant="bold">x</mi><mo>^</mo></mover></math>'
+expected = '\hat{\mathbf{x}}'
+tags = ["under-over"]
+origin = "hand-written"

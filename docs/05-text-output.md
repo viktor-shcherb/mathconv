@@ -149,8 +149,9 @@ by rule S1. An accent is written as a name applied to its base: `hat`,
 `tilde`, `bar`, `vec`, `dot`, `ddot`, `check`, `breve`, `acute` and
 `grave` above, and `underline` below. A horizontal brace is
 `overbrace(…)` or `underbrace(…)`, with its label as a script. Anything
-else is `over(base, above)`, `under(base, below)` or
-`underover(base, below, above)`.
+else, including an arrow with a label, is `over(base, above)`,
+`under(base, below)` or `underover(base, below, above)`. A name applied to
+its base counts as simple, so it takes no parentheses as a script base.
 
 | Input                                                                                      | Output             |
 |--------------------------------------------------------------------------------------------|--------------------|
@@ -158,6 +159,7 @@ else is `over(base, above)`, `under(base, below)` or
 | `<mover accent="true"><mi>x</mi><mo>^</mo></mover>`                                        | `hat(x)`           |
 | `<munder><munder><mrow><mi>a</mi><mi>b</mi></mrow><mo>⏟</mo></munder><mi>n</mi></munder>`  | `underbrace(ab)_n` |
 | `<mover><mi>x</mi><mo>*</mo></mover>`                                                      | `over(x, *)`       |
+| `<mover><mo>→</mo><mi>f</mi></mover>`                                                      | `over(→, f)`       |
 
 ## Brackets
 

@@ -1,0 +1,5 @@
+input = '<math><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder></math>'
+expected = '∑_i'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><munder accentunder="true"><mi>x</mi><mo>_</mo></munder></math>'
+expected = 'underline(x)'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

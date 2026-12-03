@@ -1,0 +1,4 @@
+input = '<math><munder><mo movablelimits="true">⋃</mo><mi>i</mi></munder></math>'
+expected = '\bigcup_i'
+tags = ["under-over"]
+origin = "hand-written"

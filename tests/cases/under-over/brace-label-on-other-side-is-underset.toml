@@ -1,0 +1,4 @@
+input = '<math><munder><mover><mi>x</mi><mo>⏞</mo></mover><mi>n</mi></munder></math>'
+expected = '\underset{n}{\overbrace{x}}'
+tags = ["under-over"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><munder><mi>x</mi><mo>︸</mo></munder></math>'
+expected = '\underbrace{x}'
+tags = ["under-over"]
+origin = "hand-written"

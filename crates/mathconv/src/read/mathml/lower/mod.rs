@@ -328,13 +328,14 @@ impl Lowering<'_> {
     ///
     /// Missing operands are empty rows. Operands beyond `count` follow the
     /// node in a row of their own, and either case records `child-count`.
-    fn operands(&mut self, at: At, kind: Kind, count: usize) {
-        self.operands_with_empty(at, kind, count, count);
+    fn operands(&mut self, at: At, kind: Kind, count: usize) -> NodeId {
+        self.operands_with_empty(at, kind, count, count)
     }
 
     /// Like [`Self::operands`], with an empty row at child index `empty`
     /// that takes no operand, as the missing script of `msub` is.
-    fn operands_with_empty(&mut self, at: At, kind: Kind, count: usize, empty: usize) {
+    /// Returns the node of `kind`.
+    fn operands_with_empty(&mut self, at: At, kind: Kind, count: usize, empty: usize) -> NodeId {
         let expected = count - usize::from(empty < count);
         let document = self.document;
         let found = document
@@ -370,6 +371,7 @@ impl Lowering<'_> {
         if let Some(wrapper) = wrapper {
             self.tree.close(wrapper);
         }
+        node
     }
 
     fn next_operand(&self, children: &mut impl Iterator<Item = u32>) -> Option<u32> {

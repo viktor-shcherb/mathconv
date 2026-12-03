@@ -1,0 +1,4 @@
+input = '<math><mover accent="true"><msub><mi>x</mi><mn>1</mn></msub><mo>^</mo></mover></math>'
+expected = '\widehat{x_1}'
+tags = ["under-over"]
+origin = "hand-written"

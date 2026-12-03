@@ -1,0 +1,5 @@
+input = '<math><msup><mover accent="true"><mi>x</mi><mo>^</mo></mover><mn>2</mn></msup></math>'
+expected = 'hat(x)^2'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

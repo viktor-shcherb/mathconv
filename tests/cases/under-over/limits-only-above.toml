@@ -1,0 +1,4 @@
+input = '<math><mover><mo>∑</mo><mi>n</mi></mover></math>'
+expected = '\sum^n'
+tags = ["under-over"]
+origin = "hand-written"

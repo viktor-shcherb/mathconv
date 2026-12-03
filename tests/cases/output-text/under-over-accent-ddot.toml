@@ -1,0 +1,5 @@
+input = '<math><mover accent="true"><mi>x</mi><mo>¨</mo></mover></math>'
+expected = 'ddot(x)'
+target = "text"
+tags = ["output:text", "under-over"]
+origin = "hand-written"

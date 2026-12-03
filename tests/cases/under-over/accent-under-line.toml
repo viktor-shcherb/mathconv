@@ -1,0 +1,4 @@
+input = '<math><munder accentunder="true"><mrow><mi>a</mi><mi>b</mi></mrow><mo>_</mo></munder></math>'
+expected = '\underline{ab}'
+tags = ["under-over"]
+origin = "hand-written"

@@ -4,6 +4,7 @@
 use super::Text;
 use crate::tree::{Kind, NodeId, TextRef, Token};
 use crate::write::Writer;
+use crate::write::under_over::{self, Shape};
 
 /// Writes a script node: the left pairs, a space, the base, then the
 /// right pairs.
@@ -119,7 +120,7 @@ fn part(w: &mut Writer<'_, Text>, marker: char, id: NodeId, followed: bool) {
 }
 
 /// Whether node `id` is written starting with a letter or a digit.
-fn starts_with_letter_or_digit(w: &Writer<'_, Text>, id: NodeId) -> bool {
+pub(super) fn starts_with_letter_or_digit(w: &Writer<'_, Text>, id: NodeId) -> bool {
     match w.tree.kind(id) {
         Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => w
             .texts
@@ -143,11 +144,13 @@ fn parenthesised(w: &mut Writer<'_, Text>, id: NodeId) {
     w.char(')');
 }
 
-/// Whether node `id` is a single token, a fence, or text of one word.
+/// Whether node `id` is a single token, a fence, a name applied to
+/// arguments, or text of one word.
 fn is_simple(w: &Writer<'_, Text>, id: NodeId) -> bool {
     match w.tree.kind(id) {
         Kind::Token(_) | Kind::Fence { .. } => true,
         Kind::Text { text, .. } => !w.texts.get(text).contains(char::is_whitespace),
+        Kind::UnderOver(flags) => under_over::shape(w, id, flags) == Shape::Call,
         _ => false,
     }
 }

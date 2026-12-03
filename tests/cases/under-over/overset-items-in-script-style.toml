@@ -1,0 +1,4 @@
+input = '<math><mover><mi>x</mi><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow></mover></math>'
+expected = '\overset{a+b}{x}'
+tags = ["under-over"]
+origin = "hand-written"

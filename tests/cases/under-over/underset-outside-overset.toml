@@ -1,0 +1,4 @@
+input = '<math><munderover><mi>X</mi><mi>a</mi><mi>b</mi></munderover></math>'
+expected = '\underset{a}{\overset{b}{X}}'
+tags = ["under-over"]
+origin = "hand-written"
