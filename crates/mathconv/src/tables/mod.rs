@@ -12,10 +12,17 @@ mod symbols;
 
 use crate::tree::{Form, Operator, OperatorProperties, Variant};
 
+/// Compares two keys of a table by their bytes, as `str` orders them.
+/// The keys are a few bytes long, which a loop compares faster than a
+/// call to compare memory.
+fn compare(known: &str, text: &str) -> std::cmp::Ordering {
+    known.bytes().cmp(text.bytes())
+}
+
 /// The characters an HTML entity name stands for.
 pub fn entity(name: &str) -> Option<&'static str> {
     entities::ENTITIES
-        .binary_search_by(|(known, _)| (*known).cmp(name))
+        .binary_search_by(|(known, _)| compare(known, name))
         .ok()
         .and_then(|i| entities::ENTITIES.get(i))
         .map(|(_, text)| *text)
@@ -24,7 +31,7 @@ pub fn entity(name: &str) -> Option<&'static str> {
 /// The control word of a known function name, such as `\sin` for `sin`.
 pub fn function_command(name: &str) -> Option<&'static str> {
     functions::FUNCTIONS
-        .binary_search_by(|(known, _)| (*known).cmp(name))
+        .binary_search_by(|(known, _)| compare(known, name))
         .ok()
         .and_then(|i| functions::FUNCTIONS.get(i))
         .map(|(_, command)| *command)
@@ -103,7 +110,8 @@ pub struct OperatorEntry {
 /// lists the operator only in other forms, the entry of the first of
 /// infix, postfix and prefix that it lists applies.
 pub fn operator(text: &str, form: Form) -> Option<OperatorEntry> {
-    let start = operators::OPERATORS.partition_point(|(known, ..)| *known < text);
+    let start = operators::OPERATORS
+        .partition_point(|(known, ..)| compare(known, text) == std::cmp::Ordering::Less);
     let entries = operators::OPERATORS
         .get(start..)?
         .iter()
