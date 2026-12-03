@@ -1,5 +1,7 @@
 # mathconv
 
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/viktor-shcherb/mathconv?utm_source=badge)
+
 mathconv converts math formulas from MathML, the markup that web pages,
 e-books and journal articles use for mathematics, into LaTeX, the
 notation most people use to type mathematics, or into plain text. It is

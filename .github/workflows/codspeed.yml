@@ -1,0 +1,35 @@
+name: codspeed
+
+# Measures the conversion benchmarks of `bench/benches/convert.rs` with
+# CodSpeed's CPU simulation, which counts the work done and so gives the
+# same result on every run. CodSpeed compares a pull request with its
+# base branch and reports the change on the pull request.
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  # Lets CodSpeed run the benchmarks on earlier commits to fill in the
+  # history.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Authenticates the upload to CodSpeed without a token.
+  id-token: write
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: moonrepo/setup-rust@v1
+        with:
+          channel: stable
+          cache-target: release
+          bins: cargo-codspeed
+      - run: cargo codspeed build -m simulation --package mathconv-bench --bench convert
+      - uses: CodSpeedHQ/action@v5
+        with:
+          mode: simulation
+          run: cargo codspeed run --package mathconv-bench --bench convert

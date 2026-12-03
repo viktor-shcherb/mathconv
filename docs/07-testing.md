@@ -711,6 +711,33 @@ such, and only warns when the total grows by more than 5% or a file and
 pair by more than 25%; the authoritative gate is the one in continuous
 integration.
 
+### CodSpeed
+
+The `codspeed` workflow measures the same benchmark set with
+[CodSpeed](https://codspeed.io) on every pull request and every push to
+`dev` or `main`. `bench/benches/convert.rs` has one benchmark per file
+and pair, such as `mathml_latex[scripts]`, each converting the whole
+file once with a workspace warmed up by a first pass. CodSpeed runs
+them under its CPU simulation, which, like the gate, gives the same
+result on every run, and posts a report on the pull request that
+compares each benchmark with the base branch and links to a flame graph
+of each one. The report informs; the gate decides.
+
+To run the benchmarks locally, as ordinary timings:
+
+```sh
+cargo bench --package mathconv-bench --bench convert
+```
+
+To measure them as continuous integration does, install
+`cargo-codspeed` and the [CodSpeed CLI](https://codspeed.io/docs/cli),
+then run:
+
+```sh
+cargo codspeed build -m simulation --package mathconv-bench --bench convert
+codspeed run -m simulation -- cargo codspeed run --package mathconv-bench --bench convert
+```
+
 ### The allocation check
 
 The design rule that no memory is allocated per node or per character
