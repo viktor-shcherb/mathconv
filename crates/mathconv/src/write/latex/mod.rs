@@ -12,7 +12,7 @@ mod under_over;
 
 use std::ops::Range;
 
-use super::{Format, Piece, RunKind, Writer, prime_count};
+use super::{Format, Held, Piece, RunKind, Superscript, Writer};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
@@ -389,18 +389,16 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
         if struck {
             w.command("\\not");
         }
-        // A prime is a superscript, so after an item that has one it
-        // follows an empty group.
-        if prime_count(character) > 0 && w.take_raised() {
-            w.command("{}");
-        }
         match spelling {
             Spelling::Char(character) => w.char(character),
             Spelling::Command(command) | Spelling::Text(command) => {
                 w.command(command);
                 // The degree sign is written as a superscript.
                 if character == '\u{b0}' {
-                    w.raise();
+                    w.hold(Held {
+                        subscript: false,
+                        superscript: Superscript::Other,
+                    });
                 }
             }
             Spelling::Unmapped => {

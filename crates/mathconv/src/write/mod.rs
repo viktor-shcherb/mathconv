@@ -93,11 +93,23 @@ pub enum Last {
     Char(char),
 }
 
-/// Whether the output ends with an item that has a superscript.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Raised {
-    No,
-    Yes,
+/// The scripts that the last item of the output carries. A script or a
+/// prime written directly after the item would join them.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub struct Held {
+    pub subscript: bool,
+    pub superscript: Superscript,
+}
+
+/// The kind of superscript that an item carries.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub enum Superscript {
+    #[default]
+    None,
+    /// Primes written as apostrophes, which more primes extend.
+    Primes,
+    /// Any other superscript, which a prime may not join.
+    Other,
 }
 
 /// The walk over a math tree and the output it appends to.
@@ -124,9 +136,9 @@ pub struct Writer<'a, F> {
     /// Whether the last item written is a prefix sign or an opening
     /// bracket, which stands tight against what follows.
     tight: bool,
-    /// Whether the output ends with an item that has a superscript, to
-    /// which a prime would add a second one; see [`Writer::raise`].
-    raised: Raised,
+    /// The scripts that the last item of the output carries; see
+    /// [`Writer::hold`].
+    held: Held,
     format: std::marker::PhantomData<F>,
 }
 
@@ -152,7 +164,7 @@ impl<'a, F: Format> Writer<'a, F> {
             item: NodeId::MAX,
             before: None,
             tight: false,
-            raised: Raised::No,
+            held: Held::default(),
             format: std::marker::PhantomData,
         }
     }
@@ -531,22 +543,15 @@ impl<'a, F: Format> Writer<'a, F> {
         std::mem::take(&mut self.pending_space)
     }
 
-    /// Says that the output ends with an item that has a superscript,
-    /// which the script just written gave it.
-    pub fn raise(&mut self) {
-        self.raised = Raised::Yes;
+    /// Says that the item the output ends with carries the scripts
+    /// `held`, which the scripts just written gave it.
+    pub fn hold(&mut self, held: Held) {
+        self.held = held;
     }
 
-    /// Whether the output ends with an item that has a superscript.
-    pub fn is_raised(&self) -> bool {
-        self.raised == Raised::Yes
-    }
-
-    /// Takes back the note that the output ends with an item that has a
-    /// superscript, returning whether it was there. A prime written
-    /// directly after such an item would be a second superscript on it.
-    pub fn take_raised(&mut self) -> bool {
-        std::mem::replace(&mut self.raised, Raised::No) == Raised::Yes
+    /// The scripts that the item the output ends with carries.
+    pub fn held(&self) -> Held {
+        self.held
     }
 
     /// Leaves the content of a node unwritten, and accounts for the
@@ -625,8 +630,14 @@ impl<'a, F: Format> Writer<'a, F> {
     /// Writes the space asked for between items, and the spaces that keep
     /// a control word from running into a letter or digit and `<` from
     /// looking like the start of a tag.
+    ///
+    /// Whatever comes next starts a new item, which carries no scripts,
+    /// except an apostrophe: TeX reads it as a prime, a superscript of
+    /// the item before it, so it keeps that item's subscript. After an
+    /// item with another superscript it follows an empty group, which
+    /// carries it instead.
     fn separate(&mut self, next: char) {
-        self.raised = Raised::No;
+        let held = std::mem::take(&mut self.held);
         let space = match self.last {
             // A control space is a space already.
             Last::GroupStart | Last::Char(' ') => false,
@@ -639,6 +650,13 @@ impl<'a, F: Format> Writer<'a, F> {
             self.out.push(' ');
         }
         self.pending_space = false;
+        if next == '\'' {
+            if held.superscript == Superscript::Other {
+                self.out.push_str("{}");
+            } else {
+                self.held.subscript = held.subscript;
+            }
+        }
     }
 
     /// Says that the output ends with the row separator `\\` or with
@@ -660,12 +678,15 @@ impl<'a, F: Format> Writer<'a, F> {
             self.out.push(character);
             self.last = Last::Char(character);
         }
+        if character == '\'' {
+            self.held.superscript = Superscript::Primes;
+        }
     }
 
     /// Writes a character exactly where the output stands, with no space
     /// before it.
     pub fn char_in_place(&mut self, character: char) {
-        self.raised = Raised::No;
+        self.held = Held::default();
         self.out.push(character);
         self.last = Last::Char(character);
     }
@@ -683,6 +704,9 @@ impl<'a, F: Format> Writer<'a, F> {
         } else {
             command.chars().next_back().map_or(self.last, Last::Char)
         };
+        if command.ends_with('\'') {
+            self.held.superscript = Superscript::Primes;
+        }
     }
 
     pub fn open_group(&mut self) {
@@ -707,7 +731,7 @@ impl<'a, F: Format> Writer<'a, F> {
 
     /// Writes a closing delimiter with no space before it.
     pub fn close_delimiter(&mut self, delimiter: char) {
-        self.raised = Raised::No;
+        self.held = Held::default();
         self.pending_space = false;
         self.out.push(delimiter);
         self.last = Last::Char(delimiter);

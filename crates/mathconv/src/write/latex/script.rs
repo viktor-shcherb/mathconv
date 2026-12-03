@@ -3,8 +3,8 @@
 
 use super::{Latex, NEGATION_OVERLAY, style_span, under_over, variant_command};
 use crate::tree::{Class, Form, Kind, NodeId, Operator, OperatorProperties, Token};
-use crate::write::Writer;
 use crate::write::prime_count;
+use crate::write::{Held, Superscript, Writer};
 
 /// Writes a script node: the left pairs, then the base, then the right
 /// pairs. Each pair of left scripts follows an empty group, and the base
@@ -25,7 +25,7 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
     pairs(w, left_parts, left_pairs, true, false);
     let (before, after) = w.neighbours(id);
     let attached = left_pairs == 0
-        && !w.is_raised()
+        && w.held().superscript != Superscript::Other
         && w.is_blank(base_id)
         && first_pair(w, tree.children(id).skip(1), right_pairs)
             .zip(before)
@@ -215,24 +215,33 @@ fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
 
 /// Writes the subscript and the superscript that attach to what was
 /// written before, the subscript first. An empty script is left out. A
-/// superscript of primes is written as apostrophes. After any other
-/// superscript the writer notes that the item has one, which a prime
-/// after it must not join. The space that the
-/// last item asked for comes after the scripts. When `followed`, a letter
+/// superscript of primes is written as apostrophes. The writer notes
+/// the scripts that the item then carries, which a script or a prime
+/// after it must not join. The space that the last item asked for comes
+/// after the scripts. When `followed`, a letter
 /// or a digit comes directly after them, so a last script that would be
 /// bare is braced, unless that space separates them.
 pub(super) fn scripts(w: &mut Writer<'_, Latex>, sub: NodeId, sup: NodeId, followed: bool) {
+    let held = w.held();
     let space = w.take_space();
     let brace = followed && !space;
-    if !w.is_blank(sub) {
+    let subscript = !w.is_blank(sub);
+    if subscript {
         part(w, '_', sub, brace && w.is_blank(sup));
     }
-    if w.is_primes(sup) {
+    let superscript = if w.is_primes(sup) {
         w.in_script(|w| w.node(sup));
+        Superscript::Primes
     } else if !w.is_blank(sup) {
         part(w, '^', sup, brace);
-        w.raise();
-    }
+        Superscript::Other
+    } else {
+        held.superscript
+    };
+    w.hold(Held {
+        subscript: held.subscript || subscript,
+        superscript,
+    });
     if space {
         w.ask_space();
     }
