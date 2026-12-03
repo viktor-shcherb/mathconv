@@ -5,6 +5,8 @@ use std::time::{Duration, Instant};
 
 use mathconv::{Converter, Delimiters, LatexOptions, MathMlOptions, Source, Target, Workspace};
 
+use crate::Outcome;
+
 /// The longest any one conversion may take.
 #[derive(Clone, Copy, Debug)]
 pub struct Limit {
@@ -21,23 +23,30 @@ impl Limit {
     }
 }
 
-/// The converters the checks run.
+/// A converter for every pair of formats and every combination of
+/// their options. Each match lists the options of a format, so a new
+/// format or option fails to compile here until the checks cover it.
 pub fn converters() -> Vec<Converter> {
-    [
-        Converter::new(Source::default(), Target::Text),
-        Converter::new(
-            Source::MathMl(MathMlOptions {
-                prefer_carried_tex: true,
-            }),
-            Target::Latex(LatexOptions {
-                delimiters: Delimiters::Paren,
-            }),
-        ),
-        Converter::new(Source::default(), Target::default()),
-    ]
-    .into_iter()
-    .filter_map(Result::ok)
-    .collect()
+    let sources = Source::ALL.into_iter().flat_map(|source| match source {
+        Source::MathMl(_) => [false, true]
+            .map(|prefer_carried_tex| Source::MathMl(MathMlOptions { prefer_carried_tex })),
+    });
+    let targets: Vec<Target> = Target::ALL
+        .into_iter()
+        .flat_map(|target| match target {
+            Target::Latex(_) => [Delimiters::None, Delimiters::Dollar, Delimiters::Paren]
+                .map(|delimiters| Target::Latex(LatexOptions { delimiters }))
+                .to_vec(),
+            Target::Text => vec![Target::Text],
+        })
+        .collect();
+    sources
+        .flat_map(|source| {
+            targets
+                .iter()
+                .filter_map(move |&target| Converter::new(source, target).ok())
+        })
+        .collect()
 }
 
 fn has_raw_tag(text: &str) -> bool {
@@ -52,41 +61,62 @@ fn is_control(character: char) -> bool {
     (character.is_control() && !matches!(character, '\t' | '\n' | '\r')) || character == '\u{feff}'
 }
 
-/// Converts `input` with every converter and checks each result.
+/// The start of `input`, for failure messages.
+fn head(input: &str) -> &str {
+    let end = (0..=input.len().min(500))
+        .rev()
+        .find(|&end| input.is_char_boundary(end))
+        .unwrap_or(0);
+    input.get(..end).unwrap_or_default()
+}
+
+/// Converts `input` with every converter and checks each result. A
+/// second conversion with the same workspace and a conversion with a
+/// fresh one must give the same result as the first.
 ///
 /// # Errors
 ///
 /// Returns a message that describes the first check that fails.
 pub fn check(input: &str, workspace: &mut Workspace, limit: Limit) -> Result<(), String> {
     for converter in converters() {
+        let fail = |what: String| {
+            format!(
+                "{what}\n{converter:?}, {} bytes, starting {:?}",
+                input.len(),
+                head(input)
+            )
+        };
         let start = Instant::now();
         let result = converter.convert(input, workspace);
         let elapsed = start.elapsed();
-        let head = || input.get(..input.len().min(200));
         if elapsed >= limit.of(input.len()) {
-            return Err(format!(
-                "{elapsed:?} for {} bytes: {:?}",
-                input.len(),
-                head()
-            ));
+            return Err(fail(format!("took {elapsed:?}")));
         }
         if has_raw_tag(result.output) {
-            return Err(format!("raw tag in {:?} from {input:?}", result.output));
+            return Err(fail(format!("raw tag in {:?}", head(result.output))));
         }
         if result.output.chars().any(is_control) {
-            return Err(format!(
-                "control character in {:?} from {input:?}",
-                result.output
-            ));
+            return Err(fail(format!(
+                "control character in {:?}",
+                head(result.output)
+            )));
         }
         let unaccounted: Vec<&str> = result.unaccounted().collect();
         if !unaccounted.is_empty() {
-            return Err(format!(
-                "characters unaccounted for: {unaccounted:?} from {input:?}"
-            ));
+            let shown = unaccounted.get(..unaccounted.len().min(20));
+            return Err(fail(format!("characters unaccounted for: {shown:?}")));
         }
         if result.fallbacks.iter().count() != result.fallbacks.len() {
-            return Err(format!("fallback count differs from {input:?}"));
+            return Err(fail("the fallback count differs from the fallbacks".into()));
+        }
+        let outcome = Outcome::of(&result);
+        if Outcome::of(&converter.convert(input, workspace)) != outcome {
+            return Err(fail(
+                "converting again in the same workspace differs".into(),
+            ));
+        }
+        if Outcome::of(&converter.convert(input, &mut Workspace::new())) != outcome {
+            return Err(fail("converting in a fresh workspace differs".into()));
         }
     }
     Ok(())
