@@ -1033,6 +1033,19 @@ input:  <mtable>
 output: \begin{matrix}a & \\ c & d\end{matrix}
 ```
 
+LaTeX reads a `[` directly after `\\` or after `\begin{…}` as the start of an
+optional argument, a row skip or a vertical alignment, so a cell that
+starts with a bracket is written with the bracket in a group, `{[}`.
+Other cells need no group.
+
+```
+input:  <mtable columnalign="right left">
+          <mtr><mtd><mo>[</mo><mi>a</mi><mo>]</mo></mtd><mtd><mo>=</mo><mn>0</mn></mtd></mtr>
+          <mtr><mtd><mo>[</mo><mi>b</mi><mo>]</mo></mtd><mtd><mo>=</mo><mn>1</mn></mtd></mtr>
+        </mtable>
+output: \begin{aligned}{[}a] & = 0 \\ {[}b] & = 1\end{aligned}
+```
+
 ### M3. `array` states alignment and lines
 
 An `array` has a column specification of `l`, `c` and `r`, with `|`

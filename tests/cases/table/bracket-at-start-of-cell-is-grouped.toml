@@ -1,0 +1,4 @@
+input = '<math><mtable columnalign="right left"><mtr><mtd><mo>[</mo><mi>a</mi><mo>]</mo></mtd><mtd><mo>=</mo><mn>0</mn></mtd></mtr><mtr><mtd><mo>[</mo><mi>b</mi><mo>]</mo></mtd><mtd><mo>=</mo><mn>1</mn></mtd></mtr></mtable></math>'
+expected = '\begin{aligned}{[}a] & = 0 \\ {[}b] & = 1\end{aligned}'
+tags = ["table"]
+origin = "hand-written"

@@ -133,6 +133,7 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
         }
         w.close_group();
     }
+    w.row_start();
     // Lines that align left stand behind an empty left-hand side.
     let ahead = environment == Environment::Aligned
         && columns.first().is_some_and(|c| c.align == Align::Left)
@@ -150,6 +151,7 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
             w.ask_space();
             if index % width == 0 {
                 w.command("\\\\");
+                w.row_start();
                 match row_lines.get(index / width - 1) {
                     Some(Line::Solid) => w.command("\\hline"),
                     Some(Line::Dashed) => w.command("\\hdashline"),

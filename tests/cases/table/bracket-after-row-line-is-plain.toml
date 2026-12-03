@@ -1,0 +1,4 @@
+input = '<math><mtable rowlines="solid"><mtr><mtd><mi>a</mi></mtd><mtd><mi>c</mi></mtd></mtr><mtr><mtd><mo>[</mo><mi>b</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable></math>'
+expected = '\begin{array}{cc}a & c \\\hline [b & d\end{array}'
+tags = ["table"]
+origin = "hand-written"

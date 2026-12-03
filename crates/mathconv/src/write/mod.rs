@@ -87,6 +87,9 @@ pub enum Last {
     ControlWord,
     /// A function name: letters, or `\operatorname` with its group.
     FunctionName,
+    /// The end of `\\` or of `\begin{…}`, where LaTeX looks for an optional
+    /// argument in square brackets.
+    RowStart,
     Char(char),
 }
 
@@ -535,7 +538,7 @@ impl<'a, F: Format> Writer<'a, F> {
     pub fn last_char(&self) -> Option<char> {
         match self.last {
             Last::Char(character) => Some(character),
-            Last::GroupStart | Last::ControlWord | Last::FunctionName => None,
+            Last::GroupStart | Last::ControlWord | Last::FunctionName | Last::RowStart => None,
         }
     }
 
@@ -545,7 +548,7 @@ impl<'a, F: Format> Writer<'a, F> {
         match self.last {
             Last::FunctionName => true,
             Last::Char(character) => character.is_alphanumeric(),
-            Last::GroupStart | Last::ControlWord => false,
+            Last::GroupStart | Last::ControlWord | Last::RowStart => false,
         }
     }
 
@@ -569,7 +572,7 @@ impl<'a, F: Format> Writer<'a, F> {
             Last::ControlWord => self.pending_space || next.is_ascii_alphanumeric(),
             Last::FunctionName => self.pending_space || next.is_alphanumeric(),
             Last::Char('<') => self.pending_space || starts_tag(next),
-            Last::Char(_) => self.pending_space,
+            Last::Char(_) | Last::RowStart => self.pending_space,
         };
         if space {
             self.out.push(' ');
@@ -577,11 +580,25 @@ impl<'a, F: Format> Writer<'a, F> {
         self.pending_space = false;
     }
 
+    /// Says that the output ends with the row separator `\\` or with
+    /// `\begin{…}`, where LaTeX reads an optional argument. A `[` that
+    /// comes next is written `{[}`, so that it is not taken for the
+    /// start of that argument.
+    pub fn row_start(&mut self) {
+        self.last = Last::RowStart;
+    }
+
     /// Writes one character as an item.
     pub fn char(&mut self, character: char) {
+        let guarded = self.last == Last::RowStart && character == '[';
         self.separate(character);
-        self.out.push(character);
-        self.last = Last::Char(character);
+        if guarded {
+            self.out.push_str("{[}");
+            self.last = Last::Char('}');
+        } else {
+            self.out.push(character);
+            self.last = Last::Char(character);
+        }
     }
 
     /// Writes a character exactly where the output stands, with no space

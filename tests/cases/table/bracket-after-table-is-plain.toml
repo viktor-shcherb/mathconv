@@ -1,0 +1,4 @@
+input = '<math><mo>(</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>c</mi></mtd></mtr></mtable><mo>)</mo><mo>[</mo><mi>x</mi><mo>]</mo></math>'
+expected = '\begin{pmatrix}a & c\end{pmatrix}[x]'
+tags = ["table"]
+origin = "hand-written"

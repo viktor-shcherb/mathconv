@@ -1,0 +1,4 @@
+input = '<math><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mo>[</mo><mi>c</mi><mo>]</mo></mtd></mtr></mtable></math>'
+expected = '\begin{matrix}a & [c]\end{matrix}'
+tags = ["table"]
+origin = "hand-written"
