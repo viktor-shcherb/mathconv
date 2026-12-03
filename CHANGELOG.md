@@ -3,6 +3,70 @@
 Release notes for every version of mathconv, newest first. Unreleased
 changes are described by the fragments in [`changes/`](changes).
 
+## 0.1.0a2 (2026-12-03)
+
+### Changed
+
+- Lines of equations written as three columns, with the relation in a
+  column of its own, convert like the same lines in two columns:
+  `\begin{aligned}a & = b \\ c & = d\end{aligned}` instead of a `matrix`
+  or `array` with `a & = & b`, `cases` after an opening brace, and
+  `a = b; c = d` in text instead of `[a, = , b; c, = , d]`. A column of
+  left-aligned lines inside brackets is a one-column array,
+  `\left[\begin{array}{l}a = 1 \\ b = 2\end{array}\right]`, instead of an
+  `aligned` whose lines begin with `&`.
+- Letters are written as authors type them: an italic identifier of
+  several letters as plain letters, `dt` instead of `\mathit{dt}`; a Greek
+  letter in a token of upright Latin letters outside the style command,
+  which styles only Latin letters, `50\mu\mathrm{A}` instead of
+  `50\mathrm{\mu A}`; and the black-letter ℜ and ℑ as `\Re` and `\Im`
+  instead of `\mathfrak{R}` and `\mathfrak{I}`.
+- The parallel sign ∥ pairs like the double bar around content, so a norm
+  is `\|x\|` instead of `\| x \|`, and between two items it is
+  `\parallel`, as in `D(p \parallel q)` instead of `D(p \| q)`.
+- The LaTeX has fewer spaces where TeX ignores them, so formulas render as
+  before: `a = -\Delta V` instead of `a = - \Delta V`, `(\sum_i a_i`
+  instead of `( \sum_i a_i`, `T''` instead of `T ''`, and one space after
+  a control space, `a\ = \ b`. A thin space inside a token is `\,` instead
+  of `\thinspace`, and text output tightens likewise, `I = ΔQ ∕ Δt`
+  instead of `I = Δ Q ∕ Δ t`.
+
+### Fixed
+
+- A colon followed by an equals sign is the operator `:=`, `a := b`
+  instead of `a: = b`, and a comma that `mtext` sets between two numbers
+  is a digit group separator, `50{,}000` instead of `50, 000` (`50,000` in
+  text).
+- Primes and degree signs next to a superscript are written so that they
+  make no double superscript, which KaTeX and MathJax reject (#3):
+  `s^2{}'` instead of `s^2'`, `W{'}_i^{\mu}` instead of `W'_i^{\mu}`,
+  `9^{\circ}{}'` instead of `9^{\circ}'`, and `\text{'}s\text{'}^2` for
+  apostrophes that delimit a fence. A label beyond a brace over a sum is
+  `\overset{2}{\sum^{⏞}}` instead of `\sum^{⏞}^2`, and an apostrophe in a
+  superscript is a prime, `x'` instead of `x^{'}`.
+- Function names are recognised in more of the forms that markup uses:
+  upright letters that spell a name before a bracket or a script,
+  `\max(a, b)` instead of `\mathrm{max}(a, b)`; `min` or `max` after
+  `arg`, `\arg\min x` instead of `\arg\mathrm{min}x`; and a name with a
+  space inside one token, `\limsup_{n \to \infty}` instead of
+  `\underset{n \to \infty}{\mathrm{lim\ sup}}`, and
+  `\operatorname{arg\,max}` for arg max.
+- Fewer characters are kept as text with an `unmapped-character` fallback:
+  an accented letter inside a longer identifier is `\mathrm{r\hat{e}t}`
+  instead of `\mathrm{r\text{ê}t}`, a code point that the mathematical
+  alphanumeric blocks leave unassigned is its letter, U+1D455 as `h`, and
+  a space character such as U+2005 inside an identifier is a space
+  command, `\mathrm{a\ b}`. On the formulas held out for testing, 99.7%
+  now convert without a fallback, up from 99.5%.
+
+### Performance
+
+- Conversion executes about 14% fewer processor instructions than in
+  0.1.0a1, as the benchmark gate in continuous integration counts them
+  over the benchmark formulas whose output is unchanged.
+
+Measured speed, MathML to LaTeX on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 9V74 80-Core Processor): 737,495 typical formulas a second through `Converter.convert_batch` and 829,256 in the Rust core; over the whole benchmark set, with its large and stress formulas, 291,985 and 315,821 (commit f33ec785c69b, 2026-12-03).
+
 ## 0.1.0a1 (2026-12-03)
 
 ### Added
