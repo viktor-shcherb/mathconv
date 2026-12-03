@@ -4,8 +4,9 @@
 //! Both run the driver in `bench/`, a program that converts the formulas
 //! of `bench/formulas/` and is built in release mode. The report shows
 //! the speed of the current tree. The gate builds the driver for the
-//! current tree and for the base commit, runs both on the current
-//! tree's formulas, and compares them.
+//! current tree, for the base commit and for the last release, runs them
+//! on the current tree's formulas, and compares the current tree with
+//! each of the other two.
 //!
 //! Where Cachegrind runs (Linux with Valgrind), the measure is executed
 //! instructions, which do not vary from run to run. Elsewhere the gate
@@ -34,6 +35,12 @@ const TOTAL_LIMIT: f64 = 1.0;
 /// The gate fails when the instructions of the formulas of one file and
 /// pair with unchanged output grow by more than this many percent.
 const FILE_LIMIT: f64 = 3.0;
+/// The gate fails when the instructions of all formulas whose output is
+/// the same as in the last release grow by more than this many percent
+/// since that release.
+const RELEASE_TOTAL_LIMIT: f64 = 3.0;
+/// The same since the last release, for one file and pair.
+const RELEASE_FILE_LIMIT: f64 = 5.0;
 /// The same limits for wall-clock times, which only warn. Times on a
 /// shared machine vary by several percent.
 const TOTAL_TIME_LIMIT: f64 = 5.0;
@@ -80,15 +87,19 @@ pub fn report() -> Result<(), Error> {
     Ok(())
 }
 
-/// `cargo xtask gate`: compares the current tree with the base commit.
+/// `cargo xtask gate`: compares the current tree with the base commit
+/// and with the last release.
 pub fn gate(base: Option<&str>) -> Result<(), Error> {
     let root = root();
     let work = work_dir()?;
     let base = base_revision(&root, base)?;
+    let release = last_release(&root)?;
     println!("gate: base {base}");
+    match &release {
+        Some((tag, commit)) => println!("gate: last release {tag} ({commit})"),
+        None => println!("gate: no release yet"),
+    }
     let current = build(&root, &work.join("current"))?;
-    let base_source = extract(&root, &base, &work.join("base-source"))?;
-    let base_binary = build(&base_source, &work.join("base"))?;
     let formulas = root.join("bench/formulas");
     let (kind, enforce) = if cfg!(target_os = "linux") {
         if !cachegrind_available() {
@@ -102,24 +113,96 @@ pub fn gate(base: Option<&str>) -> Result<(), Error> {
         );
         (Kind::Time, false)
     };
-    let (before, after) = measure_both(kind, &base_binary, &current, &formulas, &work, None)?;
+    let mut comparisons = vec![Comparison {
+        title: format!("against the base commit {}", short(&base)),
+        revision: base,
+        directory: "base",
+        limits: match kind {
+            Kind::Instructions => (TOTAL_LIMIT, FILE_LIMIT),
+            Kind::Time => (TOTAL_TIME_LIMIT, FILE_TIME_LIMIT),
+        },
+    }];
+    if let Some((tag, commit)) = release {
+        comparisons.push(Comparison {
+            title: format!("against the last release {tag} ({})", short(&commit)),
+            revision: commit,
+            directory: "release",
+            limits: match kind {
+                Kind::Instructions => (RELEASE_TOTAL_LIMIT, RELEASE_FILE_LIMIT),
+                Kind::Time => (TOTAL_TIME_LIMIT, FILE_TIME_LIMIT),
+            },
+        });
+    }
+    let mut exceeded = Vec::new();
+    for comparison in &comparisons {
+        let source = extract(
+            &root,
+            &comparison.revision,
+            &work.join(format!("{}-source", comparison.directory)),
+        )?;
+        let binary = build(&source, &work.join(comparison.directory))?;
+        let found = compare(kind, &binary, &current, &formulas, &work, comparison)?;
+        exceeded.extend(
+            found
+                .into_iter()
+                .map(|line| format!("{}: {line}", comparison.title)),
+        );
+    }
+    if exceeded.is_empty() {
+        println!("\ngate: passed");
+        Ok(())
+    } else if enforce {
+        Err(format!("gate: failed\n  {}", exceeded.join("\n  ")).into())
+    } else {
+        println!("\ngate: warning, not a failure (wall-clock times are noisy)");
+        for line in exceeded {
+            println!("  {line}");
+        }
+        Ok(())
+    }
+}
+
+/// One comparison of the gate: the tree it compares with and the limits
+/// that apply.
+struct Comparison {
+    title: String,
+    revision: String,
+    /// The directory of the work directory that the driver of the
+    /// revision is built in.
+    directory: &'static str,
+    /// The limits in percent: the total of the unchanged formulas, and
+    /// one file and pair.
+    limits: (f64, f64),
+}
+
+/// Measures the driver of a revision against the current one, prints the
+/// comparison and returns the limits it exceeds.
+fn compare(
+    kind: Kind,
+    older: &Path,
+    current: &Path,
+    formulas: &Path,
+    work: &Path,
+    comparison: &Comparison,
+) -> Result<Vec<String>, Error> {
+    let (before, after) = measure_both(kind, older, current, formulas, work, None)?;
 
     // Which formulas convert to the same result in both trees.
     let mut classes = BTreeMap::new();
     for cell in after.keys() {
-        let older = digests(&base_binary, &formulas, cell)?;
-        let newer = digests(&current, &formulas, cell)?;
-        classes.insert(cell.clone(), classify(&older, &newer)?);
+        let then = digests(older, formulas, cell)?;
+        let now = digests(current, formulas, cell)?;
+        classes.insert(cell.clone(), classify(&then, &now)?);
     }
 
-    let subsets = measure_unchanged(kind, &base_binary, &current, &formulas, &work, &classes)?;
+    let subsets = measure_unchanged(kind, older, current, formulas, work, &classes)?;
 
     let mut limited = Vec::new();
     let mut reported = Vec::new();
     for (cell, now) in &after {
         let then = before.get(cell).ok_or_else(|| {
             format!(
-                "the base commit has no measure for {} {}",
+                "the compared commit has no measure for {} {}",
                 cell.file, cell.pair
             )
         })?;
@@ -150,23 +233,47 @@ pub fn gate(base: Option<&str>) -> Result<(), Error> {
             _ => limited.push(row(String::new(), then, now)),
         }
     }
-    let (limits, unit) = match kind {
-        Kind::Instructions => ((TOTAL_LIMIT, FILE_LIMIT), "instructions"),
-        Kind::Time => ((TOTAL_TIME_LIMIT, FILE_TIME_LIMIT), "time"),
+    let unit = match kind {
+        Kind::Instructions => "instructions",
+        Kind::Time => "time",
     };
-    let exceeded = print_gate(&limited, &reported, unit, limits);
-    if exceeded.is_empty() {
-        println!("gate: passed");
-        Ok(())
-    } else if enforce {
-        Err(format!("gate: failed\n  {}", exceeded.join("\n  ")).into())
-    } else {
-        println!("gate: warning, not a failure (wall-clock times are noisy)");
-        for line in exceeded {
-            println!("  {line}");
-        }
-        Ok(())
+    Ok(print_gate(
+        &comparison.title,
+        &limited,
+        &reported,
+        unit,
+        comparison.limits,
+    ))
+}
+
+/// The last release before the tree: the newest `v*` tag that `HEAD`
+/// reaches, with its commit.
+fn last_release(root: &Path) -> Result<Option<(String, String)>, Error> {
+    let found = Command::new("git")
+        .args([
+            "describe",
+            "--tags",
+            "--abbrev=0",
+            "--match",
+            "v[0-9]*",
+            "HEAD",
+        ])
+        .current_dir(root)
+        .output()?;
+    if !found.status.success() {
+        return Ok(None);
     }
+    let tag = String::from_utf8_lossy(&found.stdout).trim().to_owned();
+    let commit = git(
+        root,
+        &["rev-parse", "--verify", &format!("{tag}^{{commit}}")],
+    )?;
+    Ok(Some((tag, commit)))
+}
+
+/// The abbreviated form of a commit hash.
+fn short(commit: &str) -> &str {
+    commit.get(..12).unwrap_or(commit)
 }
 
 /// The unchanged formulas of each file with changed formulas, measured
@@ -318,6 +425,7 @@ struct Row {
 /// Prints the comparison and returns the limits that are exceeded. The
 /// limited rows are held to `limits`, the reported rows are shown only.
 fn print_gate(
+    title: &str,
     limited: &[Row],
     reported: &[Row],
     unit: &str,
@@ -333,7 +441,7 @@ fn print_gate(
     let print = |rows: &[Row], limited: bool| {
         println!(
             "{:<18}{:<15}{:>16}{:>16}{:>9}",
-            "file", "pair", "base", "current", "change"
+            "file", "pair", "then", "now", "change"
         );
         for row in rows {
             let percent = change(row.before, row.after);
@@ -352,7 +460,8 @@ fn print_gate(
             );
         }
     };
-    println!("\n{unit} of one pass, base commit against current tree");
+    println!("\n=== {title} ===");
+    println!("\n{unit} of one pass, then and now");
     println!("\nformulas with unchanged output (limits apply)\n");
     print(limited, true);
     let sum = |rows: &[Row]| {
@@ -361,7 +470,10 @@ fn print_gate(
     };
     let (before, after) = sum(limited);
     let percent = change(before, after);
-    println!("\ntotal change of unchanged formulas: {percent:+.2}% (limit {total_limit}%)");
+    println!(
+        "\ntotal change of unchanged formulas: {percent:+.2}% (limits {total_limit}% in total, \
+         {file_limit}% per file and pair)"
+    );
     if !reported.is_empty() {
         println!("\nfiles with changed output (reported, not limited)\n");
         print(reported, false);

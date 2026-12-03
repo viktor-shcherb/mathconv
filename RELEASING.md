@@ -112,8 +112,9 @@ You need push access to the repository and the tools listed in
    `benchmark-gate` of the `check` workflow have passed on the commit
    being pushed, so wait until both have passed on the release commit,
    for example with `gh run watch`. The benchmark gate compares the
-   release commit with its parent, and the release commit changes no
-   code. Then move `main` and tag the release:
+   release commit with its parent, which has the same code, and with the
+   last release, whose budget the release must keep. Then move `main`
+   and tag the release:
 
    ```sh
    git push origin <release-commit>:main

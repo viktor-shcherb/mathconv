@@ -35,7 +35,8 @@ commands:
                    different from their reference
   bench            measure conversion speed on the benchmark formulas
   gate [--base <rev>]
-                   fail if the tree runs more instructions than its base commit
+                   fail if the tree runs more instructions than its base commit,
+                   or, since the last release, than that release
   fuzz [--seconds <n>] [parse_and_convert | structured]
                    run the fuzz targets, each for n seconds (default 60);
                    fails on a finding and prints its reproducer

@@ -679,11 +679,14 @@ using Valgrind's Cachegrind, which runs on Linux.
 cargo xtask gate
 ```
 
-builds the driver from the current tree and from the commit the change
-is based on, runs both on the current tree's formulas, and compares the
-instructions of one pass, for each file and pair. The base is the merge
-base with `origin/dev`; for a tree that is already on `dev` or `main`
-it is the previous commit; `--base <revision>` names another.
+builds the driver from the current tree, from the commit the change is
+based on and from the last release, runs them on the current tree's
+formulas, and compares the instructions of one pass of the current tree
+with each of the other two, for each file and pair. The base is the
+merge base with `origin/dev`; for a tree that is already on `dev` or
+`main` it is the previous commit; `--base <revision>` names another.
+The last release is the newest tag `v*` that the tree's commit reaches,
+whose tree the gate extracts and builds like the base.
 
 A change that lets the engine convert something it skipped before
 runs more instructions without being slower at the same work, so the
@@ -693,19 +696,28 @@ display flag, where the output came from and the fallbacks, in both
 trees. A formula with the same digest in both trees does the same
 work; a formula whose digest differs has changed behaviour.
 
-- The formulas with unchanged results are held to the limits. The gate
-  fails when they execute more than 1% more instructions in total, or
-  more than 3% more in any one file and pair. In a file where some
-  formulas changed, the unchanged ones are measured as a file of their
-  own, so a slowdown in unchanged conversions still fails.
+- The formulas with unchanged results are held to the limits. Against
+  the base commit, the gate fails when they execute more than 1% more
+  instructions in total, or more than 3% more in any one file and pair.
+  Against the last release, where the unchanged formulas are those whose
+  result is the same as in that release, the budget is 3% in total and
+  5% in any one file and pair: steps below the limits of single commits
+  add up, and the second comparison stops them from adding up to a
+  slower release. In a file where some formulas changed, the unchanged
+  ones are measured as a file of their own, so a slowdown in unchanged
+  conversions still fails.
 - The files with changed results are printed in a second group, with
   their change and the number of formulas whose result changed, and are
   not subject to the limits. A large cost there is visible in the report, and a change
   that touches few formulas but costs a lot shows as a small count next
   to a large increase.
 
-The report shows both groups and names the file, pair and increase
-for every limit that fails.
+The report has one part for each comparison, headed by the commit it
+compares with, each showing both groups, and the gate names the
+comparison, file, pair and increase for every limit that fails. A cost
+that a change must have to be correct counts against the release budget
+too: a change that would exceed it lands after one that makes the
+engine faster elsewhere.
 
 A pass is measured as the difference between a run that converts the
 file twice and one that converts it once, which leaves out the start of
