@@ -110,7 +110,7 @@ an unrecoverable internal error.
 | No control characters    | the output contains no control character other than tab, line feed and carriage return | arbitrary input |
 | Characters accounted for | every token character of the input reaches the output or was removed by a named step | cases, arbitrary input, fuzzing |
 | Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, fuzzing |
-| Renderers accept         | KaTeX and MathJax both accept the converted LaTeX | cases, corpus |
+| Renderers accept         | KaTeX and MathJax both accept the converted LaTeX, as described below | cases, corpus |
 | Reference match          | the output matches the reference TeX | cases with `reference`; corpus formulas with carried TeX |
 
 **Characters accounted for.** Built with its `ledger` feature, as the
@@ -128,7 +128,14 @@ nothing.
 KaTeX and MathJax in Node.js, in batches, so that tens of thousands of
 formulas take seconds in one process. KaTeX runs with `throwOnError`
 set and strict mode `error`, which also rejects input that LaTeX itself
-only tolerates, such as a text accent in math mode. MathJax runs its TeX
+only tolerates, such as a text accent in math mode. One kind of
+strictness is not applied: an unknown Unicode character inside `\text`,
+which the engine writes with the fallback `unmapped-character`. KaTeX's
+default settings accept it, and the check ignores the strict categories
+KaTeX raises for it, `unknownSymbol` and, in text mode,
+`symbolNotInFont`. Every other strict category stays an error, including
+`unicodeTextInMathMode`, which KaTeX raises for characters in math mode
+and never inside `\text`. MathJax runs its TeX
 input with its default packages plus `textmacros`, without `noundefined`
 (which would show an undefined control sequence as red text instead of
 failing), and any parse error fails the check. The renderer versions are

@@ -1,0 +1,4 @@
+input = '<math><ms lquote="«" rquote="»">abc</ms></math>'
+expected = '\text{«abc»}'
+tags = ["style"]
+origin = "hand-written"

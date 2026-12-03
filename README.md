@@ -12,7 +12,8 @@ LaTeX regardless of how its MathML was written. This makes mathconv a
 good fit for preparing language model training data, where formulas
 from many sources should look alike, and for any other task that needs
 formulas in a canonical form. Every converted formula renders in KaTeX
-and MathJax, the two common LaTeX renderers for the web.
+and MathJax, the two common LaTeX renderers for the web, with their
+default settings.
 
 The engine is written in Rust and designed for converting large
 collections of formulas. It is distributed as a Python package with

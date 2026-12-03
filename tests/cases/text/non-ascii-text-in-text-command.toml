@@ -1,0 +1,4 @@
+input = '<math><mtext>«é€»</mtext></math>'
+expected = '\text{«é€»}'
+tags = ["text"]
+origin = "hand-written"

@@ -88,6 +88,15 @@ such as `mstack` or `&foo;`. The codes are:
 | `depth-limit`          | elements nested deeper than 256 levels                   | the text of the deeper part |
 | `size-limit`           | an input longer than 256 MiB                             | nothing             |
 
+### Renderers
+
+Every LaTeX output is accepted by KaTeX and MathJax in their default
+settings. KaTeX in its strict mode `error` accepts it too, with one
+exception: a character with no LaTeX command is written in `\text{}`
+with the fallback `unmapped-character`, and strict mode may reject such
+a character as unknown (`unknownSymbol`), as in `\text{€}`. Carried TeX
+is returned as its author wrote it and carries no guarantee.
+
 ### Batches
 
 `convert_batch` and `result_batch` take any iterable of `str`, such as

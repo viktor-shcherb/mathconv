@@ -31,12 +31,26 @@ import { SerializedMmlVisitor } from "@mathjax/src/js/core/MmlTree/SerializedMml
 const require = createRequire(import.meta.url);
 const version = (name) => require(`${name}/package.json`).version;
 
-// KaTeX rejects everything it would only approximate.
+// Strict mode `error` rejects everything KaTeX would only approximate,
+// except an unknown Unicode character in text, which KaTeX's default
+// settings accept and which the engine writes inside `\text` with the
+// fallback `unmapped-character`. KaTeX reports such a character as
+// `unknownSymbol` when no script table knows it, and as
+// `symbolNotInFont` in text mode when its fonts lack it; a symbol that
+// math mode lacks metrics for stays an error. `unicodeTextInMathMode`
+// is raised only for characters in math mode, so it stays an error too.
+function strict(errorCode, errorMessage) {
+  const unknownInText =
+    errorCode === "unknownSymbol" ||
+    (errorCode === "symbolNotInFont" && errorMessage.endsWith("and mode 'text'"));
+  return unknownInText ? "ignore" : "error";
+}
+
 function katexOptions(display, output) {
   return {
     displayMode: display,
     throwOnError: true,
-    strict: "error",
+    strict,
     trust: false,
     output,
   };
