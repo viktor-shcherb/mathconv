@@ -1,4 +1,4 @@
 input = '''<math><mtable><mtr><mtd columnalign="right"><mi>a</mi></mtd><mtd><mo>&lt;</mo></mtd><mtd columnalign="left"><mi>b</mi></mtd></mtr><mtr><mtd columnalign="right"><mi>c</mi></mtd><mtd><mo>&lt;</mo></mtd><mtd columnalign="left"><mi>d</mi></mtd></mtr></mtable></math>'''
-expected = '\begin{array}{rcl}a & < & b \\ c & < & d\end{array}'
+expected = '\begin{aligned}a & < b \\ c & < d\end{aligned}'
 tags = ["table"]
 origin = "hand-written"

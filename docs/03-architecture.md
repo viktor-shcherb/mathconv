@@ -508,6 +508,13 @@ Lowering also resolves what MathML leaves to defaults:
   The `columnalign` list of the table, where a cell has no alignment
   of its own, applies to the columns that remain.
 
+  A column whose cells that show something are each one relation and
+  nothing else, between a column before it and one after it, is part of
+  the cell after it. Lines written with the relation in a cell of their
+  own, as `a | = | b`, are the lines `a & = b`; the two cells are
+  lowered as one row, and the table is then judged by the columns that
+  remain. In a matrix every column stays as it is.
+
   In a table of equations, a last column whose cells that show
   something are each a number in parentheses, as `(1)` and `(2.3)`, holds
   the numbers of the lines. It is left out as the label of a row is,
@@ -780,6 +787,11 @@ The rules run in this order:
    wherever it stands, since it is the relation there, as in `P(A ∣ B)`;
    before an item with nothing to its left, or after one with nothing to
    its right, it is a bar like any other.
+8. **Demote fenced lines.** A table of equations that is the whole
+   content of a fence and holds one column of left-aligned lines is a
+   matrix, which is written as an `array` of one left-aligned column:
+   the lines are set in the brackets as they are, with no empty
+   left-hand side.
 
 ## The writers
 

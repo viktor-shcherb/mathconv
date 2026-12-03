@@ -20,6 +20,11 @@ pub struct ColumnFacts {
     filled: u32,
     /// Of those, the cells whose first item is a relation.
     starting: u32,
+    /// Of those, the cells that show nothing but one relation.
+    bare: u32,
+    /// Whether the column holds only relations and is part of the cell
+    /// after it, a relation that stands apart from its right-hand side.
+    merge: bool,
     /// The alignments of the cells that show something, as counts of
     /// left, centre and right.
     own: [u32; 3],
@@ -112,6 +117,8 @@ struct Scan {
     first: First,
     /// Whether it shows a relation at its top level.
     holds: bool,
+    /// How many things it shows.
+    shown: u32,
 }
 
 /// The first thing a cell shows.
@@ -127,6 +134,7 @@ enum First {
 
 impl Scan {
     fn show(&mut self, relation: bool) {
+        self.shown += 1;
         if matches!(self.first, First::Nothing | First::Space) {
             self.first = if relation {
                 First::Relation
@@ -150,6 +158,11 @@ impl Scan {
 
     fn starts(&self) -> bool {
         self.first == First::Relation
+    }
+
+    /// Whether it shows one relation and nothing else.
+    fn is_bare(&self) -> bool {
+        self.first == First::Relation && self.shown == 1
     }
 }
 
@@ -290,18 +303,24 @@ impl Lowering<'_> {
             if let Some(label) = self.take_label(&mut row) {
                 self.leave_out_label(label);
             }
+            let mut relation = None;
             for index in 0..if wanted { self.columns.len() - base } else { 0 } {
                 let cell = self.take_cell(&mut row);
                 let facts = self.columns.get(base + index).copied();
+                if facts.is_some_and(|facts| facts.merge) {
+                    relation = cell;
+                    continue;
+                }
                 if !facts.is_some_and(|facts| facts.keep) {
                     if let Some(cell) = cell.filter(|_| facts.is_some_and(|facts| facts.label)) {
                         self.leave_out_label(cell);
                     }
                     continue;
                 }
-                match cell {
-                    Some(cell) => self.cell(cell, row.depth),
-                    None => {
+                match (relation.take(), cell) {
+                    (None, Some(cell)) => self.cell(cell, row.depth),
+                    (Some(relation), cell) => self.merged_cell(relation, cell, row.depth),
+                    (None, None) => {
                         self.tree.leaf(Kind::Row);
                     }
                 }
@@ -385,6 +404,7 @@ impl Lowering<'_> {
                             None => facts.deferred += 1,
                         }
                         facts.starting += u32::from(scan.starts());
+                        facts.bare += u32::from(scan.is_bare());
                         shows = true;
                         holds |= scan.holds;
                     }
@@ -404,6 +424,7 @@ impl Lowering<'_> {
     /// of equations, from the measures of its columns.
     fn shape(&mut self, table: Element, base: usize, seen: &RowsSeen, display: bool) -> Shape {
         self.drop_padding(base);
+        self.merge_relations(base);
         // The columns alternate right and left as they stand, or once the
         // padding is gone.
         let every = self.columns.len() - base;
@@ -445,11 +466,48 @@ impl Lowering<'_> {
         if shape.role == TableRole::Matrix {
             for facts in self.columns.iter_mut().skip(base) {
                 facts.keep = true;
+                facts.merge = false;
                 facts.label = false;
                 facts.default = facts.literal;
             }
         }
         shape
+    }
+
+    /// Marks a column that holds relations only, between a column that is
+    /// kept before it and one after it, as part of the cell after it:
+    /// `x ≤ & y` written with the relation in a cell of its own is the
+    /// line `x & ≤ y`. The cell after it then starts with the relation.
+    fn merge_relations(&mut self, base: usize) {
+        let mut before = false;
+        for index in base..self.columns.len() {
+            let Some(facts) = self.columns.get(index).copied() else {
+                break;
+            };
+            if !facts.keep {
+                continue;
+            }
+            let after = self
+                .columns
+                .iter()
+                .skip(index + 1)
+                .position(|next| next.keep)
+                .map(|offset| index + 1 + offset);
+            let merges = before && facts.filled > 0 && facts.bare == facts.filled;
+            if let (true, Some(after)) = (merges, after) {
+                if let Some(next) = self.columns.get_mut(after) {
+                    next.starting = facts.filled;
+                    next.filled = next.filled.max(facts.filled);
+                }
+                if let Some(this) = self.columns.get_mut(index) {
+                    this.keep = false;
+                    this.merge = true;
+                }
+                before = false;
+            } else {
+                before = true;
+            }
+        }
     }
 
     /// Gives the columns that the table keeps the alignments of the
@@ -631,6 +689,28 @@ impl Lowering<'_> {
             _ => self.items(std::iter::once(id), depth.saturating_sub(1), None),
         }
         self.close_row(cell);
+    }
+
+    /// Lowers the cell `relation` and the cell `cell` after it as one
+    /// `Row`.
+    fn merged_cell(&mut self, relation: u32, cell: Option<u32>, depth: u32) {
+        let document = self.document;
+        let row = self.open_row(Kind::Row, Slot::Row);
+        let items = |id: u32| {
+            let content = document
+                .element(id)
+                .is_some_and(|element| element.name == Name::Mtd);
+            document
+                .children(id)
+                .filter(move |_| content)
+                .chain(std::iter::once(id).filter(move |_| !content))
+        };
+        self.items(
+            items(relation).chain(cell.into_iter().flat_map(items)),
+            depth,
+            None,
+        );
+        self.close_row(row);
     }
 
     /// The next row of a table. Between `mtr` and `mlabeledtr` rows, the

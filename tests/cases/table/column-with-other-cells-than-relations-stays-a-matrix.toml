@@ -1,0 +1,4 @@
+input = '<math><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mo>=</mo></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></math>'
+expected = '\begin{matrix}1 & = & 1 \\ 0 & 1 & 2\end{matrix}'
+tags = ["table"]
+origin = "hand-written"

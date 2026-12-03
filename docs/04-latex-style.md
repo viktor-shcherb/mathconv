@@ -833,10 +833,10 @@ a closing bracket that do not pair is the content of one fence.
 ```
 input:  <mo>{</mo>
         <mtable>
-          <mtr><mtd><mi>x</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn>1</mn></mtd></mtr>
-          <mtr><mtd><mi>y</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn>2</mn></mtd></mtr>
+          <mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr>
+          <mtr><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>6</mn></mtd></mtr>
         </mtable>
-output: \left\{\begin{matrix}x & = & 1 \\ y & = & 2\end{matrix}\right.
+output: \left\{\begin{matrix}1 & 2 & 3 \\ 4 & 5 & 6\end{matrix}\right.
 ```
 
 ### B6. Bars pair by counting
@@ -1029,7 +1029,18 @@ markup states their alignment. A table is one of equations when its
 columns alternate right and left, when it is set in display style, and
 when its rows are lines of equations: with one column, every line but
 the first has a relation, and with an even number of columns, the
-cells of each even-numbered column start with a relation.
+cells of each even-numbered column start with a relation. A column that
+holds one relation in each of its cells, between two other columns, is
+part of the cell after it, so lines set as three columns, `a`, `=`, `b`,
+are the lines `a & = b`.
+
+```
+input:  <mtable>
+          <mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo></mtd><mtd><mi>b</mi></mtd></mtr>
+          <mtr><mtd><mi>c</mi></mtd><mtd><mo>=</mo></mtd><mtd><mi>d</mi></mtd></mtr>
+        </mtable>
+output: \begin{aligned}a & = b \\ c & = d\end{aligned}
+```
 
 ```
 input:  <mtable>
@@ -1049,7 +1060,9 @@ input:  <mtable>
 output: \begin{gathered}a = b \\ c = d\end{gathered}
 ```
 
-A column of left-aligned lines is written with an empty left-hand side.
+A column of left-aligned lines is written with an empty left-hand side,
+except inside a fence that it fills, where it is an `array` of one
+left-aligned column: `\left[\begin{array}{l}a = 1 \\ b = 2\end{array}\right]`.
 The first line need not hold a relation, since it may be the start of
 an equation that the next lines continue.
 
