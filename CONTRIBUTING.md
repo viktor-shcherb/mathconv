@@ -1,9 +1,9 @@
 # Contributing to mathconv
 
-Thank you for your interest in mathconv. Reports of formulas that come
-out wrong, test cases and code changes are all welcome. This guide
-explains how to report a problem, how to set up the code, and what
-maintainers look for in a change.
+Thank you for your interest in mathconv. Bug reports, test cases and
+code changes are all welcome. This guide covers reporting problems,
+setting up a development environment and what maintainers look for in
+a change.
 
 The documents in `docs/` describe how mathconv works and use the terms
 defined in [Concepts](docs/01-concepts.md). Reading them in the order
@@ -12,7 +12,7 @@ the code.
 
 ## Ways to contribute
 
-### Report a formula that converts wrongly
+### Reporting a wrong conversion
 
 Open an issue with the
 [wrong-conversion form](https://github.com/viktor-shcherb/mathconv/issues/new/choose).
@@ -24,12 +24,12 @@ A report is most useful when it includes:
 - the mathconv version, from `pip show mathconv`;
 - the options you used, if any.
 
-If you can, shorten the input to the smallest formula that still shows
-the problem, because a small input points straight at the rule that
-goes wrong. Where the formula came from is optional: the fix depends
-only on its structure.
+If possible, reduce the input to the smallest formula that still shows
+the problem, since a minimal input points directly at the faulty rule.
+The source of the formula is optional, because the fix depends only on
+its structure.
 
-### Propose a change
+### Proposing a change
 
 For a change in behaviour, such as a different LaTeX form for some
 construct, open an issue first and describe the input, the output you
@@ -39,7 +39,7 @@ fit together, so agreeing on the rule before writing code saves you
 work. A small fix, such as an output that clearly breaks a documented
 rule, can go straight to a pull request.
 
-### Add test cases
+### Adding test cases
 
 A **test case** is a small file with one input and the exact output
 expected for it, described in [Testing](docs/07-testing.md#test-cases).
@@ -47,15 +47,19 @@ A test case that pins a documented behaviour is a good first
 contribution: it needs no knowledge of the engine, and it protects the
 behaviour from later changes.
 
-## Set up the development environment
+## Development setup
 
-You need [Git](https://git-scm.com/), Rust, the current stable
-toolchain, installed with [rustup](https://rustup.rs/),
-[uv](https://docs.astral.sh/uv/), which builds the Python package and
-runs the Python tools in isolated environments, so nothing is installed
-into your system Python, and [Node.js](https://nodejs.org/), the current
-long-term-support release, which runs the render check. Install Node.js
-with your package manager, for example `brew install node`.
+You need:
+
+- [Git](https://git-scm.com/);
+- the current stable Rust toolchain, installed with
+  [rustup](https://rustup.rs/);
+- [uv](https://docs.astral.sh/uv/), which builds the Python package and
+  runs the Python tools in isolated environments, so nothing is
+  installed into your system Python;
+- [Node.js](https://nodejs.org/), the current LTS release, which runs
+  the render check. Install it with your package manager, for example
+  `brew install node`.
 
 Fork the repository on GitHub, then clone your fork, install the render
 check's packages and run every check:
@@ -86,7 +90,7 @@ environment:
 uv run --no-project --with target/wheel/mathconv-*.whl python
 ```
 
-## Make a change
+## Making a change
 
 1. Create a branch from the latest `dev`, named after what it does,
    such as `pair-double-bars`. The branch `dev` collects every change;
@@ -143,10 +147,10 @@ The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
 `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,
 `dbg_macro` and `print_stdout`.
 
-## What a good change looks like
+## Design principles
 
-These are the engineering values of mathconv. Each one keeps the
-converter predictable, fast or easy to change.
+Each of these principles keeps the converter predictable, fast or easy
+to change.
 
 **Conversion rules are about structure.** A rule is stated in terms of
 elements, attributes, nodes and characters, and never names or detects
@@ -179,18 +183,17 @@ warnings: a rename or removal updates every use at once and leaves
 nothing unused behind.
 
 **Every input gets a result.** The engine handles every input,
-including broken and hostile input, without a **panic**, Rust's abrupt
-stop on an internal error, because one bad formula must never stop a
-batch of millions. Checked access (`get`, pattern matching) stands
+including broken and hostile input, without panicking, because one bad
+formula must never stop a batch of millions. Checked access (`get`, pattern matching) stands
 wherever an index or a value could be missing. The output never
 contains a raw tag, so it is safe to place in a web page.
 
 **The engine is safe Rust.** The engine crate forbids `unsafe`, so the
 compiler guarantees memory safety on untrusted input.
 
-**State lives in the workspace or the converter.** There is no global
-state that changes, and the engine starts no threads, so callers can
-run conversions on any threads they like. Static tables never change.
+**State lives in the workspace or the converter.** There is no mutable
+global state, and the engine spawns no threads, so callers can run
+conversions on any threads they like. Static tables never change.
 
 **The conversion path stays fast.** mathconv converts large collections
 of formulas, so the code that runs for every formula uses none of:
