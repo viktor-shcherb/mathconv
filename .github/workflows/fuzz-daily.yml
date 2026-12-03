@@ -1,0 +1,48 @@
+name: fuzz-daily
+
+# A long run of each fuzz target on the `dev` branch. A finding fails the
+# job and uploads the reproducer. Scheduled workflows run from the
+# workflow file on the default branch, so the checkout names `dev`.
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [parse_and_convert, structured]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+      - run: rustup toolchain install stable --profile default
+      - run: rustup toolchain install nightly --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            fuzz
+      - run: cargo install cargo-fuzz --locked --version 0.13.2
+      - uses: actions/cache@v4
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-corpus-${{ matrix.target }}-
+      - run: cargo xtask fuzz --seconds 3600 ${{ matrix.target }}
+      # Keeps the corpus, which the next run replays in full, from growing
+      # with inputs that reach nothing new.
+      - run: cargo +nightly fuzz cmin --debug-assertions ${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: fuzz-reproducer-${{ matrix.target }}
+          path: fuzz/artifacts/${{ matrix.target }}

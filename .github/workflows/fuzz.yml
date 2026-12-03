@@ -1,0 +1,44 @@
+name: fuzz
+
+# A short run of each fuzz target on every change, starting from the
+# corpus that `fuzz-daily` grew and minimised, which it keeps in the
+# cache. A run replays the whole corpus before it mutates anything, so
+# this workflow only restores the corpus and leaves it to the daily run
+# to save it. `fuzz-daily` runs the targets for much longer.
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [parse_and_convert, structured]
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile default
+      - run: rustup toolchain install nightly --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            fuzz
+      - run: cargo install cargo-fuzz --locked --version 0.13.2
+      - uses: actions/cache/restore@v4
+        with:
+          path: fuzz/corpus/${{ matrix.target }}
+          key: fuzz-corpus-${{ matrix.target }}
+          restore-keys: fuzz-corpus-${{ matrix.target }}-
+      - run: cargo xtask fuzz --seconds 120 ${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: fuzz-reproducer-${{ matrix.target }}
+          path: fuzz/artifacts/${{ matrix.target }}
