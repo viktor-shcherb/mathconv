@@ -170,9 +170,10 @@ impl Format for Latex {
     /// for `\boldsymbol{a}\boldsymbol{b}`.
     fn letter_style(token: Token, text: &str) -> Option<&'static str> {
         let mut chars = text.chars();
-        let single = chars.next().is_some() && chars.next().is_none();
-        variant_command(token.variant, text)
-            .filter(|command| single && MERGING_STYLES.contains(command))
+        if chars.next().is_none() || chars.next().is_some() {
+            return None;
+        }
+        variant_command(token.variant, text).filter(|command| MERGING_STYLES.contains(command))
     }
 
     /// Writes a run: the pieces of one text in one `\text`, or letters
@@ -509,6 +510,8 @@ fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
 /// How a character of a token of this class is written in math mode.
 fn spelling(character: char, class: Class) -> Spelling {
     match (character, class) {
+        // Letters and digits, most of what is written, are themselves.
+        _ if character.is_ascii_alphanumeric() => Spelling::Char(character),
         _ if tables::is_omitted(character) => Spelling::Omitted,
         (',', Class::Number) => Spelling::Command("{,}"),
         // A space of any width between digits groups them.
