@@ -20,11 +20,15 @@ pub(super) struct Separators {
 
 impl Lowering<'_> {
     /// Lowers `mfenced` as a `Fence` around a row of its children, with
-    /// the separators between them. An empty `open`, `close` or
-    /// `separators` means none.
+    /// the separators between them, except next to a child that is an
+    /// operator. An empty `open`, `close` or `separators` means none.
     pub(super) fn fence(&mut self, at: At) {
-        let open = self.fence_text(at, Attr::Open, "(");
-        let close = self.fence_text(at, Attr::Close, ")");
+        // The delimiters default to parentheses only when neither is
+        // given; the one that is absent beside a given one is empty.
+        let given = |name| self.document.attribute_ref(at.element, name).is_some();
+        let (open_given, close_given) = (given(Attr::Open), given(Attr::Close));
+        let open = self.fence_text(at, Attr::Open, if close_given { "" } else { "(" });
+        let close = self.fence_text(at, Attr::Close, if open_given { "" } else { ")" });
         let separators = self.fence_text(at, Attr::Separators, ",");
         let fence = self.tree.open(Kind::Fence { stretchy: true });
         self.delimiter(open, Form::Prefix);

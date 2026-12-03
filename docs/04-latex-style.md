@@ -691,11 +691,17 @@ matrix environment (M1) is part of that command.
 ### B2. A missing side is a dot
 
 With `\left` and `\right`, a side without a delimiter is written
-`\left.` or `\right.`. Without them, it is not written.
+`\left.` or `\right.`. Without them, it is not written. An `mfenced`
+that gives only one of `open` and `close` has no delimiter on the other
+side, as one that gives it empty has, so no bracket that the author did
+not write appears; with neither, the delimiters are parentheses, as
+[the reader](03-architecture.md#lower) describes.
 
 | Input                                                                      | Output                      |
 |----------------------------------------------------------------------------|-----------------------------|
 | `<mfenced open="{" close=""><mfrac><mi>a</mi><mi>b</mi></mfrac></mfenced>` | `\left\{\frac{a}{b}\right.` |
+| `<mfenced open="{"><mi>x</mi></mfenced>`                                   | `\{x`                       |
+| `<mfenced><mi>t</mi><mo>,</mo><mi>a</mi></mfenced>`                        | `(t, a)`                    |
 
 ### B3. Delimiters are written by the character rules
 

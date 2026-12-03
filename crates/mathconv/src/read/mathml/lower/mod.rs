@@ -271,14 +271,21 @@ impl Lowering<'_> {
         mut separators: Option<Separators>,
     ) {
         let mut items = RowItems::default();
+        let mut after_operator = false;
         for child in ids {
             match self.document.item(child) {
                 Some(ItemData::Element(element)) if !is_dropped(element.name) => {
+                    // An operator among the items already separates what
+                    // is next to it.
+                    let operator = separators.is_some() && self.operator_element(child).is_some();
                     if items.count > 0
+                        && !operator
+                        && !after_operator
                         && let Some(separators) = separators.as_mut()
                     {
                         self.separator(separators, &mut items);
                     }
+                    after_operator = operator;
                     let start = self.tree.next_id();
                     self.element(child, depth + 1, items.position(), Slot::Item);
                     // The items of a row that joined this one are not

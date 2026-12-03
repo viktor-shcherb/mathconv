@@ -1,0 +1,5 @@
+input = '<math><mfenced><mi>t</mi><mo>,</mo><mi>a</mi></mfenced></math>'
+expected = '(t, a)'
+target = "text"
+tags = ["output:text", "fence"]
+origin = "hand-written"

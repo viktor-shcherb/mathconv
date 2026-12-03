@@ -412,12 +412,25 @@ Lowering also resolves what MathML leaves to defaults:
   is at most 32 em wide in either direction; a wider one is cut to 32 em.
 - **Fences.** An `mfenced` becomes a `Fence` of stretchy delimiters
   around a row of its children. The `open` and `close` attributes give
-  the delimiters, `(` and `)` by default; whitespace around the value is
-  removed, and an empty value means no delimiter on that side. The
-  characters of `separators`, ignoring whitespace, separate successive
-  children in turn, and the last one repeats for any remaining
-  children; the default is `,`, and an empty value means no separators.
-  Each delimiter and separator is a single token.
+  the delimiters; whitespace around the value is removed, and an empty
+  value means no delimiter on that side. When neither attribute is
+  present the delimiters are `(` and `)`. When one is present, the
+  other side has no delimiter, because markup that gives one side only
+  stands for `\left\{` … `\right.` and its mirror image, and a bracket the
+  author never wrote would leave the formula unbalanced. The characters
+  of `separators`, ignoring whitespace, separate successive children in
+  turn, and the last one repeats for any remaining children; the
+  default is `,`, and an empty value means no separators. No separator
+  is written next to a child that is an operator, whether the default or
+  an explicit one: such a child, like the `+` of
+  `<mfenced><mi>a</mi><mo>+</mo><mi>b</mi></mfenced>` or the comma of
+  `<mfenced><mi>t</mi><mo>,</mo><mi>a</mi></mfenced>`, already separates
+  its neighbours, and producers that write the operators of the content
+  as children do not mean a comma between each. A separator character
+  is used only where one is written, so the next gap takes the next
+  character. A child that is a row beginning or ending with an operator
+  is not an operator child and keeps its separators. Each delimiter and
+  separator is a single token.
 - **Tables.** A table has the role *equations* when it has
   `displaystyle="true"`, or when it has at least two columns and its
   columns alternate right and left: the first, third and every odd

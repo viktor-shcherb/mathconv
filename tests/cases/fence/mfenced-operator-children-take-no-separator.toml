@@ -1,0 +1,4 @@
+input = '<math><mi>p</mi><mfenced><mi>t</mi><mo>,</mo><mi>a</mi></mfenced></math>'
+expected = 'p(t, a)'
+tags = ["fence"]
+origin = "hand-written"

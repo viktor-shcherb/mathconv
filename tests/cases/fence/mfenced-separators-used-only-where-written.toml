@@ -1,0 +1,4 @@
+input = '<math><mfenced separators=",;"><mi>a</mi><mi>b</mi><mo>+</mo><mi>c</mi><mi>d</mi></mfenced></math>'
+expected = '(a, b + c; d)'
+tags = ["fence"]
+origin = "hand-written"
