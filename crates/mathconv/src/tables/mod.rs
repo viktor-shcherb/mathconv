@@ -31,6 +31,11 @@ pub fn symbol(character: char) -> Option<&'static str> {
 /// The plain letter and variant of a styled letter, such as `x` and bold
 /// for U+1D431.
 pub fn plain_letter(styled: char) -> Option<(char, Variant)> {
+    // Most characters lie below the first styled letter, so most lookups
+    // end here.
+    if letters::STYLED.first().is_none_or(|(first, ..)| styled < *first) {
+        return None;
+    }
     letters::STYLED
         .binary_search_by(|(known, _, _)| known.cmp(&styled))
         .ok()
