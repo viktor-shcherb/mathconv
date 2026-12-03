@@ -28,6 +28,13 @@ the problem, since a minimal input points directly at the faulty rule.
 The source of the formula is optional, because the fix depends only on
 its structure.
 
+### Reporting a security problem
+
+Crashes, hangs, excessive memory use and similar problems that an input
+can trigger are reported privately, as the
+[security policy](SECURITY.md) describes. Please do not open a public
+issue for them.
+
 ### Proposing a change
 
 For a change in behaviour, such as a different LaTeX form for some
@@ -45,6 +52,14 @@ expected for it, described in [Testing](docs/07-testing.md#test-cases).
 A test case that pins a documented behaviour is a good first
 contribution: it needs no knowledge of the engine, and it protects the
 behaviour from later changes.
+
+### Questions and contact
+
+Questions about using mathconv or about a planned change are welcome as
+issues. For anything you would rather not discuss in public, write to
+the maintainer at [viktor@mathconv.dev](mailto:viktor@mathconv.dev).
+Be respectful in issues and reviews; report conduct problems to the
+same address.
 
 ## Development setup
 

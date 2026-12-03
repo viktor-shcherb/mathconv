@@ -102,6 +102,10 @@ The other documents are in [docs](https://github.com/viktor-shcherb/mathconv/tre
 If a formula converts wrongly, open an issue with the
 [wrong-conversion form](https://github.com/viktor-shcherb/mathconv/issues/new/choose),
 giving the MathML and the output you got.
+Report security problems privately, as the
+[security policy](https://github.com/viktor-shcherb/mathconv/blob/main/SECURITY.md)
+describes. Other questions can go to
+[viktor@mathconv.dev](mailto:viktor@mathconv.dev).
 
 ## Licence
 

@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/viktor-shcherb/mathconv/security/advisories/new
+    about: Report crashes, hangs, memory-safety problems or playground script injection privately instead of opening a public issue.
+  - name: Contact the maintainer
+    url: https://github.com/viktor-shcherb/mathconv/blob/main/CONTRIBUTING.md#questions-and-contact
+    about: Write to viktor@mathconv.dev about anything you would rather not discuss in public.

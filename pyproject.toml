@@ -10,6 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
+authors = [{ name = "Viktor Shcherbakov", email = "viktor@mathconv.dev" }]
 keywords = ["mathml", "latex", "tex", "math", "formula", "equation", "conversion", "katex", "mathjax"]
 classifiers = [
     "Development Status :: 3 - Alpha",

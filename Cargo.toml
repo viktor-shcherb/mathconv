@@ -7,6 +7,7 @@ version = "0.1.0-a3.dev0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/viktor-shcherb/mathconv"
+homepage = "https://mathconv.dev/"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

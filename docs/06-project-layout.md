@@ -63,6 +63,7 @@ mathconv/
 ├── README.md
 ├── CONTRIBUTING.md            how to report problems and contribute changes
 ├── RELEASING.md               how maintainers cut and publish a release
+├── SECURITY.md                how to report a vulnerability privately
 ├── CHANGELOG.md               the release notes of every released version
 ├── changes/                   change fragments: the release notes of the next version
 ├── LICENSE                    MIT licence of mathconv

@@ -5,6 +5,7 @@ description = "Converts MathML formulas to LaTeX or plain text in one consistent
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 
 [features]
 # Accounts for every character of the math tree, for the test case runner.

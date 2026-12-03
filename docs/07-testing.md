@@ -204,9 +204,10 @@ openly licensed document, with its source, producer and licence, and,
 for part of the rows, reference TeX. Only formulas whose source licence
 permits redistribution are published. To request the removal of a
 formula, open an issue with the
-[removal-request form](https://github.com/viktor-shcherb/mathconv/issues/new/choose);
-the rows are removed in the next revision of the dataset and are
-excluded from tests.
+[removal-request form](https://github.com/viktor-shcherb/mathconv/issues/new/choose),
+or write to [viktor@mathconv.dev](mailto:viktor@mathconv.dev) if you do
+not use GitHub or prefer not to make the request in public; the rows are
+removed in the next revision of the dataset and are excluded from tests.
 
 The corpus has two splits, assigned by document so that no document
 contributes to both. `dev` is for developing the converter: read it and
