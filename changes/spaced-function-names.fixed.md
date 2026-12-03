@@ -1,0 +1,1 @@
+A name written with a space inside one token, such as `arc sin` or `lim sup`, converts as the function `\arcsin` or `\limsup`, and `arg max` as `\operatorname{arg\,max}`, with no `\thinspace` and no fallback.

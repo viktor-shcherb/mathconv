@@ -35,7 +35,7 @@ fn changes(_: &Tree, _: NodeId, kind: Kind, texts: Texts) -> bool {
             (text.len() >= 2
                 && (text.ends_with(FUNCTION_APPLICATION)
                     || (token.variant == Variant::Normal
-                        && tables::function_command(text).is_some())))
+                        && (tables::function_command(text).is_some() || is_spaced_name(text)))))
                 || (token.variant == Variant::Normal && text.len() == 1)
         }
         _ => false,
@@ -58,6 +58,35 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
         Some(head) if !head.is_empty() => (token.text.slice(0, head.len()), head, true),
         _ => (token.text, text, is_application_after(tree, context)),
     };
+    if token.variant == Variant::Normal && is_spaced_name(name) {
+        // Words that spell a known name without their spaces are that
+        // name; others keep the spaces of the name that an author sets.
+        let mut letters = [0_u8; 2 * LONGEST_NAME];
+        let mut count = 0;
+        for letter in name.bytes().filter(u8::is_ascii_alphabetic) {
+            if let Some(slot) = letters.get_mut(count) {
+                *slot = letter;
+            }
+            count += 1;
+        }
+        if let Some(joined) = letters
+            .get(..count)
+            .and_then(|bytes| std::str::from_utf8(bytes).ok())
+            .filter(|joined| tables::function_command(joined).is_some())
+        {
+            let start = context.scratch.len();
+            context.scratch.push_str(joined);
+            return Action::Replace(function_name(TextRef::scratch(
+                start,
+                context.scratch.len(),
+            )));
+        }
+        return if applied || is_base(tree, id) {
+            Action::Replace(function_name(name_ref))
+        } else {
+            Action::Keep
+        };
+    }
     let letters = name.bytes().all(|b| b.is_ascii_alphabetic());
     let operator = matches!(token.class, Class::Operator(_));
     if operator && !letters {
@@ -144,6 +173,16 @@ fn opens_at(tree: &Tree, id: NodeId, context: &Context) -> bool {
         Kind::Token(token) => matches!(context.texts().get(token.text), "(" | "[" | "{"),
         _ => false,
     }
+}
+
+/// Whether the text is words of ASCII letters that space characters
+/// separate, as `arg max` is.
+fn is_spaced_name(text: &str) -> bool {
+    let is_space = |c: char| tables::space_character_width(c).is_some();
+    text.starts_with(|c: char| c.is_ascii_alphabetic())
+        && text.ends_with(|c: char| c.is_ascii_alphabetic())
+        && text.contains(is_space)
+        && text.chars().all(|c| c.is_ascii_alphabetic() || is_space(c))
 }
 
 fn is_candidate(class: Class) -> bool {

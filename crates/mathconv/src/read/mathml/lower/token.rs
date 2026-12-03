@@ -605,32 +605,6 @@ fn is_invisible_operator(character: char) -> bool {
     matches!(character, '\u{2061}'..='\u{2064}')
 }
 
-/// Space characters with their widths in eighteenths of an em. The
-/// space and the no-break space are the interword space of text, a third
-/// of an em, and the four-per-em space is the medium space that KaTeX
-/// writes. The en quad, the em quad and the ideographic space have the
-/// width of the en space, the em space and the em; the figure space and
-/// the punctuation space take the width of a digit and of a full stop
-/// in a typical font, and the narrow no-break space that of a thin space.
-const SPACE_CHARACTERS: [(char, i32); 16] = [
-    (' ', 6),
-    ('\u{a0}', 6),
-    ('\u{2000}', 9),
-    ('\u{2001}', 18),
-    ('\u{2002}', 9),
-    ('\u{2003}', 18),
-    ('\u{2004}', 6),
-    ('\u{2005}', 4),
-    ('\u{2006}', 3),
-    ('\u{2007}', 9),
-    ('\u{2008}', 5),
-    ('\u{2009}', 3),
-    ('\u{200a}', 1),
-    ('\u{202f}', 3),
-    ('\u{205f}', 4),
-    ('\u{3000}', 18),
-];
-
 /// The invisible separator that KaTeX writes after the space characters
 /// of a negative space.
 const NEGATIVE_SPACE_MARK: char = '\u{2063}';
@@ -640,10 +614,8 @@ const NEGATIVE_SPACE_MARK: char = '\u{2063}';
 fn space_width(text: &str) -> Option<i32> {
     let mut total = 0_i32;
     for character in text.chars() {
-        let (_, width) = SPACE_CHARACTERS
-            .iter()
-            .find(|(space, _)| *space == character)?;
-        total = total.saturating_add(*width).min(MAX_SPACE);
+        let width = tables::space_character_width(character)?;
+        total = total.saturating_add(width).min(MAX_SPACE);
     }
     (!text.is_empty()).then_some(total)
 }

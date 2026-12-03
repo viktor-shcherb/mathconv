@@ -704,7 +704,11 @@ The rules run in this order:
    sign of use: function application follows it, it is the base of a
    script or of an under and over construct, or an opening bracket or
    fence follows it, a script on an empty base follows it, or the
-   identifier `arg` precedes it. Any other upright identifier of ASCII letters that
+   identifier `arg` precedes it. Words of letters that space characters
+   separate, as in `arg max`, are the known name that they spell without
+   the spaces, if there is one; otherwise they are a function name when
+   function application follows or they are the base of an under and
+   over construct, and keep their spaces. Any other upright identifier of ASCII letters that
    function application (U+2061) follows, such as `sgn` or `E`, becomes
    a function name too. A run of
    one-letter identifiers becomes one function name when the whole run

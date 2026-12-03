@@ -288,6 +288,19 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
         .map(|(offset, character)| (start + offset, character))
         .peekable();
     while let Some((offset, character)) = characters.next() {
+        // A space character inside a name is a space of rule S4; inside
+        // a number it is the thin space of rule C7.
+        if token.class != Class::Number
+            && let Some(width) = tables::space_character_width(character)
+        {
+            if in_text {
+                w.close_group();
+                in_text = false;
+            }
+            Latex::space(w, width);
+            w.ledger.written(token.text, offset);
+            continue;
+        }
         let spelling = spelling(character, token.class);
         let textual = matches!(spelling, Spelling::Text(_) | Spelling::Unmapped);
         if in_text != textual && !matches!(spelling, Spelling::Omitted) {
@@ -342,7 +355,10 @@ fn function_name(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
         w.command("\\operatorname");
         w.open_group();
         for character in text.chars() {
-            w.char(character);
+            match tables::space_character_width(character) {
+                Some(width) => Latex::space(w, width),
+                None => w.char(character),
+            }
         }
         w.close_group();
     }

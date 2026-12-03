@@ -1,0 +1,4 @@
+input = '<math><mi>arc&#x2006;sin</mi><mo>⁡</mo><mi>x</mi></math>'
+expected = '\arcsin x'
+tags = ["token", "rule:recognise-function-names"]
+origin = "hand-written"

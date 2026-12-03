@@ -545,6 +545,15 @@ a run of upright ones also when an opening bracket or fence follows it
 or its last letter carries a script, as for any other name. An italic or
 bold identifier is not one.
 
+An identifier of words of letters that a space character separates, such
+as `arg max`, is the known name that the words spell together, so
+`arc sin` is `\arcsin` and `lim sup` is `\limsup`; any other is a
+function name when function application follows it or it is the base
+of an under and over construct, and `\operatorname` keeps its space as
+the spacing command of rule S4: `\operatorname{arg\,max}`. In an
+identifier that is not a function name a space character is written
+the same way.
+
 A known name that is also a unit, as listed under
 [Function names that are also units](01-concepts.md#function-names-that-are-also-units),
 is a function name only when the markup shows its use: function
@@ -559,6 +568,8 @@ is an ordinary upright identifier of several letters, by rule L4.
 | `<mi>sin</mi><mi>x</mi>`                                    | `\sin x`               |
 | `<mi>log&#x2061;</mi><mi>x</mi>`                            | `\log x`               |
 | `<mi>l</mi><mi>o</mi><mi>g</mi><mo>&#x2061;</mo><mi>x</mi>` | `\log x`               |
+| `<mi>arg&#x2009;max</mi><mo>&#x2061;</mo><mi>f</mi>`        | `\operatorname{arg\,max} f` |
+| `<mi>lim&#x2009;sup</mi><mo>&#x2061;</mo><mi>a</mi>`        | `\limsup a`            |
 | `<mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mo>(</mo>…` | `\max(…` |
 | `<mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><msub><mi mathvariant="normal">g</mi><mn>2</mn></msub>` | `\log_2` |
 | `<mi>arg</mi><mi>min</mi><msub><mrow/><mi>x</mi></msub>`    | `\arg\min_x`          |
