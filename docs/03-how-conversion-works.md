@@ -80,7 +80,7 @@ means "nothing here": a missing superscript, a missing root index.
 | `UnderOver` | accent below, accent above, movable limits  | base, below, above    |
 | `Root`      |                                             | radicand, index       |
 | `Fence`     | stretchy                                    | opening `Token`, content `Row`, closing `Token` |
-| `Table`     | role, column count, column alignments, lines | one `Row` per table row, each holding one `Row` per cell |
+| `Table`     | role, column alignments, lines              | the cells, row by row |
 | `Enclosure` | set of notations                            | content               |
 | `Space`     | width                                       | none                  |
 | `Phantom`   | shown, kept dimensions                      | content               |
@@ -106,8 +106,12 @@ means "nothing here": a missing superscript, a missing root index.
   side. Separators, such as commas, are tokens in the content.
 - **`Table`** has the **role** *matrix* (a grid of entries) or
   *equations* (lines of a multi-line formula, aligned at their
-  relations). Rows shorter than the column count are padded with empty
-  cells.
+  relations). Its children are the cells of the first row from left to
+  right, then those of the second row, and so on; the number of columns
+  and each column's alignment and line come from the table's layout.
+  Every row has one cell per column, so a row that is shorter in the
+  source has empty cells at its end. A cell is any node, and an empty
+  `Row` is an empty cell.
 - **`Enclosure`** is content with MathML `menclose` notations drawn
   around or across it, such as a box or a diagonal strike.
 - **`Space`** has a width in eighteenths of an em, the unit in which

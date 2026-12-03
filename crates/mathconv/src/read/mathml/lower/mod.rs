@@ -181,9 +181,21 @@ impl Lowering<'_> {
     /// Lowers the items inside an element as the children of the node
     /// being built, with a separator token between each element and the
     /// ones before it when `separators` is given.
-    fn row(&mut self, parent: u32, depth: u32, mut separators: Option<Separators>) {
+    fn row(&mut self, parent: u32, depth: u32, separators: Option<Separators>) {
+        let document = self.document;
+        self.items(document.children(parent), depth, separators);
+    }
+
+    /// Lowers items, given by their indices, as the children of the node
+    /// being built, `depth` being the depth of the element they stand in.
+    fn items(
+        &mut self,
+        ids: impl Iterator<Item = u32>,
+        depth: u32,
+        mut separators: Option<Separators>,
+    ) {
         let mut items = RowItems::default();
-        for child in self.document.children(parent) {
+        for child in ids {
             match self.document.item(child) {
                 Some(ItemData::Element(element)) if !is_dropped(element.name) => {
                     if items.count > 0

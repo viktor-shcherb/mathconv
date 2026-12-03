@@ -185,16 +185,21 @@ impl Tree {
     }
 
     /// Stores a table layout and returns its index for a `Table` node.
-    pub fn add_layout(&mut self, columns: &[Column], row_lines: &[Line]) -> u32 {
-        let layout = TableLayout {
-            columns_start: count(self.columns.len()),
-            columns_len: count(columns.len()),
-            row_lines_start: count(self.row_lines.len()),
-            row_lines_len: count(row_lines.len()),
-        };
-        self.columns.extend_from_slice(columns);
-        self.row_lines.extend_from_slice(row_lines);
-        self.layouts.push(layout);
+    pub fn add_layout(
+        &mut self,
+        columns: impl IntoIterator<Item = Column>,
+        row_lines: impl IntoIterator<Item = Line>,
+    ) -> u32 {
+        let columns_start = self.columns.len();
+        self.columns.extend(columns);
+        let row_lines_start = self.row_lines.len();
+        self.row_lines.extend(row_lines);
+        self.layouts.push(TableLayout {
+            columns_start: count(columns_start),
+            columns_len: count(self.columns.len() - columns_start),
+            row_lines_start: count(row_lines_start),
+            row_lines_len: count(self.row_lines.len() - row_lines_start),
+        });
         count(self.layouts.len() - 1)
     }
 
@@ -204,7 +209,10 @@ impl Tree {
         let node = Node::encode(kind);
         let node = match kind {
             Kind::Table { layout, .. } => {
-                let layout = self.add_layout(from.columns(layout), from.row_lines(layout));
+                let layout = self.add_layout(
+                    from.columns(layout).iter().copied(),
+                    from.row_lines(layout).iter().copied(),
+                );
                 node.with_layout(layout)
             }
             _ => node,
@@ -329,8 +337,8 @@ mod tests {
             line_after: Line::Dashed,
         };
         let mut from = Tree::default();
-        from.add_layout(&[], &[]);
-        let layout = from.add_layout(&[column], &[Line::Solid]);
+        from.add_layout([], []);
+        let layout = from.add_layout([column], [Line::Solid]);
         let table = from.leaf(Kind::Table {
             role: TableRole::Matrix,
             layout,

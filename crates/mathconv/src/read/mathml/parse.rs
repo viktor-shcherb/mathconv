@@ -77,36 +77,45 @@ impl Document {
 
     /// The items directly inside an element, in order.
     pub fn children(&self, id: u32) -> impl Iterator<Item = u32> + '_ {
-        let end = self.get(id).map_or(id, |item| item.end);
-        let mut next = id.saturating_add(1);
+        self.siblings(id.saturating_add(1), self.end(id))
+    }
+
+    /// The items that follow one another from item `first` to the item
+    /// index `end`, skipping what is inside each.
+    pub fn siblings(&self, first: u32, end: u32) -> impl Iterator<Item = u32> + '_ {
+        let mut next = first;
         std::iter::from_fn(move || {
             if next >= end {
                 return None;
             }
-            let child = next;
-            next = self
-                .get(child)
-                .map_or(end, |item| item.end)
-                .max(child.saturating_add(1));
-            Some(child)
+            let item = next;
+            next = self.end(item).max(item.saturating_add(1));
+            Some(item)
         })
     }
 
-    /// The text items anywhere inside an element, in order.
-    pub fn texts_inside(&self, id: u32) -> impl Iterator<Item = Text> + '_ {
+    /// The item index just past the last item inside item `id`.
+    pub fn end(&self, id: u32) -> u32 {
+        self.get(id).map_or(id, |item| item.end)
+    }
+
+    /// Every item inside an element, at any depth, in order.
+    pub fn descendants(&self, id: u32) -> impl Iterator<Item = ItemData> + '_ {
         let start = usize::try_from(id).map_or(usize::MAX, |i| i.saturating_add(1));
-        let end = self
-            .get(id)
-            .and_then(|item| usize::try_from(item.end).ok())
-            .unwrap_or(0);
+        let end = usize::try_from(self.end(id)).unwrap_or(0);
         self.items
             .get(start..end)
             .unwrap_or(&[])
             .iter()
-            .filter_map(|item| match item.data {
-                ItemData::Text(text) => Some(text),
-                ItemData::Element(_) => None,
-            })
+            .map(|item| item.data)
+    }
+
+    /// The text items anywhere inside an element, in order.
+    pub fn texts_inside(&self, id: u32) -> impl Iterator<Item = Text> + '_ {
+        self.descendants(id).filter_map(|data| match data {
+            ItemData::Text(text) => Some(text),
+            ItemData::Element(_) => None,
+        })
     }
 
     /// The value of an element's attribute.
