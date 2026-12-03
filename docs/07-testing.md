@@ -108,11 +108,21 @@ an unrecoverable internal error.
 | No panic                 | the conversion returns a result, without panicking or aborting, for example by overflowing the stack | cases, arbitrary input, corpus, fuzzing |
 | No raw tags              | the output contains no raw tag | cases, arbitrary input, corpus, fuzzing |
 | No control characters    | the output contains no control character other than tab, line feed and carriage return | arbitrary input, fuzzing |
+| No second script         | LaTeX output taken from the markup has no second superscript or subscript on one item | cases, arbitrary input, fuzzing |
 | Characters accounted for | every token character of the input reaches the output or was removed by a named step | cases, arbitrary input, fuzzing |
 | Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, arbitrary input, fuzzing |
 | Bounded time             | a conversion takes at most a fixed time plus a time in proportion to the length of the input | arbitrary input, fuzzing |
 | Renderers accept         | KaTeX and MathJax both accept the converted LaTeX, as described below | cases, corpus |
 | Reference match          | the output looks like the reference TeX | cases with `reference`; corpus formulas with a `tex` field |
+
+**No second script.** A scan of the LaTeX output follows its braces and
+control sequences, takes an item to be a character, a control sequence
+or a braced group, and fails when an item gets a second `^`, a second
+`_`, or a `^` or an apostrophe after a superscript. An apostrophe is a
+superscript, so `s^2'` fails and `s^2{}'` passes. Text commands such as
+`\text` are skipped and carried TeX is not checked. The scan needs no
+renderer, so it covers the arbitrary input and the fuzz targets, which
+the render check does not reach.
 
 **Characters accounted for.** Built with its `ledger` feature, as the
 case runner and the arbitrary input test build it, the engine keeps a

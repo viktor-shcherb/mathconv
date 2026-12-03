@@ -10,6 +10,7 @@ use std::path::Path;
 
 use libtest_mimic::{Arguments, Failed, Trial};
 use mathconv::Workspace;
+use mathconv_cases::checks::double_script;
 use mathconv_cases::{Case, case_paths};
 use toml_edit::{Item, Value};
 
@@ -81,6 +82,15 @@ fn run(path: &Path, known_tags: &[String], bless: bool) -> Result<(), String> {
     if has_raw_tag(&outcome.output) {
         return Err(format!(
             "the output contains a raw tag: {:?}",
+            outcome.output
+        ));
+    }
+    if case.latex_target
+        && outcome.taken_from == "markup"
+        && let Some(at) = double_script(&outcome.output)
+    {
+        return Err(format!(
+            "the output has a second script on one item at byte {at}: {:?}",
             outcome.output
         ));
     }

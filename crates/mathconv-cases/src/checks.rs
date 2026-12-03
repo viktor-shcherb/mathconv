@@ -1,9 +1,14 @@
 //! The conversion checks that hold for every input and need no renderer:
-//! the arbitrary input test and the fuzz targets run them.
+//! the case runner, the arbitrary input test and the fuzz targets run
+//! them.
 
+use std::iter::Peekable;
+use std::str::CharIndices;
 use std::time::{Duration, Instant};
 
-use mathconv::{Converter, Delimiters, LatexOptions, MathMlOptions, Source, Target, Workspace};
+use mathconv::{
+    Converter, Delimiters, LatexOptions, MathMlOptions, Source, TakenFrom, Target, Workspace,
+};
 
 use crate::Outcome;
 
@@ -24,9 +29,10 @@ impl Limit {
 }
 
 /// A converter for every pair of formats and every combination of
-/// their options. Each match lists the options of a format, so a new
-/// format or option fails to compile here until the checks cover it.
-pub fn converters() -> Vec<Converter> {
+/// their options, with its target format. Each match lists the options
+/// of a format, so a new format or option fails to compile here until the
+/// checks cover it.
+pub fn converters() -> Vec<(Converter, Target)> {
     let sources = Source::ALL.into_iter().flat_map(|source| match source {
         Source::MathMl(_) => [false, true]
             .map(|prefer_carried_tex| Source::MathMl(MathMlOptions { prefer_carried_tex })),
@@ -44,9 +50,122 @@ pub fn converters() -> Vec<Converter> {
         .flat_map(|source| {
             targets
                 .iter()
-                .filter_map(move |&target| Converter::new(source, target).ok())
+                .filter_map(move |&target| Some((Converter::new(source, target).ok()?, target)))
         })
         .collect()
+}
+
+/// The superscript of an item.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum Superscript {
+    #[default]
+    None,
+    Power,
+    /// A run of primes, which more primes extend.
+    Primes,
+}
+
+/// The scripts that the latest item at one brace depth has.
+#[derive(Clone, Copy, Default)]
+struct Scripts {
+    sup: Superscript,
+    sub: bool,
+    /// A script waits for its argument, which is the next item and takes
+    /// no scripts of the item before it.
+    argument: bool,
+}
+
+/// The byte offset of the first script in LaTeX math that TeX rejects
+/// as a second superscript or a second subscript of one item, such as
+/// the second `^` in `x^2^3` or the prime in `x^2'`, which is a
+/// superscript. An item is a character, a control sequence or a braced
+/// group; spaces are ignored, and the argument of a `\text` command is
+/// not math.
+pub fn double_script(tex: &str) -> Option<usize> {
+    let mut stack = vec![Scripts::default()];
+    let mut characters = tex.char_indices().peekable();
+    while let Some((at, character)) = characters.next() {
+        let mut is_item = true;
+        match character {
+            '\\' => {
+                let word = control_word(&mut characters);
+                if word.starts_with("text") {
+                    skip_group(&mut characters);
+                }
+                is_item = !matches!(word.as_str(), "limits" | "nolimits" | "displaylimits");
+            }
+            '{' => {
+                stack.push(Scripts::default());
+                is_item = false;
+            }
+            '}' if stack.len() > 1 => {
+                stack.pop();
+            }
+            '^' | '_' | '\'' => {
+                let top = stack.last_mut()?;
+                let second = match character {
+                    '^' => top.sup != Superscript::None,
+                    '_' => top.sub,
+                    _ => top.sup == Superscript::Power,
+                };
+                if second {
+                    return Some(at);
+                }
+                match character {
+                    '^' => top.sup = Superscript::Power,
+                    '_' => top.sub = true,
+                    _ => top.sup = Superscript::Primes,
+                }
+                top.argument = character != '\'';
+                is_item = false;
+            }
+            _ => is_item = !character.is_whitespace(),
+        }
+        if is_item {
+            let top = stack.last_mut()?;
+            if top.argument {
+                top.argument = false;
+            } else {
+                *top = Scripts::default();
+            }
+        }
+    }
+    None
+}
+
+/// Reads the name of the control word after a backslash, or an empty
+/// name when one other character follows it.
+fn control_word(characters: &mut Peekable<CharIndices<'_>>) -> String {
+    let mut word = String::new();
+    if characters
+        .next_if(|(_, c)| !c.is_ascii_alphabetic())
+        .is_none()
+    {
+        while let Some((_, letter)) = characters.next_if(|(_, c)| c.is_ascii_alphabetic()) {
+            word.push(letter);
+        }
+    }
+    word
+}
+
+/// Skips the braced group that follows, with the escapes inside it.
+fn skip_group(characters: &mut Peekable<CharIndices<'_>>) {
+    while characters.next_if(|(_, c)| c.is_whitespace()).is_some() {}
+    if characters.next_if(|(_, c)| *c == '{').is_none() {
+        return;
+    }
+    let mut depth = 1;
+    while depth > 0 {
+        match characters.next() {
+            Some((_, '\\')) => {
+                characters.next();
+            }
+            Some((_, '{')) => depth += 1,
+            Some((_, '}')) => depth -= 1,
+            Some(_) => {}
+            None => return,
+        }
+    }
 }
 
 fn has_raw_tag(text: &str) -> bool {
@@ -78,7 +197,7 @@ fn head(input: &str) -> &str {
 ///
 /// Returns a message that describes the first check that fails.
 pub fn check(input: &str, workspace: &mut Workspace, limit: Limit) -> Result<(), String> {
-    for converter in converters() {
+    for (converter, target) in converters() {
         let fail = |what: String| {
             format!(
                 "{what}\n{converter:?}, {} bytes, starting {:?}",
@@ -94,6 +213,15 @@ pub fn check(input: &str, workspace: &mut Workspace, limit: Limit) -> Result<(),
         }
         if has_raw_tag(result.output) {
             return Err(fail(format!("raw tag in {:?}", head(result.output))));
+        }
+        if matches!(target, Target::Latex(_))
+            && result.taken_from == TakenFrom::Markup
+            && let Some(at) = double_script(result.output)
+        {
+            return Err(fail(format!(
+                "a second script on one item at byte {at} of {:?}",
+                head(result.output)
+            )));
         }
         if result.output.chars().any(is_control) {
             return Err(fail(format!(
@@ -120,4 +248,49 @@ pub fn check(input: &str, workspace: &mut Workspace, limit: Limit) -> Result<(),
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::double_script;
+
+    #[test]
+    fn finds_a_second_script_on_one_item() {
+        for tex in [
+            "s^2'",
+            "x^2^3",
+            "x_1_2",
+            "f'_a^b",
+            "x^{a}'",
+            "\\hat{x}^2'",
+            "(x)^2 '",
+            "x^{a^2'}",
+            "\\text{a}^2'",
+        ] {
+            assert!(double_script(tex).is_some(), "{tex}");
+        }
+    }
+
+    #[test]
+    fn accepts_scripts_on_different_items() {
+        for tex in [
+            "s^2{}'",
+            "s^2{}''",
+            "x^{a'}",
+            "x_a'",
+            "f''",
+            "W{'}_i^{\\mu}",
+            "{}_6^{14}C",
+            "x_a^b{}_c^d",
+            "\\sum\\limits_a^b",
+            "\\text{don't}'",
+            "\\text{'}s\\text{'}^2\\text{'}\\mathrm{ft}\\text{'}",
+            "x^2\\,'",
+            "x^{2}3",
+            "a'b^2",
+            "\\frac{a^2}{b}^3",
+        ] {
+            assert_eq!(double_script(tex), None, "{tex}");
+        }
+    }
 }
