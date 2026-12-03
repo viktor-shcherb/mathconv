@@ -1,0 +1,4 @@
+input = '''<math><msup><mfenced open="(" close="%′"><mi>a</mi></mfenced><mn>2</mn></msup></math>'''
+expected = '''(a\text{\%′}^2'''
+tags = ["fence", "script"]
+origin = "hand-written"

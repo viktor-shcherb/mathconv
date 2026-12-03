@@ -208,8 +208,9 @@ superscript with other content keeps its braces.
   that ends in a prime.
 - A prime at the start of a row is the superscript of an empty base, and
   so is one at the start of a script.
-- An apostrophe or a prime that delimits a fence is a quotation mark,
-  not a prime, and is written as text.
+- A fence delimiter that holds an apostrophe or a prime is a quotation
+  mark, not a prime, and is written as text with its other characters,
+  as in `\text{\%′}`.
 
 | Input                                                                  | Output                  |
 |------------------------------------------------------------------------|-------------------------|

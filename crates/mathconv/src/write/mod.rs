@@ -508,9 +508,9 @@ impl<'a, F: Format> Writer<'a, F> {
         if side == Form::Postfix {
             self.pending_space = false;
         }
-        if matches!(text, "'" | "\u{2032}") {
-            // A delimiter is a quotation mark, which no item before it
-            // takes as a superscript.
+        if text.chars().any(|c| prime_count(c) > 0) {
+            // An apostrophe or a prime in a delimiter is a quotation mark,
+            // which no item before it takes as a superscript.
             F::text(self, token.text, Variant::Normal);
         } else {
             F::token(self, token, text);
