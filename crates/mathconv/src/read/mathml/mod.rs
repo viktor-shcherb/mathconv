@@ -7,7 +7,7 @@ mod names;
 mod operators;
 mod parse;
 
-pub use lower::lower;
+pub use lower::{ColumnFacts, lower};
 pub use parse::Document;
 
 use crate::tree::{TextRef, Texts};

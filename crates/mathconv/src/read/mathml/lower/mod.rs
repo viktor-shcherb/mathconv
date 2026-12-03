@@ -30,6 +30,7 @@ use crate::tables;
 use crate::tree::{Class, Kind, NodeId, Position, Slot, TextRef, Texts, Token, Tree, Variant};
 use crate::{FallbackCode, Recorded};
 use fence::Separators;
+pub use table::ColumnFacts;
 
 /// Elements nested deeper than this are replaced by their text. The bound
 /// keeps every later stage within a known amount of stack.
@@ -43,6 +44,7 @@ pub fn lower(
     scratch: &mut String,
     fallbacks: &mut Vec<Recorded>,
     ledger: &mut Ledger,
+    columns: &mut Vec<ColumnFacts>,
 ) {
     let mut lowering = Lowering {
         input,
@@ -51,6 +53,7 @@ pub fn lower(
         scratch,
         fallbacks,
         ledger,
+        columns,
         unknown_depth: 0,
         inherited: Inherited::default(),
         spliced: false,
@@ -92,6 +95,8 @@ struct Lowering<'a> {
     scratch: &'a mut String,
     fallbacks: &'a mut Vec<Recorded>,
     ledger: &'a mut Ledger,
+    /// The measures of the columns of the table being lowered.
+    columns: &'a mut Vec<ColumnFacts>,
     /// The number of `Unknown` nodes open around the current element.
     unknown_depth: u32,
     inherited: Inherited,

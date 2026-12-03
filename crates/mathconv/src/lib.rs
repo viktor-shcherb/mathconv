@@ -221,6 +221,7 @@ impl Converter {
             fallbacks,
             output,
             ledger,
+            columns,
         } = workspace;
         let Source::MathMl(source_options) = self.source;
         let wants_carried_tex = match self.target {
@@ -238,7 +239,7 @@ impl Converter {
             });
             return (parsed.display, taken_from);
         }
-        read::mathml::lower(input, document, tree, scratch, fallbacks, ledger);
+        read::mathml::lower(input, document, tree, scratch, fallbacks, ledger, columns);
         rewrite::rewrite(tree, spare, marks, input, scratch, ledger);
         let texts = Texts { input, scratch };
         match self.target {

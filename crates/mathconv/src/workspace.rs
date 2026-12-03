@@ -23,6 +23,8 @@ pub struct Workspace {
     pub(crate) fallbacks: Vec<Recorded>,
     pub(crate) output: String,
     pub(crate) ledger: Ledger,
+    /// What the reader measures of the columns of a table.
+    pub(crate) columns: Vec<mathml::ColumnFacts>,
 }
 
 impl Workspace {
@@ -38,5 +40,6 @@ impl Workspace {
         self.fallbacks.clear();
         self.output.clear();
         self.ledger.clear();
+        self.columns.clear();
     }
 }

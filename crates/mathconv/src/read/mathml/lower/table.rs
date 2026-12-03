@@ -12,6 +12,13 @@ use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::ItemData;
 use crate::tree::{Align, Column, Kind, Line, Slot, TableRole, Texts};
 
+/// What the first pass over a table measures of one column.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ColumnFacts {
+    /// The number of cells that show something.
+    filled: u32,
+}
+
 /// One row of a table in the MathML tree: the sibling items from `next`
 /// up to the item index `end`. Reading a cell advances `next`.
 #[derive(Clone, Copy)]
@@ -74,11 +81,10 @@ impl Lowering<'_> {
     )]
     fn build_table(&mut self, at: At, rows: Rows) {
         let element = at.element;
-        // The first pass measures the grid: rows, columns, and how many
-        // leading columns are empty in every row.
+        // The first pass measures the grid: rows, columns, and in each
+        // column how many cells show something.
         let mut row_count = 0usize;
-        let mut columns = 0usize;
-        let mut blank_lead = usize::MAX;
+        self.columns.clear();
         let mut cursor = rows;
         while let Some(mut row) = self.next_row(&mut cursor) {
             row_count += 1;
@@ -86,22 +92,25 @@ impl Lowering<'_> {
                 self.take_cell(&mut row);
                 row.label = false;
             }
-            let (mut count, mut blanks, mut leading) = (0usize, 0usize, true);
+            let mut index = 0usize;
             while let Some(cell) = self.take_cell(&mut row) {
-                count += 1;
-                if leading {
-                    if self.is_blank(cell) {
-                        blanks += 1;
-                    } else {
-                        leading = false;
-                    }
+                if self.columns.len() <= index {
+                    self.columns.push(ColumnFacts::default());
                 }
-            }
-            columns = columns.max(count);
-            if !leading {
-                blank_lead = blank_lead.min(blanks);
+                if !self.is_blank(cell)
+                    && let Some(facts) = self.columns.get_mut(index)
+                {
+                    facts.filled += 1;
+                }
+                index += 1;
             }
         }
+        let columns = self.columns.len();
+        let blank_lead = self
+            .columns
+            .iter()
+            .take_while(|facts| facts.filled == 0)
+            .count();
 
         let texts = Texts {
             input: self.input,
