@@ -20,6 +20,13 @@ impl Lowering<'_> {
         let At { id, element, .. } = at;
         let text = self.token_text(id);
         let text = self.drop_characters(text, "control-characters", is_control);
+        // Invisible operators carry meaning only as operators; inside an
+        // identifier or a number they are noise.
+        let text = if matches!(element.name, Name::Mi | Name::Mn) {
+            self.drop_characters(text, "invisible-operators", is_invisible_operator)
+        } else {
+            text
+        };
         if matches!(element.name, Name::Mo | Name::Mtext)
             && let Some(width) = space_width(self.texts().get(text))
         {
@@ -226,6 +233,12 @@ fn token(class: Class, text: TextRef, variant: Variant) -> Kind {
         text,
         variant,
     })
+}
+
+/// Function application, invisible times, invisible separator and
+/// invisible plus.
+fn is_invisible_operator(character: char) -> bool {
+    matches!(character, '\u{2061}'..='\u{2064}')
 }
 
 /// Space characters with their widths in eighteenths of an em.
