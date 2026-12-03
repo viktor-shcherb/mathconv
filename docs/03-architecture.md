@@ -288,7 +288,7 @@ Lowering also resolves what MathML leaves to defaults:
 - **Combining marks.** A token ending in a combining accent, such as
   `x` followed by U+0302, becomes an `UnderOver` with the accent above.
 - **Accents.** An item set above a base is an accent when the `accent`
-  attribute of `mover` or `munderover` says `true`. Without the
+  attribute of `mover` or `munderover` is `true`. Without the
   attribute, it is an accent when it is an operator whose dictionary
   entry has the accent property, as `^` and `¯` have. `accentunder`
   decides the same for the item below.
