@@ -119,14 +119,35 @@ in text mode: `\text{"}` and `` \text{\`{}} ``.
 | `<mo>~</mo>` | `\sim`       |
 | `<mo>"</mo>` | `\text{"}`   |
 
-### C4. A character with no command is written as text
+### C4. A character with no command is written as itself, as a negation, or as text
 
-A character with no LaTeX command in math mode is written inside
-`\text{}`, and the fallback `unmapped-character` is recorded.
+For a character with no LaTeX command, the writer takes the first of
+these that applies:
 
-| Input         | Output      |
-|---------------|-------------|
-| `<mi>字</mi>` | `\text{字}` |
+1. A symbol or punctuation mark that both KaTeX and MathJax accept in
+   math mode is written as the character itself.
+2. A relation followed by the combining long solidus (U+0338) is `\not`
+   before the relation, and the solidus alone is `\not{}`.
+3. Any other character is written inside `\text{}`, and the fallback
+   `unmapped-character` is recorded.
+4. A character that no renderer can show is left out, and the fallback
+   `unmapped-character` records its code point. These are the
+   private-use characters, the line separator and the paragraph
+   separator. A variation selector is left out without a record,
+   because the command of the character before it draws the form that
+   authors type.
+
+Inside `\text{}`, a symbol that only math mode draws, such as `‼`, goes
+between `$` marks, and a combining mark with no letter before it is
+left out and recorded, because KaTeX cannot read it.
+
+| Input                                          | Output        |
+|------------------------------------------------|---------------|
+| `<mi>字</mi>`                                  | `\text{字}`   |
+| `<mo>⫿</mo>`                                   | `⫿`           |
+| `<mi>a</mi><mo>≪&#x338;</mo><mi>b</mi>`        | `a \not\ll b` |
+| `<mo>&#x338;</mo>`                             | `\not{}`      |
+| `<mtext>a‼b</mtext>`                           | `\text{a$‼$b}` |
 
 ### C5. `<` never starts a raw tag
 

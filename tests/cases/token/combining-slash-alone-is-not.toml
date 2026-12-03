@@ -1,0 +1,4 @@
+input = '<math><mo>&#x338;</mo></math>'
+expected = '\not{}'
+tags = ["token"]
+origin = "hand-written"

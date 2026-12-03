@@ -141,3 +141,24 @@ space 4 "\ "
 space 5 "\;"
 space 18 "\quad"
 space 36 "\qquad"
+
+# A combining long solidus alone is a slash drawn by \not; after a
+# relation the writer puts \not before the relation, as authors type.
+U+0338 \not{}
+
+# Characters that no renderer can show are left out, and the output
+# records the code point. KaTeX rejects private-use characters, the line
+# separator and the paragraph separator, and symbol fonts of old
+# documents are their main source.
+U+E000-U+F8FF omit
+U+F0000-U+FFFFD omit
+U+100000-U+10FFFD omit
+U+2028-U+2029 omit
+
+# A variation selector chooses a form of the character before it; the
+# command of that character draws the form that authors type.
+U+FE00-U+FE0F ignore
+
+# The combining low lines draw the line that \underline draws.
+U+0331 \underline{}
+U+0332 \underline{}

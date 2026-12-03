@@ -1,0 +1,4 @@
+input = '<math><mtext>a‼b</mtext></math>'
+expected = '\text{a$‼$b}'
+tags = ["text"]
+origin = "hand-written"

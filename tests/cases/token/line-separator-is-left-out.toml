@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><mi>&#x2028;</mi></math>'
+expected = 'a'
+fallbacks = ["unmapped-character"]
+tags = ["token", "fallback:unmapped-character"]
+origin = "hand-written"

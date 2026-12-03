@@ -1,0 +1,4 @@
+input = '<math><mi>f</mi><mo>&#x332;</mo></math>'
+expected = 'f\underline{}'
+tags = ["token"]
+origin = "hand-written"

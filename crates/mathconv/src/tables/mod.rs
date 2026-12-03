@@ -68,6 +68,31 @@ pub fn identifier_symbol(character: char) -> Option<&'static str> {
         .map(|(_, command)| *command)
 }
 
+/// Whether a renderer rejects the character of the symbol table inside
+/// `\text`, so that only math mode draws it.
+pub fn is_math_only(character: char) -> bool {
+    symbols::MATH_ONLY.binary_search(&character).is_ok()
+}
+
+/// Whether no renderer can show the character, so that the output
+/// leaves it out and records it.
+pub fn is_omitted(character: char) -> bool {
+    in_ranges(symbols::OMITTED, character)
+}
+
+/// Whether the character changes nothing of what is drawn, so that the
+/// output leaves it out silently.
+pub fn is_ignored(character: char) -> bool {
+    in_ranges(symbols::IGNORED, character)
+}
+
+fn in_ranges(ranges: &[(char, char)], character: char) -> bool {
+    let end = ranges.partition_point(|(first, _)| *first <= character);
+    end.checked_sub(1)
+        .and_then(|i| ranges.get(i))
+        .is_some_and(|(_, last)| character <= *last)
+}
+
 /// The spacing commands with their widths in eighteenths of an em, by
 /// width: the command for negative space first, then the others from
 /// the narrowest.

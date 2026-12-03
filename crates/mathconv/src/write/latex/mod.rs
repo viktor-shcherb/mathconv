@@ -69,7 +69,16 @@ enum Spelling {
     Text(&'static str),
     /// A character with no command, written in `\text{}`.
     Unmapped,
+    /// A character that no renderer can show, which is left out.
+    Omitted,
+    /// A character that changes nothing of what is drawn, which is left
+    /// out without a record.
+    Ignored,
 }
+
+/// The combining character that strikes the character before it, which
+/// LaTeX writes as `\not` before that character.
+const NEGATION_OVERLAY: char = '\u{338}';
 
 impl Format for Latex {
     const WRITES_CASES_BRACE: bool = false;
@@ -120,7 +129,9 @@ impl Format for Latex {
         w.command(command);
         w.open_group();
         for (offset, character) in characters.char_indices() {
-            text_char(w, character);
+            if text_char(w, character) {
+                record_omitted(w, text, offset, character);
+            }
             w.ledger.written(text, offset);
         }
         w.close_group();
@@ -153,7 +164,9 @@ impl Format for Latex {
             match piece {
                 Piece::Text(text) => {
                     for (offset, character) in texts.get(text).char_indices() {
-                        text_char(w, character);
+                        if text_char(w, character) {
+                            record_omitted(w, text, offset, character);
+                        }
                         w.ledger.written(text, offset);
                     }
                 }
@@ -246,10 +259,11 @@ impl Format for Latex {
 /// or character; a character with no math-mode symbol goes in `\text`.
 fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
     let mut in_text = false;
-    for (offset, character) in text.char_indices() {
+    let mut characters = text.char_indices().peekable();
+    while let Some((offset, character)) = characters.next() {
         let spelling = spelling(character, token.class);
         let textual = matches!(spelling, Spelling::Text(_) | Spelling::Unmapped);
-        if in_text != textual {
+        if in_text != textual && !matches!(spelling, Spelling::Omitted | Spelling::Ignored) {
             if textual {
                 w.command("\\text");
                 w.open_group();
@@ -257,6 +271,15 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
                 w.close_group();
             }
             in_text = textual;
+        }
+        // A relation followed by the combining slash is struck by
+        // `\not`, which comes before it.
+        let struck = matches!(spelling, Spelling::Char(_) | Spelling::Command(_))
+            && characters
+                .next_if(|(_, next)| *next == NEGATION_OVERLAY)
+                .is_some();
+        if struck {
+            w.command("\\not");
         }
         match spelling {
             Spelling::Char(character) => w.char(character),
@@ -268,8 +291,16 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
                     detail: token.text.slice(offset, offset + character.len_utf8()),
                 });
             }
+            Spelling::Omitted => w.fallbacks.push(Recorded {
+                code: FallbackCode::UnmappedCharacter,
+                detail: token.text.slice(offset, offset + character.len_utf8()),
+            }),
+            Spelling::Ignored => {}
         }
         w.ledger.written(token.text, offset);
+        if struck {
+            w.ledger.written(token.text, offset + character.len_utf8());
+        }
     }
     if in_text {
         w.close_group();
@@ -311,9 +342,14 @@ fn square_argument(w: &mut Writer<'_, Latex>, id: NodeId) {
     w.close_delimiter(']');
 }
 
-/// Writes one character in text mode.
-fn text_char(w: &mut Writer<'_, Latex>, character: char) {
+/// Writes one character in text mode. Returns whether it was left out
+/// although it is a character that text holds: one that no renderer can
+/// show, and a combining mark with no letter before it, which KaTeX
+/// cannot read.
+fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
     match character {
+        _ if tables::is_omitted(character) => return true,
+        '\u{300}'..='\u{36f}' | '\u{20d0}'..='\u{20ff}' if w.out.ends_with('{') => return true,
         '#' => w.command("\\#"),
         '$' => w.command("\\$"),
         '%' => w.command("\\%"),
@@ -326,7 +362,7 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) {
             // Spaces side by side are one, as the end of one text and the
             // start of the next are when the texts are written as one.
             if w.out.ends_with(' ') {
-                return;
+                return false;
             }
             // A space directly after a control word would end the word
             // and vanish; an empty group keeps it.
@@ -335,8 +371,19 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) {
             }
             w.char_in_place(' ');
         }
+        _ if tables::is_ignored(character) => {}
+        _ if tables::is_math_only(character) => math_in_text(w, character),
         _ => w.char(character),
     }
+    false
+}
+
+/// Records a character of text that is left out.
+fn record_omitted(w: &mut Writer<'_, Latex>, text: TextRef, offset: usize, character: char) {
+    w.fallbacks.push(Recorded {
+        code: FallbackCode::UnmappedCharacter,
+        detail: text.slice(offset, offset + character.len_utf8()),
+    });
 }
 
 /// Writes a character that has no text-mode spelling both renderers
@@ -346,7 +393,7 @@ fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
     match spelling(character, Class::Identifier) {
         Spelling::Command(command) => w.command(command),
         Spelling::Char(character) => w.char(character),
-        Spelling::Text(_) | Spelling::Unmapped => {}
+        Spelling::Text(_) | Spelling::Unmapped | Spelling::Omitted | Spelling::Ignored => {}
     }
     w.char('$');
 }
@@ -354,6 +401,8 @@ fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
 /// How a character of a token of this class is written in math mode.
 fn spelling(character: char, class: Class) -> Spelling {
     match (character, class) {
+        _ if tables::is_ignored(character) => Spelling::Ignored,
+        _ if tables::is_omitted(character) => Spelling::Omitted,
         (',', Class::Number) => Spelling::Command("{,}"),
         (' ', Class::Number) => Spelling::Command("\\,"),
         (' ' | '\u{a0}', _) => Spelling::Command("\\ "),
