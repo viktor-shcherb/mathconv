@@ -1,0 +1,4 @@
+input = '<math><mtext>e&#x301;</mtext></math>'
+expected = '\text{é}'
+tags = ["under-over"]
+origin = "hand-written"

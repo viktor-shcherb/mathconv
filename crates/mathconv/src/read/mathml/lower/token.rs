@@ -7,7 +7,7 @@ use crate::read::mathml::parse::Element;
 use crate::tables;
 use crate::tree::{
     Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, TextRef,
-    Texts, Token, Variant, append_text,
+    Texts, Token, UnderOver, Variant, append_text,
 };
 
 /// The degree sign, which lowers as a script on an empty base.
@@ -75,7 +75,57 @@ impl Lowering<'_> {
             self.degree_signs(at, text, variant);
             return;
         }
-        self.styled_runs(at, text, variant);
+        if matches!(element.name, Name::Mi | Name::Mn | Name::Mo) {
+            self.marked(at, text, variant);
+        } else {
+            self.styled_runs(at, text, variant);
+        }
+    }
+
+    /// Lowers token text that may end in combining accents. Each accent
+    /// that follows other text becomes the item of an `UnderOver` node
+    /// over what comes before it, the last accent outermost.
+    fn marked(&mut self, at: At, text: TextRef, variant: Option<Variant>) {
+        let full = self.texts().get(text);
+        let last = full
+            .chars()
+            .next_back()
+            .filter(|_| full.chars().nth(1).is_some());
+        let Some(last) = last else {
+            self.styled_runs(at, text, variant);
+            return;
+        };
+        let mut buffer = [0; 4];
+        let accent = tables::operator(last.encode_utf8(&mut buffer), Form::Postfix)
+            .is_some_and(|entry| entry.properties.contains(OperatorProperties::ACCENT));
+        if !(is_combining(last) && accent) {
+            self.styled_runs(at, text, variant);
+            return;
+        }
+        let split = text.end() - text.start() - last.len_utf8();
+        let below = matches!(last, '\u{331}' | '\u{332}');
+        let node = self.tree.open(Kind::UnderOver(UnderOver {
+            accent_below: below,
+            accent_above: !below,
+            movable_limits: false,
+        }));
+        self.marked(at, text.slice(0, split), variant);
+        let mark = text.slice(split, split + last.len_utf8());
+        let empty = |lowering: &mut Self| {
+            lowering.tree.leaf(Kind::Row);
+        };
+        let operator = tables::dictionary_operator(self.texts().get(mark), Form::Postfix);
+        let item = |lowering: &mut Self| {
+            lowering.leaf(token(Class::Operator(operator), mark, Variant::Normal));
+        };
+        if below {
+            item(self);
+            empty(self);
+        } else {
+            empty(self);
+            item(self);
+        }
+        self.tree.close(node);
     }
 
     /// Lowers token text that begins with degree signs: each degree
@@ -343,6 +393,11 @@ fn token(class: Class, text: TextRef, variant: Variant) -> Kind {
         text,
         variant,
     })
+}
+
+/// Whether a character is a combining mark.
+fn is_combining(character: char) -> bool {
+    matches!(character, '\u{300}'..='\u{36f}' | '\u{20d0}'..='\u{20ff}')
 }
 
 /// Function application, invisible times, invisible separator and

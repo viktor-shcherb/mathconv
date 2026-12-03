@@ -1,0 +1,4 @@
+input = '<math><mi>x&#x302;&#x303;</mi></math>'
+expected = '\tilde{\hat{x}}'
+tags = ["under-over"]
+origin = "hand-written"

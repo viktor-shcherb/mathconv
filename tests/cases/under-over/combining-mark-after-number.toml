@@ -1,0 +1,4 @@
+input = '<math><mn>1&#x307;</mn></math>'
+expected = '\dot{1}'
+tags = ["under-over"]
+origin = "hand-written"
