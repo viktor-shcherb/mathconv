@@ -1,0 +1,5 @@
+input = '<math><mroot><mi>x</mi><mn>3</mn></mroot></math>'
+expected = 'root(3, x)'
+target = "text"
+tags = ["output:text", "root"]
+origin = "hand-written"

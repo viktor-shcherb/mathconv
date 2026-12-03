@@ -7,8 +7,9 @@ commonly type: `^`, `_`, `/` and parentheses, and a few names such as
 input. The text writer has no options and no delimiters.
 
 Examples follow the conventions of [LaTeX style](04-latex-style.md).
-Here a **simple** item is a single token or a fence, such as `x`, `10`,
-`α` or `(a + b)`; any other item is **compound**.
+Here a **simple** item is a single token, a fence, or a name applied to
+arguments in parentheses, such as `x`, `10`, `α`, `(a + b)` or `sqrt(x)`;
+any other item is **compound**.
 
 | Code | Group                      | Decides |
 |------|----------------------------|---------|
@@ -88,29 +89,37 @@ written before the base, followed by a space.
 ### F1. Fractions use `/`
 
 A fraction is written as numerator, `/` and denominator. A compound
-numerator or denominator is put in parentheses. A fraction directly
-next to an item other than an operator is itself put in parentheses.
+numerator or denominator is put in parentheses; an empty one is not
+written. A fraction directly next to an item other than an operator is
+itself put in parentheses. A space written between items, as for a
+`Space` at least 5 eighteenths of an em wide, is not an item.
 
 A fraction without a line is `binom(n, k)` when it is alone inside
 round parentheses, which then are not written, as in LaTeX rule
 [F2](04-latex-style.md#f2-a-fraction-without-a-line-is-binom-or-genfrac),
-and `stack(n, k)` otherwise.
+and `stack(n, k)` otherwise. It is written with its own parentheses, so
+it never gets others.
 
-| Input                                                                       | Output        |
-|-----------------------------------------------------------------------------|---------------|
-| `<mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac>`      | `(a + b)/2`   |
-| `<mfrac><mn>1</mn><mn>2</mn></mfrac><mi>x</mi>`                             | `(1/2)x`      |
-| `<mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo>` | `binom(n, k)` |
+| Input                                                                       | Output          |
+|-----------------------------------------------------------------------------|-----------------|
+| `<mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac>`      | `(a + b)/2`     |
+| `<mfrac><mn>1</mn><mn>2</mn></mfrac><mi>x</mi>`                             | `(1/2)x`        |
+| `<mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac>`                   | `x = 1/2`       |
+| `<mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac>`                     | `stack(n, k)`   |
+| `<mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo>` | `binom(n, k)`   |
 
 ### F2. Roots use `sqrt` and `root`
 
 A square root is `sqrt(radicand)`; a root with an index is
-`root(index, radicand)`.
+`root(index, radicand)`. No operator in the index gets spaces. A name
+such as `sqrt`, `root` or `stack` directly after a letter, a digit or a
+closing bracket gets a space before it.
 
 | Input                                 | Output       |
 |---------------------------------------|--------------|
 | `<msqrt><mi>x</mi></msqrt>`           | `sqrt(x)`    |
 | `<mroot><mi>x</mi><mn>3</mn></mroot>` | `root(3, x)` |
+| `<mn>2</mn><msqrt><mi>x</mi></msqrt>` | `2 sqrt(x)`  |
 
 ## Under and over
 

@@ -1,0 +1,5 @@
+input = '<math><mi>c</mi><mfrac linethickness="0"><mi>a</mi><mi>b</mi></mfrac></math>'
+expected = 'c stack(a, b)'
+target = "text"
+tags = ["output:text", "fraction"]
+origin = "hand-written"

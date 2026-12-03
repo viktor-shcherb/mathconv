@@ -1,0 +1,5 @@
+input = '<math><mn>2</mn><msqrt><mi>x</mi></msqrt></math>'
+expected = '2 sqrt(x)'
+target = "text"
+tags = ["output:text", "root"]
+origin = "hand-written"

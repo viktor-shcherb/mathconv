@@ -1,0 +1,5 @@
+input = '<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>'
+expected = '1/2'
+target = "text"
+tags = ["output:text", "fraction"]
+origin = "hand-written"

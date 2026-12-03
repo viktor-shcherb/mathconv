@@ -1,0 +1,5 @@
+input = '<math><mfrac><mi>a</mi><mfrac><mi>b</mi><mi>c</mi></mfrac></mfrac></math>'
+expected = 'a/(b/c)'
+target = "text"
+tags = ["output:text", "fraction"]
+origin = "hand-written"

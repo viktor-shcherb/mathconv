@@ -14,8 +14,8 @@ use crate::Recorded;
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
-    Dimensions, FractionLine, NodeId, Notations, TableRole, TextRef, Texts, Token, Tree, UnderOver,
-    Variant,
+    Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token, Tree,
+    UnderOver, Variant,
 };
 
 /// The narrowest `Space`, in eighteenths of an em, written as a space.
@@ -87,6 +87,35 @@ impl Format for Text {
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {
         style::phantom(w, id, shown, kept);
     }
+}
+
+/// Whether an item is simple: a single token, a fence, or a name applied
+/// to arguments in parentheses, such as `sqrt(x)`. Any other item is
+/// compound.
+fn is_simple(w: &Writer<'_, Text>, id: NodeId) -> bool {
+    matches!(
+        w.tree.kind(id),
+        Kind::Token(_)
+            | Kind::Fence { .. }
+            | Kind::Root
+            | Kind::Fraction {
+                line: FractionLine::None
+            }
+    )
+}
+
+/// Writes the name of a construct and the parenthesis that opens its
+/// arguments, as in `sqrt(`. A name directly after a letter, a digit or
+/// a closing bracket gets a space before it, so that it does not run
+/// into the item before.
+fn open_call(w: &mut Writer<'_, Text>, name: &str) {
+    if w.last_char()
+        .is_some_and(|last| last.is_alphanumeric() || matches!(last, ')' | ']' | '}'))
+    {
+        w.ask_space();
+    }
+    w.command(name);
+    w.open_delimiter('(');
 }
 
 /// Writes the characters of a token or a text, each letter styled by

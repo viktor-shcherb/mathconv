@@ -1,0 +1,5 @@
+input = '<math><mroot><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mroot></math>'
+expected = 'root(n+1, x)'
+target = "text"
+tags = ["output:text", "root"]
+origin = "hand-written"

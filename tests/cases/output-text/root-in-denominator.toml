@@ -1,0 +1,5 @@
+input = '<math><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac></math>'
+expected = '1/sqrt(2)'
+target = "text"
+tags = ["output:text", "fraction", "root"]
+origin = "hand-written"

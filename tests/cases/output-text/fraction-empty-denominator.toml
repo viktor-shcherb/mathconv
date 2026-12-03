@@ -1,0 +1,5 @@
+input = '<math><mfrac><mi>a</mi><mrow/></mfrac></math>'
+expected = 'a/'
+target = "text"
+tags = ["output:text", "fraction"]
+origin = "hand-written"

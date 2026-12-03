@@ -1,0 +1,6 @@
+input = '<math><mroot><mi>x</mi></mroot></math>'
+expected = 'sqrt(x)'
+fallbacks = ["child-count"]
+target = "text"
+tags = ["output:text", "root", "fallback:child-count"]
+origin = "hand-written"

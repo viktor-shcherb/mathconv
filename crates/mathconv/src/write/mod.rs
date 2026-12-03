@@ -61,6 +61,10 @@ pub struct Writer<'a, F> {
     /// Whether the writer is inside a script, a limit or a root index,
     /// where operators get fewer spaces.
     in_script: bool,
+    /// The row whose items are being written, and the item being
+    /// written; see [`Writer::neighbours`].
+    row: NodeId,
+    item: NodeId,
     format: std::marker::PhantomData<F>,
 }
 
@@ -81,6 +85,8 @@ impl<'a, F: Format> Writer<'a, F> {
             pending_space: false,
             last: Last::GroupStart,
             in_script: false,
+            row: NodeId::MAX,
+            item: NodeId::MAX,
             format: std::marker::PhantomData,
         }
     }
@@ -115,9 +121,31 @@ impl<'a, F: Format> Writer<'a, F> {
 
     /// Writes the children of a node one after another, as a row.
     pub fn children(&mut self, id: NodeId) {
-        for child in self.tree.children(id) {
+        let tree = self.tree;
+        for child in tree.children(id) {
+            self.row = id;
+            self.item = child;
             self.node(child);
         }
+    }
+
+    /// The nodes directly before and after node `id` in its row, when
+    /// the writer is writing it as an item of that row; none for a node
+    /// written in any other position, such as a script, or at an end of
+    /// its row.
+    pub fn neighbours(&self, id: NodeId) -> (Option<NodeId>, Option<NodeId>) {
+        if self.item != id {
+            return (None, None);
+        }
+        let mut before = None;
+        let mut items = self.tree.children(self.row);
+        for item in items.by_ref() {
+            if item == id {
+                break;
+            }
+            before = Some(item);
+        }
+        (before, items.next())
     }
 
     /// Writes a token between the spaces the operator dictionary gives an
@@ -153,6 +181,15 @@ impl<'a, F: Format> Writer<'a, F> {
     /// Asks for a space before the next item.
     pub fn ask_space(&mut self) {
         self.pending_space = true;
+    }
+
+    /// The last character written, unless the output is empty or at the
+    /// start of a group, or ends with a control word.
+    pub fn last_char(&self) -> Option<char> {
+        match self.last {
+            Last::Char(character) => Some(character),
+            Last::GroupStart | Last::ControlWord => None,
+        }
     }
 
     /// Whether the output so far ends with a control word.

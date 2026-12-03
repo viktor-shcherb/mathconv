@@ -1,0 +1,5 @@
+input = '<math><mo>(</mo><mi>a</mi><mo>)</mo><msqrt><mi>x</mi></msqrt></math>'
+expected = '(a) sqrt(x)'
+target = "text"
+tags = ["output:text", "root"]
+origin = "hand-written"
