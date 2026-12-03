@@ -346,22 +346,42 @@ fn read_list(path: &str) -> Result<BTreeSet<String>, Error> {
 struct Choices {
     all: BTreeMap<char, Option<String>>,
     identifier: BTreeMap<char, String>,
+    /// The spacing commands by width in eighteenths of an em; a
+    /// negative width is the command for negative space.
+    spaces: BTreeMap<i32, String>,
 }
 
 impl Choices {
     /// Every fragment that is chosen for some character.
     fn fragments(&self) -> impl Iterator<Item = &String> {
-        self.all.values().flatten().chain(self.identifier.values())
+        self.all
+            .values()
+            .flatten()
+            .chain(self.identifier.values())
+            .chain(self.spaces.values())
     }
 }
 
 /// Reads the command choices: lines of a code point such as `U+2260` and
 /// a LaTeX fragment, or the word `none` for a character that has no
 /// command. A line with the word `identifier` between the two chooses
-/// the fragment for the character when it is an identifier.
+/// the fragment for the character when it is an identifier. A line of
+/// the word `space`, a width in eighteenths of an em and a fragment in
+/// double quotes chooses the spacing command of that width.
 fn read_choices() -> Result<Choices, Error> {
     let mut choices = Choices::default();
     for line in read_list(COMMAND_CHOICES)? {
+        if let Some(rest) = line.strip_prefix("space ") {
+            let (width, command) = rest
+                .split_once(' ')
+                .and_then(|(width, quoted)| {
+                    let command = quoted.strip_prefix('"')?.strip_suffix('"')?;
+                    Some((width.parse::<i32>().ok()?, command))
+                })
+                .ok_or_else(|| format!("{COMMAND_CHOICES}: malformed line `{line}`"))?;
+            choices.spaces.insert(width, command.to_owned());
+            continue;
+        }
         let parts: Vec<&str> = line.split_whitespace().collect();
         let (point, identifier, command) = match parts[..] {
             [point, command] => (point, false, command),
@@ -525,6 +545,16 @@ fn symbols(
             char_literal(*character),
             string_literal(command)
         )?;
+    }
+    out.push_str("];\n\n");
+    out.push_str(
+        "/// The spacing command of each width in eighteenths of an em, by width. The\n\
+         /// negative width is the command for negative space.\n\
+         #[rustfmt::skip]\n\
+         pub(super) static SPACES: &[(i32, &str)] = &[\n",
+    );
+    for (width, command) in &choices.spaces {
+        writeln!(out, "    ({width}, {}),", string_literal(command))?;
     }
     out.push_str("];\n");
     Ok(out)

@@ -4,6 +4,10 @@
 *
 -
 /
+\ 
+\!
+\,
+\;
 \Bbbk
 \Box
 \Bumpeq
@@ -331,6 +335,7 @@
 \prod
 \propto
 \psi
+\qquad
 \quad
 \rangle
 \rbrace

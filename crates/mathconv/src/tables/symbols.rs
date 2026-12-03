@@ -458,3 +458,15 @@ pub(super) static IDENTIFIER_SYMBOLS: &[(char, &str)] = &[
     ('\u{2223}', "|"),
     ('\u{22a5}', "\\bot"),
 ];
+
+/// The spacing command of each width in eighteenths of an em, by width. The
+/// negative width is the command for negative space.
+#[rustfmt::skip]
+pub(super) static SPACES: &[(i32, &str)] = &[
+    (-3, "\\!"),
+    (3, "\\,"),
+    (4, "\\ "),
+    (5, "\\;"),
+    (18, "\\quad"),
+    (36, "\\qquad"),
+];

@@ -126,3 +126,18 @@ U+22A5 \perp
 U+22A5 identifier \bot
 U+27C2 \perp
 U+2223 identifier |
+
+# Spacing commands, by width in eighteenths of an em; a negative width
+# is the command for negative space. The nearest width chooses the
+# command for a space. Formulas of the sample that contain each command:
+# \, 2312, \; 765, \  926, ~ 167, \! 474, \quad 371, \qquad 157, and
+# none contains \: or \>. A control space and a tie are one command: the
+# markup of five generators holds a control space and ~ as a no-break
+# space, and pandoc as a space of 0.222 em, the width of \:, so that
+# width is \  and \: is never written.
+space -3 "\!"
+space 3 "\,"
+space 4 "\ "
+space 5 "\;"
+space 18 "\quad"
+space 36 "\qquad"

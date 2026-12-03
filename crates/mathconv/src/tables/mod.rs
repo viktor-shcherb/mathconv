@@ -68,6 +68,13 @@ pub fn identifier_symbol(character: char) -> Option<&'static str> {
         .map(|(_, command)| *command)
 }
 
+/// The spacing commands with their widths in eighteenths of an em, by
+/// width: the command for negative space first, then the others from
+/// the narrowest.
+pub fn spaces() -> &'static [(i32, &'static str)] {
+    symbols::SPACES
+}
+
 /// The character that Unicode composes from a base character and a
 /// combining mark, such as `é` from `e` and U+0301.
 pub fn compose(base: char, mark: char) -> Option<char> {

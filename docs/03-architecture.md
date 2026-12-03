@@ -339,12 +339,14 @@ Lowering also resolves what MathML leaves to defaults:
   after its content, each defaulting to `"`.
 - **Space characters.** An `mo` or `mtext` holding only space
   characters becomes a `Space` of their total width: U+2009 thin space
-  is 3 eighteenths of an em, U+2003 em space is 18, and a space or a
-  no-break space is 6, a third of an em. An `mtext` or `ms` keeps one
-  space at each end of its text and turns each run of whitespace
-  inside it into one space; any other token drops the whitespace at its
-  ends. A `Space` is at most 32 em wide in either direction; a wider
-  one is cut to 32 em.
+  is 3 eighteenths of an em, U+2003 em space is 18, a space or a
+  no-break space is 6, a third of an em, and the four-per-em space
+  U+2005, which KaTeX writes for a medium space, is 4. An invisible
+  separator (U+2063) after the space characters makes the width
+  negative, as KaTeX writes `\!`. An `mtext` or `ms` keeps one space at
+  each end of its text and turns each run of whitespace inside it into
+  one space; any other token drops the whitespace at its ends. A `Space`
+  is at most 32 em wide in either direction; a wider one is cut to 32 em.
 - **Fences.** An `mfenced` becomes a `Fence` of stretchy delimiters
   around a row of its children. The `open` and `close` attributes give
   the delimiters, `(` and `)` by default; whitespace around the value is

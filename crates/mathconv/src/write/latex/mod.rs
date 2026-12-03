@@ -168,36 +168,35 @@ impl Format for Latex {
         w.close_group();
     }
 
-    /// Writes a space as the spacing commands nearest to its width:
-    /// `\qquad` for each full 36 eighteenths of an em, then the nearest
-    /// command for the rest, which is left out when it is narrower than
-    /// one eighteenth. A negative space is `\!`, as many times as comes
-    /// nearest to its width, and at least once.
+    /// Writes a space as the spacing commands nearest to its width: the
+    /// widest command for each full width of it, then the nearest command
+    /// for the rest, which is left out when it is narrower than one
+    /// eighteenth. A negative space is the negative command, as many times
+    /// as comes nearest to its width, and at least once.
     fn space(w: &mut Writer<'_, Self>, width: i32) {
-        const COMMANDS: [(i32, &str); 5] = [
-            (3, "\\,"),
-            (4, "\\:"),
-            (5, "\\;"),
-            (18, "\\quad"),
-            (36, "\\qquad"),
-        ];
+        let commands = tables::spaces();
+        let negative = commands.iter().find(|(width, _)| *width < 0);
+        let positive = || commands.iter().filter(|(width, _)| *width > 0);
         let mut rest = width.clamp(-MAX_SPACE, MAX_SPACE);
         if rest < 0 {
-            for _ in 0..((1 - rest) / 3).max(1) {
-                w.command("\\!");
+            if let Some((unit, command)) = negative {
+                let unit = -unit;
+                for _ in 0..((2 * -rest + unit) / (2 * unit)).max(1) {
+                    w.command(command);
+                }
             }
             return;
         }
-        while rest > 36 {
-            w.command("\\qquad");
-            rest -= 36;
+        if let Some((widest, command)) = positive().next_back() {
+            while rest > *widest {
+                w.command(command);
+                rest -= widest;
+            }
         }
         if rest < 1 {
             return;
         }
-        let nearest = COMMANDS
-            .iter()
-            .min_by_key(|(command_width, _)| (command_width - rest).abs());
+        let nearest = positive().min_by_key(|(command_width, _)| (command_width - rest).abs());
         if let Some((_, command)) = nearest {
             w.command(command);
         }
@@ -483,7 +482,8 @@ mod tests {
     fn spaces_use_the_nearest_commands() {
         assert_eq!(spaces(0), "");
         assert_eq!(spaces(3), "\\,");
-        assert_eq!(spaces(40), "\\qquad\\:");
+        assert_eq!(spaces(4), "\\ ");
+        assert_eq!(spaces(40), "\\qquad\\ ");
         assert_eq!(spaces(-1), "\\!");
         assert_eq!(spaces(-5), "\\!\\!");
         assert_eq!(spaces(i32::MAX), "\\qquad".repeat(16));

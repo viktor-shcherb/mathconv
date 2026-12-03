@@ -39,6 +39,14 @@ impl Lowering<'_> {
             .get(text)
             .chars()
             .any(|c| !is_invisible_operator(c));
+        // KaTeX writes a negative space as the space characters of the
+        // positive one and an invisible separator.
+        let negative = matches!(element.name, Name::Mo | Name::Mtext)
+            && self
+                .texts()
+                .get(text)
+                .strip_suffix(NEGATIVE_SPACE_MARK)
+                .is_some_and(|spaces| space_width(spaces).is_some());
         let (drops, keeps_application) = match element.name {
             Name::Mi => (true, true),
             Name::Mn | Name::Mtext | Name::Ms => (true, false),
@@ -67,6 +75,7 @@ impl Lowering<'_> {
             for character in texts.get(text).chars() {
                 self.ledger.left_out("space-characters", character);
             }
+            let width = if negative { -width } else { width };
             self.tree.leaf(Kind::Space { width });
             return;
         }
@@ -465,18 +474,24 @@ fn is_invisible_operator(character: char) -> bool {
 
 /// Space characters with their widths in eighteenths of an em. The
 /// space and the no-break space are the interword space of text, a third
-/// of an em.
-const SPACE_CHARACTERS: [(char, i32); 9] = [
+/// of an em, and the four-per-em space is the medium space that KaTeX
+/// writes.
+const SPACE_CHARACTERS: [(char, i32); 10] = [
     (' ', 6),
     ('\u{a0}', 6),
     ('\u{2002}', 9),
     ('\u{2003}', 18),
     ('\u{2004}', 6),
+    ('\u{2005}', 4),
     ('\u{2006}', 3),
     ('\u{2009}', 3),
     ('\u{200a}', 1),
     ('\u{205f}', 4),
 ];
+
+/// The invisible separator that KaTeX writes after the space characters
+/// of a negative space.
+const NEGATIVE_SPACE_MARK: char = '\u{2063}';
 
 /// The total width of text made only of space characters, at most
 /// [`MAX_SPACE`].

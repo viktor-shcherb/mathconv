@@ -1,0 +1,4 @@
+input = '<math><mtext>if</mtext><mtext>&#xA0;</mtext><mtext>x</mtext></math>'
+expected = '\text{if}\ \text{x}'
+tags = ["space"]
+origin = "hand-written"
