@@ -235,6 +235,12 @@ has:
 - a body that explains why: the problem, the choice made, and the
   alternatives considered. It is wrapped at 72 characters.
 
+A commit that fixes a GitHub issue ends its body with the line
+`Fixes #<number>`. GitHub closes the issue when that commit reaches the
+default branch, `main`, which happens when the release that contains it
+is cut. A pull request into `dev` does not close the issue by itself, so
+the issue stays open until the fix is released.
+
 The pull request description says what changed and why, which test
 cases were added or changed, and which checks you ran. The pull
 request template has a place for each.

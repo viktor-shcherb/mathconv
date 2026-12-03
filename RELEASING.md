@@ -122,7 +122,8 @@ You need push access to the repository and the tools listed in
    ```
 
    Push the tag last: it triggers publishing, and its commit must
-   already be on `main`.
+   already be on `main`. Moving `main` also closes the issues that
+   the commits of the release fix with a `Fixes #<number>` line.
 
 6. Watch the `wheels` workflow of the tag until `github-release`
    finishes. Then check that `pip install --pre mathconv==0.1.0a1` works
