@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">a</mi><mo>+</mo><mi mathvariant="normal">b</mi><mspace width="1em"/><mi mathvariant="normal">c</mi></math>'
+expected = '\mathrm{a} + \mathrm{b}\quad\mathrm{c}'
+tags = ["token"]
+origin = "hand-written"

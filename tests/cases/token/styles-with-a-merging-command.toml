@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="double-struck">N</mi><mi mathvariant="double-struck">Q</mi><mi mathvariant="script">L</mi><mi mathvariant="script">M</mi><mi mathvariant="fraktur">g</mi><mi mathvariant="fraktur">h</mi><mi mathvariant="sans-serif">a</mi><mi mathvariant="sans-serif">b</mi><mi mathvariant="monospace">a</mi><mi mathvariant="monospace">b</mi></math>'
+expected = '\mathbb{NQ}\mathcal{LM}\mathfrak{gh}\mathsf{ab}\mathtt{ab}'
+tags = ["token"]
+origin = "hand-written"

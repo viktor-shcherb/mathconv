@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">d</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">y</mi></math>'
+expected = '\mathrm{dxy}'
+tags = ["token"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">ab</mi><mi mathvariant="normal">c</mi></math>'
+expected = '\mathrm{ab}\mathrm{c}'
+tags = ["token"]
+origin = "hand-written"

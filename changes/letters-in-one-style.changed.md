@@ -1,0 +1,1 @@
+Consecutive single-character identifiers and numbers in the same letter style are written in one command, so `<mi mathvariant="normal">d</mi><mi mathvariant="normal">x</mi>` gives `\mathrm{dx}` instead of `\mathrm{d}\mathrm{x}`.

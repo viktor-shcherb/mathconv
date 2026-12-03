@@ -57,6 +57,10 @@ impl Format for Text {
         }
     }
 
+    fn letter_style(_token: Token, _text: &str) -> Option<&'static str> {
+        None
+    }
+
     fn run(w: &mut Writer<'_, Self>, _kind: RunKind, nodes: impl Iterator<Item = NodeId>) {
         let texts = w.texts;
         for node in nodes {
@@ -70,6 +74,7 @@ impl Format for Text {
                     w.ledger.written(composed.letter, 0);
                     w.account(composed.mark);
                 }
+                Piece::Letter(..) => {}
             }
         }
     }

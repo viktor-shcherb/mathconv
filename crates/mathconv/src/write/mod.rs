@@ -32,7 +32,12 @@ pub trait Format: Sized {
     const WRITES_CASES_BRACE: bool;
     fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant);
     fn space(w: &mut Writer<'_, Self>, width: i32);
-    /// Writes a run of nodes that are pieces of one kind: of one text.
+    /// The command that sets a token in its letter style, when the
+    /// format writes consecutive tokens in the same command as one
+    /// run. A format without such commands has none.
+    fn letter_style(token: Token, text: &str) -> Option<&'static str>;
+    /// Writes a run of nodes that are pieces of one kind: of one text,
+    /// or letters in one style.
     fn run(w: &mut Writer<'_, Self>, kind: RunKind, nodes: impl Iterator<Item = NodeId>);
     /// Whether an operator spelled from `text` keeps its spaces inside a
     /// script, a limit or a root index.
@@ -47,24 +52,29 @@ pub trait Format: Sized {
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions);
 }
 
-/// A node that is written as part of a run: a piece of one text.
+/// A node that is written as part of a run: pieces of one text, or
+/// letters set in one style command.
 #[derive(Clone, Copy)]
 pub enum Piece {
     Text(TextRef),
     Composed(Composed),
+    /// A token of one character with the command of its style.
+    Letter(Token, &'static str),
 }
 
 /// What the pieces of a run have in common: they are written in one
-/// text.
+/// text, or inside one style command.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum RunKind {
     Text,
+    Style(&'static str),
 }
 
 impl Piece {
     fn kind(self) -> RunKind {
         match self {
             Piece::Text(_) | Piece::Composed(_) => RunKind::Text,
+            Piece::Letter(_, command) => RunKind::Style(command),
         }
     }
 }
@@ -167,7 +177,8 @@ impl<'a, F: Format> Writer<'a, F> {
     /// Consecutive items that are pieces of the same kind are written
     /// as one run: text with an accent over one of its letters, as in a
     /// word whose accented letter is a node of its own, is one text with
-    /// the composed character.
+    /// the composed character, and single-character tokens in one style
+    /// are written in one style command.
     pub fn children(&mut self, id: NodeId) {
         let tree = self.tree;
         let mut items = tree.children(id);
@@ -202,7 +213,8 @@ impl<'a, F: Format> Writer<'a, F> {
     /// The length of the run of pieces that starts at `first`, of kind
     /// `kind`, with the items `rest` after it, and the kind of the run
     /// when it is written as one: a run of text only when it holds a
-    /// composed character. A node that is no piece starts no run.
+    /// composed character, a run of letters when it has several. A node
+    /// that is no piece starts no run.
     fn run(
         &self,
         first: NodeId,
@@ -220,11 +232,15 @@ impl<'a, F: Format> Writer<'a, F> {
             composed |= matches!(piece, Piece::Composed(_));
             len += 1;
         }
-        Some((len, composed.then_some(run)))
+        let merged = match run {
+            RunKind::Text => composed,
+            RunKind::Style(_) => len > 1,
+        };
+        Some((len, merged.then_some(run)))
     }
 
-    /// The piece of text that node `id` is: text, or an accent over a
-    /// letter of text that composes to one character.
+    /// The piece that node `id` is: text, an accent over a letter of
+    /// text that composes to one character, or a letter in a style.
     pub fn piece(&self, id: NodeId) -> Option<Piece> {
         self.piece_of(id, self.tree.kind(id))
     }
@@ -236,6 +252,16 @@ impl<'a, F: Format> Writer<'a, F> {
                 text,
                 variant: Variant::Normal,
             } => Some(Piece::Text(text)),
+            Kind::Token(
+                token @ Token {
+                    class: Class::Identifier | Class::Number,
+                    text,
+                    ..
+                },
+            ) => {
+                let command = F::letter_style(token, self.texts.get(text))?;
+                Some(Piece::Letter(token, command))
+            }
             Kind::UnderOver(_) => under_over::composed(self, id).map(Piece::Composed),
             _ => None,
         }

@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">a</mi><mi>sin</mi><mo>&#x2061;</mo><mi mathvariant="normal">b</mi></math>'
+expected = '\mathrm{a}\sin\mathrm{b}'
+tags = ["token"]
+origin = "hand-written"

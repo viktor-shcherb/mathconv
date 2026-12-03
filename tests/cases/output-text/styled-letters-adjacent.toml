@@ -1,0 +1,5 @@
+input = '<math><mi mathvariant="normal">a</mi><mi mathvariant="normal">b</mi></math>'
+expected = 'ab'
+tags = ["output:text"]
+origin = "hand-written"
+target = "text"

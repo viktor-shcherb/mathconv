@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="bold-italic">a</mi><mi mathvariant="bold-italic">b</mi></math>'
+expected = '\boldsymbol{a}\boldsymbol{b}'
+tags = ["token"]
+origin = "hand-written"

@@ -126,11 +126,25 @@ impl Format for Latex {
         w.close_group();
     }
 
-    /// Writes the pieces of one text in one `\text`.
+    /// The command of a token of one character that merges with the
+    /// tokens beside it that have the same command. `\boldsymbol` is
+    /// left out: KaTeX builds other MathML for `\boldsymbol{ab}` than
+    /// for `\boldsymbol{a}\boldsymbol{b}`.
+    fn letter_style(token: Token, text: &str) -> Option<&'static str> {
+        let mut chars = text.chars();
+        let single = chars.next().is_some() && chars.next().is_none();
+        variant_command(token.variant, text)
+            .filter(|command| single && MERGING_STYLES.contains(command))
+    }
+
+    /// Writes a run: the pieces of one text in one `\text`, or letters
+    /// in one style command.
     fn run(w: &mut Writer<'_, Self>, kind: RunKind, nodes: impl Iterator<Item = NodeId>) {
         let texts = w.texts;
-        let RunKind::Text = kind;
-        w.command("\\text");
+        match kind {
+            RunKind::Text => w.command("\\text"),
+            RunKind::Style(command) => w.command(command),
+        }
         w.open_group();
         for node in nodes {
             let Some(piece) = w.piece(node) else {
@@ -148,6 +162,7 @@ impl Format for Latex {
                     w.ledger.written(composed.letter, 0);
                     w.account(composed.mark);
                 }
+                Piece::Letter(token, _) => characters(w, token, texts.get(token.text)),
             }
         }
         w.close_group();
@@ -401,6 +416,19 @@ fn variant_command(variant: Variant, text: &str) -> Option<&'static str> {
         Variant::Initial | Variant::Tailed | Variant::Looped | Variant::Stretched => None,
     }
 }
+
+/// The style commands whose runs of single-character tokens are written
+/// as one command: KaTeX builds the same MathML for the merged form as
+/// for the separate commands.
+const MERGING_STYLES: [&str; 7] = [
+    "\\mathrm",
+    "\\mathbf",
+    "\\mathsf",
+    "\\mathtt",
+    "\\mathcal",
+    "\\mathbb",
+    "\\mathfrak",
+];
 
 /// The text-mode command for text in a variant, if it has one.
 fn text_command(variant: Variant) -> Option<&'static str> {
