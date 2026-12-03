@@ -1,4 +1,4 @@
 input = '<math><mi>x&#x302;&#x302;&#x302;&#x302;&#x302;&#x302;</mi></math>'
-expected = '\widehat{\widehat{\widehat{\widehat{\mathrm{x\hat{}\hat{}}}}}}'
+expected = '\widehat{\widehat{\widehat{\widehat{\mathrm{x}\hat{}\hat{}}}}}'
 tags = ["under-over"]
 origin = "hand-written"

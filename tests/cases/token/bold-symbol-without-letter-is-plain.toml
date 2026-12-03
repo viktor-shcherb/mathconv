@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="bold">∞</mi></math>'
+expected = '\infty'
+tags = ["token"]
+origin = "hand-written"

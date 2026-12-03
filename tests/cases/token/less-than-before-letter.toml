@@ -1,4 +1,4 @@
 input = '<math><mi>&lt;b</mi></math>'
-expected = '\mathrm{< b}'
+expected = '<\mathrm{b}'
 tags = ["token"]
 origin = "hand-written"

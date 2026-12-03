@@ -1,0 +1,4 @@
+input = '<math><mstyle mathvariant="bold"><mn>1</mn><mo>+</mo><mn>2</mn><mo>,</mo><mn>3</mn></mstyle></math>'
+expected = '\mathbf{1} + \mathbf{2}, \mathbf{3}'
+tags = ["token"]
+origin = "hand-written"

@@ -1,5 +1,5 @@
 input = '<math><mi>&foo;</mi></math>'
-expected = '\mathrm{\&foo;}'
+expected = '\&\mathrm{foo};'
 fallbacks = ["unknown-entity"]
 tags = ["parse", "fallback:unknown-entity"]
 origin = "hand-written"

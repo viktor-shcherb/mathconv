@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="bold">(x</mi></math>'
+expected = '(\mathbf{x}'
+tags = ["token"]
+origin = "hand-written"

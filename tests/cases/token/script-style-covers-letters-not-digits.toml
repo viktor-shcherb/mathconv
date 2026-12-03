@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="script">x1</mi></math>'
+expected = '\mathcal{x}1'
+tags = ["token"]
+origin = "hand-written"

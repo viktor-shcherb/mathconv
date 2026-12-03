@@ -10,6 +10,8 @@ mod style;
 mod table;
 mod under_over;
 
+use std::ops::Range;
+
 use super::{Format, Piece, RunKind, Writer};
 use crate::ledger::Ledger;
 use crate::tables;
@@ -96,15 +98,18 @@ impl Format for Latex {
             w.ask_space();
             return;
         }
-        let variant = variant_command(token.variant, text);
-        if let Some(command) = variant {
-            w.command(command);
-            w.open_group();
-        }
-        characters(w, token, text);
-        if variant.is_some() {
-            w.close_group();
-        }
+        // The style command goes around the letters and digits only; a
+        // bracket, a sign or a comma at the ends stands outside it.
+        let Some((command, start, end)) = style_span(token.variant, text) else {
+            characters(w, token, text, 0..text.len());
+            return;
+        };
+        characters(w, token, text, 0..start);
+        w.command(command);
+        w.open_group();
+        characters(w, token, text, start..end);
+        w.close_group();
+        characters(w, token, text, end..text.len());
     }
 
     /// Writes text in its text command. Text in a variant that has no
@@ -174,7 +179,8 @@ impl Format for Latex {
                     w.account(composed.mark);
                 }
                 Piece::Letter(token, _, script) => {
-                    characters(w, token, texts.get(token.text));
+                    let text = texts.get(token.text);
+                    characters(w, token, text, 0..text.len());
                     scripted = scripted.or(script);
                 }
             }
@@ -261,9 +267,15 @@ impl Format for Latex {
 
 /// Writes the characters of a token in math mode, each as its command
 /// or character; a character with no math-mode symbol goes in `\text`.
-fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
+fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<usize>) {
     let mut in_text = false;
-    let mut characters = text.char_indices().peekable();
+    let start = range.start;
+    let mut characters = text
+        .get(range)
+        .unwrap_or("")
+        .char_indices()
+        .map(|(offset, character)| (start + offset, character))
+        .peekable();
     while let Some((offset, character)) = characters.next() {
         let spelling = spelling(character, token.class);
         let textual = matches!(spelling, Spelling::Text(_) | Spelling::Unmapped);
@@ -456,6 +468,40 @@ fn symbol(character: char, class: Class) -> Option<&'static str> {
 
 /// The command that sets a token's characters in its variant, if any.
 fn variant_command(variant: Variant, text: &str) -> Option<&'static str> {
+    style_span(variant, text).map(|(command, _, _)| command)
+}
+
+/// The command that sets a token's characters in its variant, with the
+/// byte range of the text it covers: from the first to the last letter
+/// or digit that the style has a form for. Brackets, signs, commas and
+/// other characters are the same in every style, so a text without a
+/// letter or digit takes no command and the characters at its ends stay
+/// outside it.
+fn style_span(variant: Variant, text: &str) -> Option<(&'static str, usize, usize)> {
+    let command = style_command(variant, text)?;
+    let styled = |c: char| match variant {
+        Variant::Script | Variant::BoldScript | Variant::Fraktur | Variant::BoldFraktur => {
+            c.is_alphabetic()
+        }
+        _ => c.is_alphanumeric(),
+    };
+    let start = text.find(styled)?;
+    let end = text.rfind(styled)?;
+    let last = text.get(end..)?.chars().next()?;
+    // Primes after the last letter stay with it: a prime outside the
+    // command would be the superscript of the item, and a script after
+    // it would be a second one.
+    let after = end + last.len_utf8();
+    let primes = text
+        .get(after..)?
+        .chars()
+        .take_while(|&c| matches!(c, '\'' | '\u{2032}'..='\u{2034}' | '\u{2057}'))
+        .map(char::len_utf8)
+        .sum::<usize>();
+    Some((command, start, after + primes))
+}
+
+fn style_command(variant: Variant, text: &str) -> Option<&'static str> {
     match variant {
         Variant::Italic => (text.chars().nth(1).is_some()).then_some("\\mathit"),
         // Commands and symbols are upright or have no upright form; only

@@ -1,0 +1,4 @@
+input = '<math><mstyle mathvariant="bold"><mrow><mo stretchy="true">(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo stretchy="true">)</mo></mrow></mstyle></math>'
+expected = '\left(\frac{\mathbf{a}}{\mathbf{b}}\right)'
+tags = ["token", "fence"]
+origin = "hand-written"

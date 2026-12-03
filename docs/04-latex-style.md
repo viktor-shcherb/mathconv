@@ -467,6 +467,17 @@ a large operator, or any other following item leaves the script bare.
 | sans-serif, all kinds   | `\mathsf`     | `\mathsf{A}`     |
 | monospace               | `\mathtt`     | `\mathtt{x}`     |
 
+A style command covers letters and digits only, from the first to the
+last letter or digit of the token, because a bracket, a sign or a comma
+looks the same in every style and a style command around one is at best
+noise (`\left\mathbf{(}` is not a delimiter at all). A token without a
+letter or digit takes no command, so a bold `(` is `(` and a bold `∞` is
+`\infty`, and characters at the ends of a token stay outside the command:
+a bold `(x` is `(\mathbf{x}`. Primes after the last letter stay inside it,
+and a decimal point between digits stays too, as in `\mathbf{3.5}`. The
+script, bold-script and fraktur styles have no digit forms, so only
+their letters take the command: `\mathcal{x}1`.
+
 A bold Greek letter is `\boldsymbol{\alpha}`. `\mathsf` and `\mathtt`
 change only Latin letters and digits, so a sans-serif ξ is `\xi`. `\mathrm` changes only
 Latin letters, so a token in the normal variant without a Latin letter
