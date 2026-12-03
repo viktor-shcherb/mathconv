@@ -222,13 +222,13 @@ impl Converter {
             ledger,
         } = workspace;
         let Source::MathMl(source_options) = self.source;
-        let Some(parsed) = read::mathml::parse(input, document, scratch) else {
+        let wants_carried_tex =
+            source_options.prefer_carried_tex && matches!(self.target, Target::Latex(_));
+        let Some(parsed) = read::mathml::parse(input, document, scratch, wants_carried_tex) else {
             return fail(workspace, FallbackCode::NoMath);
         };
-        let carried_tex = parsed
-            .carried_tex
-            .filter(|_| source_options.prefer_carried_tex);
-        if let (Target::Latex(options), Some((tex, taken_from))) = (self.target, carried_tex) {
+        if let (Target::Latex(options), Some((tex, taken_from))) = (self.target, parsed.carried_tex)
+        {
             let tex = Texts { input, scratch }.get(tex);
             write::latex::delimit(output, options.delimiters, parsed.display, |body| {
                 body.push_str(tex);

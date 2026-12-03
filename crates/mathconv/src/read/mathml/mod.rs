@@ -23,13 +23,20 @@ pub fn is_control(character: char) -> bool {
 /// What parsing reports about the formula besides its MathML tree.
 pub struct Parsed {
     pub display: bool,
-    /// The usable carried TeX and where it was found.
+    /// The usable carried TeX and where it was found, when it was asked
+    /// for.
     pub carried_tex: Option<(TextRef, TakenFrom)>,
 }
 
 /// Parses the input into `document`. Returns `None` when the input has
-/// no `math` element.
-pub fn parse(input: &str, document: &mut Document, scratch: &mut String) -> Option<Parsed> {
+/// no `math` element. Looks for carried TeX only when `carried_tex` is
+/// true.
+pub fn parse(
+    input: &str,
+    document: &mut Document,
+    scratch: &mut String,
+    carried_tex: bool,
+) -> Option<Parsed> {
     parse::parse(input, document, scratch);
     let root = document.root().and_then(|root| document.element(root))?;
     let texts = Texts { input, scratch };
@@ -39,7 +46,9 @@ pub fn parse(input: &str, document: &mut Document, scratch: &mut String) -> Opti
             .is_some_and(|found| found.trim().eq_ignore_ascii_case(value))
     };
     let display = is(Attr::Display, "block") || is(Attr::Mode, "display");
-    let carried_tex = annotation::carried_tex(document, input, scratch);
+    let carried_tex = carried_tex
+        .then(|| annotation::carried_tex(document, input, scratch))
+        .flatten();
     Some(Parsed {
         display,
         carried_tex,
