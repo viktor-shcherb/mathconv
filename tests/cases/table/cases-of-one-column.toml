@@ -1,0 +1,4 @@
+input = '''<math><mo>{</mo><mtable><mtr><mtd><mi>a</mi></mtd></mtr><mtr><mtd><mi>b</mi></mtd></mtr></mtable></math>'''
+expected = '''\begin{cases}a \\ b\end{cases}'''
+tags = ["table", "rule:pair-fences"]
+origin = "hand-written"

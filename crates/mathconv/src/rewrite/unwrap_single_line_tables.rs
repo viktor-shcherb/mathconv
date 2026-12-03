@@ -3,8 +3,8 @@
 //! after another. Such a table only wraps a display equation, or splits
 //! one equation at its relation sign.
 
-use super::{Action, Context, Rule};
-use crate::tree::{Kind, NodeId, TableRole, Tree};
+use super::{Action, Context, Mark, Rule};
+use crate::tree::{Class, Kind, NodeId, TableRole, Token, Tree};
 
 pub const RULE: Rule = Rule {
     name: "unwrap-single-line-tables",
@@ -16,8 +16,34 @@ fn applies(tree: &Tree, _context: &Context) -> bool {
     tree.has_tables() && tree.ids().any(|id| replacement(tree, id).is_some())
 }
 
-fn visit(tree: &Tree, id: NodeId, _context: &mut Context) -> Action {
-    replacement(tree, id).unwrap_or(Action::Keep)
+/// A row of equations that is the whole content of a fence is a row of
+/// a matrix in that fence, so it stays a table.
+fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
+    if matches!(tree.kind(id), Kind::Fence { .. })
+        && let Some(parts) = tree.fence_parts(id)
+        && let Some(table) = tree.whole_content(parts.content)
+    {
+        let size = usize::try_from(tree.next_id()).unwrap_or(0);
+        if context.marks.len() < size {
+            context.marks.resize(size, Mark::None);
+        }
+        if let Some(slot) = usize::try_from(table)
+            .ok()
+            .and_then(|i| context.marks.get_mut(i))
+        {
+            *slot = Mark::Fenced;
+        }
+        return Action::Keep;
+    }
+    let fenced = usize::try_from(id)
+        .ok()
+        .and_then(|i| context.marks.get(i))
+        .is_some_and(|&mark| mark == Mark::Fenced)
+        || between_brackets(tree, context);
+    match replacement(tree, id) {
+        Some(Action::Replace(_)) if fenced => Action::Keep,
+        action => action.unwrap_or(Action::Keep),
+    }
 }
 
 /// What replaces node `id`, when it is a table of one line.
@@ -34,4 +60,32 @@ fn replacement(tree: &Tree, id: NodeId) -> Option<Action> {
     } else {
         None
     }
+}
+
+/// Whether the visited node stands directly between an opening and a
+/// closing bracket that are its siblings, as the matrix of a pair of
+/// brackets written as plain characters does.
+fn between_brackets(tree: &Tree, context: &Context) -> bool {
+    let texts = context.texts();
+    let text_of = |id: NodeId| match tree.kind(id) {
+        Kind::Token(Token {
+            class: Class::Operator(_),
+            text,
+            ..
+        }) => texts.get(text),
+        _ => "",
+    };
+    let Some(before) = context.neighbours.before else {
+        return false;
+    };
+    let after = context.neighbours.after.start;
+    context.neighbours.after.start < context.neighbours.after.end
+        && matches!(
+            text_of(before),
+            "(" | "[" | "{" | "|" | "\u{2016}" | "\u{27e8}" | "\u{2308}" | "\u{230a}"
+        )
+        && matches!(
+            text_of(after),
+            ")" | "]" | "}" | "|" | "\u{2016}" | "\u{27e9}" | "\u{2309}" | "\u{230b}"
+        )
 }

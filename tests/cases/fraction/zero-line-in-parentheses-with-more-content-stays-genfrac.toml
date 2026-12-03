@@ -1,0 +1,4 @@
+input = '''<math><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>+</mo><mi>x</mi><mo>)</mo></math>'''
+expected = '''\left(\genfrac{}{}{0pt}{}{n}{k} + x\right)'''
+tags = ["fraction", "rule:pair-fences"]
+origin = "hand-written"

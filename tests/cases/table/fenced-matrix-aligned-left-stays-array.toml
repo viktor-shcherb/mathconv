@@ -1,0 +1,4 @@
+input = '''<math><mo>(</mo><mtable columnalign="left left"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></math>'''
+expected = '''\left(\begin{array}{ll}1 & 0 \\ 0 & 1\end{array}\right)'''
+tags = ["table", "rule:pair-fences"]
+origin = "hand-written"

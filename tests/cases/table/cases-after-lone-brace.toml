@@ -1,0 +1,4 @@
+input = '''<math><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mi>x</mi></mtd><mtd><mi>x</mi><mo>≥</mo><mn>0</mn></mtd></mtr><mtr><mtd><mo>-</mo><mi>x</mi></mtd><mtd><mi>x</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr></mtable></math>'''
+expected = '''\begin{cases}x & x \geq 0 \\ -x & x < 0\end{cases}'''
+tags = ["table", "rule:pair-fences"]
+origin = "hand-written"

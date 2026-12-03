@@ -1,16 +1,40 @@
 //! Fences: `Fence` nodes.
 
-use super::Latex;
-use crate::tree::{Form, Kind, NodeId};
+use super::{Latex, fraction, table};
+use crate::tree::{Form, FractionLine, Kind, NodeId};
 use crate::write::Writer;
 
 /// Writes the delimiters around the content, with `\left` and `\right`
-/// when the fence stretches and its content is tall.
+/// when the fence stretches and its content is tall. A fraction without
+/// a line inside round parentheses is `\binom`, and a table inside a
+/// fence that an environment can include is that environment; the
+/// delimiters are then part of the command.
 pub(super) fn fence(w: &mut Writer<'_, Latex>, id: NodeId, stretchy: bool) {
     let Some(parts) = w.tree.fence_parts(id) else {
         w.children(id);
         return;
     };
+    if let Some(inner) = w.tree.whole_content(parts.content) {
+        let open = w.delimiter_text(parts.open);
+        let close = w.delimiter_text(parts.close);
+        let written = match w.tree.kind(inner) {
+            Kind::Fraction {
+                line: FractionLine::None,
+            } if stretchy && (open, close) == ("(", ")") => {
+                fraction::binom(w, inner);
+                true
+            }
+            Kind::Table { .. } => {
+                table::fenced(w, inner, table::Surround::of_fence(open, close, stretchy))
+            }
+            _ => false,
+        };
+        if written {
+            w.absorb(parts.open);
+            w.absorb(parts.close);
+            return;
+        }
+    }
     let sized = stretchy
         && w.tree.is_tall(parts.content)
         && [parts.open, parts.close]

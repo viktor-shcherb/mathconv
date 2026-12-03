@@ -1,0 +1,4 @@
+input = '''<math><mo stretchy="false">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo stretchy="false">)</mo></math>'''
+expected = '''(\genfrac{}{}{0pt}{}{n}{k})'''
+tags = ["fraction", "rule:pair-fences"]
+origin = "hand-written"

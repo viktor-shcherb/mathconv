@@ -34,6 +34,8 @@ pub enum Mark {
     Within(NodeId),
     /// The content row of a fence of braces.
     Braces,
+    /// A table that is the whole content of a fence.
+    Fenced,
     /// A bar without a partner, with the form it has among its siblings.
     Lone(Form),
 }

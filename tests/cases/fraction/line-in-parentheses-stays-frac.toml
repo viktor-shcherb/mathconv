@@ -1,0 +1,4 @@
+input = '''<math><mo>(</mo><mfrac><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></math>'''
+expected = '''\left(\frac{n}{k}\right)'''
+tags = ["fraction", "rule:pair-fences"]
+origin = "hand-written"

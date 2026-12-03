@@ -1,0 +1,4 @@
+input = '''<math><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></math>'''
+expected = '''\binom{n}{k}'''
+tags = ["fraction", "rule:pair-fences"]
+origin = "hand-written"

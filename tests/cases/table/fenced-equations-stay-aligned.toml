@@ -1,0 +1,4 @@
+input = '''<math><mo>(</mo><mtable columnalign="right left"><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mtr></mtable><mo>)</mo></math>'''
+expected = '''\left(\begin{aligned}a & = b \\ c & = d\end{aligned}\right)'''
+tags = ["table", "rule:pair-fences"]
+origin = "hand-written"

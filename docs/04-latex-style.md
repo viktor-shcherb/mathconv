@@ -399,9 +399,9 @@ the ordinary spaces; an empty one is `{}` (G5).
 
 ### F2. A fraction without a line is `\binom` or `\genfrac`
 
-A fraction without a line that is alone inside round parentheses is
-written `\binom`. The parentheses belong to `\binom`, so rule B1 does
-not apply to them. Any other fraction without a line is written
+A fraction without a line that is alone inside round parentheses that
+stretch is written `\binom`. The parentheses belong to `\binom`, so rule
+B1 does not apply to them. Any other fraction without a line is written
 `\genfrac`.
 
 | Input                                                                       | Output                      |
@@ -635,15 +635,19 @@ The first matching entry applies:
    `cases` and is not written.
 2. `aligned`: a table of equations without lines whose columns alternate
    right and left.
-3. `gathered`: a table of equations without lines with one centred
+3. `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix` or `Vmatrix`: a table with
+   every column centred and no lines, whether a matrix or a table of
+   equations, alone inside a fence that stretches, with the delimiters
+   `(` `)`, `[` `]`, `{` `}`, `|` `|` or `‖` `‖`. The fence belongs to
+   the environment and is not written. A row of equations that is alone
+   inside such a fence is a row of the matrix, not a line of an
+   equation.
+4. `gathered`: a table of equations without lines with one centred
    column.
-4. `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix` or `Vmatrix`: a matrix
-   with every column centred and no lines, alone inside a fence of
-   `(` `)`, `[` `]`, `{` `}`, single bars or double bars. The fence
-   belongs to the environment and is not written.
 5. `matrix`: a matrix with every column centred and no lines.
 6. `array`: any other table, such as one of equations with several
-   centred columns, or any table with lines. A fence around it is
+   centred columns, or any table with lines. A fence around it, and a
+   fence with other content or other delimiters around any table, is
    written by the bracket rules.
 
 ```
@@ -727,7 +731,8 @@ A table of one cell is written as its content, and a table of equations
 with one row as its cells one after another. Such tables only wrap an
 equation or split it at its relation, and a careful author writes the
 equation directly. A matrix of one row or one column keeps its
-environment.
+environment, and so does a row of equations that is alone inside a
+fence, which is a row of a matrix there (rule M1).
 
 | Input                                                                                                                           | Output      |
 |---------------------------------------------------------------------------------------------------------------------------------|-------------|

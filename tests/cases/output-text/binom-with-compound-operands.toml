@@ -1,0 +1,5 @@
+input = '''<math><mo>(</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mi>k</mi></mfrac><mo>)</mo></math>'''
+expected = '''binom(n + 1, k)'''
+tags = ["fraction", "rule:pair-fences", "output:text"]
+origin = "hand-written"
+target = "text"

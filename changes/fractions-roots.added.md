@@ -1,1 +1,1 @@
-Fractions convert to `\frac`, `\binom` or `\genfrac`, and square roots and roots with an index convert to `\sqrt`. In text they come out as `a/b`, `sqrt` and `root`.
+Fractions convert to `\frac`, `\binom` or `\genfrac`, and square roots and roots with an index convert to `\sqrt`. A fraction without a line inside round parentheses is `\binom{n}{k}`. In text they come out as `a/b`, `binom(n, k)`, `sqrt` and `root`.

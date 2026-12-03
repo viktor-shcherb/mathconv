@@ -1,7 +1,7 @@
 //! Tables: `Table` nodes.
 
 use super::Latex;
-use crate::tree::{Align, Column, Line, NodeId, TableRole};
+use crate::tree::{Align, Column, Kind, Line, NodeId, TableRole};
 use crate::write::Writer;
 
 /// The environment that writes a table.
@@ -11,6 +11,10 @@ enum Environment {
     Aligned,
     Gathered,
     Array,
+    Cases,
+    /// A matrix whose fence the environment writes: `pmatrix`,
+    /// `bmatrix`, `Bmatrix`, `vmatrix` or `Vmatrix`.
+    Fenced(&'static str),
 }
 
 impl Environment {
@@ -20,6 +24,55 @@ impl Environment {
             Environment::Aligned => "aligned",
             Environment::Gathered => "gathered",
             Environment::Array => "array",
+            Environment::Cases => "cases",
+            Environment::Fenced(name) => name,
+        }
+    }
+
+    /// Whether the environment draws what surrounds the table.
+    fn absorbs_surround(self) -> bool {
+        matches!(self, Environment::Cases | Environment::Fenced(_))
+    }
+}
+
+/// What stands directly around a table, which can be part of its
+/// environment.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Surround {
+    Nothing,
+    /// A `{` with no closing partner.
+    Brace,
+    /// A fence that stretches, by its delimiters.
+    Round,
+    Square,
+    Braces,
+    Bars,
+    DoubleBars,
+}
+
+impl Surround {
+    /// The surround that a fence with these delimiters gives its table.
+    pub(super) fn of_fence(open: &str, close: &str, stretchy: bool) -> Self {
+        match (open, close) {
+            ("{", "") => Surround::Brace,
+            _ if !stretchy => Surround::Nothing,
+            ("(", ")") => Surround::Round,
+            ("[", "]") => Surround::Square,
+            ("{", "}") => Surround::Braces,
+            ("|", "|") => Surround::Bars,
+            ("\u{2016}", "\u{2016}") => Surround::DoubleBars,
+            _ => Surround::Nothing,
+        }
+    }
+
+    fn matrix(self) -> Option<&'static str> {
+        match self {
+            Surround::Round => Some("pmatrix"),
+            Surround::Square => Some("bmatrix"),
+            Surround::Braces => Some("Bmatrix"),
+            Surround::Bars => Some("vmatrix"),
+            Surround::DoubleBars => Some("Vmatrix"),
+            Surround::Nothing | Surround::Brace => None,
         }
     }
 }
@@ -27,13 +80,42 @@ impl Environment {
 /// Writes a table as an environment: cells separated by `&`, rows by
 /// `\\`, and a line between rows after the row separator.
 pub(super) fn table(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32) {
+    let surround = if w.follows_cases_brace(id) {
+        Surround::Brace
+    } else {
+        Surround::Nothing
+    };
+    write(w, id, role, layout, surround);
+}
+
+/// Writes the table `id`, which is the whole content of a fence, as an
+/// environment that includes the fence, and returns whether it did. The
+/// fence is written around any other table.
+pub(super) fn fenced(w: &mut Writer<'_, Latex>, id: NodeId, surround: Surround) -> bool {
+    let Kind::Table { role, layout } = w.tree.kind(id) else {
+        return false;
+    };
+    let environment = environment(
+        role,
+        w.tree.columns(layout),
+        w.tree.row_lines(layout),
+        surround,
+    );
+    if !environment.absorbs_surround() {
+        return false;
+    }
+    write(w, id, role, layout, surround);
+    true
+}
+
+fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, surround: Surround) {
     let columns = w.tree.columns(layout);
     let row_lines = w.tree.row_lines(layout);
     let width = columns.len();
     if width == 0 {
         return;
     }
-    let environment = environment(role, columns, row_lines);
+    let environment = environment(role, columns, row_lines, surround);
     w.command("\\begin");
     w.open_group();
     w.out.push_str(environment.name());
@@ -80,11 +162,18 @@ pub(super) fn table(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layo
     w.close_group();
 }
 
-/// The first environment that fits: `aligned` for equations whose
-/// columns alternate right and left, `gathered` for one centred column
-/// of equations, `matrix` for a centred matrix, each without lines, and
-/// `array` for any other table.
-fn environment(role: TableRole, columns: &[Column], row_lines: &[Line]) -> Environment {
+/// The first environment that fits: `cases` for a table of at most two
+/// columns after a `{` without partner, `aligned` for equations whose
+/// columns alternate right and left, `pmatrix` and its kin for a
+/// centred table inside a fence of the matching brackets, `gathered`
+/// for one centred column of equations, `matrix` for a centred matrix,
+/// each without lines, and `array` for any other table.
+fn environment(
+    role: TableRole,
+    columns: &[Column],
+    row_lines: &[Line],
+    surround: Surround,
+) -> Environment {
     let lines = columns.iter().any(|c| c.line_after != Line::None)
         || row_lines.iter().any(|&line| line != Line::None);
     let centred = columns.iter().all(|c| c.align == Align::Center);
@@ -99,7 +188,11 @@ fn environment(role: TableRole, columns: &[Column], row_lines: &[Line]) -> Envir
         });
     match role {
         _ if lines => Environment::Array,
+        _ if surround == Surround::Brace && columns.len() <= 2 => Environment::Cases,
         TableRole::Equations if alternates => Environment::Aligned,
+        _ if centred && surround.matrix().is_some() => {
+            Environment::Fenced(surround.matrix().unwrap_or("matrix"))
+        }
         TableRole::Equations if columns.len() == 1 && centred => Environment::Gathered,
         TableRole::Matrix if centred => Environment::Matrix,
         _ => Environment::Array,

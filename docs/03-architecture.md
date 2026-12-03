@@ -409,7 +409,9 @@ The rules run in this order:
    its cell. A table of equations with one row is replaced by a row of
    its cells. Such tables only wrap a single equation or split one at
    its relation. Flattening then joins the cells, so the cells `a = b`
-   and `+ c` read `a = b + c`.
+   and `+ c` read `a = b + c`. A row of equations
+   that is alone between two brackets, or inside a fence, is a row of a
+   matrix and stays a table.
 2. **Flatten rows.** A row inside a row is replaced by its children. A
    row with one child, in a place where any node may stand, is replaced
    by that child. The root, the content of a fence and the cells of a

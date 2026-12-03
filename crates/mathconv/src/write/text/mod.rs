@@ -37,6 +37,8 @@ pub fn write(
 }
 
 impl Format for Text {
+    const WRITES_CASES_BRACE: bool = true;
+
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
         if token.class == Class::FunctionName && w.after_alphanumeric() {
             w.ask_space();

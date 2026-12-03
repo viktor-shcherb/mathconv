@@ -14,12 +14,7 @@ pub(super) fn fraction(w: &mut Writer<'_, Text>, id: NodeId, line: FractionLine)
         return;
     };
     if line == FractionLine::None {
-        open_call(w, "stack");
-        w.node(numerator);
-        w.char(',');
-        w.ask_space();
-        w.node(denominator);
-        w.close_delimiter(')');
+        stack(w, id, "stack");
         return;
     }
     let (before, after) = w.neighbours(id);
@@ -55,4 +50,19 @@ fn is_item(w: &Writer<'_, Text>, id: NodeId) -> bool {
         Kind::Space { width } => width < WIDE_SPACE,
         _ => true,
     }
+}
+
+/// Writes a fraction without a line as `name(numerator, denominator)`.
+pub(super) fn stack(w: &mut Writer<'_, Text>, id: NodeId, name: &str) {
+    let mut children = w.tree.children(id);
+    let (Some(numerator), Some(denominator)) = (children.next(), children.next()) else {
+        w.children(id);
+        return;
+    };
+    open_call(w, name);
+    w.node(numerator);
+    w.char(',');
+    w.ask_space();
+    w.node(denominator);
+    w.close_delimiter(')');
 }

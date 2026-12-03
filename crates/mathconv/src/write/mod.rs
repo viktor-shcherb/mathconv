@@ -11,8 +11,8 @@ mod under_over;
 
 use crate::ledger::Ledger;
 use crate::tree::{
-    Class, Dimensions, Form, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts,
-    Token, Tree, UnderOver, Variant,
+    Class, Dimensions, Form, FractionLine, Kind, Line, NodeId, Notations, TableRole, TextRef,
+    Texts, Token, Tree, UnderOver, Variant,
 };
 use crate::{FallbackCode, Recorded};
 
@@ -24,6 +24,10 @@ pub trait Format: Sized {
     /// Writes the characters of a token that is not empty. The spaces an
     /// operator asks for around it are the writer's.
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str);
+    /// Whether the `{` before a table written as `cases` is written. A
+    /// format with an environment for `cases` leaves it to the
+    /// environment.
+    const WRITES_CASES_BRACE: bool;
     fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant);
     fn space(w: &mut Writer<'_, Self>, width: i32);
     /// Whether an operator spelled from `text` keeps its spaces inside a
@@ -68,6 +72,8 @@ pub struct Writer<'a, F> {
     /// written; see [`Writer::neighbours`].
     row: NodeId,
     item: NodeId,
+    /// The table that a `{` just written opens as `cases`, if any.
+    cases: NodeId,
     format: std::marker::PhantomData<F>,
 }
 
@@ -90,6 +96,7 @@ impl<'a, F: Format> Writer<'a, F> {
             in_script: false,
             row: NodeId::MAX,
             item: NodeId::MAX,
+            cases: NodeId::MAX,
             format: std::marker::PhantomData,
         }
     }
@@ -104,7 +111,7 @@ impl<'a, F: Format> Writer<'a, F> {
     /// Writes one node by its kind.
     pub fn node(&mut self, id: NodeId) {
         match self.tree.kind(id) {
-            Kind::Token(token) => self.token(token),
+            Kind::Token(token) => self.token(id, token),
             Kind::Text { text, variant } => F::text(self, text, variant),
             Kind::Space { width } => F::space(self, width),
             Kind::Row | Kind::Unknown | Kind::Verbatim(_) => self.children(id),
@@ -151,6 +158,64 @@ impl<'a, F: Format> Writer<'a, F> {
         (before, items.next())
     }
 
+    /// The table that the token `id` opens as `cases`: the token is a
+    /// `{` that is an item of a row and the next item is a table that
+    /// `cases` can write. A `{` that pairs with a `}` is a fence, and
+    /// not such a token.
+    fn cases_after(&self, id: NodeId) -> Option<NodeId> {
+        if self.item != id {
+            return None;
+        }
+        let next = self.tree.end(id);
+        match self.tree.kind(next) {
+            Kind::Table { layout, .. }
+                if next < self.tree.end(self.row) && self.is_cases_layout(layout) =>
+            {
+                Some(next)
+            }
+            _ => None,
+        }
+    }
+
+    /// Whether a table of this layout can be written as `cases`: at
+    /// most two columns and no lines.
+    pub fn is_cases_layout(&self, layout: u32) -> bool {
+        let columns = self.tree.columns(layout);
+        (1..=2).contains(&columns.len())
+            && columns.iter().all(|column| column.line_after == Line::None)
+            && self
+                .tree
+                .row_lines(layout)
+                .iter()
+                .all(|&line| line == Line::None)
+    }
+
+    /// Whether the table `id` is the one that a `{` before it opens as
+    /// `cases`.
+    pub fn follows_cases_brace(&self, id: NodeId) -> bool {
+        self.cases == id
+    }
+
+    /// The text of the delimiter token `id`: empty for a delimiter that a
+    /// fence does not have.
+    pub fn delimiter_text(&self, id: NodeId) -> &'a str {
+        match self.tree.kind(id) {
+            Kind::Token(token) => self.texts.get(token.text),
+            _ => "",
+        }
+    }
+
+    /// Accounts for the characters of the token `id` as written by a
+    /// construct that has them built in, such as the parentheses of
+    /// `\binom`.
+    pub fn absorb(&mut self, id: NodeId) {
+        if let Kind::Token(token) = self.tree.kind(id) {
+            for (offset, _) in self.texts.get(token.text).char_indices() {
+                self.ledger.written(token.text, offset);
+            }
+        }
+    }
+
     /// Whether node `id` holds nothing to write: an empty row, or a token
     /// or text without characters.
     pub fn is_blank(&self, id: NodeId) -> bool {
@@ -184,10 +249,19 @@ impl<'a, F: Format> Writer<'a, F> {
     /// Writes a token between the spaces the operator dictionary gives an
     /// operator. Inside a script, an operator keeps its spaces only when
     /// the format says so.
-    fn token(&mut self, token: Token) {
+    fn token(&mut self, id: NodeId, token: Token) {
         let text = self.texts.get(token.text);
         if text.is_empty() {
             return;
+        }
+        if text == "{"
+            && let Some(table) = self.cases_after(id)
+        {
+            self.cases = table;
+            if !F::WRITES_CASES_BRACE {
+                self.absorb(id);
+                return;
+            }
         }
         let spacing = match token.class {
             Class::Operator(operator) if !self.in_script || F::spaced_in_script(text) => {

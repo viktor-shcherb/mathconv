@@ -114,8 +114,8 @@ item.
 
 As in LaTeX rule
 [F2](04-latex-style.md#f2-a-fraction-without-a-line-is-binom-or-genfrac),
-a fraction without a line that is alone inside round parentheses is
-`binom(n, k)`, and the parentheses are not written. Any other fraction
+a fraction without a line that is alone inside round parentheses that
+stretch is `binom(n, k)`, and the parentheses are not written. Any other fraction
 without a line is `stack(n, k)`. Both carry their own parentheses, so
 they never get others.
 
@@ -186,9 +186,11 @@ output: {x | x > 0}
 ### M1. Tables are written in rows
 
 A matrix is written in square brackets, with `, ` between cells and
-`; ` between rows. A matrix alone inside a fence uses the fence's
-delimiters in place of the square brackets. A table that the LaTeX
-writer writes as `cases` keeps its `{` and gets no closing delimiter.
+`; ` between rows. A table alone inside a fence uses the fence's
+delimiters in place of the square brackets when it is a matrix or all
+its columns are centred. A table that the LaTeX writer writes as
+`cases` is written the same way, after its `{` and with no closing
+delimiter.
 
 A table of equations is written row by row, with `; ` between rows.
 The cells of a row are joined with one space. A relation that begins a

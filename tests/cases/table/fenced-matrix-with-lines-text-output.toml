@@ -1,0 +1,5 @@
+input = '''<math><mo>(</mo><mtable columnlines="solid"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>)</mo></math>'''
+expected = '''(1, 0)'''
+tags = ["table", "rule:pair-fences", "output:text"]
+origin = "hand-written"
+target = "text"

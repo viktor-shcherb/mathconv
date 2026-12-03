@@ -140,6 +140,24 @@ impl Tree {
         })
     }
 
+    /// The one node that makes up the content of a fence or another row:
+    /// the row's only child, looking through rows that hold only one
+    /// child, and none when the content holds more or nothing.
+    pub fn whole_content(&self, id: NodeId) -> Option<NodeId> {
+        let mut node = id;
+        loop {
+            let mut children = self.children(node);
+            let only = children.next()?;
+            if children.next().is_some() {
+                return None;
+            }
+            if self.kind(only) != Kind::Row {
+                return Some(only);
+            }
+            node = only;
+        }
+    }
+
     /// Whether a node holds nothing: an empty row, or a row or unknown
     /// content of nothing but such nodes.
     pub fn is_empty(&self, id: NodeId) -> bool {
