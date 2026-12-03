@@ -4,6 +4,7 @@
 mod annotation;
 mod lower;
 mod names;
+mod operators;
 mod parse;
 
 pub use lower::lower;

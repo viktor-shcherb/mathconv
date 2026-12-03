@@ -4,6 +4,8 @@
 //! Names are compared without regard to case. Each lookup lowercases the
 //! name into a small buffer and matches it against the known names.
 
+use super::operators::{self, OperatorId};
+
 /// The element names the reader distinguishes: one variant per
 /// presentation element, and one for each other group of names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,7 +85,7 @@ pub enum Name {
     /// `maction`
     Maction,
     /// A content markup element.
-    Content,
+    Content(Content),
     /// An elementary math element.
     ElementaryMath,
     /// A name that MathML does not define.
@@ -146,158 +148,112 @@ impl Name {
             b"semantics" => Name::Semantics,
             b"mlongdiv" | b"mscarries" | b"mscarry" | b"msgroup" | b"msline" | b"msrow"
             | b"mstack" => Name::ElementaryMath,
-            b"abs"
-            | b"and"
-            | b"apply"
-            | b"approx"
-            | b"arccos"
-            | b"arccosh"
-            | b"arccot"
-            | b"arccoth"
-            | b"arccsc"
-            | b"arccsch"
-            | b"arcsec"
-            | b"arcsech"
-            | b"arcsin"
-            | b"arcsinh"
-            | b"arctan"
-            | b"arctanh"
-            | b"arg"
-            | b"bind"
-            | b"bvar"
-            | b"card"
-            | b"cartesianproduct"
-            | b"cbytes"
-            | b"ceiling"
-            | b"cerror"
-            | b"ci"
-            | b"cn"
-            | b"codomain"
-            | b"complexes"
-            | b"compose"
-            | b"condition"
-            | b"conjugate"
-            | b"cos"
-            | b"cosh"
-            | b"cot"
-            | b"coth"
-            | b"cs"
-            | b"csc"
-            | b"csch"
-            | b"csymbol"
-            | b"curl"
-            | b"declare"
-            | b"degree"
-            | b"determinant"
-            | b"diff"
-            | b"divergence"
-            | b"divide"
-            | b"domain"
-            | b"domainofapplication"
-            | b"emptyset"
-            | b"eq"
-            | b"equivalent"
-            | b"eulergamma"
-            | b"exists"
-            | b"exp"
-            | b"exponentiale"
-            | b"factorial"
-            | b"factorof"
-            | b"false"
-            | b"floor"
-            | b"fn"
-            | b"forall"
-            | b"gcd"
-            | b"geq"
-            | b"grad"
-            | b"gt"
-            | b"ident"
-            | b"image"
-            | b"imaginary"
-            | b"imaginaryi"
-            | b"implies"
-            | b"in"
-            | b"infinity"
-            | b"int"
-            | b"integers"
-            | b"intersect"
-            | b"interval"
-            | b"inverse"
-            | b"lambda"
-            | b"laplacian"
-            | b"lcm"
-            | b"leq"
-            | b"limit"
-            | b"list"
-            | b"ln"
-            | b"log"
-            | b"logbase"
-            | b"lowlimit"
-            | b"lt"
-            | b"matrix"
-            | b"matrixrow"
-            | b"max"
-            | b"mean"
-            | b"median"
-            | b"min"
-            | b"minus"
-            | b"mode"
-            | b"moment"
-            | b"momentabout"
-            | b"naturalnumbers"
-            | b"neq"
-            | b"not"
-            | b"notanumber"
-            | b"notin"
-            | b"notprsubset"
-            | b"notsubset"
-            | b"or"
-            | b"otherwise"
-            | b"outerproduct"
-            | b"partialdiff"
-            | b"pi"
-            | b"piece"
-            | b"piecewise"
-            | b"plus"
-            | b"power"
-            | b"primes"
-            | b"product"
-            | b"prsubset"
-            | b"quotient"
-            | b"rationals"
-            | b"real"
-            | b"reals"
-            | b"reln"
-            | b"rem"
-            | b"root"
-            | b"scalarproduct"
-            | b"sdev"
-            | b"sec"
-            | b"sech"
-            | b"selector"
-            | b"sep"
-            | b"set"
-            | b"setdiff"
-            | b"share"
-            | b"sin"
-            | b"sinh"
-            | b"subset"
-            | b"sum"
-            | b"tan"
-            | b"tanh"
-            | b"tendsto"
-            | b"times"
-            | b"transpose"
-            | b"true"
-            | b"union"
-            | b"uplimit"
-            | b"variance"
-            | b"vector"
-            | b"vectorproduct"
-            | b"xor" => Name::Content,
-            _ => Name::Other,
+            b"apply" => Name::Content(Content::Apply),
+            b"bind" => Name::Content(Content::Bind),
+            b"bvar" => Name::Content(Content::Bvar),
+            b"cbytes" => Name::Content(Content::Cbytes),
+            b"cerror" => Name::Content(Content::Cerror),
+            b"ci" => Name::Content(Content::Ci),
+            b"cn" => Name::Content(Content::Cn),
+            b"condition" => Name::Content(Content::Condition),
+            b"cs" => Name::Content(Content::Cs),
+            b"csymbol" => Name::Content(Content::Csymbol),
+            b"declare" => Name::Content(Content::Declare),
+            b"degree" => Name::Content(Content::Degree),
+            b"domainofapplication" => Name::Content(Content::DomainOfApplication),
+            b"fn" => Name::Content(Content::Fn),
+            b"interval" => Name::Content(Content::Interval),
+            b"lambda" => Name::Content(Content::Lambda),
+            b"list" => Name::Content(Content::List),
+            b"logbase" => Name::Content(Content::LogBase),
+            b"lowlimit" => Name::Content(Content::LowLimit),
+            b"matrix" => Name::Content(Content::Matrix),
+            b"matrixrow" => Name::Content(Content::MatrixRow),
+            b"momentabout" => Name::Content(Content::MomentAbout),
+            b"otherwise" => Name::Content(Content::Otherwise),
+            b"piece" => Name::Content(Content::Piece),
+            b"piecewise" => Name::Content(Content::Piecewise),
+            b"reln" => Name::Content(Content::Reln),
+            b"sep" => Name::Content(Content::Sep),
+            b"set" => Name::Content(Content::Set),
+            b"share" => Name::Content(Content::Share),
+            b"uplimit" => Name::Content(Content::UpLimit),
+            b"vector" => Name::Content(Content::Vector),
+            _ => operators::element(lower).map_or(Name::Other, |operator| {
+                Name::Content(Content::Operator(operator))
+            }),
         }
     }
+}
+
+/// The content markup elements. Each element that names an operator or a
+/// constant, such as `plus` or `pi`, is a row of the operator table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Content {
+    /// `apply`
+    Apply,
+    /// `bind`
+    Bind,
+    /// `bvar`
+    Bvar,
+    /// `cbytes`
+    Cbytes,
+    /// `cerror`
+    Cerror,
+    /// `ci`
+    Ci,
+    /// `cn`
+    Cn,
+    /// `condition`
+    Condition,
+    /// `cs`
+    Cs,
+    /// `csymbol`
+    Csymbol,
+    /// `declare`
+    Declare,
+    /// `degree`
+    Degree,
+    /// `domainofapplication`
+    DomainOfApplication,
+    /// `fn`
+    Fn,
+    /// `interval`
+    Interval,
+    /// `lambda`
+    Lambda,
+    /// `list`
+    List,
+    /// `logbase`
+    LogBase,
+    /// `lowlimit`
+    LowLimit,
+    /// `matrix`
+    Matrix,
+    /// `matrixrow`
+    MatrixRow,
+    /// `momentabout`
+    MomentAbout,
+    /// `otherwise`
+    Otherwise,
+    /// `piece`
+    Piece,
+    /// `piecewise`
+    Piecewise,
+    /// `reln`
+    Reln,
+    /// `sep`
+    Sep,
+    /// `set`
+    Set,
+    /// `share`
+    Share,
+    /// `uplimit`
+    UpLimit,
+    /// `vector`
+    Vector,
+    /// An empty element that names an operator or a constant.
+    Operator(OperatorId),
 }
 
 /// The attribute names the reader uses. Attributes with other names are

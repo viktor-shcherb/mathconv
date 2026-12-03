@@ -41,7 +41,7 @@ pub fn formula(document: &Document, semantics: u32, texts: Texts) -> Formula {
     };
     let is_content = document
         .element(first)
-        .is_some_and(|element| element.name == Name::Content);
+        .is_some_and(|element| matches!(element.name, Name::Content(_)));
     if !is_content {
         return Formula::Element(first);
     }

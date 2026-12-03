@@ -185,7 +185,7 @@ impl Lowering<'_> {
             | Name::Menclose
             | Name::Mspace
             | Name::Mglyph => self.style(at),
-            Name::Content => self.unknown(at, FallbackCode::ContentMarkup),
+            Name::Content(_) => self.unknown(at, FallbackCode::ContentMarkup),
             Name::ElementaryMath => self.unknown(at, FallbackCode::ElementaryMath),
             Name::Other => self.unknown(at, FallbackCode::UnknownElement),
         }
