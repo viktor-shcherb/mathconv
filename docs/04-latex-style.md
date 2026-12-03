@@ -369,9 +369,12 @@ including a single command and a number of several digits.
 
 ### G4. A base is braced unless it is a single token, text, fence or accent
 
-An accent or another command with its arguments, such as `\overline{AB}`,
+An accent or a brace command with its argument, such as `\overline{AB}`,
 counts as one unit. Any other base, such as a row, a fraction, another
-script or a base with limits, is braced.
+script, a base with limits, or an item set with `\overset`, `\underset`
+or `\xrightarrow`, is braced. Both renderers read a script that follows
+the last three as a script of a limit, and MathJax rejects the second
+subscript or superscript that results.
 
 | Input                                                                | Output            |
 |----------------------------------------------------------------------|-------------------|
@@ -379,6 +382,7 @@ script or a base with limits, is braced.
 | `<msup><mfrac><mi>a</mi><mi>b</mi></mfrac><mn>2</mn></msup>`         | `{\frac{a}{b}}^2` |
 | `<msup><msub><mi>x</mi><mi>i</mi></msub><mn>2</mn></msup>`           | `{x_i}^2`         |
 | `<msub><mtext>max</mtext><mi>x</mi></msub>`                          | `\text{max}_x`    |
+| `<msub><munder><mi>x</mi><mi>y</mi></munder><mi>c</mi></msub>`       | `{\underset{y}{x}}_c` |
 | `<msup><mover accent="true"><mrow><mi>A</mi><mi>B</mi></mrow><mo>¯</mo></mover><mn>2</mn></msup>` | `\overline{AB}^2` |
 
 ### G5. An empty script is left out

@@ -1,7 +1,7 @@
 //! Items set below and above a base: `UnderOver` nodes.
 
 use super::{Latex, script, square_argument};
-use crate::tree::{NodeId, UnderOver};
+use crate::tree::{Kind, NodeId, UnderOver};
 use crate::write::Writer;
 use crate::write::under_over::{self, Accent, Items, Limits, Shape};
 
@@ -78,30 +78,60 @@ fn arrow(w: &Writer<'_, Latex>, base: NodeId) -> Option<&'static str> {
     }
 }
 
-/// Writes the command for the item set above the base, and opens the
-/// group of its argument that holds what lies below it.
-fn open_above(w: &mut Writer<'_, Latex>, items: Items, flagged: bool) {
+/// The command that draws the item set above the base, when it is a
+/// brace or an accent.
+fn above_command(w: &Writer<'_, Latex>, items: Items, flagged: bool) -> Option<&'static str> {
     let item = items.above;
-    let command = if under_over::is_brace(w, item) {
+    if under_over::is_brace(w, item) {
         Some("\\overbrace")
     } else {
         under_over::accent(w, item, flagged, false).map(|accent| {
             let long = accent == Accent::Bar && under_over::is_long_line(w, item);
             over_command(accent, under_over::is_narrow(w, items.base) && !long)
         })
-    };
-    open(w, item, command, "\\overset");
+    }
+}
+
+/// The command that draws the item set below the base, when it is a
+/// brace or an accent.
+fn below_command(w: &Writer<'_, Latex>, item: NodeId, flagged: bool) -> Option<&'static str> {
+    if under_over::is_brace(w, item) {
+        Some("\\underbrace")
+    } else {
+        under_over::accent(w, item, flagged, true).map(under_command)
+    }
+}
+
+/// Writes the command for the item set above the base, and opens the
+/// group of its argument that holds what lies below it.
+fn open_above(w: &mut Writer<'_, Latex>, items: Items, flagged: bool) {
+    let command = above_command(w, items, flagged);
+    open(w, items.above, command, "\\overset");
 }
 
 /// Writes the command for the item set below the base, and opens the
 /// group of its argument that holds what lies above it.
 fn open_below(w: &mut Writer<'_, Latex>, item: NodeId, flagged: bool) {
-    let command = if under_over::is_brace(w, item) {
-        Some("\\underbrace")
-    } else {
-        under_over::accent(w, item, flagged, true).map(under_command)
-    };
+    let command = below_command(w, item, flagged);
     open(w, item, command, "\\underset");
+}
+
+/// Whether the node is written as one accent or brace command with its
+/// argument, which a script can follow as it follows a token. A construct
+/// of `\overset`, `\underset` or a labelled arrow is not: both renderers
+/// read a script after it as a script of a limit.
+pub(super) fn is_unit(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    let (Some(items), Kind::UnderOver(flags)) = (under_over::items(w, id), w.tree.kind(id)) else {
+        return false;
+    };
+    if under_over::shape(w, id) != Shape::Call || arrow(w, items.base).is_some() {
+        return false;
+    }
+    match (w.is_blank(items.below), w.is_blank(items.above)) {
+        (true, false) => above_command(w, items, flags.accent_above).is_some(),
+        (false, true) => below_command(w, items.below, flags.accent_below).is_some(),
+        _ => false,
+    }
 }
 
 /// Writes `command`, which the mark `item` stands for, and opens its

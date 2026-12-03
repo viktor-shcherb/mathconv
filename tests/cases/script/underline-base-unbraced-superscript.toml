@@ -1,0 +1,4 @@
+input = '<math><msup><munder accentunder="true"><mi>x</mi><mo>_</mo></munder><mn>2</mn></msup></math>'
+expected = '\underline{x}^2'
+tags = ["script", "under-over"]
+origin = "hand-written"

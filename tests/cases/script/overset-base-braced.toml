@@ -1,0 +1,4 @@
+input = '<math><msub><mover><mi>x</mi><mi>y</mi></mover><mi>c</mi></msub></math>'
+expected = '{\overset{y}{x}}_c'
+tags = ["script", "under-over"]
+origin = "hand-written"

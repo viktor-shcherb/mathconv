@@ -1,0 +1,4 @@
+input = '<math><msub><mover><mo>→</mo><mi>f</mi></mover><mi>c</mi></msub></math>'
+expected = '{\xrightarrow{f}}_c'
+tags = ["script", "under-over"]
+origin = "hand-written"

@@ -1,10 +1,9 @@
 //! Scripts: `Script` nodes. The helpers [`base`] and [`scripts`] write
 //! one base with one subscript and one superscript, as limits do.
 
-use super::{Latex, variant_command};
+use super::{Latex, under_over, variant_command};
 use crate::tree::{Class, Kind, NodeId, Token};
 use crate::write::Writer;
-use crate::write::under_over::{self, Shape};
 
 /// Writes a script node: the left pairs, then the base, then the right
 /// pairs. Each pair of left scripts follows an empty group, and the base
@@ -170,7 +169,7 @@ pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
 fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
     match w.tree.kind(id) {
         Kind::Token(_) | Kind::Text { .. } | Kind::Fence { .. } => true,
-        Kind::UnderOver(_) => under_over::shape(w, id) == Shape::Call,
+        Kind::UnderOver(_) => under_over::is_unit(w, id),
         _ => false,
     }
 }
