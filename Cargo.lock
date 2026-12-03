@@ -219,15 +219,20 @@ dependencies = [
 [[package]]
 name = "mathconv"
 version = "0.1.0-dev0"
-dependencies = [
- "libtest-mimic",
- "toml_edit",
-]
 
 [[package]]
 name = "mathconv-bench"
 version = "0.0.0"
 dependencies = [
+ "mathconv",
+ "toml_edit",
+]
+
+[[package]]
+name = "mathconv-cases"
+version = "0.0.0"
+dependencies = [
+ "libtest-mimic",
  "mathconv",
  "toml_edit",
 ]

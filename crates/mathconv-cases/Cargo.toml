@@ -1,0 +1,22 @@
+[package]
+name = "mathconv-cases"
+version = "0.0.0"
+description = "Reads the test cases of mathconv"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+mathconv = { path = "../mathconv" }
+toml_edit = "0.23"
+
+[dev-dependencies]
+libtest-mimic = "0.8"
+
+[[test]]
+name = "cases"
+harness = false
+
+[lints]
+workspace = true

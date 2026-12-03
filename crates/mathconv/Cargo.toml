@@ -8,13 +8,5 @@ repository.workspace = true
 
 [dependencies]
 
-[dev-dependencies]
-libtest-mimic = "0.8"
-toml_edit = "0.23"
-
-[[test]]
-name = "cases"
-harness = false
-
 [lints]
 workspace = true

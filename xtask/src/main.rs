@@ -96,7 +96,7 @@ fn bless(paths: &[String]) -> Result<(), Error> {
             "test",
             "--quiet",
             "--package",
-            "mathconv",
+            "mathconv-cases",
             "--test",
             "cases",
             "--",

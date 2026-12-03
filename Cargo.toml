@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["bench", "crates/mathconv", "crates/mathconv-python", "xtask"]
+members = ["bench", "crates/mathconv", "crates/mathconv-cases", "crates/mathconv-python", "xtask"]
 
 [workspace.package]
 version = "0.1.0-dev0"

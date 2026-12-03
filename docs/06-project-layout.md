@@ -61,8 +61,10 @@ mathconv/
 │   │   │   │   └── text/      the text writer
 │   │   │   └── tables/        generated tables: symbols, styled letters, entities, operator dictionary
 │   │   └── tests/
-│   │       ├── cases.rs       the test case runner
 │   │       └── arbitrary_input.rs  random and broken input never panics
+│   ├── mathconv-cases/        the test case format, read by the case runner and xtask
+│   │   ├── src/lib.rs
+│   │   └── tests/cases.rs     the test case runner
 │   └── mathconv-python/       the binding crate: Python objects to engine types, the GIL
 │       └── src/lib.rs
 ├── python/
