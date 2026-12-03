@@ -1,0 +1,4 @@
+input = '''<math><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mtr><mtr><mtd><mo>+</mo><mi>c</mi></mtd><mtd></mtd></mtr></mtable></math>'''
+expected = '\begin{aligned}a & = b \\ +c &\end{aligned}'
+tags = ["table"]
+origin = "hand-written"

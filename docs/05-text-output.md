@@ -216,6 +216,7 @@ cell keeps its relation spacing, so the cells `a` and `= b` read
 | the same matrix inside round parentheses             | `(1, 0; 0, 1)`     |
 | the `cases` example of LaTeX rule M1                 | `{x, x ≥ 0; -x, x < 0` |
 | equations with cells `a`, `= b` and `c`, `= d`       | `a = b; c = d`     |
+| lines `a = b` and `c = d` in one column              | `a = b; c = d`     |
 
 ## Enclosures
 

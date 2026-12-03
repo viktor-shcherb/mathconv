@@ -1,0 +1,4 @@
+input = '''<math><mtable><mtr><mtd><mi>a</mi><mo>=</mo><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi><mo>=</mo><mi>d</mi></mtd></mtr></mtable></math>'''
+expected = '\begin{gathered}a = b \\ c = d\end{gathered}'
+tags = ["table"]
+origin = "hand-written"

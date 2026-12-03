@@ -489,9 +489,10 @@ pub enum VerbatimForm {
 }
 
 /// Column alignment of a table.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Align {
     Left,
+    #[default]
     Center,
     Right,
 }

@@ -280,6 +280,8 @@ pub enum Attr {
     Bevelled,
     /// `cd`
     Cd,
+    /// `class`
+    Class,
     /// `close`
     Close,
     /// `closure`
@@ -420,6 +422,7 @@ impl Attr {
             b"base" => Attr::Base,
             b"bevelled" => Attr::Bevelled,
             b"cd" => Attr::Cd,
+            b"class" => Attr::Class,
             b"close" => Attr::Close,
             b"closure" => Attr::Closure,
             b"color" => Attr::Color,

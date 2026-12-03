@@ -1,0 +1,4 @@
+input = '''<math><mtable><mtr><mtd class="border-left cell_r"><mi>a</mi></mtd><mtd class="pad-l"><mi>b</mi></mtd></mtr><mtr><mtd class="border-left"><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable></math>'''
+expected = '\begin{matrix}a & b \\ c & d\end{matrix}'
+tags = ["table"]
+origin = "hand-written"

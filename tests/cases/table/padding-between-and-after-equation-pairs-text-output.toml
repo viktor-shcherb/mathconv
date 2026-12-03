@@ -1,0 +1,5 @@
+input = '''<math><mtable columnalign="right left"><mtr><mtd/><mtd><mi>x</mi></mtd><mtd><mo>=</mo><mn>1</mn></mtd><mtd/></mtr><mtr><mtd/><mtd><mi>y</mi></mtd><mtd><mo>=</mo><mn>2</mn></mtd><mtd/></mtr></mtable></math>'''
+expected = 'x = 1; y = 2'
+tags = ["table", "output:text"]
+origin = "hand-written"
+target = "text"

@@ -1,0 +1,4 @@
+input = '''<math><mtable><mtr><mtd><mi>a</mi><mo>&lt;</mo><mi>b</mi></mtd><mtd><mi>c</mi><mo>&lt;</mo><mi>d</mi></mtd></mtr><mtr><mtd><mi>b</mi><mo>&lt;</mo><mi>a</mi></mtd><mtd><mi>d</mi><mo>&lt;</mo><mi>c</mi></mtd></mtr></mtable></math>'''
+expected = '\begin{matrix}a < b & c < d \\ b < a & d < c\end{matrix}'
+tags = ["table"]
+origin = "hand-written"

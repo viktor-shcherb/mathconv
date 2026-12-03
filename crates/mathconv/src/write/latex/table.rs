@@ -138,8 +138,20 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
         }
         w.close_group();
     }
+    // Lines that align left stand behind an empty left-hand side.
+    let ahead = environment == Environment::Aligned
+        && columns.first().is_some_and(|c| c.align == Align::Left)
+        && width == 1;
     for (index, cell) in w.tree.children(id).enumerate() {
-        if index > 0 {
+        if ahead {
+            if index > 0 {
+                w.ask_space();
+                w.command("\\\\");
+            }
+            w.ask_space();
+            w.char('&');
+            w.ask_space();
+        } else if index > 0 {
             w.ask_space();
             if index % width == 0 {
                 w.command("\\\\");
@@ -164,7 +176,8 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
 
 /// The first environment that fits: `cases` for a table of at most two
 /// columns after a `{` without partner, `aligned` for equations whose
-/// columns alternate right and left, `pmatrix` and its kin for a
+/// columns alternate right and left or that is one column aligned right
+/// or left, `pmatrix` and its kin for a
 /// centred table inside a fence of the matching brackets, `gathered`
 /// for one centred column of equations, `matrix` for a centred matrix,
 /// each without lines, and `array` for any other table.
@@ -186,10 +199,11 @@ fn environment(
                     Align::Left
                 }
         });
+    let single = columns.len() == 1 && columns.iter().all(|c| c.align != Align::Center);
     match role {
         _ if lines => Environment::Array,
         _ if surround == Surround::Brace && columns.len() <= 2 => Environment::Cases,
-        TableRole::Equations if alternates => Environment::Aligned,
+        TableRole::Equations if alternates || single => Environment::Aligned,
         _ if centred && surround.matrix().is_some() => {
             Environment::Fenced(surround.matrix().unwrap_or("matrix"))
         }

@@ -893,7 +893,9 @@ The first matching entry applies:
    side of a fence whose closing side is empty. The `{` belongs to
    `cases` and is not written.
 2. `aligned`: a table of equations without lines whose columns alternate
-   right and left.
+   right and left, or that has one column, aligned right. A single
+   column aligned left is written with an empty left-hand side, `&`
+   before each line.
 3. `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix` or `Vmatrix`: a table with
    every column centred and no lines, whether a matrix or a table of
    equations, alone inside a fence that stretches, with the delimiters
@@ -938,6 +940,46 @@ output: \begin{aligned}a & = b \\ c & = d\end{aligned}
 
 ### M2. Cells and rows are separated by ` & ` and ` \\ `
 
+The alignment of a column and the role of a table follow from the
+markup as [Architecture](03-architecture.md#lower) describes: from the
+alignment of the table, the row and the cell, and from the classes that
+name an alignment, so that the same lines come out alike however the
+markup states their alignment. A table is one of equations when its
+columns alternate right and left, when it is set in display style, and
+when its rows are lines of equations: with one column, every line but
+the first has a relation, and with an even number of columns, the
+cells of each even-numbered column start with a relation.
+
+```
+input:  <mtable>
+          <mtr><mtd columnalign="right"><mi>a</mi></mtd>
+              <mtd columnalign="left"><mo>=</mo><mi>b</mi></mtd></mtr>
+          <mtr><mtd columnalign="right"><mi>c</mi></mtd>
+              <mtd columnalign="left"><mo>=</mo><mi>d</mi></mtd></mtr>
+        </mtable>
+output: \begin{aligned}a & = b \\ c & = d\end{aligned}
+```
+
+```
+input:  <mtable>
+          <mtr><mtd><mi>a</mi><mo>=</mo><mi>b</mi></mtd></mtr>
+          <mtr><mtd><mi>c</mi><mo>=</mo><mi>d</mi></mtd></mtr>
+        </mtable>
+output: \begin{gathered}a = b \\ c = d\end{gathered}
+```
+
+A column of left-aligned lines is written with an empty left-hand side.
+The first line need not hold a relation, since it may be the start of
+an equation that the next lines continue.
+
+```
+input:  <mtable columnalign="left">
+          <mtr><mtd><mi>a</mi><mo>+</mo><mi>b</mi></mtd></mtr>
+          <mtr><mtd><mo>=</mo><mi>c</mi></mtd></mtr>
+        </mtable>
+output: \begin{aligned} & a + b \\ & = c\end{aligned}
+```
+
 Cells are separated by a space, `&` and a space; rows by a space, `\\`
 and a space. There is no `\\` after the last row and no space next to
 `\begin{…}` or `\end{…}`. An empty cell is written as nothing, and the
@@ -973,8 +1015,17 @@ output: \left[\begin{array}{c|c}1 & 0 \\ 0 & 1\end{array}\right]
 
 A row label, such as an equation number, is dropped, and no `\tag`
 replaces it, because neither renderer accepts `\tag` in every
-position. An empty leading column in a table of equations is dropped
-too, unless it holds the left-hand sides of aligned equations.
+position. A last column of a table of equations that holds only
+numbers in parentheses is the numbers of the lines and is dropped the
+same way. A column of a table of equations that is empty in every row
+is padding and is dropped, wherever it stands: at an edge, or between
+the pairs of columns of lines with several relations. The exception is
+the empty left-hand side of the lines, the empty column before a column
+of lines that all start with a relation, or before the only column
+that shows anything when it is left-aligned; it is written as an empty
+first cell, `& = b`. So is an empty right-hand side before the next
+left-hand side, as in `\text{C:} & & s_1 & = s_3`. A matrix keeps an
+empty column, which may be deliberate.
 
 ```
 input:  <mtable displaystyle="true">
@@ -985,6 +1036,19 @@ output: \begin{gathered}a \\ b\end{gathered}
 ```
 
 ### M5. A table of one line is not an environment
+
+```
+input:  <mtable columnalign="right left right left">
+          <mtr><mtd/><mtd><mi>x</mi></mtd><mtd><mo>=</mo><mn>1</mn></mtd><mtd/>
+               <mtd><mi>y</mi></mtd><mtd><mo>=</mo><mn>2</mn></mtd><mtd/></mtr>
+          <mtr><mtd/><mtd><mi>u</mi></mtd><mtd><mo>=</mo><mn>3</mn></mtd><mtd/>
+               <mtd><mi>v</mi></mtd><mtd><mo>=</mo><mn>4</mn></mtd><mtd/></mtr>
+        </mtable>
+output: \begin{aligned}x & = 1 & y & = 2 \\ u & = 3 & v & = 4\end{aligned}
+```
+
+A row label of an `mlabeledtr` is the first child when another child
+follows it. A row of one child shows that child.
 
 A table of one cell is written as its content, and a table of equations
 with one row as its cells one after another. Such tables only wrap an

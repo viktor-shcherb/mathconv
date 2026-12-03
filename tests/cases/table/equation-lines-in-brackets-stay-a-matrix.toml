@@ -1,0 +1,4 @@
+input = '''<math><mo>[</mo><mtable><mtr><mtd><mi>a</mi><mo>=</mo><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi><mo>=</mo><mi>d</mi></mtd></mtr></mtable><mo>]</mo></math>'''
+expected = '\begin{bmatrix}a = b \\ c = d\end{bmatrix}'
+tags = ["table"]
+origin = "hand-written"

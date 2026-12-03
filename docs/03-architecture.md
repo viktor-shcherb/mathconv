@@ -105,7 +105,8 @@ means "nothing here": a missing superscript, a missing root index.
   side. Separators, such as commas, are tokens in the content.
 - **`Table`** has the **role** *matrix* (a grid of entries) or
   *equations* (lines of a multi-line formula, aligned at their
-  relations). Its children are the cells in row-major order; the
+  relations; the [lowering of tables](#lower) says when a table has
+  the role). Its children are the cells in row-major order; the
   number of columns and each column's alignment and line come from the
   table's layout. Every row has one cell per column, so rows that are
   shorter in the source are padded with empty cells. Each cell is a
@@ -440,35 +441,85 @@ Lowering also resolves what MathML leaves to defaults:
   character. A child that is a row beginning or ending with an operator
   is not an operator child and keeps its separators. Each delimiter and
   separator is a single token.
-- **Tables.** A table has the role *equations* when it has
-  `displaystyle="true"`, or when it has at least two columns and its
-  columns alternate right and left: the first, third and every odd
-  column aligned right, the others left. Any other table is a
-  *matrix*. The cells of a table are the `mtd` elements of its `mtr`
-  and `mlabeledtr` rows. The label of an `mlabeledtr`, its first child,
-  is not a cell: it is left out, and lowering records its characters
-  as `table-labels`. Malformed markup still produces a grid. Elements
-  directly inside an `mtable` that are not rows together form one row,
-  in which each `mtd` or other element is a cell. Likewise, an element
-  other than `mtd` directly inside an `mtr` becomes the content of one
-  cell. A row outside a table becomes a table of that row, and an `mtd`
-  outside a table becomes a row. The column count is the length of the
-  longest row, and shorter rows are padded with empty cells. A table
-  with no cells is an empty row. `columnalign` gives the alignment of
-  each column, `columnlines` the line after each column and `rowlines`
-  the line after each row, each as a list whose last entry repeats for
-  any further columns or rows. An alignment other than `left` or
-  `right` is centred, and any line other than `solid` or `dashed` is
-  none. In a table of equations, leading columns that are empty in
-  every row are dropped, up to the first right-aligned column: an empty
-  leading column carries nothing, while a right-aligned one holds the
-  left-hand sides of aligned equations.
+- **Tables.** The cells of a table are the `mtd` elements of its `mtr`
+  and `mlabeledtr` rows. The first child of an `mlabeledtr` is its
+  label when another child follows it: the label is not a cell, it is
+  left out, and lowering records its characters as `table-labels`. A
+  labelled row with one child shows that child. Malformed markup still
+  produces a grid. Elements directly inside an `mtable` that are not
+  rows together form one row, in which each `mtd` or other element is a
+  cell. Likewise, an element other than `mtd` directly inside an `mtr`
+  becomes the content of one cell. A row outside a table becomes a table
+  of that row, and an `mtd` outside a table becomes a row. The column
+  count is the length of the longest row, and shorter rows are padded
+  with empty cells. A table with no cells is an empty row.
+
+  A cell **shows** something when it holds text, or any element but the
+  containers (`mrow`, `mstyle`, `mpadded`, `mphantom`, `mtd`), the
+  alignment elements and annotations, which show only what is inside
+  them; a token without text, an operator that is invisible and
+  whitespace show nothing. A column is **blank** when no cell of it
+  shows anything.
+
+  The alignment of a cell comes from the first of these that gives one:
+  the `columnalign` of the `mtd` (its first word), a class of the `mtd`
+  (below), the `columnalign` of its `mtr` (a list indexed by column), a
+  class of the `mtr`, and the `columnalign` of the `mtable` (a list
+  indexed by column). A list repeats its last entry for further
+  columns, and an alignment other than `left` or `right` is centred. A
+  class gives an alignment when its name, split at `-` and `_`, ends in
+  `left`, `right` or `center` (`centre`), or in `l`, `r` or `c` after
+  `align` or `columnalign`; the word `border` before `left` or `right`
+  names a border instead. The alignment of a column is the one that
+  most of its cells that show something have, and centre when the
+  leading alignments tie; the cells of a blank column count together.
+
+  A blank column is **padding** and the table does not have it, unless
+  it is an empty side of the lines. The columns of lines come in pairs
+  of a left-hand side, aligned right, and a right-hand side, aligned
+  left. A blank column in the place of a left-hand side is one when the
+  column after it shows cells that all start with a relation, or is
+  the only column that shows anything and is left-aligned. A blank
+  column in the place of a right-hand side is one when the column after
+  it shows something that does not start with a relation, the next
+  left-hand side. Only a table of equations drops padding; in a matrix
+  every column stays, as an empty column of a matrix may be deliberate.
+  The `columnalign` list of the table, where a cell has no alignment
+  of its own, applies to the columns that remain.
+
+  In a table of equations, a last column whose cells that show
+  something are each a number in parentheses, as `(1)` and `(2.3)`, holds
+  the numbers of the lines. It is left out as the label of a row is,
+  and lowering records its characters as `table-labels`.
+
+  A table has the role *equations* when it has `displaystyle="true"`;
+  or when it has at least two columns and its columns alternate right
+  and left, the first, third and every odd column aligned right and the
+  others left, whether the columns are counted as they stand or without
+  their padding; or when its rows are **lines of equations**. Lines of
+  equations are at least two rows that show something, such that
+
+  - with one column, every row but the first has a relation at the top
+    level of its cell, a relation being an operator whose dictionary
+    entry spaces it as a relation on both sides;
+  - with an even number of columns, counted without padding, every
+    cell that shows something in an even-numbered column starts with a
+    relation, and some do.
+
+  Any other table is a *matrix*. The columns of lines of equations
+  that alternate in no other way align right and left in turn where the
+  markup centres them, which is what lines split at their relations
+  are; a column the markup aligns keeps its alignment.
+
+  `columnlines` gives the line after each column and `rowlines` the
+  line after each row, each as a list whose last entry repeats for any
+  further columns or rows; any line other than `solid` or `dashed` is
+  none.
 - **Dropped settings.** Colours, sizes, `lspace` and `rspace`, `mpadded`
   dimensions, `scriptlevel`, `displaystyle` of anything but a table, and
   table row labels are dropped; the line breaks that matter are the
   `mspace` ones above. Of a table the settings `rowalign`, `align`,
-  `frame`, spacing, widths, spans and the `columnalign` of a row or a
-  cell are dropped as well.
+  `frame`, `groupalign`, spacing, widths and spans are dropped as well.
 - **Errors.** An `merror` keeps its content and records
   `error-element`.
 - **Depth.** The arguments of content markup count three levels below

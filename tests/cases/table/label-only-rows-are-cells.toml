@@ -1,4 +1,4 @@
 input = '''<math><mtable><mlabeledtr><mtd><mtext>1</mtext></mtd></mlabeledtr><mlabeledtr><mtd><mtext>2</mtext></mtd></mlabeledtr></mtable></math>'''
-expected = ''
+expected = '\begin{matrix}\text{1} \\ \text{2}\end{matrix}'
 tags = ["table"]
 origin = "hand-written"
