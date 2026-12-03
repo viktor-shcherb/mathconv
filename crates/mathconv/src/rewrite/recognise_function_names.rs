@@ -29,14 +29,18 @@ fn changes(_: &Tree, _: NodeId, kind: Kind, texts: Texts) -> bool {
     match kind {
         Kind::Token(token) if is_candidate(token.class) => {
             let text = texts.get(token.text);
-            // A name that function application follows is one letter at
-            // least; a known name has two. Function application is three
-            // bytes.
+            // Function application, alone or at the end of a name, is
+            // three bytes, and a known name has two letters. Without
+            // function application, only upright one-letter identifiers
+            // join into a name; any other token of one character stays.
             (text.len() >= 2
                 && (text.ends_with(FUNCTION_APPLICATION)
                     || (token.variant == Variant::Normal
                         && (tables::function_command(text).is_some() || is_spaced_name(text)))))
-                || (token.variant == Variant::Normal && text.len() == 1)
+                || (token.class == Class::Identifier
+                    && token.variant == Variant::Normal
+                    && text.len() == 1
+                    && text.bytes().all(|byte| byte.is_ascii_alphabetic()))
         }
         _ => false,
     }
