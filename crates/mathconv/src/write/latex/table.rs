@@ -80,12 +80,7 @@ impl Surround {
 /// Writes a table as an environment: cells separated by `&`, rows by
 /// `\\`, and a line between rows after the row separator.
 pub(super) fn table(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32) {
-    let surround = if w.follows_cases_brace(id) {
-        Surround::Brace
-    } else {
-        Surround::Nothing
-    };
-    write(w, id, role, layout, surround);
+    write(w, id, role, layout, Surround::Nothing);
 }
 
 /// Writes the table `id`, which is the whole content of a fence, as an

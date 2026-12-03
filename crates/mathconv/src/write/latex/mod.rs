@@ -80,8 +80,6 @@ enum Spelling {
 const NEGATION_OVERLAY: char = '\u{338}';
 
 impl Format for Latex {
-    const WRITES_CASES_BRACE: bool = false;
-
     /// Writes a token: its variant command around its characters.
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
         if token.class == Class::FunctionName {

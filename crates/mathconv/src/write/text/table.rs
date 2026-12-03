@@ -6,15 +6,10 @@ use crate::write::Writer;
 
 /// Writes a matrix in square brackets, cells separated by `, ` and rows
 /// by `; `. The rows of a table of equations are separated by `; ` and
-/// the cells of a row by a space. The table after a `{` that opens it as
-/// `cases` is written as a matrix without brackets.
+/// the cells of a row by a space.
 pub(super) fn table(w: &mut Writer<'_, Text>, id: NodeId, role: TableRole, layout: u32) {
-    if w.follows_cases_brace(id) {
-        write(w, id, layout, true, false);
-    } else {
-        let matrix = role == TableRole::Matrix;
-        write(w, id, layout, matrix, matrix);
-    }
+    let matrix = role == TableRole::Matrix;
+    write(w, id, layout, matrix, matrix);
 }
 
 /// Writes the table `id`, the whole content of a fence, as a matrix
