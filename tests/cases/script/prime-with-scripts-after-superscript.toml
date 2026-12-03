@@ -1,0 +1,4 @@
+input = '''<math><msup><mi>s</mi><mn>2</mn></msup><msubsup><mo>′</mo><mi>i</mi><mi>μ</mi></msubsup></math>'''
+expected = '''s^2{'}_i^{\mu}'''
+tags = ["script"]
+origin = "hand-written"

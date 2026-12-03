@@ -1,0 +1,4 @@
+input = '''<math><msup><mfenced open="'" close="'"><mi>s</mi></mfenced><mn>2</mn></msup><mfenced open="'" close="'"><mi>ft</mi></mfenced></math>'''
+expected = '''\text{'}s\text{'}^2\text{'}\mathrm{ft}\text{'}'''
+tags = ["fence"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '''<math><mi>W</mi><msubsup><mo>′</mo><mi>i</mi><mi>μ</mi></msubsup></math>'''
+expected = '''W'_i^μ'''
+tags = ["script", "output:text"]
+origin = "hand-written"
+target = "text"

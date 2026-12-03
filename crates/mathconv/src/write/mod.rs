@@ -93,6 +93,13 @@ pub enum Last {
     Char(char),
 }
 
+/// Whether the output ends with an item that has a superscript.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Raised {
+    No,
+    Yes,
+}
+
 /// The walk over a math tree and the output it appends to.
 pub struct Writer<'a, F> {
     pub tree: &'a Tree,
@@ -114,6 +121,9 @@ pub struct Writer<'a, F> {
     /// Whether the last item written is a prefix sign or an opening
     /// bracket, which stands tight against what follows.
     tight: bool,
+    /// Whether the output ends with an item that has a superscript, to
+    /// which a prime would add a second one; see [`Writer::raise`].
+    raised: Raised,
     format: std::marker::PhantomData<F>,
 }
 
@@ -138,6 +148,7 @@ impl<'a, F: Format> Writer<'a, F> {
             item: NodeId::MAX,
             before: None,
             tight: false,
+            raised: Raised::No,
             format: std::marker::PhantomData,
         }
     }
@@ -481,7 +492,13 @@ impl<'a, F: Format> Writer<'a, F> {
         if side == Form::Postfix {
             self.pending_space = false;
         }
-        F::token(self, token, text);
+        if matches!(text, "'" | "\u{2032}") {
+            // A delimiter is a quotation mark, which no item before it
+            // takes as a superscript.
+            F::text(self, token.text, Variant::Normal);
+        } else {
+            F::token(self, token, text);
+        }
         if side == Form::Prefix && matches!(self.last, Last::Char(character) if character != '<') {
             // No space follows an opening delimiter. A control word
             // still separates itself from a letter after it, and `<`
@@ -508,6 +525,24 @@ impl<'a, F: Format> Writer<'a, F> {
     /// after the script.
     pub fn take_space(&mut self) -> bool {
         std::mem::take(&mut self.pending_space)
+    }
+
+    /// Says that the output ends with an item that has a superscript,
+    /// which the script just written gave it.
+    pub fn raise(&mut self) {
+        self.raised = Raised::Yes;
+    }
+
+    /// Whether the output ends with an item that has a superscript.
+    pub fn is_raised(&self) -> bool {
+        self.raised == Raised::Yes
+    }
+
+    /// Takes back the note that the output ends with an item that has a
+    /// superscript, returning whether it was there. A prime written
+    /// directly after such an item would be a second superscript on it.
+    pub fn take_raised(&mut self) -> bool {
+        std::mem::replace(&mut self.raised, Raised::No) == Raised::Yes
     }
 
     /// Leaves the content of a node unwritten, and accounts for the
@@ -587,6 +622,7 @@ impl<'a, F: Format> Writer<'a, F> {
     /// a control word from running into a letter or digit and `<` from
     /// looking like the start of a tag.
     fn separate(&mut self, next: char) {
+        self.raised = Raised::No;
         let space = match self.last {
             // A control space is a space already.
             Last::GroupStart | Last::Char(' ') => false,
@@ -625,6 +661,7 @@ impl<'a, F: Format> Writer<'a, F> {
     /// Writes a character exactly where the output stands, with no space
     /// before it.
     pub fn char_in_place(&mut self, character: char) {
+        self.raised = Raised::No;
         self.out.push(character);
         self.last = Last::Char(character);
     }
@@ -666,6 +703,7 @@ impl<'a, F: Format> Writer<'a, F> {
 
     /// Writes a closing delimiter with no space before it.
     pub fn close_delimiter(&mut self, delimiter: char) {
+        self.raised = Raised::No;
         self.pending_space = false;
         self.out.push(delimiter);
         self.last = Last::Char(delimiter);
@@ -673,10 +711,11 @@ impl<'a, F: Format> Writer<'a, F> {
 }
 
 /// The number of apostrophes that write a prime character, or 0 for any
-/// other character.
+/// other character. The apostrophe is a prime as well: producers type it
+/// for one.
 pub fn prime_count(character: char) -> usize {
     match character {
-        '\u{2032}' => 1,
+        '\'' | '\u{2032}' => 1,
         '\u{2033}' => 2,
         '\u{2034}' => 3,
         '\u{2057}' => 4,

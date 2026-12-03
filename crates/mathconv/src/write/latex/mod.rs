@@ -12,7 +12,7 @@ mod under_over;
 
 use std::ops::Range;
 
-use super::{Format, Piece, RunKind, Writer};
+use super::{Format, Piece, RunKind, Writer, prime_count};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
@@ -382,6 +382,11 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
         if struck {
             w.command("\\not");
         }
+        // A prime is a superscript, so after an item that has one it
+        // follows an empty group.
+        if prime_count(character) > 0 && w.take_raised() {
+            w.command("{}");
+        }
         match spelling {
             Spelling::Char(character) => w.char(character),
             Spelling::Command(command) | Spelling::Text(command) => w.command(command),
@@ -525,7 +530,7 @@ fn spelling(character: char, class: Class) -> Spelling {
         ('^', _) => Spelling::Command("\\hat{}"),
         ('~', _) => Spelling::Command("\\sim"),
         // A prime is written as apostrophes, one for each prime.
-        ('\u{2032}', _) => Spelling::Command("'"),
+        ('\'' | '\u{2032}', _) => Spelling::Command("'"),
         ('\u{2033}', _) => Spelling::Command("''"),
         ('\u{2034}', _) => Spelling::Command("'''"),
         ('\u{2057}', _) => Spelling::Command("''''"),

@@ -1,16 +1,18 @@
 //! Scripts: `Script` nodes. The helpers [`base`] and [`scripts`] write
 //! one base with one subscript and one superscript, as limits do.
 
-use super::{Latex, under_over, variant_command};
+use super::{Latex, style_span, under_over, variant_command};
 use crate::tree::{Class, Form, Kind, NodeId, Operator, OperatorProperties, Token};
 use crate::write::Writer;
+use crate::write::prime_count;
 
 /// Writes a script node: the left pairs, then the base, then the right
 /// pairs. Each pair of left scripts follows an empty group, and the base
 /// follows them. A right pair after the first written one also follows
 /// an empty group, so that it does not join the scripts before it. An
 /// empty base with no left scripts is left out when its scripts attach
-/// to the item before the node (see [`attaches`]).
+/// to the item before the node (see [`attaches`]), unless that item has a
+/// superscript already.
 pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, left_pairs: u32) {
     let tree = w.tree;
     let Some(base_id) = tree.children(id).next() else {
@@ -23,6 +25,7 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
     pairs(w, left_parts, left_pairs, true, false);
     let (before, after) = w.neighbours(id);
     let attached = left_pairs == 0
+        && !w.is_raised()
         && w.is_blank(base_id)
         && first_pair(w, tree.children(id).skip(1), right_pairs)
             .zip(before)
@@ -75,7 +78,7 @@ fn attaches(w: &Writer<'_, Latex>, before: NodeId, sub: NodeId, sup: NodeId) -> 
                 Class::Operator(operator) => takes_scripts(operator),
                 _ => true,
             };
-            operator && !w.texts.get(text).is_empty()
+            operator && !w.texts.get(text).is_empty() && !ends_with_prime(w, before)
         }
         Kind::Text { text, .. } => !w.texts.get(text).is_empty(),
         Kind::Fence { .. } => true,
@@ -163,10 +166,23 @@ fn pairs(
     }
 }
 
+/// Whether node `id` is a token written with a prime as its last
+/// character, outside any style command, such as `f'` or a prime alone.
+/// A script after it would be a second superscript.
+fn ends_with_prime(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    let Kind::Token(Token { text, variant, .. }) = w.tree.kind(id) else {
+        return false;
+    };
+    let text = w.texts.get(text);
+    text.chars().next_back().is_some_and(|c| prime_count(c) > 0)
+        && style_span(variant, text).is_none()
+}
+
 /// Writes the base of a script: as it is when it is one token, one text,
 /// a fence or a command with its arguments, and in braces otherwise. An
 /// empty base is an empty group, so that the scripts do not attach to the
-/// item before it.
+/// item before it. A token that ends with a prime, which is a script of
+/// its own, is in braces too.
 pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
     let id = w.sole(id);
     if w.is_blank(id) {
@@ -185,7 +201,8 @@ pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
 /// arguments.
 fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
     match w.tree.kind(id) {
-        Kind::Token(_) | Kind::Text { .. } | Kind::Fence { .. } => true,
+        Kind::Token(_) => !ends_with_prime(w, id),
+        Kind::Text { .. } | Kind::Fence { .. } => true,
         Kind::UnderOver(_) => under_over::is_unit(w, id),
         _ => false,
     }
@@ -193,7 +210,9 @@ fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
 
 /// Writes the subscript and the superscript that attach to what was
 /// written before, the subscript first. An empty script is left out. A
-/// superscript of primes is written as apostrophes. The space that the
+/// superscript of primes is written as apostrophes. After any other
+/// superscript the writer notes that the item has one, which a prime
+/// after it must not join. The space that the
 /// last item asked for comes after the scripts. When `followed`, a letter
 /// or a digit comes directly after them, so a last script that would be
 /// bare is braced, unless that space separates them.
@@ -207,6 +226,7 @@ pub(super) fn scripts(w: &mut Writer<'_, Latex>, sub: NodeId, sup: NodeId, follo
         w.in_script(|w| w.node(sup));
     } else if !w.is_blank(sup) {
         part(w, '^', sup, brace);
+        w.raise();
     }
     if space {
         w.ask_space();

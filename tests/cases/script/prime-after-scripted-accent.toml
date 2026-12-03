@@ -1,0 +1,4 @@
+input = '''<math><msup><mover><mi>x</mi><mo>^</mo></mover><mn>2</mn></msup><mo>′</mo></math>'''
+expected = '''\hat{x}^2{}''''
+tags = ["script"]
+origin = "hand-written"

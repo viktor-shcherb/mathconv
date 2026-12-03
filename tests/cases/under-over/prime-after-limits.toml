@@ -1,0 +1,4 @@
+input = '''<math><munderover><mo>∑</mo><mi>a</mi><mi>b</mi></munderover><mo>′</mo></math>'''
+expected = '''\sum_a^b {}''''
+tags = ["under-over"]
+origin = "hand-written"

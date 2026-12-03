@@ -85,8 +85,9 @@ A subscript is written after `_` and a superscript after `^`, the
 subscript first. A compound script or a compound base is put in
 parentheses; a text of one word counts as simple. Primes are
 apostrophes, as in LaTeX rule
-[C6](04-latex-style.md#c6-primes-are-apostrophes). An empty base is not
-written. Left scripts are written before the base, with a space before
+[C6](04-latex-style.md#c6-primes-are-apostrophes), and follow the item
+before them directly, as in `s^2'`; an apostrophe that delimits a fence
+stays an apostrophe. An empty base is not written. Left scripts are written before the base, with a space before
 and after them. A token or text script directly followed by a letter
 or digit is also put in parentheses, so that `x^(2)3` is not read as
 `x^23`.
@@ -106,6 +107,7 @@ encodings of the degree sign read `90°` and `30°C`.
 | `<mn>30</mn><mo>°</mo><mi mathvariant="normal">C</mi>`                         | `30°C`    |
 | `<msubsup><mi>x</mi><mn>1</mn><mo>∘</mo></msubsup>`                            | `x_1^∘`   |
 | `<msup><mi>x</mi><mn>2</mn></msup><mn>3</mn>`                                  | `x^(2)3`  |
+| `<msup><mi>s</mi><mn>2</mn></msup><mo>′</mo>`                                  | `s^2'`    |
 | `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `_6^14 C` |
 
 ## Fractions and roots

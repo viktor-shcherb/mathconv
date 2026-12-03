@@ -1,0 +1,4 @@
+input = '''<math><msup><mi>x</mi><mo>'</mo></msup></math>'''
+expected = "x'"
+tags = ["token"]
+origin = "hand-written"

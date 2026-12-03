@@ -1,0 +1,4 @@
+input = '''<math><mfenced open="(" close=""><msup><mi>x</mi><mn>2</mn></msup></mfenced><msup><mi/><mn>3</mn></msup></math>'''
+expected = '(x^2{}^3'
+tags = ["script"]
+origin = "hand-written"

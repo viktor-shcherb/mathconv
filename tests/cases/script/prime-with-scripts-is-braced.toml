@@ -1,0 +1,4 @@
+input = '''<math><mi>W</mi><msubsup><mo>′</mo><mi>i</mi><mi>μ</mi></msubsup></math>'''
+expected = '''W{'}_i^{\mu}'''
+tags = ["script"]
+origin = "hand-written"

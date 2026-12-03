@@ -1,0 +1,4 @@
+input = '''<math><mfenced><mi>x</mi></mfenced><mo>′</mo></math>'''
+expected = "(x)'"
+tags = ["script"]
+origin = "hand-written"

@@ -174,18 +174,46 @@ spaces.
 
 ### C6. Primes are apostrophes
 
-A prime (′, ″, ‴) in a superscript, or directly after a base, is
-written as apostrophes, one per prime, whether the markup holds one
-prime character per element or several in one. A superscript made only of
-primes has no `^`, and follows the subscript. A superscript with other
-content keeps its braces.
+A prime (′, ″, ‴), the apostrophe `'` and the right single quotation
+mark in a token are written as apostrophes, one per prime, whether the
+markup holds one prime character per element or several in one. TeX
+reads an apostrophe as a superscript, so a prime is written as one only
+where it can be the first superscript of the item before it. A
+superscript made only of primes has no `^`, and follows the subscript. A
+superscript with other content keeps its braces.
 
-| Input                                                      | Output   |
-|------------------------------------------------------------|----------|
-| `<msup><mi>f</mi><mo>″</mo></msup>`                        | `f''`    |
-| `<mi>f</mi><mo>′</mo>`                                     | `f'`     |
-| `<msup><mi>T</mi><mo>′′</mo></msup>`                       | `T''`    |
-| `<msubsup><mi>f</mi><mi>n</mi><mo>′</mo></msubsup>`        | `f_n'`   |
+- After an item that already has a superscript, the prime follows an
+  empty group, which carries it and keeps it from joining the
+  superscript before it, as a second pair of scripts does (rule G8).
+  Several primes follow one group.
+- After an item that has no superscript, such as a subscript, a fence or
+  a command, the prime follows it directly.
+- A prime that has scripts of its own is their base and is braced, like
+  any base that is not a single plain token (rule G4). So is a token
+  that ends in a prime.
+- A prime at the start of a row is the superscript of an empty base, and
+  so is one at the start of a script.
+- An apostrophe or a prime that delimits a fence is a quotation mark,
+  not a prime, and is written as text.
+
+| Input                                                                  | Output                  |
+|------------------------------------------------------------------------|-------------------------|
+| `<msup><mi>f</mi><mo>″</mo></msup>`                                    | `f''`                   |
+| `<mi>f</mi><mo>′</mo>`                                                 | `f'`                    |
+| `<msup><mi>T</mi><mo>′′</mo></msup>`                                   | `T''`                   |
+| `<msubsup><mi>f</mi><mi>n</mi><mo>′</mo></msubsup>`                    | `f_n'`                  |
+| `<msup><mi>x</mi><mo>'</mo></msup>`                                    | `x'`                    |
+| `<msup><mi>s</mi><mn>2</mn></msup><mo>′</mo>`                          | `s^2{}'`                |
+| `<msup><mi>s</mi><mn>2</mn></msup><mo>′</mo><mo>′</mo>`                | `s^2{}''`               |
+| `<msub><mi>f</mi><mn>2</mn></msub><mo>′</mo>`                          | `f_2'`                  |
+| `<mfenced><mi>x</mi></mfenced><mo>′</mo>`                              | `(x)'`                  |
+| `<msup><mfenced><mi>x</mi></mfenced><mn>2</mn></msup><mo>′</mo>`       | `(x)^2{}'`              |
+| `<msup><mrow><mi>f</mi><mo>′</mo></mrow><mn>2</mn></msup><mo>′</mo>`   | `{f'}^2{}'`             |
+| `<msup><mi>x</mi><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>′</mo></mrow></msup>` | `x^{a^2{}'}` |
+| `<mi>W</mi><msubsup><mo>′</mo><mi>i</mi><mi>μ</mi></msubsup>`          | `W{'}_i^{\mu}`          |
+| `<mi>f</mi><msup><mo>′</mo><mn>2</mn></msup>`                          | `f{'}^2`                |
+| `<mo>′</mo><mi>x</mi>`                                                 | `'x`                    |
+| `<msup><mfenced open="'" close="'"><mi>s</mi></mfenced><mn>2</mn></msup>` | `\text{'}s\text{'}^2`   |
 
 ### C7. Digit group separators
 
@@ -403,10 +431,11 @@ including a single command and a number of several digits.
 
 An accent or a brace command with its argument, such as `\overline{AB}`,
 counts as one unit. Any other base, such as a row, a fraction, another
-script, a base with limits, or an item set with `\overset`, `\underset`
-or `\xrightarrow`, is braced. Both renderers read a script that follows
-the last three as a script of a limit, and MathJax rejects the second
-subscript or superscript that results.
+script, a token that ends in a prime (rule C6), a base with limits, or an
+item set with `\overset`, `\underset` or `\xrightarrow`, is braced. Both
+renderers read a script that follows the last three as a script of a
+limit, and MathJax rejects the second subscript or superscript that
+results.
 
 | Input                                                                | Output            |
 |----------------------------------------------------------------------|-------------------|
@@ -443,7 +472,8 @@ Such a script, without left scripts, attaches to the preceding item in
 the row, and the empty base is not written, when that item is a token
 other than an operator, a text, a fence, or a script with one pair,
 and the scripts do not clash: the item holds no script of the same
-kind, and no subscript would follow its superscript. An operator that
+kind, no subscript would follow its superscript, and the item does not
+end in a superscript or in a prime (rule C6). An operator that
 carries scripts of its own is such a token too: a large operator, which
 takes limits, and a relation or an arrow, which has thick space on both
 sides in the operator dictionary. Otherwise, including at the start of

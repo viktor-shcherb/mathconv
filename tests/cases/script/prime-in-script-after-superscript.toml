@@ -1,0 +1,4 @@
+input = '''<math><msup><mi>x</mi><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>′</mo></mrow></msup></math>'''
+expected = '''x^{a^2{}'}'''
+tags = ["script"]
+origin = "hand-written"
