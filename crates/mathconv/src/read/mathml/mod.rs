@@ -3,6 +3,7 @@
 
 mod annotation;
 mod lower;
+mod names;
 mod parse;
 
 pub use lower::lower;
@@ -10,6 +11,7 @@ pub use parse::Document;
 
 use crate::TakenFrom;
 use crate::tree::{TextRef, Texts};
+use names::Attr;
 
 /// What parsing reports about the formula besides its MathML tree.
 pub struct Parsed {
@@ -24,12 +26,12 @@ pub fn parse(input: &str, document: &mut Document, scratch: &mut String) -> Opti
     parse::parse(input, document, scratch);
     let root = document.root().and_then(|root| document.element(root))?;
     let texts = Texts { input, scratch };
-    let is = |name, value: &str| {
+    let is = |name: Attr, value: &str| {
         document
             .attribute(root, name, texts)
             .is_some_and(|found| found.trim().eq_ignore_ascii_case(value))
     };
-    let display = is("display", "block") || is("mode", "display");
+    let display = is(Attr::Display, "block") || is(Attr::Mode, "display");
     let carried_tex = annotation::carried_tex(document, input, scratch);
     Some(Parsed {
         display,

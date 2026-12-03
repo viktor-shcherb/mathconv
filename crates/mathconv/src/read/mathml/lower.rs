@@ -2,7 +2,8 @@
 //! default settled.
 
 use super::annotation::{self, Formula};
-use super::parse::{Document, Element, ItemData, Name, Text, unknown_references};
+use super::names::{Attr, Name};
+use super::parse::{Document, Element, ItemData, Text, unknown_references};
 use crate::tables;
 use crate::tree::{
     Class, Form, Kind, Operator, OperatorProperties, TextRef, Texts, Token, Tree, Variant,
@@ -96,7 +97,7 @@ impl Lowering<'_> {
                 let unknown = self.open_unknown(FallbackCode::Glyph, element);
                 let alt = self
                     .document
-                    .attribute_ref(element, "alt", self.texts())
+                    .attribute_ref(element, Attr::Alt)
                     .unwrap_or(TextRef::EMPTY);
                 let count = self.visible_chars(alt);
                 self.char_tokens(alt, 0, count);
@@ -104,7 +105,7 @@ impl Lowering<'_> {
             }
             Name::Content => self.unknown(id, depth, element, FallbackCode::ContentMarkup),
             Name::ElementaryMath => self.unknown(id, depth, element, FallbackCode::ElementaryMath),
-            Name::Ms | Name::Mspace | Name::Presentation | Name::Other => {
+            _ => {
                 self.unknown(id, depth, element, FallbackCode::UnknownElement);
             }
         }
@@ -198,7 +199,7 @@ impl Lowering<'_> {
         let text = self.collapse_whitespace(text);
         let variant = self
             .document
-            .attribute(element, "mathvariant", self.texts())
+            .attribute(element, Attr::MathVariant, self.texts())
             .and_then(|name| Variant::from_name(name.trim()));
         let kind = match element.name {
             Name::Mi => {
@@ -324,16 +325,16 @@ impl Lowering<'_> {
         let texts = self.texts();
         let form = self
             .document
-            .attribute(element, "form", texts)
+            .attribute(element, Attr::Form, texts)
             .and_then(|name| Form::from_name(name.trim()))
             .unwrap_or(form);
         let mut operator = dictionary_operator(texts.get(text), form);
         for (name, property) in [
-            ("stretchy", OperatorProperties::STRETCHY),
-            ("largeop", OperatorProperties::LARGE_OPERATOR),
-            ("movablelimits", OperatorProperties::MOVABLE_LIMITS),
-            ("fence", OperatorProperties::FENCE),
-            ("separator", OperatorProperties::SEPARATOR),
+            (Attr::Stretchy, OperatorProperties::STRETCHY),
+            (Attr::LargeOp, OperatorProperties::LARGE_OPERATOR),
+            (Attr::MovableLimits, OperatorProperties::MOVABLE_LIMITS),
+            (Attr::Fence, OperatorProperties::FENCE),
+            (Attr::Separator, OperatorProperties::SEPARATOR),
         ] {
             match self.document.attribute(element, name, texts).map(str::trim) {
                 Some("true") => operator.properties.set(property, true),

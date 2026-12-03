@@ -1,6 +1,7 @@
 //! Annotation selection and carried TeX.
 
-use super::parse::{Document, ItemData, Name};
+use super::names::{Attr, Name};
+use super::parse::{Document, ItemData};
 use crate::TakenFrom;
 use crate::tree::{TextRef, Texts, append_text};
 
@@ -48,7 +49,7 @@ pub fn formula(document: &Document, semantics: u32, texts: Texts) -> Formula {
         document.element(id).is_some_and(|element| {
             element.name == Name::AnnotationXml
                 && document
-                    .attribute(element, "encoding", texts)
+                    .attribute(element, Attr::Encoding, texts)
                     .is_some_and(|encoding| is_one_of(encoding, &PRESENTATION_ENCODINGS))
         })
     });
@@ -71,7 +72,7 @@ pub fn carried_tex(
             document.element(id).is_some_and(|element| {
                 element.name == Name::Annotation
                     && document
-                        .attribute(element, "encoding", texts)
+                        .attribute(element, Attr::Encoding, texts)
                         .is_some_and(|encoding| is_one_of(encoding, &TEX_ENCODINGS))
             })
         })
@@ -86,7 +87,7 @@ pub fn carried_tex(
     let texts = Texts { input, scratch };
     let alttext = document
         .element(root)
-        .and_then(|math| document.attribute_ref(math, "alttext", texts))?;
+        .and_then(|math| document.attribute_ref(math, Attr::AltText))?;
     let prepared = prepare(alttext, texts);
     usable(prepared, texts).then_some((prepared, TakenFrom::AltText))
 }

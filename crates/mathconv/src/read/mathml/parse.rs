@@ -5,6 +5,7 @@
 //! finds the next `&` the same way. It accepts
 //! XML and HTML5 MathML and repairs unclosed and misordered tags.
 
+use super::names::{Attr, Name};
 use crate::tables;
 use crate::tree::{TextRef, Texts};
 
@@ -51,264 +52,10 @@ pub struct Text {
 }
 
 #[derive(Clone, Copy, Debug)]
-pub struct Attribute {
-    /// The attribute name as written, prefix included.
-    pub name: TextRef,
-    pub value: TextRef,
+struct Attribute {
+    name: Attr,
+    value: TextRef,
 }
-
-/// The element names the reader distinguishes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Name {
-    Math,
-    Mrow,
-    Mi,
-    Mn,
-    Mo,
-    Mtext,
-    Ms,
-    Mspace,
-    Mglyph,
-    Semantics,
-    Annotation,
-    AnnotationXml,
-    /// Any other presentation element.
-    Presentation,
-    /// A content markup element.
-    Content,
-    /// An elementary math element.
-    ElementaryMath,
-    /// A name that MathML does not define.
-    Other,
-}
-
-impl Name {
-    /// Token elements hold only text.
-    pub fn is_token(self) -> bool {
-        matches!(
-            self,
-            Name::Mi | Name::Mn | Name::Mo | Name::Mtext | Name::Ms | Name::Mspace | Name::Mglyph
-        )
-    }
-
-    /// The name of a local element name, compared without regard to case.
-    fn of(local_name: &str) -> Self {
-        let mut lower = [0_u8; 24];
-        let Some(buffer) = lower.get_mut(..local_name.len()) else {
-            return Name::Other;
-        };
-        buffer.copy_from_slice(local_name.as_bytes());
-        buffer.make_ascii_lowercase();
-        ELEMENT_NAMES
-            .binary_search_by(|(known, _)| known.as_bytes().cmp(buffer))
-            .ok()
-            .and_then(|i| ELEMENT_NAMES.get(i))
-            .map_or(Name::Other, |(_, name)| *name)
-    }
-}
-
-/// Every MathML element name, sorted.
-const ELEMENT_NAMES: &[(&str, Name)] = {
-    use Name::{
-        Annotation, AnnotationXml, Content as C, ElementaryMath as E, Math, Mglyph, Mi, Mn, Mo,
-        Mrow, Ms, Mspace, Mtext, Presentation as P, Semantics,
-    };
-    &[
-        ("abs", C),
-        ("and", C),
-        ("annotation", Annotation),
-        ("annotation-xml", AnnotationXml),
-        ("apply", C),
-        ("approx", C),
-        ("arccos", C),
-        ("arccosh", C),
-        ("arccot", C),
-        ("arccoth", C),
-        ("arccsc", C),
-        ("arccsch", C),
-        ("arcsec", C),
-        ("arcsech", C),
-        ("arcsin", C),
-        ("arcsinh", C),
-        ("arctan", C),
-        ("arctanh", C),
-        ("arg", C),
-        ("bind", C),
-        ("bvar", C),
-        ("card", C),
-        ("cartesianproduct", C),
-        ("cbytes", C),
-        ("ceiling", C),
-        ("cerror", C),
-        ("ci", C),
-        ("cn", C),
-        ("codomain", C),
-        ("complexes", C),
-        ("compose", C),
-        ("condition", C),
-        ("conjugate", C),
-        ("cos", C),
-        ("cosh", C),
-        ("cot", C),
-        ("coth", C),
-        ("cs", C),
-        ("csc", C),
-        ("csch", C),
-        ("csymbol", C),
-        ("curl", C),
-        ("declare", C),
-        ("degree", C),
-        ("determinant", C),
-        ("diff", C),
-        ("divergence", C),
-        ("divide", C),
-        ("domain", C),
-        ("domainofapplication", C),
-        ("emptyset", C),
-        ("eq", C),
-        ("equivalent", C),
-        ("eulergamma", C),
-        ("exists", C),
-        ("exp", C),
-        ("exponentiale", C),
-        ("factorial", C),
-        ("factorof", C),
-        ("false", C),
-        ("floor", C),
-        ("fn", C),
-        ("forall", C),
-        ("gcd", C),
-        ("geq", C),
-        ("grad", C),
-        ("gt", C),
-        ("ident", C),
-        ("image", C),
-        ("imaginary", C),
-        ("imaginaryi", C),
-        ("implies", C),
-        ("in", C),
-        ("infinity", C),
-        ("int", C),
-        ("integers", C),
-        ("intersect", C),
-        ("interval", C),
-        ("inverse", C),
-        ("lambda", C),
-        ("laplacian", C),
-        ("lcm", C),
-        ("leq", C),
-        ("limit", C),
-        ("list", C),
-        ("ln", C),
-        ("log", C),
-        ("logbase", C),
-        ("lowlimit", C),
-        ("lt", C),
-        ("maction", P),
-        ("maligngroup", P),
-        ("malignmark", P),
-        ("math", Math),
-        ("matrix", C),
-        ("matrixrow", C),
-        ("max", C),
-        ("mean", C),
-        ("median", C),
-        ("menclose", P),
-        ("merror", P),
-        ("mfenced", P),
-        ("mfrac", P),
-        ("mglyph", Mglyph),
-        ("mi", Mi),
-        ("min", C),
-        ("minus", C),
-        ("mlabeledtr", P),
-        ("mlongdiv", E),
-        ("mmultiscripts", P),
-        ("mn", Mn),
-        ("mo", Mo),
-        ("mode", C),
-        ("moment", C),
-        ("momentabout", C),
-        ("mover", P),
-        ("mpadded", P),
-        ("mphantom", P),
-        ("mprescripts", P),
-        ("mroot", P),
-        ("mrow", Mrow),
-        ("ms", Ms),
-        ("mscarries", E),
-        ("mscarry", E),
-        ("msgroup", E),
-        ("msline", E),
-        ("mspace", Mspace),
-        ("msqrt", P),
-        ("msrow", E),
-        ("mstack", E),
-        ("mstyle", P),
-        ("msub", P),
-        ("msubsup", P),
-        ("msup", P),
-        ("mtable", P),
-        ("mtd", P),
-        ("mtext", Mtext),
-        ("mtr", P),
-        ("munder", P),
-        ("munderover", P),
-        ("naturalnumbers", C),
-        ("neq", C),
-        ("none", P),
-        ("not", C),
-        ("notanumber", C),
-        ("notin", C),
-        ("notprsubset", C),
-        ("notsubset", C),
-        ("or", C),
-        ("otherwise", C),
-        ("outerproduct", C),
-        ("partialdiff", C),
-        ("pi", C),
-        ("piece", C),
-        ("piecewise", C),
-        ("plus", C),
-        ("power", C),
-        ("primes", C),
-        ("product", C),
-        ("prsubset", C),
-        ("quotient", C),
-        ("rationals", C),
-        ("real", C),
-        ("reals", C),
-        ("reln", C),
-        ("rem", C),
-        ("root", C),
-        ("scalarproduct", C),
-        ("sdev", C),
-        ("sec", C),
-        ("sech", C),
-        ("selector", C),
-        ("semantics", Semantics),
-        ("sep", C),
-        ("set", C),
-        ("setdiff", C),
-        ("share", C),
-        ("sin", C),
-        ("sinh", C),
-        ("subset", C),
-        ("sum", C),
-        ("tan", C),
-        ("tanh", C),
-        ("tendsto", C),
-        ("times", C),
-        ("transpose", C),
-        ("true", C),
-        ("union", C),
-        ("uplimit", C),
-        ("variance", C),
-        ("vector", C),
-        ("vectorproduct", C),
-        ("xor", C),
-    ]
-};
 
 impl Document {
     /// The root `math` element, when the input has one.
@@ -361,21 +108,20 @@ impl Document {
             })
     }
 
-    /// The value of an element's attribute, its name compared without
-    /// regard to case.
-    pub fn attribute<'a>(&self, element: Element, name: &str, texts: Texts<'a>) -> Option<&'a str> {
-        self.attribute_ref(element, name, texts)
+    /// The value of an element's attribute.
+    pub fn attribute<'a>(&self, element: Element, name: Attr, texts: Texts<'a>) -> Option<&'a str> {
+        self.attribute_ref(element, name)
             .map(|value| texts.get(value))
     }
 
     /// The reference to the value of an element's attribute.
-    pub fn attribute_ref(&self, element: Element, name: &str, texts: Texts) -> Option<TextRef> {
+    pub fn attribute_ref(&self, element: Element, name: Attr) -> Option<TextRef> {
         let start = usize::try_from(element.attributes_start).ok()?;
         let end = start.checked_add(usize::try_from(element.attributes_len).ok()?)?;
         self.attributes
             .get(start..end)?
             .iter()
-            .find(|attribute| texts.get(attribute.name).eq_ignore_ascii_case(name))
+            .find(|attribute| attribute.name == name)
             .map(|attribute| attribute.value)
     }
 
@@ -475,12 +221,18 @@ impl Parser<'_> {
         if !self.byte(position).is_some_and(|b| b.is_ascii_alphabetic()) {
             return None;
         }
-        let name_start = position;
-        position = self.skip_while(position, |b| {
-            !b.is_ascii_whitespace() && b != b'/' && b != b'>'
-        });
-        let name = self.input.get(name_start..position).unwrap_or("");
-        let local_start = name_start + name.rfind(':').map_or(0, |colon| colon + 1);
+        let mut local_start = position;
+        while let Some(b) = self.byte(position)
+            && !b.is_ascii_whitespace()
+            && b != b'/'
+            && b != b'>'
+        {
+            position += 1;
+            if b == b':' {
+                local_start = position;
+            }
+        }
+        let position_after_name = position;
         let attributes_start = self.document.attributes.len();
         let mut self_closing = false;
         loop {
@@ -500,7 +252,7 @@ impl Parser<'_> {
         }
         self.position = position;
         Some(Tag {
-            local_name: TextRef::input(local_start, name_start + name.len()),
+            local_name: TextRef::input(local_start, position_after_name),
             closing,
             self_closing,
             attributes_start,
@@ -508,7 +260,8 @@ impl Parser<'_> {
     }
 
     /// Reads one attribute starting at `position` and returns the position
-    /// after it. Attributes of closing tags are read and not stored.
+    /// after it. Attributes of closing tags, and attributes the reader
+    /// does not use, are read and not stored.
     fn attribute(&mut self, position: usize, discard: bool) -> usize {
         let name_start = position;
         let mut position = self.skip_while(position, |b| {
@@ -518,7 +271,11 @@ impl Parser<'_> {
             // A stray `=` is skipped.
             return position + 1;
         }
-        let name = TextRef::input(name_start, position);
+        let name = if discard {
+            None
+        } else {
+            Attr::of(self.input.get(name_start..position).unwrap_or(""))
+        };
         let mut value = TextRef::EMPTY;
         let after_name = self.skip_while(position, |b| b.is_ascii_whitespace());
         if self.byte(after_name) == Some(b'=') {
@@ -533,12 +290,12 @@ impl Parser<'_> {
                     let end = self.skip_while(position, |b| !b.is_ascii_whitespace() && b != b'>');
                     (position, end, end)
                 };
-            if !discard {
+            if name.is_some() {
                 value = decode(self.input, value_start, value_end, self.scratch).0;
             }
             position = next;
         }
-        if !discard {
+        if let Some(name) = name {
             self.document.attributes.push(Attribute { name, value });
         }
         position
@@ -550,21 +307,21 @@ impl Parser<'_> {
             .input
             .get(tag.local_name.start()..tag.local_name.end())
             .unwrap_or("");
+        if tag.closing {
+            return self.apply_closing(local);
+        }
         let name = Name::of(local);
         let started = !self.document.items.is_empty();
-        if !started && (tag.closing || name != Name::Math) {
+        if !started && name != Name::Math {
             self.document.attributes.truncate(tag.attributes_start);
             return false;
-        }
-        if self.in_token() && name == Name::Other {
-            // Other markup inside a token element only adds its text.
-            self.document.attributes.truncate(tag.attributes_start);
-            return false;
-        }
-        if tag.closing {
-            return self.close(local);
         }
         if self.in_token() {
+            if name == Name::Other {
+                // Other markup inside a token element only adds its text.
+                self.document.attributes.truncate(tag.attributes_start);
+                return false;
+            }
             self.close_top();
         }
         self.merge_target = None;
@@ -585,17 +342,39 @@ impl Parser<'_> {
         false
     }
 
+    /// Applies a closing tag. Inside a token element, a closing tag of
+    /// markup that is not MathML is part of the token's text. Returns true
+    /// when the root element closed.
+    fn apply_closing(&mut self, local: &str) -> bool {
+        if self.document.items.is_empty() {
+            return false;
+        }
+        let closes_token = self
+            .document
+            .open
+            .last()
+            .and_then(|&id| self.document.element(id))
+            .filter(|element| element.name.is_token())
+            .map(|element| self.local_name(element).eq_ignore_ascii_case(local));
+        if closes_token == Some(false) && Name::of(local) == Name::Other {
+            return false;
+        }
+        self.close(local)
+    }
+
+    fn local_name(&self, element: Element) -> &str {
+        self.input
+            .get(element.local_name.start()..element.local_name.end())
+            .unwrap_or("")
+    }
+
     /// Closes the nearest open element with this local name and every
     /// element opened inside it. Returns true when the root closed.
     fn close(&mut self, local: &str) -> bool {
-        let texts = Texts {
-            input: self.input,
-            scratch: "",
-        };
         let matching = self.document.open.iter().rposition(|&id| {
             self.document
                 .element(id)
-                .is_some_and(|element| texts.get(element.local_name).eq_ignore_ascii_case(local))
+                .is_some_and(|element| self.local_name(element).eq_ignore_ascii_case(local))
         });
         let Some(depth) = matching else {
             return false;
