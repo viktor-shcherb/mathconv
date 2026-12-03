@@ -411,7 +411,8 @@ The rules run in this order:
    matrix and stays a table.
 2. **Flatten rows.** A row inside a row is replaced by its children. A
    row with one child, in a place where any node may stand, is replaced
-   by that child. The root, the content of a fence and the cells of a
+   by that child; the rows inside it are flattened first, so
+   `<mrow><mrow/><mi>s</mi></mrow>` as a subscript is `s`. The root, the content of a fence and the cells of a
    table stay rows, and a row of several items in a fixed position,
    such as the argument of a script or a fraction, stays a single
    child. Operators among the moved children get the form implied by

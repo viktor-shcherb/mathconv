@@ -1,0 +1,5 @@
+input = '<math><msub><mi>a</mi><mrow><mrow/><mi>s</mi></mrow></msub></math>'
+expected = 'a_s'
+target = "text"
+tags = ["rule:flatten-rows", "output:text"]
+origin = "hand-written"

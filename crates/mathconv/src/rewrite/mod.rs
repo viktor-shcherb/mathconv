@@ -38,8 +38,9 @@ pub enum Action {
     /// Copy the node as this kind, with its children walked as usual.
     Replace(Kind),
     /// Leave the node out and walk its children in its place. Allowed in a
-    /// row, or where the node has exactly one child and any node may
-    /// stand; elsewhere the node is kept. Operators among the children
+    /// row, or where any node may stand and the node has exactly one
+    /// child, or is a row that has exactly one once its children are
+    /// walked; elsewhere the node is kept. Operators among the children
     /// take the forms their new positions in the row give them.
     Unwrap,
     /// Replace the node and the siblings after it that come before node
@@ -230,7 +231,9 @@ impl<'a> Walk<'a, '_> {
             Neighbours::default()
         };
         match (self.rule.visit)(self.from, id, self.context) {
-            Action::Keep => self.copy(id, kind),
+            Action::Keep => {
+                self.copy(id, kind);
+            }
             Action::Replace(replacement) => {
                 self.replace_text(id, kind, replacement);
                 self.copy(id, replacement);
@@ -252,7 +255,10 @@ impl<'a> Walk<'a, '_> {
                         self.node(child, slot, &mut inner);
                     }
                 } else {
-                    self.copy(id, kind);
+                    let copied = self.copy(id, kind);
+                    if slot == Slot::Fixed && kind == Kind::Row && self.out.has_one_child(copied) {
+                        self.out.unwrap(copied);
+                    }
                 }
             }
             Action::Join {
@@ -330,8 +336,9 @@ impl<'a> Walk<'a, '_> {
         self.out.close(enclosing);
     }
 
-    /// Copies node `id` as `kind` and walks its children.
-    fn copy(&mut self, id: NodeId, kind: Kind) {
+    /// Copies node `id` as `kind` and walks its children. Returns the
+    /// copy.
+    fn copy(&mut self, id: NodeId, kind: Kind) -> NodeId {
         let copied = self.out.open_from(self.from, kind);
         let outer = std::mem::take(&mut self.spliced);
         let mut children = Siblings::of(self.from, id);
@@ -344,6 +351,7 @@ impl<'a> Walk<'a, '_> {
             self.settle_forms(copied);
         }
         self.spliced = outer;
+        copied
     }
 
     /// Gives the operators among the items of a row the forms their

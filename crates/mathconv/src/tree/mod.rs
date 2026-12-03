@@ -237,6 +237,24 @@ impl Tree {
         }
     }
 
+    /// Whether node `id` has exactly one child.
+    pub fn has_one_child(&self, id: NodeId) -> bool {
+        let mut children = self.children(id);
+        children.next().is_some() && children.next().is_none()
+    }
+
+    /// Replaces node `id`, the last node opened and closed, by its only
+    /// child.
+    pub fn unwrap(&mut self, id: NodeId) {
+        let Some(index) = usize::try_from(id).ok().filter(|&i| i < self.nodes.len()) else {
+            return;
+        };
+        self.nodes.remove(index);
+        for node in self.nodes.iter_mut().skip(index) {
+            node.end = node.end.saturating_sub(1);
+        }
+    }
+
     /// Stores a table layout and returns its index for a `Table` node.
     pub fn add_layout(
         &mut self,
