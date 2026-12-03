@@ -133,3 +133,18 @@ version. **maturin** builds the package: a **wheel**, the prebuilt
 package that pip installs without compiling, for each platform listed
 in [Using mathconv](02-using-mathconv.md#python-versions-and-platforms),
 and a source distribution for the others.
+
+The version is set once, in `[workspace.package]` of the root
+`Cargo.toml`. The engine crate and the binding crate inherit it, and
+maturin gives it to the Python package, which writes the Rust
+pre-release `0.1.0-dev0` as `0.1.0.dev0`. `LICENSE` and `NOTICE` go
+into every wheel and into the source distribution.
+
+`cargo xtask check` builds the wheel with **uv**, installs it alone in a
+throwaway environment, and runs the Python tests against it, so the
+tests exercise the package as users install it. It also compares the
+type stubs with the compiled module. The `wheels` workflow builds the
+wheels of every platform and the source distribution on each push to
+`main`, installs each wheel on its own platform and runs the same tests.
+For a tag that starts with `v`, it then uploads the files to PyPI
+through trusted publishing, which needs no stored token.

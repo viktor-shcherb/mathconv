@@ -49,8 +49,11 @@ behaviour from later changes.
 
 ## Set up the development environment
 
-You need [Git](https://git-scm.com/) and Rust, the current stable
-toolchain, installed with [rustup](https://rustup.rs/).
+You need [Git](https://git-scm.com/), Rust, the current stable
+toolchain, installed with [rustup](https://rustup.rs/), and
+[uv](https://docs.astral.sh/uv/), which builds the Python package and
+runs the Python tools in isolated environments, so nothing is installed
+into your system Python.
 
 Fork the repository on GitHub, then clone your fork and run every
 check:
@@ -71,6 +74,14 @@ manager, such as `sudo apt-get install valgrind`, to run the gate as
 continuous integration does. On other systems `cargo xtask gate`
 compares wall-clock times and only warns, and the gate in continuous
 integration decides.
+
+The check builds the wheel into `target/wheel`. To try your build from
+Python, start an interpreter with that wheel installed in a throwaway
+environment:
+
+```sh
+uv run --no-project --with target/wheel/mathconv-*.whl python
+```
 
 ## Make a change
 

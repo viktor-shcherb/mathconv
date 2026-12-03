@@ -23,6 +23,12 @@ as a prebuilt package:
 pip install mathconv
 ```
 
+mathconv supports Python 3.10 and later. Prebuilt packages exist for
+Linux, macOS and Windows; the platforms are listed in
+[Using mathconv](docs/02-using-mathconv.md#python-versions-and-platforms).
+On other platforms pip builds mathconv from source, which needs a Rust
+compiler.
+
 ## Usage
 
 ### Convert one formula
