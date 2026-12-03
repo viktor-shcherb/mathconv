@@ -1,1 +1,1 @@
-The Python package offers `convert` for one formula and `Converter`, which holds the formats and options and returns the full result. Batch conversion keeps the order of the inputs and lets other Python threads run.
+The Python package offers `convert` for one formula and `Converter`, which stores the formats and options and returns full results. Batch conversion preserves input order and releases the GIL.

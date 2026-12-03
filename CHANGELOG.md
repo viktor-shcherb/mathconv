@@ -1,5 +1,4 @@
 # Changelog
 
-The notes of every released version of mathconv, newest first. Changes
-that are not released yet are described in the fragments under
-[`changes/`](changes).
+Release notes for every version of mathconv, newest first. Unreleased
+changes are described by the fragments in [`changes/`](changes).
