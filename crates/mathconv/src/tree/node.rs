@@ -143,8 +143,8 @@ pub enum Kind {
     Root,
     /// Children: opening `Token`, content `Row`, closing `Token`.
     Fence { stretchy: bool },
-    /// Children: one `Row` per table row, each holding one `Row` per
-    /// cell. `layout` indexes the table layouts of the tree.
+    /// Children: the cells, row by row, each a `Row`. `layout` indexes
+    /// the table layouts of the tree.
     Table { role: TableRole, layout: u32 },
     /// Children: content. `names` is the text that lists the notations, as
     /// the source wrote it, which names the ones a writer cannot draw.

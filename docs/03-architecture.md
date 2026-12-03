@@ -92,8 +92,7 @@ means "nothing here": a missing superscript, a missing root index.
   Its **variant** is the letter style. An operator carries its form and
   its operator properties.
 - **`Text`** is ordinary text, such as `if`.
-- **`Row`** is a sequence of nodes placed left to right. It also serves
-  as each cell of a table.
+- **`Row`** is a sequence of nodes placed left to right.
 - **`Fraction`** has line *none* when it is drawn without a line, as a
   binomial coefficient is.
 - **`Script`** holds scripts in pairs of a subscript and a superscript;
@@ -109,8 +108,8 @@ means "nothing here": a missing superscript, a missing root index.
   relations). Its children are the cells in row-major order; the
   number of columns and each column's alignment and line come from the
   table's layout. Every row has one cell per column, so rows that are
-  shorter in the source are padded with empty cells. A cell is any
-  node, and an empty `Row` is an empty cell.
+  shorter in the source are padded with empty cells. Each cell is a
+  `Row`, and an empty `Row` is an empty cell.
 - **`Enclosure`** is content with MathML `menclose` notations drawn
   around or across it, such as a box or a diagonal strike.
 - **`Space`** has a width in eighteenths of an em, the unit in which
