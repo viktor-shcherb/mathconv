@@ -192,35 +192,37 @@ impl Lowering<'_> {
     /// their element.
     fn styled_runs(&mut self, at: At, text: TextRef, variant: Option<Variant>) {
         let len = text.end() - text.start();
-        let style = |lowering: &Self, offset: usize| {
-            lowering
-                .char_at(text, text.start() + offset)
-                .map(|character| (character, tables::plain_letter(character).map(|(_, v)| v)))
-        };
-        let run_end = |lowering: &Self, start: usize| {
-            let key = style(lowering, start).map(|(_, key)| key);
-            let mut end = start;
-            while let Some((character, next)) = style(lowering, end)
-                && Some(next) == key
-            {
-                end += character.len_utf8();
-            }
-            end
-        };
-        if run_end(self, 0) >= len {
-            let styled = style(self, 0).and_then(|(_, key)| key);
+        let (end, styled) = self.run_end(text, 0);
+        if end >= len {
             self.run(at, text, styled, variant);
             return;
         }
         let row = self.open_row(Kind::Row, at.slot);
         let mut start = 0;
         while start < len {
-            let end = run_end(self, start).max(start + 1);
-            let styled = style(self, start).and_then(|(_, key)| key);
+            let (end, styled) = self.run_end(text, start);
+            let end = end.max(start + 1);
             self.run(at, text.slice(start, end), styled, variant);
             start = end;
         }
         self.close_row(row);
+    }
+
+    /// The end of the run of `text` that starts at byte `start`, relative
+    /// to the text, and the variant of its styled letters: a run is
+    /// styled letters of one variant, or other characters.
+    fn run_end(&self, text: TextRef, start: usize) -> (usize, Option<Variant>) {
+        let rest = self.texts().get(text).get(start..).unwrap_or("");
+        let style = |character| tables::plain_letter(character).map(|(_, variant)| variant);
+        let mut characters = rest.char_indices();
+        let Some((_, first)) = characters.next() else {
+            return (start, None);
+        };
+        let key = style(first);
+        let end = characters
+            .find(|&(_, character)| style(character) != key)
+            .map_or(rest.len(), |(offset, _)| offset);
+        (start + end, key)
     }
 
     /// Lowers one run of token text: styled letters of the variant
