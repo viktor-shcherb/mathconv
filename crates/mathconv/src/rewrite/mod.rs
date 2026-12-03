@@ -366,12 +366,7 @@ impl<'a> Walk<'a, '_> {
                 && let Class::Operator(operator) = token.class
                 && !operator.form_fixed
             {
-                let form = match (index, count) {
-                    (_, 1) => Form::Infix,
-                    (0, _) => Form::Prefix,
-                    (i, n) if i + 1 == n => Form::Postfix,
-                    _ => Form::Infix,
-                };
+                let form = Form::at(index, count);
                 if form != operator.form {
                     let text = self.context.texts().get(token.text);
                     let operator = tables::operator_in_form(operator, text, form);

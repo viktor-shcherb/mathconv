@@ -202,6 +202,18 @@ pub enum Form {
 }
 
 impl Form {
+    /// The form that the position of an operator among the `count` items
+    /// of a row gives it: the only item is infix, the first of several
+    /// prefix, the last postfix, any other infix.
+    pub fn at(index: usize, count: usize) -> Self {
+        match (index, count) {
+            (_, 1) => Form::Infix,
+            (0, _) => Form::Prefix,
+            (i, n) if i + 1 == n => Form::Postfix,
+            _ => Form::Infix,
+        }
+    }
+
     pub fn from_name(name: &str) -> Option<Self> {
         match name {
             "prefix" => Some(Form::Prefix),

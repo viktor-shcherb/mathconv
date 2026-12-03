@@ -300,11 +300,8 @@ impl Lowering<'_> {
     /// Gives the operators at the ends of a finished row their forms: the
     /// only item of a row is infix, and the last of several postfix.
     fn settle_forms(&mut self, items: &RowItems) {
-        let (item, form) = match items.count {
-            1 => (items.first, Form::Infix),
-            _ => (items.last, Form::Postfix),
-        };
-        let Some(item) = item else {
+        let form = Form::at(items.count.saturating_sub(1), items.count);
+        let Some(item) = items.last else {
             return;
         };
         let Kind::Token(token) = self.tree.kind(item.id) else {
@@ -473,7 +470,6 @@ impl Lowering<'_> {
 #[derive(Default)]
 struct RowItems {
     count: usize,
-    first: Option<OperatorItem>,
     last: Option<OperatorItem>,
 }
 
@@ -488,17 +484,10 @@ struct OperatorItem {
 impl RowItems {
     /// The form of the next item until the row is settled.
     fn form(&self) -> Form {
-        if self.count == 0 {
-            Form::Prefix
-        } else {
-            Form::Infix
-        }
+        Form::at(self.count, usize::MAX)
     }
 
     fn add(&mut self, operator: Option<OperatorItem>) {
-        if self.count == 0 {
-            self.first = operator;
-        }
         self.last = operator;
         self.count += 1;
     }
