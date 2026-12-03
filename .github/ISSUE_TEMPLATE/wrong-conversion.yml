@@ -1,0 +1,46 @@
+name: Report a formula that converts wrongly
+description: A formula whose output is wrong, rejected by a renderer, or different from what the documented style rules give.
+labels: ["wrong-conversion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. The smallest input that still shows
+        the problem helps most, because it points straight at the rule
+        that goes wrong.
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: The formula exactly as you passed it to mathconv, and the options you used, if any.
+      render: xml
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output you got
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Output you expected
+      description: The output you expected, or what is wrong with the output you got.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mathconv version
+      description: The output of `pip show mathconv`, or the commit you built from.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source of the formula
+      description: Optional. Where the formula came from, if you can share it.
+    validations:
+      required: false

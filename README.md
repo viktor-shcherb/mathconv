@@ -91,8 +91,8 @@ defined in it or in the documents before it.
    where each part lives, generated tables, licences and packaging.
 7. [Testing](docs/07-testing.md): test cases, the checks run on every
    conversion, corpus evaluation, fuzzing and the benchmark.
-8. [Contributing](docs/08-contributing.md): setting up, the rules for
-   code, and how to take a task from start to landing.
+8. [Contributing](CONTRIBUTING.md): reporting problems, setting up,
+   the values behind the code, and pull requests.
 
 ## Corpus
 

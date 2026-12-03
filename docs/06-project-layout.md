@@ -40,6 +40,7 @@ mathconv/
 ├── Cargo.toml                 Rust workspace: members, shared lints, release profile
 ├── pyproject.toml             Python package metadata and build settings
 ├── README.md
+├── CONTRIBUTING.md            how to report problems and contribute changes
 ├── LICENSE                    MIT licence of mathconv
 ├── NOTICE                     W3C Software Notice for data derived from unicode.xml
 ├── docs/                      these documents
@@ -95,7 +96,7 @@ The commands in `xtask/` are:
 
 | Command  | Does |
 |----------|------|
-| `check`  | runs every check listed in [Contributing](08-contributing.md#the-checks) |
+| `check`  | runs every check listed in [Contributing](../CONTRIBUTING.md#the-checks) |
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed on the benchmark formulas |
 | `eval`   | converts a corpus and reports the results |

@@ -1,0 +1,258 @@
+# Contributing to mathconv
+
+Thank you for your interest in mathconv. Reports of formulas that come
+out wrong, test cases and code changes are all welcome. This guide
+explains how to report a problem, how to set up the code, and what
+maintainers look for in a change.
+
+The documents in `docs/` describe how mathconv works and use the terms
+defined in [Concepts](docs/01-concepts.md). Reading them in the order
+given in the [README](README.md#documentation) is the quickest way into
+the code.
+
+## Ways to contribute
+
+### Report a formula that converts wrongly
+
+Open an issue with the
+[wrong-conversion form](https://github.com/viktor-shcherb/mathconv/issues/new/choose).
+A report is most useful when it includes:
+
+- the input, exactly as you passed it to mathconv;
+- the output you got;
+- the output you expected, or what is wrong with the output you got;
+- the mathconv version, from `pip show mathconv`;
+- the options you used, if any.
+
+If you can, shorten the input to the smallest formula that still shows
+the problem, because a small input points straight at the rule that
+goes wrong. Where the formula came from is optional: the fix depends
+only on its structure.
+
+### Propose a change
+
+For a change in behaviour, such as a different LaTeX form for some
+construct, open an issue first and describe the input, the output you
+propose and why it is better. The rules in
+[LaTeX style](docs/04-latex-style.md) and [Text style](docs/05-text-style.md)
+fit together, so agreeing on the rule before writing code saves you
+work. A small fix, such as an output that clearly breaks a documented
+rule, can go straight to a pull request.
+
+### Add test cases
+
+A **test case** is a small file with one input and the exact output
+expected for it, described in [Testing](docs/07-testing.md#test-cases).
+A test case that pins a documented behaviour is a good first
+contribution: it needs no knowledge of the engine, and it protects the
+behaviour from later changes.
+
+## Set up the development environment
+
+You need [Git](https://git-scm.com/) and Rust, the current stable
+toolchain, installed with [rustup](https://rustup.rs/).
+
+Fork the repository on GitHub, then clone your fork and run every
+check:
+
+```sh
+git clone https://github.com/<your-user-name>/mathconv.git
+cd mathconv
+cargo xtask check
+```
+
+`cargo xtask <command>` runs the project commands in `xtask/`, listed
+in [Project layout](docs/06-project-layout.md#the-tree). The first run
+builds the workspace and takes a few minutes; later runs are faster.
+
+## Make a change
+
+1. Create a branch from the latest `main`, named after what it does,
+   such as `pair-double-bars`:
+
+   ```sh
+   git switch -c pair-double-bars
+   ```
+
+2. Keep the change focused on one thing. A pull request that does one
+   thing is quicker to review, and a problem you notice on the way is
+   easier to discuss as an issue of its own.
+3. Add or update test cases for every behaviour you change.
+4. Run the checks before you open the pull request:
+
+   ```sh
+   cargo xtask check
+   ```
+
+   While you work, you can run only some test cases by filtering them
+   by path:
+
+   ```sh
+   cargo test --test cases -- fraction/
+   ```
+
+### The checks
+
+The checks are the same on your machine and in continuous integration,
+which runs them on every pull request and on every commit of `main`.
+
+| Check          | What it does |
+|----------------|--------------|
+| Format         | `cargo fmt --check` for Rust, and the Python formatter for the package and its tests |
+| Lints          | Clippy with every warning an error, under the strict lint set in the workspace manifest; the Python linter and type checker likewise |
+| Tests          | unit tests, the test case runner and the Python tests |
+| Tables         | the generated tables match a fresh run of the generator |
+| Render check   | KaTeX and MathJax accept every LaTeX output of the test cases |
+| Wheel          | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
+| Fuzz           | each fuzz target runs for two minutes without a finding |
+| Benchmark gate | instruction counts stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate) |
+
+The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
+`expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,
+`dbg_macro` and `print_stdout`.
+
+## What a good change looks like
+
+These are the engineering values of mathconv. Each one keeps the
+converter predictable, fast or easy to change.
+
+**Conversion rules are about structure.** A rule is stated in terms of
+elements, attributes, nodes and characters, and never names or detects
+a website, publisher, tool or data source. The same structure then
+gets the same output wherever it comes from, which is what makes the
+output canonical. For the same reason, the `origin` of a test case
+names only the kind of source and its licence.
+
+**Every behaviour change comes with a minimal test case.** The case
+holds the smallest input that shows the behaviour, so it says exactly
+what it tests and fails for one reason.
+
+**Reshape existing code rather than add a parallel path.** mathconv has
+one way of doing each thing, so that no two paths have to be kept in
+step. Before adding code, look for the existing code that should change
+shape to absorb the behaviour you need; no code is too central to
+reshape, the math tree included. For example, the rule that pairs
+fences handles pairs of different characters, such as `(` and `)`,
+while single vertical bars have a scan of their own. To pair double
+bars, copying that scan would leave two scans to maintain. Instead,
+the fence table records an opening and a closing character for each
+delimiter, a delimiter whose two characters are equal pairs by
+position, and double bars become one entry in the table. Such a change
+reads best as two commits: one that reshapes the code without changing
+any output, then one that adds the behaviour and its test cases.
+
+**A rename is complete in one change.** mathconv has no stable release,
+so there are no compatibility aliases, wrappers or deprecation
+warnings: a rename or removal updates every use at once and leaves
+nothing unused behind.
+
+**Every input gets a result.** The engine handles every input,
+including broken and hostile input, without a **panic**, Rust's abrupt
+stop on an internal error, because one bad formula must never stop a
+batch of millions. Checked access (`get`, pattern matching) stands
+wherever an index or a value could be missing. The output never
+contains a raw tag, so it is safe to place in a web page.
+
+**The engine is safe Rust.** The engine crate forbids `unsafe`, so the
+compiler guarantees memory safety on untrusted input.
+
+**State lives in the workspace or the converter.** There is no global
+state that changes, and the engine starts no threads, so callers can
+run conversions on any threads they like. Static tables never change.
+
+**The conversion path stays fast.** mathconv converts large collections
+of formulas, so the code that runs for every formula uses none of:
+
+- regular expressions;
+- memory allocated per node or per character, such as a `Box`, `Vec` or
+  `String` for each node;
+- hash maps, because static sorted tables serve every lookup;
+- formatting machinery such as `format!` in loops;
+- locks, input and output, or logging;
+- recursion deeper than the depth limit.
+
+A change that the benchmark gate measures as slower is accepted only
+when it must be slower to be correct. Its pull request states the
+measured cost and the reason.
+
+**Comments explain what the code does and why it must be so.** A
+reader of the code sees what it does and the constraint that shaped
+it. The reasons for a choice between alternatives go in the commit
+message.
+
+## Commits and pull requests
+
+Each commit is one logical step and passes the checks on its own, so
+that every commit of `main` builds and can be tested. A commit message
+has:
+
+- a subject: an imperative sentence of at most 72 characters, without a
+  final full stop, such as "Pair double vertical bars as fences";
+- a blank line;
+- a body that explains why: the problem, the choice made, and the
+  alternatives considered. It is wrapped at 72 characters.
+
+The pull request description says what changed and why, which test
+cases were added or changed, and which checks you ran. The pull
+request template has a place for each.
+
+The history of `main` is kept linear, which makes it easy to read and
+to search with `git bisect`. Maintainers merge a pull request by
+rebasing it onto `main`, or by squashing it into one commit when its
+steps read better together, so you do not need to update your branch
+for every change that lands before yours.
+
+## Recipes
+
+### Add a test case
+
+1. Find the behaviour in [LaTeX style](docs/04-latex-style.md) or
+   [Text style](docs/05-text-style.md).
+2. Write its smallest input as a case file in the directory of its
+   area, as described in [Testing](docs/07-testing.md#test-cases).
+3. Run it with `cargo test --test cases -- <directory>/`.
+
+### Add a test tag
+
+1. Add the tag and one line on its meaning to `tests/cases/tags.toml`.
+2. If the tag names an area that has no directory, create one under
+   `tests/cases/`, named after the tag with `:` written as `-`.
+3. Use the tag in the cases it groups.
+
+### Add a rewrite rule
+
+1. Check in [Project layout](docs/06-project-layout.md#where-new-code-goes)
+   that the rewrite stage is the right place for the rule.
+2. Write the rule as one function in its own file,
+   `crates/mathconv/src/rewrite/<rule_name>.rs`.
+3. Add it to the list in `rewrite/mod.rs`, after every rule it relies
+   on.
+4. Mark every token character the rule removes with the rule's name in
+   the ledger described in
+   [Testing](docs/07-testing.md#conversion-checks).
+5. Add the tag `rule:<rule-name>` to `tests/cases/tags.toml`, and test
+   cases that carry it.
+6. Update the documents that describe the behaviour.
+
+### Add a format
+
+1. Add a reader in `read/<format>/` with its parse and lower steps, or
+   a writer in `write/<format>/`.
+2. Add the format's variant, with its options, to the reader or writer
+   enumeration in `lib.rs`, and its name to the Python binding and the
+   type stubs.
+3. Add the tag `output:<format>` for a writer, or a tag for the
+   reader's parse stage, with test cases.
+4. Add the format to
+   [Using mathconv](docs/02-using-mathconv.md#formats-and-options)
+   and, for a writer, a style document.
+
+If the format needs something the math tree cannot express, reshape the
+tree first, in a commit of its own that updates every reader and
+writer, as [How conversion works](docs/03-how-conversion-works.md#the-stages)
+explains.
+
+## Licence
+
+mathconv is published under the [MIT licence](LICENSE). By contributing,
+you agree that your contribution is published under the same licence.
