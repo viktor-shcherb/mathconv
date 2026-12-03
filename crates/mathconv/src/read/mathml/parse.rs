@@ -5,6 +5,7 @@
 //! finds the next `&` the same way. It accepts
 //! XML and HTML5 MathML and repairs unclosed and misordered tags.
 
+use super::lower::MAX_DEPTH;
 use super::names::{Attr, Name};
 use crate::tables;
 use crate::tree::{TextRef, Texts};
@@ -144,6 +145,7 @@ pub fn parse(input: &str, document: &mut Document, scratch: &mut String) {
         document,
         scratch,
         merge_target: None,
+        ignored: 0,
     };
     parser.run();
 }
@@ -157,7 +159,15 @@ struct Parser<'a> {
     /// The text item that following text joins, while no element has
     /// opened or closed since it was written.
     merge_target: Option<usize>,
+    /// The number of open elements nested too deep to be kept.
+    ignored: u32,
 }
+
+/// Elements nested deeper than this many levels below the root are not
+/// kept: their text joins the deepest kept element, which lowering
+/// replaces by its text. The bound keeps the open elements few, so that
+/// matching a closing tag takes bounded time.
+const MAX_KEPT_DEPTH: usize = MAX_DEPTH as usize + 1;
 
 /// One tag read from the input.
 struct Tag {
@@ -324,6 +334,13 @@ impl Parser<'_> {
             }
             self.close_top();
         }
+        if self.document.open.len() > MAX_KEPT_DEPTH {
+            self.document.attributes.truncate(tag.attributes_start);
+            if !tag.self_closing {
+                self.ignored += 1;
+            }
+            return false;
+        }
         self.merge_target = None;
         let id = count(self.document.items.len());
         self.document.items.push(Item {
@@ -357,6 +374,11 @@ impl Parser<'_> {
             .filter(|element| element.name.is_token())
             .map(|element| self.local_name(element).eq_ignore_ascii_case(local));
         if closes_token == Some(false) && Name::of(local) == Name::Other {
+            return false;
+        }
+        if self.ignored > 0 {
+            // The tag closes an element nested too deep to be kept.
+            self.ignored -= 1;
             return false;
         }
         self.close(local)
