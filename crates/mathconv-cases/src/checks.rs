@@ -113,7 +113,13 @@ pub fn double_script(tex: &str) -> Option<usize> {
                 }
                 match character {
                     '^' => top.sup = Superscript::Power,
-                    '_' => top.sub = true,
+                    // A subscript between primes ends the run of primes.
+                    '_' => {
+                        top.sub = true;
+                        if top.sup == Superscript::Primes {
+                            top.sup = Superscript::Power;
+                        }
+                    }
                     _ => top.sup = Superscript::Primes,
                 }
                 top.argument = character != '\'';
@@ -266,6 +272,13 @@ mod tests {
             "(x)^2 '",
             "x^{a^2'}",
             "\\text{a}^2'",
+            "x'_1'",
+            "x'_1''",
+            "x^\\circ'",
+            "\\sum_a^b^c",
+            "\\left(x\\right)^2'",
+            "\\mathrm{a}{}^{\\circ}^{\\circ}",
+            "\\overbrace{x}^a^b",
         ] {
             assert!(double_script(tex).is_some(), "{tex}");
         }
@@ -289,6 +302,12 @@ mod tests {
             "x^{2}3",
             "a'b^2",
             "\\frac{a^2}{b}^3",
+            "x'_1",
+            "x\\prime'",
+            "x^\\alpha{}^2",
+            "\\overbrace{x}^a_b",
+            "{}^{\\circ}{}^{\\circ}",
+            "x\\mathrm{^2}^3",
         ] {
             assert_eq!(double_script(tex), None, "{tex}");
         }
