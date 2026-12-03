@@ -462,10 +462,23 @@ Rendering is the slowest part of the evaluation. Answers are kept in
 request, which holds the output, the reference and the display flag.
 The digest in the file name covers the KaTeX and MathJax versions and
 the `.mjs` files of the render check, so a new renderer or new settings
-start a new cache and delete the old one. With a warm cache the
-evaluation does not start Node.js. Node.js and the packages of the
-render check must still be installed, and their absence is an error with
-installation instructions, as for `cargo xtask render`.
+start a new cache and delete the old one. A request that is not cached
+goes to the render check; a large batch is shared among up to four
+render checks that run side by side, and a small one starts a single
+process. With a warm cache the evaluation does not start Node.js.
+Node.js and the packages of the render check must still be installed,
+and their absence is an error with installation instructions, as for
+`cargo xtask render`.
+
+The table of the pinned evaluation sample is kept too, in
+`target/eval/table-<digest>.md`. Its digest covers every input of the
+evaluation: the files of `crates/` and `xtask/`, the lock files, the
+render check and its versions, and the corpus revision. When none of
+them has changed since the table was computed, `cargo xtask eval
+--check` compares the kept table with the README and evaluates nothing,
+which takes about a second. After any change to the engine it
+converts the sample again and sends only the outputs that changed to
+the renderers.
 
 ### The coverage table
 

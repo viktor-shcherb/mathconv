@@ -165,6 +165,19 @@ pub fn run(mode: &Mode, report: bool) -> Result<(), Error> {
     if measure && cfg!(debug_assertions) {
         return rerun_in_release(mode, report);
     }
+    // The table is a function of the inputs of the evaluation, so a
+    // table computed for the same inputs stands for a fresh one.
+    let pinned = matches!(mode, Mode::Update | Mode::Check);
+    let inputs = if pinned {
+        Some(cache::inputs(REVISION)?)
+    } else {
+        None
+    };
+    if let (Mode::Check, Some(inputs)) = (mode, &inputs)
+        && let Some(table) = cache::recall(inputs)
+    {
+        return matches_readme(&table);
+    }
     let files = match mode {
         Mode::Local(path) => corpus_files(path)?,
         Mode::Update | Mode::Check => vec![download(&EVALUATION)?],
@@ -173,6 +186,9 @@ pub fn run(mode: &Mode, report: bool) -> Result<(), Error> {
     let pairs = evaluate(&files, measure)?;
     if report {
         println!("report: {}", html::write(&pairs)?.display());
+    }
+    if let Some(inputs) = &inputs {
+        cache::remember(inputs, &report::table(&pairs))?;
     }
     match mode {
         Mode::Local(_) | Mode::Split(_) => write_scorecard(&pairs),
