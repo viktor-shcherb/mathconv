@@ -108,18 +108,20 @@ introduced earlier.
 ## Corpus and coverage
 
 The [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus)
-is a Hugging Face dataset of MathML formulas from open-access articles,
-with the source and licence of each row. `cargo xtask eval` converts
-the corpus at a pinned revision and generates the table below.
+is a Hugging Face dataset of individual MathML formulas from openly
+licensed documents, with the source, producer and licence of each row;
+part of the rows carry reference TeX. It has a development split and a
+test split. `cargo xtask eval` converts an evaluation sample of the
+test split at a pinned revision and generates the table below.
 
 <!-- coverage:start -->
 
 | Source | Target | Formulas evaluated | Converted without fallback | Accepted by KaTeX | Accepted by MathJax | Renders like author TeX | Renders like normalised TeX |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | latex | 6170 | 100.0% | 100.0% | 100.0% | - | - |
-| mathml | text | 6170 | 100.0% | - | - | - | - |
+| mathml | latex | 20000 | 91.0% | 99.9% | 99.9% | 77.5% | 37.8% |
+| mathml | text | 20000 | 96.4% | - | - | - | - |
 
-Formulas are from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/056e950092ba3379ef8a938e7abe668b61a7d356) at revision `056e950092ba`. A formula is converted without fallback when the engine converts all of it and reports no fallback code, so no element is kept only as text or left out. The renderer columns give the share of LaTeX outputs that KaTeX and MathJax accept with their default settings. The reference columns give the share of formulas with reference TeX whose output KaTeX renders like the reference; a dash means the corpus has none.
+The formulas are the evaluation sample of the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/f84cf205ba12d02f5dc8558dcdf70896e026f66a) at revision `f84cf205ba12`: 20000 formulas drawn from its test split, stratified by source and producer. A formula is converted without fallback when the engine converts all of it and reports no fallback code, so no element is kept only as text or left out. The renderer columns give the share of LaTeX outputs that KaTeX and MathJax accept with their default settings. The reference columns give the share of formulas with reference TeX whose output KaTeX renders like the reference; a dash means the sample has none.
 
 <!-- coverage:end -->
 

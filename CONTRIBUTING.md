@@ -145,7 +145,7 @@ which runs them on every pull request and on every commit of `dev` and
 | Tests            | unit tests, the test case runner, the allocation check and the Python tests |
 | Change fragments | every file in `changes/` has a valid name and some text |
 | Tables           | the generated tables match a fresh run of the generator |
-| Coverage         | the coverage table in the README, with its conversion, renderer and reference columns, matches a fresh evaluation of the pinned corpus; a change that alters it regenerates it with `cargo xtask eval` |
+| Coverage         | the coverage table in the README, with its conversion, renderer and reference columns, matches a fresh evaluation of the pinned evaluation sample; a change that alters it regenerates it with `cargo xtask eval` |
 | Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | Fuzz             | `cargo xtask fuzz`: each fuzz target runs for a bounded time without a finding; continuous integration runs it for two minutes per target, and `cargo xtask check` leaves it out |

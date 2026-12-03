@@ -105,16 +105,19 @@ pub fn table(pairs: &[Pair]) -> String {
     for pair in pairs {
         out.push_str(&row(COLUMNS.iter().map(|c| (c.cell)(pair)).collect()));
     }
+    let evaluated = pairs.first().map_or(0, |pair| pair.total.formulas);
     let _ = write!(
         out,
-        "\nFormulas are from the [mathconv corpus]({DATASET_URL}/tree/{REVISION}) \
-         at revision `{}`. A formula is converted without fallback when the \
+        "\nThe formulas are the evaluation sample of the \
+         [mathconv corpus]({DATASET_URL}/tree/{REVISION}) at revision `{}`: \
+         {evaluated} formulas drawn from its test split, stratified by \
+         source and producer. A formula is converted without fallback when the \
          engine converts all of it and reports no fallback code, so no element \
          is kept only as text or left out. The renderer columns give the share \
          of LaTeX outputs that KaTeX and MathJax accept with their default \
          settings. The reference columns give the share of formulas with \
          reference TeX whose output KaTeX renders like the reference; a dash \
-         means the corpus has none.\n",
+         means the sample has none.\n",
         REVISION.get(..12).unwrap_or(REVISION)
     );
     out

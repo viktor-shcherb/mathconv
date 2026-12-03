@@ -166,28 +166,46 @@ the markup beside it, and a corpus reference first passes through the
 The public corpus lives in the Hugging Face dataset
 [mathconv-corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus),
 not in the repository. Each row holds one MathML formula from an
-open-access article, with its source and licence. Only formulas whose
-source licence permits redistribution are published. To request the
-removal of a formula, open an issue with the
+openly licensed document, with its source, producer and licence, and,
+for part of the rows, reference TeX. Only formulas whose source licence
+permits redistribution are published. To request the removal of a
+formula, open an issue with the
 [removal-request form](https://github.com/viktor-shcherb/mathconv/issues/new/choose);
 the rows are removed in the next revision of the dataset and are
 excluded from tests.
+
+The corpus has two splits, assigned by document so that no document
+contributes to both. `dev` is for developing the converter: read it and
+study it. `test` is for reporting: use it to measure, not to tune
+the converter. The **evaluation sample** is a fixed draw from `test`,
+stratified by source and producer, small enough to evaluate on every
+check; the README table measures it. The repository pins the dataset
+revision and the checksum of each file it downloads, so every
+evaluation reads the same formulas.
 
 Other corpora are large and often under licences that forbid
 redistribution, so they stay outside the repository too.
 
 ```sh
-cargo xtask eval                  # the pinned public corpus; rewrites the README table
+cargo xtask eval                  # the pinned evaluation sample; rewrites the README table
 cargo xtask eval --check          # fails if the README table is out of date
+cargo xtask eval --split dev      # the whole development split; prints the scorecard only
 cargo xtask eval --corpus <path>  # a local corpus; prints the scorecard only
 ```
+
+`--split dev` and `--split test` download the compressed split file
+once into `target/xtask/` and evaluate all of its formulas, which takes
+several minutes; the render check answers are cached in `target/eval/`
+for the next run. Use it to find where the converter fails, then read
+the scorecard's failure lists. `--split` and `--corpus` never touch the
+README.
 
 A corpus is a JSON Lines file, a gzip-compressed one (`.jsonl.gz`), or a
 directory whose `.jsonl` and `.jsonl.gz` row files are read in name
 order; files ending in `.documents.jsonl` and hidden files are skipped.
-Each line is an object with at least the
-fields `id`, `mathml` and `source`, as in the public corpus. Three
-optional fields add measurements:
+Each line is an object with at least the fields `id`, `mathml` and
+`source`, as in the public corpus. Three optional fields add
+measurements:
 
 | Field      | Holds |
 |------------|-------|
@@ -196,11 +214,11 @@ optional fields add measurements:
 | `tex_kind` | `author` for TeX written by a person, `normalised` for TeX produced by a tool that rewrites it |
 
 The command streams the files, skips a pair of `source` and `id` that
-repeats within a file, and converts each remaining formula for every pair of a source
-format and a target format that the engine supports, with default
-options. For the LaTeX target it also sends every output to the render
-check. It prints a **scorecard** and writes it to
-`target/eval/scorecard.txt`; `--corpus` never touches the README.
+repeats within a file, and converts each remaining formula for every
+pair of a source format and a target format that the engine supports,
+with default options. For the LaTeX target it also sends every output
+to the render check. It prints a **scorecard** and writes it to
+`target/eval/scorecard.txt`.
 
 ### Measures
 

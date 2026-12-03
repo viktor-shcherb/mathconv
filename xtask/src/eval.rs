@@ -2,9 +2,11 @@
 //! source-to-target pair the engine supports and reports how well the
 //! conversions went.
 //!
-//! The public corpus is pinned by commit and checksum. Its coverage table
-//! is written into the README between two marker comments, and
-//! `--check` fails when the README differs from a fresh evaluation.
+//! The public corpus is pinned by commit and checksum. The README table
+//! evaluates its evaluation sample and is written between two marker
+//! comments; `--check` fails when the README differs from a fresh
+//! evaluation. `--split` evaluates a whole split of the corpus instead
+//! and leaves the README alone.
 //!
 //! Besides the fallbacks of each conversion, the LaTeX output of every
 //! formula goes through the render check, and the output of a formula
@@ -30,9 +32,20 @@ use cache::RenderCache;
 use tally::{Comparison, Exclusion, Reference, Tally, Verdict};
 
 /// Commit of the Hugging Face dataset `viktor-shcherb/mathconv-corpus`
-/// that `data/formulas.jsonl` comes from.
-const REVISION: &str = "056e950092ba3379ef8a938e7abe668b61a7d356";
-const SHA256: &str = "34649757c638d1e58a916a60d8593671fb7231b3988494698c565b9f1bc624ab";
+/// that the pinned files come from.
+const REVISION: &str = "f84cf205ba12d02f5dc8558dcdf70896e026f66a";
+
+/// A file of the corpus: its path in the dataset and its SHA-256 checksum.
+struct Pinned {
+    path: &'static str,
+    sha256: &'static str,
+}
+
+/// The evaluation sample, drawn from the test split.
+const EVALUATION: Pinned = Pinned {
+    path: "data/evaluation.jsonl",
+    sha256: "b9e58ebde61fb76f50bbb7e8e7efd9476bc343cbd7afcb241f9a0ae8ac56910c",
+};
 
 const DATASET_URL: &str = "https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus";
 const README: &str = "README.md";
@@ -43,12 +56,57 @@ const TABLE_END: &str = "<!-- coverage:end -->";
 /// of a batch for the render check.
 const CHUNK: usize = 2048;
 
+/// A split of the corpus.
+#[derive(Clone, Copy)]
+pub enum Split {
+    /// The formulas for developing the converter.
+    Dev,
+    /// The formulas for reporting results.
+    Test,
+}
+
+impl Split {
+    /// The split called `name`.
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "dev" => Some(Self::Dev),
+            "test" => Some(Self::Test),
+            _ => None,
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Dev => "dev",
+            Self::Test => "test",
+        }
+    }
+
+    /// The compressed file of the split.
+    fn file(self) -> Pinned {
+        match self {
+            Self::Dev => Pinned {
+                path: "data/dev.jsonl.gz",
+                sha256: "8bc10e1588a955123fee0abe5efb9d20c6202114910b025b2a4ea74246c98937",
+            },
+            Self::Test => Pinned {
+                path: "data/test.jsonl.gz",
+                sha256: "9b65f707da66b5329c9b587664d6f028b74d72e746957c71ad5c39c9862ebb56",
+            },
+        }
+    }
+}
+
 /// What `cargo xtask eval` is asked to do.
 pub enum Mode {
-    /// Evaluate the pinned corpus and write the README table.
+    /// Evaluate the pinned evaluation sample and write the README table.
     Update,
-    /// Evaluate the pinned corpus and fail if the README table differs.
+    /// Evaluate the pinned evaluation sample and fail if the README table
+    /// differs.
     Check,
+    /// Evaluate a whole split of the pinned corpus and print the
+    /// scorecard.
+    Split(Split),
     /// Evaluate a local corpus file, or the files of a directory, and
     /// print the scorecard.
     Local(PathBuf),
@@ -105,15 +163,12 @@ pub fn run(mode: &Mode) -> Result<(), Error> {
     }
     let files = match mode {
         Mode::Local(path) => corpus_files(path)?,
-        Mode::Update | Mode::Check => vec![download::pinned(
-            &format!("{DATASET_URL}/resolve/{REVISION}/data/formulas.jsonl"),
-            &format!("corpus-{REVISION}.jsonl"),
-            SHA256,
-        )?],
+        Mode::Update | Mode::Check => vec![download(&EVALUATION)?],
+        Mode::Split(split) => vec![download(&split.file())?],
     };
     let pairs = evaluate(&files, measure)?;
     match mode {
-        Mode::Local(_) => write_scorecard(&pairs),
+        Mode::Local(_) | Mode::Split(_) => write_scorecard(&pairs),
         Mode::Update => {
             write_scorecard(&pairs)?;
             let readme = root().join(README);
@@ -134,6 +189,20 @@ pub fn run(mode: &Mode) -> Result<(), Error> {
             }
         }
     }
+}
+
+/// The pinned file of the corpus, downloaded into the build directory
+/// unless it is already there.
+fn download(file: &Pinned) -> Result<PathBuf, Error> {
+    let name = Path::new(file.path)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or("a corpus file has no name")?;
+    download::pinned(
+        &format!("{DATASET_URL}/resolve/{REVISION}/{}", file.path),
+        &format!("corpus-{}-{name}", REVISION.get(..12).unwrap_or(REVISION)),
+        file.sha256,
+    )
 }
 
 /// Opens a corpus file for reading lines; a name ending in `.gz` is
@@ -196,9 +265,13 @@ fn is_row_file(path: &Path) -> bool {
 fn rerun_in_release(mode: &Mode) -> Result<(), Error> {
     let mut arguments = vec!["--release", "--quiet", "--package", "xtask", "--", "eval"];
     let path;
-    if let Mode::Local(file) = mode {
-        path = file.to_string_lossy().into_owned();
-        arguments.extend(["--corpus", &path]);
+    match mode {
+        Mode::Local(file) => {
+            path = file.to_string_lossy().into_owned();
+            arguments.extend(["--corpus", &path]);
+        }
+        Mode::Split(split) => arguments.extend(["--split", split.name()]),
+        Mode::Update | Mode::Check => {}
     }
     crate::run("cargo", &[&["run"], arguments.as_slice()].concat())
 }

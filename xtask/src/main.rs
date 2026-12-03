@@ -22,11 +22,13 @@ commands:
   check            run every check a change must pass
   render           check the LaTeX outputs with KaTeX and MathJax
   bless <path>...  rewrite the `expected` fields of the given test cases
-  eval [--check | --corpus <path>]
-                   evaluate the pinned corpus and write the coverage table
-                   of the README; with --check, fail if the table differs;
-                   with --corpus, print the scorecard of a local corpus file
-                   or of the .jsonl and .jsonl.gz files of a directory
+  eval [--check | --split <dev|test> | --corpus <path>]
+                   evaluate the pinned evaluation sample and write the
+                   coverage table of the README; with --check, fail if the
+                   table differs; with --split, print the scorecard of a
+                   whole split of the corpus; with --corpus, print the
+                   scorecard of a local corpus file or of the .jsonl and
+                   .jsonl.gz files of a directory
   bench            measure conversion speed on the benchmark formulas
   gate [--base <rev>]
                    fail if the tree runs more instructions than its base commit
@@ -45,6 +47,10 @@ fn main() -> ExitCode {
             ("bless", paths) if !paths.is_empty() => bless(paths),
             ("eval", []) => eval::run(&eval::Mode::Update),
             ("eval", [flag]) if flag == "--check" => eval::run(&eval::Mode::Check),
+            ("eval", [flag, name]) if flag == "--split" => match eval::Split::named(name) {
+                Some(split) => eval::run(&eval::Mode::Split(split)),
+                None => Err(format!("unknown split `{name}`; use dev or test").into()),
+            },
             ("eval", [flag, path]) if flag == "--corpus" => {
                 eval::run(&eval::Mode::Local(PathBuf::from(path)))
             }
