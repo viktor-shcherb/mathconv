@@ -312,8 +312,8 @@ An accent over a token of one character uses the narrow command for its
 character, such as `\hat`, `\tilde`, `\bar`, `\vec`, `\dot` or `\ddot`.
 Over anything wider, `^`, `~`, `¯` and `→` use `\widehat`,
 `\widetilde`, `\overline` and `\overrightarrow`, and every other accent
-keeps its narrow command. A line below is `\underline`; any other
-accent below follows rule U4.
+keeps its narrow command. A line below, `_` or `¯`, is `\underline`;
+any other accent below follows rule U4.
 
 | Input                                                                      | Output         |
 |----------------------------------------------------------------------------|----------------|
@@ -547,8 +547,8 @@ nearest of these.
 
 ### P2. Unknown content is written like a row
 
-The loose text of an `Unknown` node was lowered to one token per
-character, so it follows the rules for tokens.
+Text directly inside the element of an `Unknown` node was lowered to
+one token per character, so it follows the rules for tokens.
 
 | Input                                        | Output |
 |----------------------------------------------|--------|

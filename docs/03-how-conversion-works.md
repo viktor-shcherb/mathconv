@@ -47,7 +47,7 @@ output string
 - **Write** turns the math tree into the output, in one fixed style, so
   that equal trees give equal strings.
 
-When the caller prefers carried TeX and the input has usable carried
+When the caller prefers carried TeX and the input has suitable carried
 TeX, the conversion returns it after parsing and skips the other
 stages.
 
@@ -115,9 +115,11 @@ means "nothing here": a missing superscript, a missing root index.
   widths are allowed.
 - **`Phantom`** sets separately whether the content is **shown** and
   which of its width, height and depth take up space.
-- **`Verbatim`** is reserved for readers of notations such as LaTeX:
-  a command or environment kept as written, with its arguments
-  converted. No current reader produces it.
+- **`Verbatim`** is reserved for readers of notations such as LaTeX.
+  It keeps a command or environment as written: its **head** (the
+  command or environment name) and the brackets around each argument,
+  with the arguments themselves converted. No current reader produces
+  it.
 - **`Unknown`** is content that could not be converted. Its children
   are whatever could be lowered from inside it. Writers write it like a
   row; it keeps the fallback visible in the tree.
@@ -197,11 +199,11 @@ without regard to case and surrounding spaces. It counts only when its
 or the only child of an `mrow` that is the only child of `math`. The
 `alttext` attribute of `math` is the other place for carried TeX.
 
-With `prefer_carried_tex`, the conversion takes the first usable
+With `prefer_carried_tex`, the conversion takes the first suitable
 source in this order: the TeX annotation, `alttext`, the markup.
 Carried TeX is prepared by removing surrounding whitespace and one pair
 of surrounding delimiters (`$…$`, `$$…$$`, `\(…\)` or `\[…\]`). It is
-usable when the prepared text is not empty and contains no raw tag.
+suitable when the prepared text is not empty and contains no raw tag.
 
 ### Lower
 
@@ -319,7 +321,5 @@ The **LaTeX writer** walks the math tree once, appending to the output
 string, and looks up the command for each character in the symbol
 table. Its rules are in [LaTeX style](04-latex-style.md).
 
-The **text writer** writes a formula as readable plain Unicode text on
-one line, such as `x^2 + 1` or `sqrt(a/b)`, so that a plain reading of
-the text means the same formula. Its rules are in
-[Text style](05-text-style.md).
+The **text writer** writes readable plain Unicode text on one line,
+such as `x^2 + 1`. Its rules are in [Text style](05-text-style.md).

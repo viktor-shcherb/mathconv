@@ -2,7 +2,9 @@
 
 ## Where new code goes
 
-Put new code in the stage that can state it in its own terms:
+Paths in this section are inside the engine crate,
+`crates/mathconv/src/`, shown in [the tree](#the-tree) below. Put new
+code in the stage that can state it in its own terms:
 
 1. A rule about the **syntax** of a source format (an entity, a broken
    tag, a prefix) goes in that reader's parse step.

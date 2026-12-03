@@ -16,13 +16,14 @@ Options belong to a format and are passed as keyword arguments:
 | `prefer_carried_tex` | `mathml`, with target `latex`  | `True`, `False`                  | `False`  |
 | `delimiters`         | `latex`                        | `"none"`, `"dollar"`, `"paren"`  | `"none"` |
 
-- `prefer_carried_tex=True` returns the formula's carried TeX when it
-  has usable carried TeX, and converts the markup otherwise.
+- `prefer_carried_tex=True` returns the formula's carried TeX, when
+  it has suitable carried TeX, instead of converting the markup.
   [How conversion works](03-how-conversion-works.md#carried-tex) says
-  which carried TeX is used.
-- `delimiters` wraps the output by the display flag. `"none"` writes
-  the body alone, `"dollar"` writes `$…$` or `$$…$$`, and `"paren"`
-  writes `\(…\)` or `\[…\]`.
+  which carried TeX is suitable.
+- `delimiters` chooses the markers around the body. `"none"` writes
+  the body alone; `"dollar"` writes `$…$` for an inline formula and
+  `$$…$$` for a display formula; `"paren"` writes `\(…\)` and
+  `\[…\]`.
 
 ## Python
 
@@ -125,7 +126,7 @@ from source, which needs a Rust compiler.
 ## Rust
 
 The engine is a Rust library, a **crate**, named `mathconv`. A
-`Converter` is made from a reader choice and a writer choice, each a
+`Converter` is made from a source format and a target format, each a
 variant of an enumeration that carries that format's options. Its
 `convert` method takes the input `&str` and a `Workspace` and returns
 the result.

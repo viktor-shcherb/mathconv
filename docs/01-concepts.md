@@ -115,15 +115,17 @@ hat in `x̂` or the bar in `x̄`.
 
 ### Operators
 
-MathML defines an **operator dictionary** that lists, for each operator
-character, default properties:
+Operators include **relations** such as `=` and `<` and **binary
+operators** such as `+`. MathML defines an **operator dictionary** that
+lists, for each operator character, default properties:
 
 - the space around it;
 - **stretchy**: it grows to fit its content, as tall brackets grow to
   the height of a fraction and an arrow grows to the width of a label;
 - **large operator**: it is drawn larger, as `∑` and `∫` are;
-- **movable limits**: the items set below and above it move to script
-  positions in an inline formula, as the limits of `∑` do;
+- **movable limits**: the items set below and above it, its
+  **limits**, move to script positions in an inline formula, as the
+  limits of `∑` do;
 - **fence**: it is an opening or closing bracket;
 - **separator**: it separates items, as a comma does;
 - **accent**: when set above or below a base, it is an accent.
@@ -249,8 +251,7 @@ Many LaTeX strings show the same formula: `x^2`, `x^{2}` and `x^{ 2 }`
 all show x². A conversion writes exactly one of them, chosen by fixed
 style rules that follow how careful people write LaTeX by hand. The
 output is **canonical**: formulas with the same structure give the same
-output, whatever tool or author wrote the MathML. Converted LaTeX is
-always accepted by both KaTeX and MathJax.
+output, whatever tool or author wrote the MathML.
 
 ## The result
 
