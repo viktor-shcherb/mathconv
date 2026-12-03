@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">K</mi><mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">l</mi><mn>2</mn></msub></math>'
+expected = '\mathrm{KCl}_2'
+tags = ["token", "script"]
+origin = "hand-written"

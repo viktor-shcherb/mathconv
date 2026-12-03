@@ -58,8 +58,10 @@ pub trait Format: Sized {
 pub enum Piece {
     Text(TextRef),
     Composed(Composed),
-    /// A token of one character with the command of its style.
-    Letter(Token, &'static str),
+    /// A token of one character with the command of its style, and the
+    /// `Script` node that carries a script on it, if any. Such a letter
+    /// ends a run, and its script follows the run's command.
+    Letter(Token, &'static str, Option<NodeId>),
 }
 
 /// What the pieces of a run have in common: they are written in one
@@ -74,7 +76,7 @@ impl Piece {
     fn kind(self) -> RunKind {
         match self {
             Piece::Text(_) | Piece::Composed(_) => RunKind::Text,
-            Piece::Letter(_, command) => RunKind::Style(command),
+            Piece::Letter(_, command, _) => RunKind::Style(command),
         }
     }
 }
@@ -225,11 +227,13 @@ impl<'a, F: Format> Writer<'a, F> {
         let run = piece.kind();
         let mut composed = matches!(piece, Piece::Composed(_));
         let mut len = 1;
-        while let Some(piece) = rest.next().and_then(|next| self.piece(next)) {
+        let mut ended = matches!(piece, Piece::Letter(_, _, Some(_)));
+        while !ended && let Some(piece) = rest.next().and_then(|next| self.piece(next)) {
             if piece.kind() != run {
                 break;
             }
             composed |= matches!(piece, Piece::Composed(_));
+            ended = matches!(piece, Piece::Letter(_, _, Some(_)));
             len += 1;
         }
         let merged = composed || len > 1;
@@ -257,11 +261,38 @@ impl<'a, F: Format> Writer<'a, F> {
                 },
             ) => {
                 let command = F::letter_style(token, self.texts.get(text))?;
-                Some(Piece::Letter(token, command))
+                Some(Piece::Letter(token, command, None))
             }
+            Kind::Script {
+                right_pairs: 1,
+                left_pairs: 0,
+            } => self.scripted_letter(id),
             Kind::UnderOver(_) => under_over::composed(self, id).map(Piece::Composed),
             _ => None,
         }
+    }
+
+    /// The letter that a `Script` node `id` carries a script on, when its
+    /// base is a single-character token that a style command can share
+    /// with the letters before it.
+    fn scripted_letter(&self, id: NodeId) -> Option<Piece> {
+        let mut parts = self.tree.children(id);
+        let (base, below, above) = (parts.next()?, parts.next()?, parts.next()?);
+        if self.is_blank(below) && self.is_blank(above) {
+            return None;
+        }
+        let Kind::Token(
+            token @ Token {
+                class: Class::Identifier | Class::Number,
+                text,
+                ..
+            },
+        ) = self.tree.kind(base)
+        else {
+            return None;
+        };
+        let command = F::letter_style(token, self.texts.get(text))?;
+        Some(Piece::Letter(token, command, Some(id)))
     }
 
     /// The nodes directly before and after node `id` in its row, when

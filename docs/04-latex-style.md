@@ -474,19 +474,22 @@ Identifier and number tokens of one character that are written with the
 same style command, and have nothing between them, are written inside
 one command, as an author types `\mathrm{dx}`. The commands are
 `\mathrm`, `\mathbf`, `\mathsf`, `\mathtt`, `\mathcal`, `\mathbb` and
-`\mathfrak`. An operator, a space or any other node ends the run, and so
-does a script: a token that carries one keeps its own command, because
-the script of a group sits higher than the script of a letter. A token
-of several characters, a function name and `\boldsymbol` keep their own
-commands; KaTeX builds an `mi` that holds other elements for
-`\boldsymbol{ab}`, which it does not for `\boldsymbol{a}\boldsymbol{b}`.
+`\mathfrak`. An operator, a space or any other node ends the run. A
+letter that carries a script is the last of its run, and the script
+follows the command: `\mathrm{KCl}_2`. MathJax draws that within 0.1 em
+of the separate commands for every one of these styles (the largest
+difference is 0.09 em, for `\mathfrak{gl}_2`). A token of several
+characters, a function name and `\boldsymbol` keep their own commands;
+KaTeX builds an `mi` that holds other elements for `\boldsymbol{ab}`,
+which it does not for `\boldsymbol{a}\boldsymbol{b}`.
 
 | Input                                                                                   | Output                   |
 |-----------------------------------------------------------------------------------------|--------------------------|
 | `<mi mathvariant="bold">A</mi><mi mathvariant="bold">B</mi>`                            | `\mathbf{AB}`            |
 | `<mi mathvariant="bold">x</mi><mn mathvariant="bold">1</mn>`                            | `\mathbf{x1}`            |
 | `<mi mathvariant="bold">A</mi><mi mathvariant="normal">B</mi>`                          | `\mathbf{A}\mathrm{B}`   |
-| `<mi mathvariant="normal">a</mi><msup><mi mathvariant="normal">b</mi><mn>2</mn></msup>` | `\mathrm{a}\mathrm{b}^2` |
+| `<mi mathvariant="normal">a</mi><msup><mi mathvariant="normal">b</mi><mn>2</mn></msup>` | `\mathrm{ab}^2`          |
+| `<mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mi mathvariant="normal">x</mi>` | `\mathrm{CO}_2\mathrm{x}` |
 | `<mi mathvariant="normal">ab</mi><mi mathvariant="normal">c</mi>`                       | `\mathrm{ab}\mathrm{c}`  |
 
 ### L3. Function names use their command, or `\operatorname`

@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="bold">a</mi><msubsup><mi mathvariant="bold">b</mi><mn>1</mn><mn>2</mn></msubsup><mn mathvariant="bold">3</mn></math>'
+expected = '\mathbf{ab}_1^2\mathbf{3}'
+tags = ["token", "script"]
+origin = "hand-written"

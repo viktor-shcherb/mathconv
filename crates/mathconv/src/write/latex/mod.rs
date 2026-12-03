@@ -149,6 +149,7 @@ impl Format for Latex {
     /// in one style command.
     fn run(w: &mut Writer<'_, Self>, kind: RunKind, nodes: impl Iterator<Item = NodeId>) {
         let texts = w.texts;
+        let mut scripted = None;
         match kind {
             RunKind::Text => w.command("\\text"),
             RunKind::Style(command) => w.command(command),
@@ -172,10 +173,16 @@ impl Format for Latex {
                     w.ledger.written(composed.letter, 0);
                     w.account(composed.mark);
                 }
-                Piece::Letter(token, _) => characters(w, token, texts.get(token.text)),
+                Piece::Letter(token, _, script) => {
+                    characters(w, token, texts.get(token.text));
+                    scripted = scripted.or(script);
+                }
             }
         }
         w.close_group();
+        if let Some(id) = scripted {
+            script::after_run(w, id);
+        }
     }
 
     /// Writes a space as the spacing commands nearest to its width: the

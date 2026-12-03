@@ -35,6 +35,18 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
     pairs(w, tree.children(id).skip(1), right_pairs, false, followed);
 }
 
+/// Writes the script of the `Script` node `id` after a run of letters
+/// that ends with its base, which the run's command already holds.
+pub(super) fn after_run(w: &mut Writer<'_, Latex>, id: NodeId) {
+    let mut parts = w.tree.children(id).skip(1);
+    let (Some(sub), Some(sup)) = (parts.next(), parts.next()) else {
+        return;
+    };
+    let next = w.tree.end(id);
+    let followed = next < w.tree.end(w.row) && starts_with_letter_or_digit(w, next);
+    scripts(w, sub, sup, followed);
+}
+
 /// The first pair of `count` pairs of scripts that holds a script.
 fn first_pair(
     w: &Writer<'_, Latex>,

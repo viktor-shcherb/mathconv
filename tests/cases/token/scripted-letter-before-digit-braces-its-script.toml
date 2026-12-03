@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">c</mi><msup><mi mathvariant="normal">m</mi><mn>3</mn></msup><mn>2</mn></math>'
+expected = '\mathrm{cm}^{3}2'
+tags = ["token", "script"]
+origin = "hand-written"
