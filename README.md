@@ -95,9 +95,9 @@ introduced earlier.
    and the math tree.
 4. [LaTeX output style](docs/04-latex-style.md): the rules that
    determine the LaTeX for each construct.
-5. [Text output](docs/05-text-output.md): the rules for plain
-   text output.
-6. [Project layout](docs/06-project-layout.md): code organization,
+5. [Text output](docs/05-text-output.md): the rules for writing
+   formulas as plain Unicode text.
+6. [Project layout](docs/06-project-layout.md): code organisation,
    generated tables, licensing and packaging.
 7. [Testing](docs/07-testing.md): test cases, invariants, corpus
    evaluation, fuzzing and benchmarks.
