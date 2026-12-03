@@ -1,6 +1,6 @@
 //! `cargo xtask check`: every check a change must pass, one step each.
 
-use crate::{Error, eval, run as run_command, tables};
+use crate::{Error, eval, python, run as run_command, tables};
 
 type Step = fn() -> Result<(), Error>;
 
@@ -9,6 +9,8 @@ const STEPS: &[(&str, Step)] = &[
     ("format", format),
     ("lints", lints),
     ("tests", tests),
+    ("python lints", python::lints),
+    ("wheel", python::wheel),
     ("tables", || tables::run(true)),
     ("coverage", || eval::run(&eval::Mode::Check)),
 ];

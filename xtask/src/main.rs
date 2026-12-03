@@ -4,6 +4,7 @@ mod bench;
 mod check;
 mod download;
 mod eval;
+mod python;
 mod tables;
 
 use std::path::{Path, PathBuf};
