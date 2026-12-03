@@ -727,7 +727,8 @@ carry no allowance for noise.
 
 Continuous integration runs the gate on every pull request, against the
 `dev` commit it is based on, and on every push to `dev` or `main`,
-against the previous commit. On systems other than Linux the command
+against the commit that the branch pointed to before the push, so that
+the commits of one push are measured as one change. On systems other than Linux the command
 compares wall-clock times instead, with the same two groups, labels the comparison as
 such, and only warns when the total grows by more than 5% or a file and
 pair by more than 25%; the authoritative gate is the one in continuous

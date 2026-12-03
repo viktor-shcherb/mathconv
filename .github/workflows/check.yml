@@ -24,10 +24,12 @@ jobs:
       - run: rm -rf target/eval
       - run: cargo xtask check
 
-  # Compares the instructions of the tree with those of its base commit.
-  # A pull request is compared with the `dev` commit it is based on, a
-  # push to `dev` or `main` with the previous commit, so the whole
-  # history is fetched.
+  # Compares the instructions of the tree with those of its base commit
+  # and of the last release. A pull request is compared with the `dev`
+  # commit it is based on, a push to `dev` or `main` with the commit the
+  # branch pointed to before the push, so that all the commits of one
+  # push are measured together. The whole history and the tags are
+  # fetched.
   benchmark-gate:
     runs-on: ubuntu-latest
     steps:
@@ -37,4 +39,13 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install --yes valgrind
       - run: rustup toolchain install stable --profile default
       - uses: Swatinem/rust-cache@v2
-      - run: cargo xtask gate
+      - name: Run the gate
+        env:
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
+        run: |
+          # A push that creates the branch has no commit before it.
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            cargo xtask gate --base "$BEFORE"
+          else
+            cargo xtask gate
+          fi
