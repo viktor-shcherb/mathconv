@@ -408,7 +408,11 @@ The rules run in this order:
    explicitly: `<mi>a</mi><mrow><mo>-</mo><mi>b</mi></mrow>` is `a - b`,
    as in the flat markup.
 3. **Recognise function names.** An upright identifier that spells a
-   known function name, such as `sin`, becomes a function name. So does
+   known function name, such as `sin`, becomes a function name, except
+   that a name that is also a unit, such as `min` in `5 min`, needs a
+   sign of use: function application follows it, it is the base of a
+   script or of an under and over construct, or an opening bracket or
+   fence follows it. So does
    any other upright identifier of at least two ASCII letters that
    function application (U+2061) follows, such as `sgn`. A run of
    one-letter identifiers becomes one function name when the whole run

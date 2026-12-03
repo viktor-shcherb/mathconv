@@ -352,6 +352,13 @@ several ASCII letters that function application follows. A run of
 one-letter identifiers is one only when function application follows
 it. An italic or bold identifier is not one.
 
+A known name that is also a unit, as listed under
+[Function names that are also units](01-concepts.md#function-names-that-are-also-units),
+is a function name only when the markup shows its use: function
+application follows it, it is the base of a script or of an under and
+over construct, or an opening bracket or fence follows it. Otherwise it
+is an ordinary upright identifier of several letters, by rule L4.
+
 | Input                                                       | Output                 |
 |-------------------------------------------------------------|------------------------|
 | `<mi>sin</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\sin x`               |
@@ -361,6 +368,9 @@ it. An italic or bold identifier is not one.
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\operatorname{sgn} x` |
 | `<mi>s</mi><mi>i</mi><mi>n</mi><mi>x</mi>`                  | `sinx`                 |
 | `<mi mathvariant="italic">sin</mi><mi>x</mi>`               | `\mathit{sin}x`        |
+| `<mn>5</mn><mi>min</mi>`                                    | `5\mathrm{min}`        |
+| `<msub><mi>min</mi><mi>x</mi></msub>`                       | `\min_x`               |
+| `<mi>min</mi><mo>(</mo><mi>a</mi><mo>)</mo>`                | `\min(a)`              |
 
 ### L4. Other upright identifiers of several letters use `\mathrm`
 

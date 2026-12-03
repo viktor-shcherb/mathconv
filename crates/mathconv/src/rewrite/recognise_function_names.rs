@@ -4,7 +4,10 @@
 //! that spells a known function name with function application after it.
 //! The function application itself stays for the rule that drops
 //! invisible operators, except at the end of a token's own text, where
-//! this rule removes it.
+//! this rule removes it. A known name that is also a common unit, such as
+//! `min`, needs more: it is a function name only when function
+//! application follows, it is the base of a script or of an under and
+//! over construct, or an opening bracket or fence follows it.
 
 use super::{Action, Context, Rule};
 use crate::tables;
@@ -56,7 +59,7 @@ fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
     if token.variant == Variant::Normal
         && letters
         && name.len() >= 2
-        && (applied || tables::function_command(name).is_some())
+        && (applied || is_function_use(tree, id, name, context))
     {
         return Action::Replace(function_name(name_ref));
     }
@@ -67,6 +70,37 @@ fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
         }));
     }
     join_letters(tree, id, context).unwrap_or(Action::Keep)
+}
+
+/// Whether an upright name without function application is a function
+/// name: a known name is, unless it is also a unit, which needs a sign
+/// of use besides.
+fn is_function_use(tree: &Tree, id: NodeId, name: &str, context: &Context) -> bool {
+    tables::function_command(name).is_some()
+        && (!tables::is_unit_name(name) || is_base(tree, id) || opens_after(tree, context))
+}
+
+/// Whether node `id` is the base of a script or of an under and over
+/// construct, which stands directly before its base in the tree.
+fn is_base(tree: &Tree, id: NodeId) -> bool {
+    id.checked_sub(1).is_some_and(|parent| {
+        matches!(tree.kind(parent), Kind::Script { .. } | Kind::UnderOver(_))
+            && tree.end(parent) > id
+    })
+}
+
+/// Whether the node after the visited one is a fence or an opening
+/// bracket.
+fn opens_after(tree: &Tree, context: &Context) -> bool {
+    let after = &context.neighbours.after;
+    after.start < after.end
+        && match tree.kind(after.start) {
+            Kind::Fence { .. } => true,
+            Kind::Token(token) => {
+                matches!(context.texts().get(token.text), "(" | "[" | "{")
+            }
+            _ => false,
+        }
 }
 
 fn is_candidate(class: Class) -> bool {

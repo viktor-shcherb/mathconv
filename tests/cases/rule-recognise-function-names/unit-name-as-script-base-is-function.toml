@@ -1,0 +1,4 @@
+input = '<math><msub><mi>min</mi><mi>x</mi></msub></math>'
+expected = '\min_x'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

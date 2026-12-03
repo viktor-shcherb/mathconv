@@ -35,3 +35,6 @@ pub const FUNCTIONS: &[(&str, &str)] = &[
     ("tan", "\\tan"),
     ("tanh", "\\tanh"),
 ];
+
+/// The known function names that are also common units, sorted.
+pub const UNITS: &[&str] = &["deg", "min", "sec"];

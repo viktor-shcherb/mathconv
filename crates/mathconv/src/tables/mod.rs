@@ -29,6 +29,11 @@ pub fn function_command(name: &str) -> Option<&'static str> {
         .map(|(_, command)| *command)
 }
 
+/// Whether a known function name is also a common unit or abbreviation.
+pub fn is_unit_name(name: &str) -> bool {
+    functions::UNITS.binary_search(&name).is_ok()
+}
+
 /// The LaTeX command of a character outside ASCII.
 pub fn symbol(character: char) -> Option<&'static str> {
     symbols::SYMBOLS
@@ -164,6 +169,7 @@ mod tests {
             *plain, *variant
         )));
         assert!(sorted(functions::FUNCTIONS, |(name, _)| *name));
+        assert!(sorted(functions::UNITS, |name| *name));
         assert!(sorted(operators::OPERATORS, |(text, form, ..)| (
             *text, *form
         )));
@@ -190,5 +196,7 @@ mod tests {
         assert_eq!(function_command("sin"), Some("\\sin"));
         assert_eq!(function_command("Pr"), Some("\\Pr"));
         assert_eq!(function_command("sgn"), None);
+        assert!(is_unit_name("min"));
+        assert!(!is_unit_name("sin"));
     }
 }

@@ -223,12 +223,31 @@ fn check_function_names() -> Result<(), Error> {
 /// The known function names listed in the concepts document, under the
 /// heading "Function names".
 fn function_names() -> Result<Vec<String>, Error> {
+    names_under("### Function names\n")
+}
+
+/// The known function names that are also units, listed under the
+/// heading "Function names that are also units".
+fn unit_names() -> Result<Vec<String>, Error> {
+    let units = names_under("### Function names that are also units\n")?;
+    let known = function_names()?;
+    if let Some(unknown) = units.iter().find(|name| !known.contains(name)) {
+        return Err(format!(
+            "{FUNCTION_NAMES_DOCUMENT}: the unit name {unknown} is not a known function name"
+        )
+        .into());
+    }
+    Ok(units)
+}
+
+/// The names in backticks under `heading` of the concepts document.
+fn names_under(heading: &str) -> Result<Vec<String>, Error> {
     let text = std::fs::read_to_string(root().join(FUNCTION_NAMES_DOCUMENT))?;
     let section = text
-        .split("### Function names")
+        .split(heading)
         .nth(1)
         .and_then(|rest| rest.split("\n#").next())
-        .ok_or_else(|| format!("{FUNCTION_NAMES_DOCUMENT}: no section \"Function names\""))?;
+        .ok_or_else(|| format!("{FUNCTION_NAMES_DOCUMENT}: no section {heading:?}"))?;
     let names: Vec<String> = section
         .split('`')
         .skip(1)
@@ -237,7 +256,7 @@ fn function_names() -> Result<Vec<String>, Error> {
         .map(str::to_owned)
         .collect();
     if names.is_empty() {
-        return Err(format!("{FUNCTION_NAMES_DOCUMENT}: no function names found").into());
+        return Err(format!("{FUNCTION_NAMES_DOCUMENT}: no names under {heading:?}").into());
     }
     Ok(names)
 }
@@ -258,7 +277,12 @@ fn functions() -> Result<String, Error> {
     for name in names {
         writeln!(out, "    (\"{name}\", \"\\\\{name}\"),")?;
     }
-    out.push_str("];\n");
+    out.push_str("];\n\n/// The known function names that are also common units, sorted.\n");
+    let mut units = unit_names()?;
+    units.sort();
+    units.dedup();
+    let quoted: Vec<String> = units.iter().map(|name| format!("\"{name}\"")).collect();
+    writeln!(out, "pub const UNITS: &[&str] = &[{}];", quoted.join(", "))?;
     Ok(out)
 }
 

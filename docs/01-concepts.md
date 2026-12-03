@@ -205,6 +205,14 @@ KaTeX and MathJax define as operator commands:
 `liminf`, `limsup`, `ln`, `log`, `max`, `min`, `Pr`, `sec`, `sin`,
 `sinh`, `sup`, `tan`, `tanh`.
 
+### Function names that are also units
+
+Three known function names are also common units: written upright
+with no sign of use, they name a unit, as `min` does in `5 min`. These
+are the names that need that sign to count as function names:
+
+`deg`, `min`, `sec`.
+
 ## Display and inline formulas
 
 An **inline formula** sits inside a line of text. A **display formula**
