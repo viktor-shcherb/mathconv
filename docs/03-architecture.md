@@ -185,18 +185,21 @@ first is counted, and a count above zero is recorded as the fallback
 
 ### Carried TeX
 
-A `semantics` element holds one formula as its first child, followed
-by annotations: `annotation` elements with text and `annotation-xml`
-elements with markup, each naming its notation in its `encoding`
-attribute.
+A `semantics` element holds one formula, followed by annotations:
+`annotation` elements with text and `annotation-xml` elements with
+markup, each naming its notation in its `encoding` attribute. The
+formula is its first child that is not an annotation, wherever that
+stands among the annotations.
 
 **The formula to convert** is the presentation markup of `semantics`
-when it has any: its first child when that is presentation markup, or
+when it has any: that first child when it is presentation markup, or
 else the first `annotation-xml` with the encoding `MathML-Presentation`
 or `application/mathml-presentation+xml`. Presentation markup is
 preferred because it shows the notation the author chose. Only when
-neither exists is the formula the first child, and its content markup
-is converted.
+neither exists is the formula that first child, and its content markup
+is converted. When every child is an annotation, the formula is the
+markup of the first presentation `annotation-xml`, or else of the first
+`annotation-xml`.
 
 **Carried TeX** is the text of an `annotation` whose encoding is one of
 `application/x-tex`, `application/x-latex`, `application/tex`,

@@ -1,0 +1,4 @@
+input = '<math><semantics><annotation encoding="application/x-tex">x</annotation><annotation-xml encoding="MathML-Content"><apply><plus/><ci>a</ci><ci>b</ci></apply></annotation-xml></semantics></math>'
+expected = 'a + b'
+tags = ["annotation", "content"]
+origin = "hand-written"

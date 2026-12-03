@@ -1,0 +1,4 @@
+input = '<math><semantics><annotation encoding="application/x-tex">x_k^i</annotation><annotation-xml encoding="MathML-Presentation"><msubsup><mi>x</mi><mi>k</mi><mi>i</mi></msubsup></annotation-xml></semantics></math>'
+expected = 'x_k^i'
+tags = ["annotation"]
+origin = "hand-written"

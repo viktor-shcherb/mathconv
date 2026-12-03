@@ -1,0 +1,4 @@
+input = '<math><semantics><annotation encoding="application/x-tex">x</annotation><mi>y</mi></semantics></math>'
+expected = 'y'
+tags = ["annotation"]
+origin = "hand-written"

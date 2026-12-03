@@ -59,8 +59,9 @@ The `mathml` source reads presentation markup and content markup alike,
 in the same formula. Content markup is written in the notation of
 hand-written mathematics, as [LaTeX output style](04-latex-style.md#content-markup)
 describes. A `semantics` element that holds both is converted from its
-presentation markup: its first child when that is presentation markup,
-or else its first `annotation-xml` with presentation markup. Content
+presentation markup: its first child that is not an annotation when that
+is presentation markup, or else its first `annotation-xml` with
+presentation markup. Content
 markup is converted only when no presentation markup is there.
 `prefer_carried_tex` keeps its precedence over both.
 

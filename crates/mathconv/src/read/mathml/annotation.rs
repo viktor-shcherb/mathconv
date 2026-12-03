@@ -24,8 +24,9 @@ const PRESENTATION_ENCODINGS: [&str; 2] =
 
 /// What a `semantics` element contributes as its formula.
 pub enum Formula {
-    /// This element: the first child, when it is presentation markup or
-    /// when no presentation annotation exists.
+    /// This element: the first child that is not an annotation, when it
+    /// is presentation markup or when no presentation annotation exists;
+    /// when every child is an annotation, the first one.
     Element(u32),
     /// The children of this `annotation-xml` element, as a row.
     ChildrenOf(u32),
@@ -33,27 +34,45 @@ pub enum Formula {
     Nothing,
 }
 
-/// Chooses the formula of a `semantics` element.
+/// Chooses the formula of a `semantics` element. The formula is its
+/// first child that is not an annotation, wherever that stands among the
+/// children; when that is content markup, the first presentation
+/// `annotation-xml` is preferred. A `semantics` with no such child takes
+/// the markup of its first presentation `annotation-xml`, or else of its
+/// first `annotation-xml`, so that markup is not lost.
 pub fn formula(document: &Document, semantics: u32, texts: Texts) -> Formula {
-    let mut elements = element_children(document, semantics);
-    let Some(first) = elements.next() else {
-        return Formula::Nothing;
-    };
-    let is_content = document
-        .element(first)
-        .is_some_and(|element| matches!(element.name, Name::Content(_)));
-    if !is_content {
-        return Formula::Element(first);
-    }
-    let presentation = elements.find(|&id| {
-        document.element(id).is_some_and(|element| {
-            element.name == Name::AnnotationXml
-                && document
+    let mut first = None;
+    let mut body = None;
+    let mut presentation = None;
+    let mut markup = None;
+    for id in element_children(document, semantics) {
+        first.get_or_insert(id);
+        let Some(element) = document.element(id) else {
+            continue;
+        };
+        match element.name {
+            Name::Annotation => {}
+            Name::AnnotationXml => {
+                markup.get_or_insert(id);
+                let is_presentation = document
                     .attribute(element, Attr::Encoding, texts)
-                    .is_some_and(|encoding| is_one_of(encoding, &PRESENTATION_ENCODINGS))
-        })
-    });
-    presentation.map_or(Formula::Element(first), Formula::ChildrenOf)
+                    .is_some_and(|encoding| is_one_of(encoding, &PRESENTATION_ENCODINGS));
+                if is_presentation {
+                    presentation.get_or_insert(id);
+                }
+            }
+            _ => {
+                body.get_or_insert((id, matches!(element.name, Name::Content(_))));
+            }
+        }
+    }
+    match (body, presentation.or(markup), first) {
+        (Some((id, false)), ..) => Formula::Element(id),
+        (Some((id, true)), ..) => presentation.map_or(Formula::Element(id), Formula::ChildrenOf),
+        (None, Some(annotation), _) => Formula::ChildrenOf(annotation),
+        (None, None, Some(first)) => Formula::Element(first),
+        (None, None, None) => Formula::Nothing,
+    }
 }
 
 /// The carried TeX of the formula: the first usable TeX annotation of a
