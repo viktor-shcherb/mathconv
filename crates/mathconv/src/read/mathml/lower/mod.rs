@@ -23,6 +23,7 @@ use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{Class, Form, Kind, NodeId, TextRef, Texts, Token, Tree, Variant};
 use crate::{FallbackCode, Recorded};
+use fence::Separators;
 
 /// Elements nested deeper than this are replaced by their text. The bound
 /// keeps every later stage within a known amount of stack.
@@ -173,17 +174,23 @@ impl Lowering<'_> {
     /// Lowers the items inside an element as a `Row` node.
     fn row_node(&mut self, parent: u32, depth: u32) {
         let row = self.tree.open(Kind::Row);
-        self.row(parent, depth);
+        self.row(parent, depth, None);
         self.tree.close(row);
     }
 
     /// Lowers the items inside an element as the children of the node
-    /// being built.
-    fn row(&mut self, parent: u32, depth: u32) {
+    /// being built, with a separator token between each element and the
+    /// ones before it when `separators` is given.
+    fn row(&mut self, parent: u32, depth: u32, mut separators: Option<Separators>) {
         let mut items = RowItems::default();
         for child in self.document.children(parent) {
             match self.document.item(child) {
                 Some(ItemData::Element(element)) if !is_dropped(element.name) => {
+                    if items.count > 0
+                        && let Some(separators) = separators.as_mut()
+                    {
+                        self.separator(separators, &mut items);
+                    }
                     let start = self.tree.next_id();
                     self.element(child, depth + 1, items.form());
                     let operator = self
@@ -390,7 +397,7 @@ impl Lowering<'_> {
 
     fn unknown(&mut self, at: At, code: FallbackCode) {
         let unknown = self.open_unknown(code, at.element);
-        self.row(at.id, at.depth);
+        self.row(at.id, at.depth, None);
         self.close_unknown(unknown);
     }
 

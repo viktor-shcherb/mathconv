@@ -1,0 +1,4 @@
+input = '<math><mfenced open="a" close="b"><mo>∑</mo></mfenced></math>'
+expected = '\mathrm{a}\sum\mathrm{b}'
+tags = ["fence"]
+origin = "hand-written"

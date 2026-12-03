@@ -11,8 +11,8 @@ pub mod text;
 use crate::Recorded;
 use crate::ledger::Ledger;
 use crate::tree::{
-    Class, Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token,
-    Tree, UnderOver, Variant,
+    Class, Dimensions, Form, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts,
+    Token, Tree, UnderOver, Variant,
 };
 
 /// How a target format spells each kind of node. A function receives the
@@ -199,6 +199,36 @@ impl<'a, F: Format> Writer<'a, F> {
         if spacing.is_some_and(|o| o.space_after > 0) {
             self.pending_space = true;
         }
+    }
+
+    /// Writes the delimiter token at `id` of a fence on the side `side`
+    /// (prefix for the opening one, postfix for the closing one), with no
+    /// spaces of its own. An empty delimiter is not written.
+    pub fn delimiter(&mut self, id: NodeId, side: Form) {
+        let Kind::Token(mut token) = self.tree.kind(id) else {
+            return;
+        };
+        let text = self.texts.get(token.text);
+        if text.is_empty() {
+            return;
+        }
+        if let Class::Operator(operator) = &mut token.class {
+            operator.form = side;
+        }
+        if side == Form::Postfix {
+            self.pending_space = false;
+        }
+        F::token(self, token, text);
+        if side == Form::Prefix && matches!(self.last, Last::Char(_)) {
+            // No space follows an opening delimiter. A control word
+            // still separates itself from a letter after it.
+            self.last = Last::GroupStart;
+        }
+    }
+
+    /// Drops the space asked for before the next item.
+    pub fn no_space(&mut self) {
+        self.pending_space = false;
     }
 
     /// Writes what `write` writes as a script, a limit or a root index.

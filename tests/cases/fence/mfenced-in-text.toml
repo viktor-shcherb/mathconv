@@ -1,0 +1,5 @@
+input = '<math><mfenced open="[" close=")"><mi>a</mi><mi>b</mi></mfenced></math>'
+expected = '[a, b)'
+tags = ["fence"]
+origin = "hand-written"
+target = "text"

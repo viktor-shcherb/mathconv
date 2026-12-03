@@ -41,6 +41,14 @@ impl Kind {
     }
 }
 
+/// The delimiters and the content of a `Fence` node.
+#[derive(Clone, Copy, Debug)]
+pub struct FenceParts {
+    pub open: NodeId,
+    pub content: NodeId,
+    pub close: NodeId,
+}
+
 /// Column specifications and row lines of one table, as ranges of the
 /// side arrays of the tree.
 #[derive(Clone, Copy, Debug, Default)]
@@ -100,6 +108,16 @@ impl Tree {
         }
     }
 
+    /// The parts of a `Fence` node: its delimiters and its content.
+    pub fn fence_parts(&self, id: NodeId) -> Option<FenceParts> {
+        let mut children = self.children(id);
+        Some(FenceParts {
+            open: children.next()?,
+            content: children.next()?,
+            close: children.next()?,
+        })
+    }
+
     /// Whether a node holds nothing: an empty row, or a row or unknown
     /// content of nothing but such nodes.
     pub fn is_empty(&self, id: NodeId) -> bool {
@@ -110,13 +128,6 @@ impl Tree {
     /// Whether a node is tall: it holds, at any depth, a fraction, a
     /// root, a table, an under or over construct, or a large operator.
     /// A fence around tall content grows with it.
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "the fence writer decides \\left and \\right by it"
-        )
-    )]
     pub fn is_tall(&self, id: NodeId) -> bool {
         self.subtree(id).any(|node| match self.kind(node) {
             Kind::Fraction { .. } | Kind::Root | Kind::Table { .. } | Kind::UnderOver(_) => true,

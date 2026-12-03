@@ -1,0 +1,4 @@
+input = '<math><mfenced open="⟨" close="⟩"><mi>a</mi></mfenced></math>'
+expected = '\langle a\rangle'
+tags = ["fence"]
+origin = "hand-written"

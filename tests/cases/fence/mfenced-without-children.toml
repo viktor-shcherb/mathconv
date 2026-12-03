@@ -1,0 +1,4 @@
+input = '<math><mfenced/></math>'
+expected = '()'
+tags = ["fence"]
+origin = "hand-written"

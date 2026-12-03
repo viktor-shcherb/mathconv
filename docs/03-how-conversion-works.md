@@ -242,7 +242,6 @@ The reader converts every element of this table except the following,
 which it lowers as an `Unknown` with the code `unknown-element`:
 
 - under and over: `munder`, `mover`, `munderover`;
-- fences: `mfenced`;
 - tables: `mtable`, `mtr`, `mlabeledtr`, `mtd`;
 - style and the remaining elements: `menclose`, `mphantom`, `maction`,
   `ms`, `mspace`.
@@ -307,6 +306,14 @@ Lowering also settles what MathML leaves to defaults:
   characters becomes a `Space` of their total width: U+2009 thin space
   is 3 eighteenths of an em, U+2003 em space is 18. A `Space` is at
   most 32 em wide in either direction; a wider one is cut to 32 em.
+- **Fences.** An `mfenced` becomes a `Fence` of stretchy delimiters
+  around a row of its children. The `open` and `close` attributes give
+  the delimiters, `(` and `)` by default; whitespace around the value is
+  removed, and an empty value means no delimiter on that side. Each
+  character of `separators`, whitespace ignored, is the separator
+  between the next two children, the last one repeating for the
+  children after it; the default is `,`, and an empty value means no
+  separators. A delimiter or separator is one token, whatever it is.
 - **Tables.** A table has the role *equations* when it has
   `displaystyle="true"`, or when it has at least two columns and its
   columns alternate right and left: the first, third and every odd

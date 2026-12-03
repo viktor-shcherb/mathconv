@@ -403,7 +403,11 @@ With both, `\underset` is outside.
 
 A stretchy fence is written with `\left` and `\right` when its content
 contains a fraction, a root, a table, an under or over construct, or a
-large operator. Any other fence is written plainly. A fence that
+large operator. Any other fence is written
+plainly, and so is a fence with a delimiter that `\left` and `\right`
+do not take in both renderers: they take `(`, `)`, `[`, `]`, `{`, `}`,
+`|`, `‖`, `⟨`, `⟩`, `⌈`, `⌉`, `⌊` and `⌋`. A fence with no delimiter at
+all is its content alone. A fence that
 belongs to `\binom` (F2) or to a matrix environment (M1) is part of
 that command.
 

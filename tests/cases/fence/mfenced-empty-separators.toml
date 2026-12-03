@@ -1,0 +1,4 @@
+input = '<math><mfenced separators=""><mi>a</mi><mi>b</mi></mfenced></math>'
+expected = '(ab)'
+tags = ["fence"]
+origin = "hand-written"
