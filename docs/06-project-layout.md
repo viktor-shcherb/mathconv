@@ -2,9 +2,9 @@
 
 ## Where new code goes
 
-Paths in this section are inside the engine crate,
-`crates/mathconv/src/`, shown in [the tree](#the-tree) below. Put new
-code in the stage that can state it in its own terms:
+Paths in this section are relative to `crates/mathconv/src/` in the
+engine crate, shown in [the tree](#the-tree) below. New code goes in
+the stage that can express it in its own terms:
 
 1. A rule about the **syntax** of a source format (an entity, a broken
    tag, a prefix) goes in that reader's parse step.
@@ -21,11 +21,12 @@ code in the stage that can state it in its own terms:
    reader and writer is updated in the same change.
 
 Prefer the earliest stage that can state the rule and serve every case
-of it. A normalisation that holds whatever the source format goes in
+of it. A normalisation that holds for every source format goes in
 `rewrite/`, so that every reader benefits.
 
 The MathML reader and both writers are split by **element family**,
-one file per family in each, so that families change separate files:
+one file per family, so that changes to different families touch
+different files:
 
 | Family | Lowering, in `read/mathml/lower/` | Writing, in `write/latex/` and `write/text/` |
 |--------|-----------------------------------|-----------------------------------------------|
@@ -38,9 +39,9 @@ one file per family in each, so that families change separate files:
 | tables | `table.rs`: `table` | `table.rs`: `table` |
 | style and the remaining elements | `style.rs`: `style` | `style.rs`: `enclosure`, `phantom` |
 
-`lower/mod.rs` sends each element name to its family's function, and
-`write/mod.rs` sends each kind of node to its format's function and
-holds what the writers share: the walk, the spaces between items and
+`lower/mod.rs` dispatches each element name to its family's function.
+`write/mod.rs` dispatches each node kind to its format's function and
+holds what the writers share: the walk, the spacing between items and
 the output.
 
 Each function lives with the thing it serves: code shared by several
@@ -48,9 +49,9 @@ stages lives in `tree/` when it concerns the math tree, and otherwise
 in the module of the stage that owns it. There are no general-purpose
 modules such as `utils` or `helpers`.
 
-The engine holds all conversion logic. The Python binding, the type
-stubs and the Python tests follow it: when the engine's interface
-changes, they change in the same commit.
+All conversion logic lives in the engine. The Python binding, the type
+stubs and the Python tests follow its interface and change in the same
+commit as it.
 
 ## The tree
 
@@ -71,7 +72,7 @@ mathconv/
 │   │   ├── src/
 │   │   │   ├── lib.rs         public interface: converter, formats, options, result
 │   │   │   ├── workspace.rs   the workspace and its buffers
-│   │   │   ├── ledger.rs      the account of every character, kept with the `ledger` feature
+│   │   │   ├── ledger.rs      per-character accounting, enabled by the `ledger` feature
 │   │   │   ├── tree/          the math tree: node kinds, storage, the only code that builds and walks it
 │   │   │   ├── read/
 │   │   │   │   └── mathml/    the MathML reader
@@ -88,8 +89,8 @@ mathconv/
 │   │   ├── src/lib.rs
 │   │   └── tests/
 │   │       ├── cases.rs            the test case runner
-│   │       └── arbitrary_input.rs  random, broken and long input passes the conversion checks
-│   └── mathconv-python/       the binding crate: Python objects to engine types, the GIL
+│   │       └── arbitrary_input.rs  conversion checks on random, broken and long input
+│   └── mathconv-python/       the binding crate: Python and engine types, GIL handling
 │       └── src/lib.rs
 ├── python/
 │   └── mathconv/
@@ -103,7 +104,7 @@ mathconv/
 │   ├── src/                   the driver that cargo xtask bench and gate run, and the formula loader
 │   ├── tests/                 the allocation test and the manifest check
 │   └── formulas/              the benchmark set: formula files, manifest.toml, ATTRIBUTION.md
-├── fuzz/                      fuzzing targets, which feed the engine generated inputs
+├── fuzz/                      fuzz targets
 ├── tools/
 │   └── render-check/          Node.js program that runs KaTeX and MathJax on LaTeX
 │       ├── render-check.mjs   reads JSON Lines requests, answers each on standard output
@@ -114,19 +115,19 @@ mathconv/
     └── workflows/             continuous integration: checks, wheels, daily fuzzing
 ```
 
-Unit tests of a Rust module sit in that module. Each dependency of the
+Unit tests live in the Rust module they test. Each dependency of the
 engine crate must be fast, free of `unsafe` code in the parts used, and
 justified in the commit that adds it.
 
 The commands in `xtask/` are:
 
-| Command  | Does |
+| Command  | Description |
 |----------|------|
 | `check`  | runs every check listed in [Contributing](../CONTRIBUTING.md#the-checks) |
 | `render` | checks the LaTeX outputs of the test cases and of the style examples with KaTeX and MathJax |
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas |
-| `gate`   | compares the instruction counts of the tree with those of its base commit, as the [benchmark gate](07-testing.md#the-benchmark-gate) |
+| `gate`   | compares instruction counts of the working tree with its base commit; see the [benchmark gate](07-testing.md#the-benchmark-gate) |
 | `eval`   | converts a corpus, reports the results and writes the README coverage table; with `--check`, fails if the table is out of date |
 | `release` | cuts a release on `dev`, as [Releasing](../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
@@ -136,20 +137,21 @@ The commands in `xtask/` are:
 The symbol table, the table of styled letters, the table of HTML
 entity names and the operator dictionary in `tables/` are generated from `unicode.xml`, the W3C list
 of characters with their LaTeX names, published in the W3C
-`xml-entities` repository. Nobody edits them by hand; each starts with
-a comment naming the command that produces it.
+`xml-entities` repository. They are never edited by hand; each starts
+with a comment naming the command that generates it.
 
 `cargo xtask tables` downloads `unicode.xml`, identified in `xtask/` by
 the commit of `xml-entities` it comes from and its SHA-256 checksum,
 and fails if the checksum differs. The file is not committed. Where it
-offers several commands for one character, a short committed list
-beside it in `xtask/` decides. That list gives a character any LaTeX
-fragment that both renderers accept, such as `{}^\circ`, or `none` for
-a character that is written as text. A combining mark takes its accent
-command on an empty group, as `\tilde{}`. Only fragments that both KaTeX
-and MathJax accept alone as a formula in math mode are kept. The generator
-finds them by asking the pinned renderers through the render check
-about every command that `unicode.xml` offers, and writes the answer to
+offers several commands for one character, a short list committed in
+`xtask/` picks one. That list can map a character to any LaTeX
+fragment that both renderers accept, such as `{}^\circ`, or to `none`
+for a character written as text. A combining mark maps to its accent
+command on an empty group, as in `\tilde{}`. Only fragments that both
+KaTeX and MathJax accept on their own as a formula in math mode are
+kept. The generator finds them by querying the pinned renderers,
+through the render check, for every command that `unicode.xml` offers,
+and writes the result to
 `xtask/tables/renderer-commands.txt`; it also confirms that each known
 function name in [Concepts](01-concepts.md#function-names) is an
 operator command in both renderers. The mathematical alphanumeric
@@ -159,9 +161,9 @@ fails when the operator dictionary lists an operator twice in one form.
 The table of known function names, each with its control word, is
 generated from the list in the concepts document. The generated tables
 and the list are committed, and a check confirms that running the
-generator again gives the same files. Offline, with no cached copy of
-`unicode.xml`, a local check says so and is skipped; where the `CI`
-variable is set, it fails.
+generator again gives the same files. Offline, without a cached copy
+of `unicode.xml`, a local check reports this and is skipped; where the
+`CI` variable is set, it fails instead.
 
 ## Licence and notices
 
@@ -187,8 +189,8 @@ pre-release `0.1.0-dev0` as `0.1.0.dev0` and `0.1.0-a1` as `0.1.0a1`.
 `cargo xtask release` is the only thing that changes it. `LICENSE` and `NOTICE` go
 into every wheel and into the source distribution.
 
-`cargo xtask check` builds the wheel with **uv**, installs it alone in a
-throwaway environment, and runs the Python tests against it, so the
+`cargo xtask check` builds the wheel with **uv**, installs it into a
+fresh environment, and runs the Python tests against it, so the
 tests exercise the package as users install it. It also compares the
 type stubs with the compiled module. The `wheels` workflow builds the
 wheels of every platform and the source distribution on each push to
