@@ -101,10 +101,21 @@ You need push access to the repository and the tools listed in
 4. Review the commit: `git show`. Read the new `CHANGELOG.md` section
    as a user would.
 
-5. Publish. The commands are printed with the real commit hash:
+5. Publish. The commands are printed with the real commit hash.
+   First push the release commit to `dev`:
 
    ```sh
    git push origin dev
+   ```
+
+   GitHub accepts a push to `main` only when the jobs `check` and
+   `benchmark-gate` of the `check` workflow have passed on the commit
+   being pushed, so wait until both have passed on the release commit,
+   for example with `gh run watch`. The benchmark gate compares the
+   release commit with its parent, and the release commit changes no
+   code. Then move `main` and tag the release:
+
+   ```sh
    git push origin <release-commit>:main
    git tag -a v0.1.0a1 -m "mathconv 0.1.0a1" <release-commit>
    git push origin v0.1.0a1
@@ -139,17 +150,9 @@ the tag workflow got.
 
 **A job failed before `publish`.** Nothing is published. If the failure
 is in the infrastructure, re-run the failed jobs. If it is in the
-code, fix it on `dev`, then move the release forward without a new
-version number:
-
-```sh
-git push origin dev
-git push origin <fix-commit>:main
-git push --delete origin v0.1.0a1
-git tag -d v0.1.0a1
-git tag -a v0.1.0a1 -m "mathconv 0.1.0a1" <fix-commit>
-git push origin v0.1.0a1
-```
+code, fix it on `dev` and cut the next version, such as `0.1.0a2`: the
+repository's rules forbid deleting or moving a `v*` tag, so the tag of
+the failed version stays without a release.
 
 **`publish` failed partway.** Some files are on PyPI and some are not.
 Re-run the `publish` job: it uploads the files that are missing and
@@ -182,3 +185,7 @@ These steps are done once, on GitHub and PyPI:
   otherwise. Adding yourself as a required reviewer gives every
   publication a final confirmation.
 - Keep `main` as the default branch of the repository.
+- Keep the repository rules: `main` accepts only fast-forward pushes of
+  commits on which `check` and `benchmark-gate` have passed, `dev`
+  accepts only fast-forward pushes, and `v*` tags cannot be deleted or
+  moved.

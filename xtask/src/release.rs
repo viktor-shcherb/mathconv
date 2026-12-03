@@ -449,6 +449,7 @@ fn release(version: Version) -> Result<(), Error> {
         "\nCommitted release {version} as {hash}; its notes are in {NOTES}.\n\
          Publishing is your step. Review the commit, then run:\n\n  \
          git push origin dev\n  \
+         # wait until `check` and `benchmark-gate` have passed on {hash}\n  \
          git push origin {hash}:main\n  \
          git tag -a {tag} -m \"mathconv {version}\" {hash}\n  \
          git push origin {tag}\n\n\
