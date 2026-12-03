@@ -1,0 +1,219 @@
+//! Token elements: `mi`, `mn`, `mo` and `mtext`.
+
+use super::{At, Lowering, is_whitespace};
+use crate::read::mathml::names::{Attr, Name};
+use crate::read::mathml::parse::Element;
+use crate::tables;
+use crate::tree::{
+    Class, Form, Kind, Operator, OperatorProperties, TextRef, Token, Variant, append_text,
+};
+
+/// Space around an operator that the dictionary does not list, in
+/// eighteenths of an em.
+const DEFAULT_OPERATOR_SPACE: u8 = 5;
+
+impl Lowering<'_> {
+    /// Lowers `mi`, `mn`, `mo` and `mtext`. An `mo` or `mtext` holding
+    /// only space characters becomes a `Space` of their total width.
+    pub(super) fn token(&mut self, at: At) {
+        let At { id, element, .. } = at;
+        let text = self.token_text(id);
+        if matches!(element.name, Name::Mo | Name::Mtext)
+            && let Some(width) = space_width(self.texts().get(text))
+        {
+            self.tree.leaf(Kind::Space { width });
+            return;
+        }
+        let text = self.collapse_whitespace(text);
+        let variant = self
+            .document
+            .attribute(element, Attr::MathVariant, self.texts())
+            .and_then(|name| Variant::from_name(name.trim()))
+            .or(self.inherited.variant);
+        let kind = match element.name {
+            Name::Mi => {
+                let (text, variant) = match variant {
+                    Some(variant) => (text, variant),
+                    None => self.plain_letters(text).unwrap_or_else(|| {
+                        let one_char = self.texts().get(text).chars().count() == 1;
+                        (
+                            text,
+                            if one_char {
+                                Variant::Italic
+                            } else {
+                                Variant::Normal
+                            },
+                        )
+                    }),
+                };
+                token(Class::Identifier, text, variant)
+            }
+            Name::Mn => token(Class::Number, text, variant.unwrap_or(Variant::Normal)),
+            Name::Mo => {
+                let operator = self.operator(element, text, at.form);
+                token(
+                    Class::Operator(operator),
+                    text,
+                    variant.unwrap_or(Variant::Normal),
+                )
+            }
+            _ => Kind::Text {
+                text,
+                variant: variant.unwrap_or(Variant::Normal),
+            },
+        };
+        self.tree.leaf(kind);
+    }
+
+    /// The text of a token element. Text the parser could not keep in one
+    /// piece is joined in the scratch buffer.
+    fn token_text(&mut self, id: u32) -> TextRef {
+        let mut pieces = self.document.texts_inside(id);
+        let Some(first) = pieces.next() else {
+            return TextRef::EMPTY;
+        };
+        self.record_unknown_entities(first);
+        if pieces.next().is_none() {
+            return first.decoded;
+        }
+        let start = self.scratch.len();
+        for piece in self.document.texts_inside(id) {
+            if piece.raw != first.raw {
+                self.record_unknown_entities(piece);
+            }
+            append_text(self.scratch, self.input, piece.decoded);
+        }
+        TextRef::scratch(start, self.scratch.len())
+    }
+
+    /// Removes whitespace at the start and end of token text and turns
+    /// each run of whitespace inside it into one space.
+    fn collapse_whitespace(&mut self, text: TextRef) -> TextRef {
+        let full = self.texts().get(text);
+        let start = full.len() - full.trim_start_matches(is_whitespace).len();
+        let end = full.trim_end_matches(is_whitespace).len().max(start);
+        let trimmed = text.slice(start, end);
+        let inner = full.get(start..end).unwrap_or("");
+        let needs_copy = inner
+            .chars()
+            .zip(inner.chars().skip(1))
+            .any(|(a, b)| is_whitespace(a) && (a != ' ' || is_whitespace(b)));
+        if !needs_copy {
+            return trimmed;
+        }
+        let copy_start = self.scratch.len();
+        let mut position = trimmed.start();
+        let mut previous_space = false;
+        while let Some(character) = self.char_at(trimmed, position) {
+            position += character.len_utf8();
+            let space = is_whitespace(character);
+            if !(space && previous_space) {
+                self.scratch.push(if space { ' ' } else { character });
+            }
+            previous_space = space;
+        }
+        TextRef::scratch(copy_start, self.scratch.len())
+    }
+
+    /// Identifier text made only of styled letters of one variant, such
+    /// as 𝐱, becomes the plain letters with that variant.
+    fn plain_letters(&mut self, text: TextRef) -> Option<(TextRef, Variant)> {
+        let full = self.texts().get(text);
+        let mut variant = None;
+        for character in full.chars() {
+            let (_, styled) = tables::plain_letter(character)?;
+            if variant.is_some_and(|v| v != styled) {
+                return None;
+            }
+            variant = Some(styled);
+        }
+        let variant = variant?;
+        let start = self.scratch.len();
+        let mut position = text.start();
+        while let Some(character) = self.char_at(text, position) {
+            let plain = tables::plain_letter(character).map_or(character, |(plain, _)| plain);
+            self.scratch.push(plain);
+            position += character.len_utf8();
+        }
+        Some((TextRef::scratch(start, self.scratch.len()), variant))
+    }
+
+    /// The character of `text` at byte `position` of its buffer.
+    fn char_at(&self, text: TextRef, position: usize) -> Option<char> {
+        let buffer = if text.is_scratch() {
+            self.scratch.as_str()
+        } else {
+            self.input
+        };
+        buffer.get(position..text.end())?.chars().next()
+    }
+
+    /// The form and properties of an `mo`: its form attribute or row
+    /// position, the operator dictionary, and the property attributes.
+    pub(super) fn operator(&self, element: Element, text: TextRef, form: Form) -> Operator {
+        let texts = self.texts();
+        let form = self
+            .document
+            .attribute(element, Attr::Form, texts)
+            .and_then(|name| Form::from_name(name.trim()))
+            .unwrap_or(form);
+        let mut operator = dictionary_operator(texts.get(text), form);
+        for (name, property) in [
+            (Attr::Stretchy, OperatorProperties::STRETCHY),
+            (Attr::LargeOp, OperatorProperties::LARGE_OPERATOR),
+            (Attr::MovableLimits, OperatorProperties::MOVABLE_LIMITS),
+            (Attr::Fence, OperatorProperties::FENCE),
+            (Attr::Separator, OperatorProperties::SEPARATOR),
+            (Attr::Accent, OperatorProperties::ACCENT),
+        ] {
+            match self.document.attribute(element, name, texts).map(str::trim) {
+                Some("true") => operator.properties.set(property, true),
+                Some("false") => operator.properties.set(property, false),
+                _ => {}
+            }
+        }
+        operator
+    }
+}
+
+/// The operator dictionary entry for an operator in a form.
+pub(super) fn dictionary_operator(text: &str, form: Form) -> Operator {
+    let entry = tables::operator(text, form);
+    Operator {
+        form,
+        properties: entry.map_or(OperatorProperties::NONE, |e| e.properties),
+        space_before: entry.map_or(DEFAULT_OPERATOR_SPACE, |e| e.space_before),
+        space_after: entry.map_or(DEFAULT_OPERATOR_SPACE, |e| e.space_after),
+    }
+}
+
+fn token(class: Class, text: TextRef, variant: Variant) -> Kind {
+    Kind::Token(Token {
+        class,
+        text,
+        variant,
+    })
+}
+
+/// Space characters with their widths in eighteenths of an em.
+const SPACE_CHARACTERS: [(char, i32); 7] = [
+    ('\u{2002}', 9),
+    ('\u{2003}', 18),
+    ('\u{2004}', 6),
+    ('\u{2006}', 3),
+    ('\u{2009}', 3),
+    ('\u{200a}', 1),
+    ('\u{205f}', 4),
+];
+
+/// The total width of text made only of space characters.
+fn space_width(text: &str) -> Option<i32> {
+    let mut total = 0_i32;
+    for character in text.chars() {
+        let (_, width) = SPACE_CHARACTERS
+            .iter()
+            .find(|(space, _)| *space == character)?;
+        total = total.saturating_add(*width);
+    }
+    (!text.is_empty()).then_some(total)
+}

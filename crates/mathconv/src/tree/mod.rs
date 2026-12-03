@@ -94,6 +94,15 @@ impl Tree {
         id
     }
 
+    /// Replaces the kind of node `id`, which has no children.
+    pub fn replace(&mut self, id: NodeId, kind: Kind) {
+        if let Some(node) = usize::try_from(id).ok().and_then(|i| self.nodes.get_mut(i)) {
+            let end = node.end;
+            *node = Node::encode(kind);
+            node.end = end;
+        }
+    }
+
     /// Stores a table layout and returns its index for a `Table` node.
     pub fn add_layout(&mut self, columns: &[Column], row_lines: &[Line]) -> u32 {
         let layout = TableLayout {
@@ -131,7 +140,8 @@ impl Tree {
         id
     }
 
-    fn next_id(&self) -> NodeId {
+    /// The index the next appended node gets.
+    pub fn next_id(&self) -> NodeId {
         count(self.nodes.len())
     }
 
