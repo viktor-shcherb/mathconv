@@ -203,7 +203,7 @@ impl Parser<'_> {
     fn run(&mut self) {
         while self.position < self.bytes.len() {
             let start = self.position;
-            let next = self.find_from(start, b"<").unwrap_or(self.bytes.len());
+            let next = self.find_byte(start, b'<').unwrap_or(self.bytes.len());
             if next > start {
                 self.text(start, next, true);
             }
@@ -218,7 +218,16 @@ impl Parser<'_> {
     /// Reads the markup at a `<`. Returns true when the root element closed.
     fn markup(&mut self) -> bool {
         let start = self.position;
-        if self.starts_with(start, b"<!--") {
+        // Only a tag follows `<` directly by a name; the rest start with
+        // `<!` or `<?`.
+        if !matches!(self.byte(start + 1), Some(b'!' | b'?')) {
+            if let Some(tag) = self.tag() {
+                return self.apply(&tag);
+            }
+            // A `<` that starts no markup is text.
+            self.text(start, start + 1, false);
+            self.position = start + 1;
+        } else if self.starts_with(start, b"<!--") {
             self.position = self
                 .find_from(start + 4, b"-->")
                 .map_or(self.bytes.len(), |end| end + 3);
@@ -228,16 +237,10 @@ impl Parser<'_> {
                 .unwrap_or(self.bytes.len());
             self.text(start + 9, end, false);
             self.position = (end + 3).min(self.bytes.len());
-        } else if self.starts_with(start, b"<!") || self.starts_with(start, b"<?") {
-            self.position = self
-                .find_from(start + 2, b">")
-                .map_or(self.bytes.len(), |end| end + 1);
-        } else if let Some(tag) = self.tag() {
-            return self.apply(&tag);
         } else {
-            // A `<` that starts no markup is text.
-            self.text(start, start + 1, false);
-            self.position = start + 1;
+            self.position = self
+                .find_byte(start + 2, b'>')
+                .map_or(self.bytes.len(), |end| end + 1);
         }
         false
     }
@@ -315,7 +318,7 @@ impl Parser<'_> {
             let (value_start, value_end, next) =
                 if let Some(quote @ (b'"' | b'\'')) = self.byte(position) {
                     let end = self
-                        .find_from(position + 1, &[quote])
+                        .find_byte(position + 1, quote)
                         .unwrap_or(self.bytes.len());
                     (position + 1, end, (end + 1).min(self.bytes.len()))
                 } else {
@@ -550,6 +553,12 @@ impl Parser<'_> {
                     .zip(prefix)
                     .all(|(a, b)| a.eq_ignore_ascii_case(b))
         })
+    }
+
+    /// The position of the next `byte` at or after `from`.
+    fn find_byte(&self, from: usize, byte: u8) -> Option<usize> {
+        let found = self.bytes.get(from..)?.iter().position(|&b| b == byte)?;
+        Some(from + found)
     }
 
     /// The position of the next occurrence of `needle` at or after `from`.
