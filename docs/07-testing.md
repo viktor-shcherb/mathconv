@@ -775,6 +775,10 @@ The second command runs in an environment with the built wheel and
 measures wall-clock time.
 
 Times from the simulation are estimates, not measurements of a machine.
+The simulation runs each benchmark once, so the single-call benchmarks
+include the cost of cold caches and report several microseconds where
+`cargo bench` reports a fraction of one; compare them with their own
+earlier values, not with the timings of `cargo bench`.
 Wall-clock numbers on dedicated hardware need CodSpeed's macro runners,
 which only repositories of organisations can use. In an organisation the
 `rust` job is copied with `runs-on: codspeed-macro-x64-ryzen-9950x-ubuntu-24-04`,
