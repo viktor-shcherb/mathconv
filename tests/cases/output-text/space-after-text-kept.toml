@@ -1,0 +1,5 @@
+input = '<math><mtext>for all </mtext><mi>x</mi></math>'
+expected = 'for all x'
+target = "text"
+tags = ["output:text"]
+origin = "hand-written"

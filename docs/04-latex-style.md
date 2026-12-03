@@ -611,16 +611,25 @@ variant's command of rule L1.
 | `<mtext mathvariant="bold">Note</mtext>` | `\textbf{Note}` |
 | `<mtext>𝔸</mtext>`                       | `\mathbb{A}`    |
 
-### T2. Whitespace in text follows MathML
+### T2. Text keeps one space at each end
 
-Whitespace at the start and end of a token is removed, and runs of
-whitespace inside it become one space. A no-break space (U+00A0) is
-kept and written as an ordinary space.
+Runs of whitespace inside text become one space. A space at the start
+or the end of text is kept, once, inside the braces, where it separates
+the text from the item beside it: `\text{for all }x`. A no-break space
+(U+00A0) counts as a space and is written as an ordinary one. Adjacent
+text is one `\text`, and the spaces where two texts meet are one space.
+Text that holds only whitespace is not text but a space of a third of
+an em, 6 eighteenths, written by rule S4; each no-break space in it
+adds a third of an em.
 
-| Input                           | Output           |
-|---------------------------------|------------------|
-| `<mtext>  for   all </mtext>`   | `\text{for all}` |
-| `<mtext>&#xA0;if&#xA0;</mtext>` | `\text{ if }`    |
+| Input                                       | Output             |
+|---------------------------------------------|--------------------|
+| `<mtext>  for   all </mtext>`               | `\text{ for all }` |
+| `<mtext>for all </mtext><mi>x</mi>`         | `\text{for all }x` |
+| `<mi>a</mi><mtext> b</mtext>`               | `a\text{ b}`       |
+| `<mtext>&#xA0;if&#xA0;</mtext>`             | `\text{ if }`      |
+| `<mtext>a </mtext><mtext> b</mtext>`        | `\text{a b}`       |
+| `<mi>a</mi><mtext>&#xA0;</mtext><mi>b</mi>` | `a\;b`             |
 
 ### T3. Special characters in text
 

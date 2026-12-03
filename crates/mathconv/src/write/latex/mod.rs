@@ -324,6 +324,11 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) {
         '}' => w.command("\\}"),
         '\\' | '~' | '^' | '<' | '>' => math_in_text(w, character),
         ' ' | '\u{a0}' => {
+            // Spaces side by side are one, as the end of one text and the
+            // start of the next are when the texts are written as one.
+            if w.out.ends_with(' ') {
+                return;
+            }
             // A space directly after a control word would end the word
             // and vanish; an empty group keeps it.
             if w.after_control_word() {

@@ -175,10 +175,11 @@ impl<'a, F: Format> Writer<'a, F> {
     /// Writes the children of a node one after another, as a row.
     ///
     /// Consecutive items that are pieces of the same kind are written
-    /// as one run: text with an accent over one of its letters, as in a
-    /// word whose accented letter is a node of its own, is one text with
-    /// the composed character, and single-character tokens in one style
-    /// are written in one style command.
+    /// as one run: adjacent text, and text with an accent over one of
+    /// its letters, as in a word whose accented letter is a node of its
+    /// own, are one text with the composed character, and
+    /// single-character tokens in one style are written in one style
+    /// command.
     pub fn children(&mut self, id: NodeId) {
         let tree = self.tree;
         let mut items = tree.children(id);
@@ -212,9 +213,8 @@ impl<'a, F: Format> Writer<'a, F> {
 
     /// The length of the run of pieces that starts at `first`, of kind
     /// `kind`, with the items `rest` after it, and the kind of the run
-    /// when it is written as one: a run of text only when it holds a
-    /// composed character, a run of letters when it has several. A node
-    /// that is no piece starts no run.
+    /// when it is written as one: a run of several pieces, or a lone
+    /// composed character. A node that is no piece starts no run.
     fn run(
         &self,
         first: NodeId,
@@ -232,10 +232,7 @@ impl<'a, F: Format> Writer<'a, F> {
             composed |= matches!(piece, Piece::Composed(_));
             len += 1;
         }
-        let merged = match run {
-            RunKind::Text => composed,
-            RunKind::Style(_) => len > 1,
-        };
+        let merged = composed || len > 1;
         Some((len, merged.then_some(run)))
     }
 

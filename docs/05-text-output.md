@@ -34,7 +34,7 @@ except that inside scripts, limits and indices no operator gets spaces.
 A function name is separated by a space from a letter or digit on
 either side.
 Text keeps its whitespace as in LaTeX rule
-[T2](04-latex-style.md#t2-whitespace-in-text-follows-mathml). A `Space`
+[T2](04-latex-style.md#t2-text-keeps-one-space-at-each-end). A `Space`
 at least 5 eighteenths of an em wide is one space; a narrower one is
 not written. There is never more than one space in a row, and none at
 the start or end.
@@ -48,6 +48,8 @@ LaTeX rule [T5](04-latex-style.md#t5-an-accented-letter-of-text-is-one-character
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`            | `sgn x`     |
 | `<mn>2</mn><mi>sin</mi><mi>x</mi>`                   | `2 sin x`   |
 | `<mi>x</mi><mtext>&#xA0;if&#xA0;</mtext><mi>y</mi>`  | `x if y`    |
+| `<mtext>for all </mtext><mi>x</mi>`                  | `for all x` |
+| `<mi>a</mi><mtext> </mtext><mi>b</mi>`               | `a b`       |
 | `<mtext>m</mtext><mover accent="true"><mtext>e</mtext><mo>ˊ</mo></mover><mtext>dia</mtext>` | `média` |
 
 ### C2. `<` never starts a raw tag

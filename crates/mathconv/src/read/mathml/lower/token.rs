@@ -53,6 +53,10 @@ impl Lowering<'_> {
         } else {
             text
         };
+        // Text keeps one space at each end, which separates it from the
+        // items beside it; any other token has none.
+        let keeps_edges = matches!(element.name, Name::Mtext | Name::Ms);
+        let text = self.collapse_whitespace(text, keeps_edges);
         if matches!(element.name, Name::Mo | Name::Mtext)
             && let Some(width) = space_width(self.texts().get(text))
         {
@@ -66,7 +70,6 @@ impl Lowering<'_> {
             self.tree.leaf(Kind::Space { width });
             return;
         }
-        let text = self.collapse_whitespace(text);
         let text = if element.name == Name::Ms {
             self.quoted(at, text)
         } else {
@@ -344,22 +347,30 @@ impl Lowering<'_> {
         TextRef::scratch(start, self.scratch.len())
     }
 
-    /// Removes whitespace at the start and end of token text and turns
-    /// each run of whitespace inside it into one space.
-    fn collapse_whitespace(&mut self, text: TextRef) -> TextRef {
+    /// Turns each run of whitespace in token text into one space and
+    /// removes the whitespace at its start and end, or, when
+    /// `keeps_edges` is set, leaves one space there.
+    fn collapse_whitespace(&mut self, text: TextRef, keeps_edges: bool) -> TextRef {
         let full = self.texts().get(text);
         let start = full.len() - full.trim_start_matches(is_whitespace).len();
         let end = full.trim_end_matches(is_whitespace).len().max(start);
-        let trimmed = text.slice(start, end);
+        let (keep_start, keep_end) = (keeps_edges && start > 0, keeps_edges && end < full.len());
         let inner = full.get(start..end).unwrap_or("");
+        let single_space = |run: &str| run == " ";
         let needs_copy = inner
             .chars()
             .zip(inner.chars().skip(1))
-            .any(|(a, b)| is_whitespace(a) && (a != ' ' || is_whitespace(b)));
+            .any(|(a, b)| is_whitespace(a) && (a != ' ' || is_whitespace(b)))
+            || keep_start && !single_space(full.get(..start).unwrap_or(""))
+            || keep_end && !single_space(full.get(end..).unwrap_or(""));
         if !needs_copy {
-            return trimmed;
+            return text.slice(start - usize::from(keep_start), end + usize::from(keep_end));
         }
         let copy_start = self.scratch.len();
+        if keep_start {
+            self.scratch.push(' ');
+        }
+        let trimmed = text.slice(start, end);
         let mut position = trimmed.start();
         let mut previous_space = false;
         while let Some(character) = self.char_at(trimmed, position) {
@@ -369,6 +380,9 @@ impl Lowering<'_> {
                 self.scratch.push(if space { ' ' } else { character });
             }
             previous_space = space;
+        }
+        if keep_end {
+            self.scratch.push(' ');
         }
         TextRef::scratch(copy_start, self.scratch.len())
     }
@@ -449,8 +463,12 @@ fn is_invisible_operator(character: char) -> bool {
     matches!(character, '\u{2061}'..='\u{2064}')
 }
 
-/// Space characters with their widths in eighteenths of an em.
-const SPACE_CHARACTERS: [(char, i32); 7] = [
+/// Space characters with their widths in eighteenths of an em. The
+/// space and the no-break space are the interword space of text, a third
+/// of an em.
+const SPACE_CHARACTERS: [(char, i32); 9] = [
+    (' ', 6),
+    ('\u{a0}', 6),
     ('\u{2002}', 9),
     ('\u{2003}', 18),
     ('\u{2004}', 6),

@@ -1,0 +1,4 @@
+input = '<math><mtext>a</mtext><mtext>&#xA0;</mtext><mtext>b</mtext></math>'
+expected = '\text{a}\;\text{b}'
+tags = ["text", "space"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mtext>&#xA0;</mtext><mtext>and</mtext><mtext>&#xA0;</mtext><mi>b</mi></math>'
+expected = 'a\;\text{and}\;b'
+tags = ["text", "space"]
+origin = "hand-written"
