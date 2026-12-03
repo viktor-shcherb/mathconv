@@ -1,8 +1,7 @@
 # Releasing mathconv
 
-This guide is for maintainers. It describes how versions are numbered,
-how a release is cut and published, and what to do when a release goes
-wrong.
+This guide is for maintainers. It covers versioning, cutting and
+publishing a release, and recovering from a failed release.
 
 ## Branches
 
@@ -14,7 +13,7 @@ wrong.
 
 `main` is the default branch on GitHub, so the README that visitors see,
 with its coverage table, describes the version that `pip install mathconv`
-gives them.
+installs.
 
 ## Versions
 
@@ -28,8 +27,8 @@ pre-release forms that Python accepts:
 | `0.1.0rc1` | first release candidate |
 | `0.1.0`    | the release |
 
-pip installs a pre-release only when asked to (`pip install --pre
-mathconv`) or when a version is named exactly.
+pip installs a pre-release only with `--pre` (`pip install --pre
+mathconv`) or when the exact version is pinned.
 
 Between releases `dev` carries the version of the next release with the
 suffix `.dev0`, such as `0.1.0a2.dev0`. A development version is never
@@ -66,13 +65,13 @@ these jobs in this order:
 Ordinary pushes and pull requests build and test the wheels but publish
 nothing.
 
-## Cut a release
+## Cutting a release
 
-You need push rights on the repository, and the tools of
-[Contributing](CONTRIBUTING.md#set-up-the-development-environment).
+You need push access to the repository and the tools listed in
+[Contributing](CONTRIBUTING.md#development-setup).
 
-1. Bring `dev` up to date and stop other pushes to it until the release
-   is published:
+1. Update `dev` and freeze other pushes to it until the release is
+   published:
 
    ```sh
    git switch dev
@@ -96,8 +95,8 @@ You need push rights on the repository, and the tools of
    category and dated today, as a new section at the top of
    `CHANGELOG.md`; deletes the fragments; writes the section to
    `target/release-notes.md`; and commits everything as `Release
-   0.1.0a1`. It prints the commands of the next steps and runs none of
-   them.
+   0.1.0a1`. It prints the commands for the remaining steps without
+   running them.
 
 4. Review the commit: `git show`. Read the new `CHANGELOG.md` section
    as a user would.
@@ -111,15 +110,16 @@ You need push rights on the repository, and the tools of
    git push origin v0.1.0a1
    ```
 
-   Push the tag last: it starts the publication, and its commit has to
-   be on `main` already.
+   Push the tag last: it triggers publishing, and its commit must
+   already be on `main`.
 
 6. Watch the `wheels` workflow of the tag until `github-release`
    finishes. Then check that `pip install --pre mathconv==0.1.0a1` works
    in a fresh environment.
 
-7. Start the next version. Name the version the next release will have,
-   for example `0.1.0a2`, or `0.1.0` after the last pre-release:
+7. Start the next development version, naming the version of the next
+   release, for example `0.1.0a2`, or `0.1.0` after the last
+   pre-release:
 
    ```sh
    cargo xtask release --next 0.1.0a2
@@ -128,17 +128,17 @@ You need push rights on the repository, and the tools of
 
    `dev` then carries `0.1.0a2.dev0`.
 
-The first release of a repository also needs the one-time setup under
-[Set up publishing](#set-up-publishing).
+The first release also needs the one-time
+[publishing setup](#publishing-setup).
 
 ## When a release fails
 
-PyPI never accepts a version number again once any file of it has been
-uploaded, even if the release is deleted. What to do depends on how far
+Once any file of a version has been uploaded, PyPI never accepts that
+version number again, even if the release is deleted. What to do depends on how far
 the tag workflow got.
 
-**A job failed before `publish`.** Nothing is published. If the cause is
-the infrastructure, re-run the failed jobs. If the cause is in the
+**A job failed before `publish`.** Nothing is published. If the failure
+is in the infrastructure, re-run the failed jobs. If it is in the
 code, fix it on `dev`, then move the release forward without a new
 version number:
 
@@ -151,14 +151,14 @@ git tag -a v0.1.0a1 -m "mathconv 0.1.0a1" <fix-commit>
 git push origin v0.1.0a1
 ```
 
-**`publish` failed half-way.** Some files are on PyPI and some are not.
+**`publish` failed partway.** Some files are on PyPI and some are not.
 Re-run the `publish` job: it uploads the files that are missing and
 skips the ones that exist, which are the same files as before. If a file
 that is already on PyPI is wrong, treat the version as published, as
 below.
 
 **`github-release` failed.** PyPI has the version. Re-run the job. If
-the tag workflow cannot be re-run, create the release by hand from the
+the tag workflow cannot be re-run, create the release manually from the
 tag with the notes in the `CHANGELOG.md` section and the files from the
 workflow run's artifacts.
 
@@ -167,9 +167,9 @@ workflow run's artifacts.
 skip it unless it is named exactly, fix the problem on `dev`, and cut
 the next version, such as `0.1.0a2` after `0.1.0a1`, or `0.1.1` after
 `0.1.0`. Mark the GitHub Release of the broken version as a pre-release
-and say in its description which version replaces it.
+and name the replacement version in its description.
 
-## Set up publishing
+## Publishing setup
 
 These steps are done once, on GitHub and PyPI:
 
