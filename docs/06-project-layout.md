@@ -149,10 +149,15 @@ with a comment naming the command that generates it.
 `cargo xtask tables` downloads `unicode.xml`, identified in `xtask/` by
 the commit of `xml-entities` it comes from and its SHA-256 checksum,
 and fails if the checksum differs. The file is not committed. Where it
-offers several commands for one character, a short list committed in
-`xtask/` picks one. That list can map a character to any LaTeX
-fragment that both renderers accept, such as `{}^\circ`, or to `none`
-for a character written as text. A combining mark maps to its accent
+offers several commands for one character, the list of choices
+committed in `xtask/` picks one, and the generator fails for a
+character that offers several accepted commands and has no choice. The
+choice is the command that authors type most, measured on a large
+sample of formulas, and the list records the counts. The list can also
+map a character to any LaTeX fragment that both renderers accept, such
+as `{}^\circ`, and a character that is written differently as an
+identifier to its own fragment. It maps a character to `none` when the
+character is written as text. A combining mark maps to its accent
 command on an empty group, as in `\tilde{}`. Only fragments that both
 KaTeX and MathJax accept on their own as a formula in math mode are
 kept. The generator finds them by querying the pinned renderers,

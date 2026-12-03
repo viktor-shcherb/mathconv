@@ -29,17 +29,28 @@ concerns them.
 
 ## Characters
 
-### C1. Each character has one command
+### C1. Each character has one command, the one authors type most
 
-A character that LaTeX writes as a command is always written with its
-command in the symbol table. Aliases never appear; where several names
-exist, the table holds the full name.
+A character that LaTeX writes as a command is always written with the
+same command. Where LaTeX has several equivalent spellings for one
+symbol, the canonical one is the spelling that authors use most,
+measured on a large sample of formulas that people typed. The measured
+choice is recorded in `xtask/tables/command-choices.txt` with the
+number of formulas that use each spelling, and every chosen command is
+accepted by both KaTeX and MathJax. An alias that authors type less
+often never appears.
 
 | Input        | Output        |
 |--------------|---------------|
 | `<mo>≤</mo>` | `\leq`        |
-| `<mo>→</mo>` | `\rightarrow` |
-| `<mo>…</mo>` | `\ldots`      |
+| `<mo>≥</mo>` | `\geq`        |
+| `<mo>≠</mo>` | `\neq`        |
+| `<mo>→</mo>` | `\to`         |
+| `<mo>…</mo>` | `\dots`       |
+| `<mo>⋯</mo>` | `\cdots`      |
+| `<mo>∧</mo>` | `\wedge`      |
+| `<mi>ℏ</mi>` | `\hbar`       |
+| `<mi>∅</mi>` | `\emptyset`   |
 | `<mi>φ</mi>` | `\varphi`     |
 | `<mi>ϕ</mi>` | `\phi`        |
 | `<mi>ε</mi>` | `\varepsilon` |
@@ -49,6 +60,39 @@ Each command renders as the character it stands for: LaTeX renders
 `\varphi` as φ and `\phi` as ϕ, `\varepsilon` as ε and `\epsilon` as ϵ. Letter
 variants such as θ and ϑ, ρ and ϱ, σ and ς, π and ϖ, κ and ϰ likewise
 have one command each.
+
+Two commands are aliases only when they draw the same character. These
+pairs are, and the output uses the command in the second column:
+
+| Aliases                       | Output       |
+|-------------------------------|--------------|
+| `\to`, `\rightarrow`          | `\to`        |
+| `\gets`, `\leftarrow`         | `\leftarrow` |
+| `\le`, `\leq`                 | `\leq`       |
+| `\ge`, `\geq`                 | `\geq`       |
+| `\ne`, `\neq`                 | `\neq`       |
+| `\dots`, `\ldots`             | `\dots`      |
+| `\land`, `\wedge`             | `\wedge`     |
+| `\lor`, `\vee`                | `\vee`       |
+| `\lnot`, `\neg`               | `\neg`       |
+| `\hbar`, `\hslash`            | `\hbar`      |
+| `\emptyset`, `\varnothing`    | `\emptyset`  |
+| `\vDash`, `\models`           | `\models`    |
+| `\|`, `\Vert`, `\parallel`     | `\|`         |
+
+Where the commands draw different characters, each character keeps its
+own command: `\cdots` is U+22EF and `\dots` is U+2026, and U+2300, which
+some generators write for `\varnothing`, is `\varnothing`. The role of a
+token can also decide: `\perp` is the relation and `\bot` the identifier
+for U+22A5, and an identifier holding the divides sign (U+2223) is the
+bar `|`, where the operator is `\mid`.
+
+| Input                            | Output    |
+|----------------------------------|-----------|
+| `<mi>a</mi><mo>⊥</mo><mi>b</mi>` | `a \perp b` |
+| `<mi>⊥</mi>`                     | `\bot`    |
+| `<mi>a</mi><mi>∣</mi><mi>b</mi>` | `a|b`     |
+| `<mi>a</mi><mo>∣</mo><mi>b</mi>` | `a \mid b` |
 
 ### C2. Characters that need no command are written as themselves
 
@@ -167,7 +211,7 @@ gives it space in its form:
 - brackets get none: `(a)`;
 - inside a script, a limit or a root index, operators written as one
   character get no spaces, and operators written as commands keep
-  them: `x^{n+1}`, `\lim_{x \rightarrow 0}`.
+  them: `x^{n+1}`, `\lim_{x \to 0}`.
 
 | Input                                                                | Output      |
 |----------------------------------------------------------------------|-------------|
@@ -456,7 +500,7 @@ and superscripts do not. Any other base takes its items by rule U4.
 | `<munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>`                              | `\sum_i`                 |
 | `<munder><mo>∫</mo><mi>Ω</mi></munder>`                                                    | `\int\limits_{\Omega}`   |
 | `<msub><mo>∫</mo><mi>Ω</mi></msub>`                                                        | `\int_{\Omega}`          |
-| `<munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`                 | `\lim_{x \rightarrow 0}` |
+| `<munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`                 | `\lim_{x \to 0}`        |
 | `<munder><mo movablelimits="false">lim</mo><mi>x</mi></munder>`                            | `\lim_x`                 |
 | `<munder><mi>sin</mi><mi>x</mi></munder>`                                                  | `\underset{x}{\sin}`     |
 
@@ -496,7 +540,7 @@ below goes in square brackets before it. These are the arrows that
 both renderers draw this way; others follow rule U4. A space set as an
 item only widens the label and is not written.
 
-So an arrow is `\rightarrow` as a symbol (C1), `\vec` or
+So an arrow is `\to` as a symbol (C1), `\vec` or
 `\overrightarrow` as an accent (U2), and `\xrightarrow` when it carries
 a label.
 

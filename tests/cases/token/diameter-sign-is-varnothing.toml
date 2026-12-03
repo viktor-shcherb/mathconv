@@ -1,0 +1,4 @@
+input = '<math><mi>⌀</mi></math>'
+expected = '\varnothing'
+tags = ["token"]
+origin = "hand-written"

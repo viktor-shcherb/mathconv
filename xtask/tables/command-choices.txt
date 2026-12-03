@@ -1,17 +1,86 @@
-# The LaTeX written for a character where the first command that
-# unicode.xml offers and both renderers accept is not the one written by
-# hand, and for characters that unicode.xml gives no such command. Each
-# line: the code point and a LaTeX fragment that both renderers accept
-# alone, or `none` for a character that has no command and is written as
-# text.
-U+00AC \neg
+# The LaTeX written for a character where more than one command is
+# available, and for characters that unicode.xml gives no such command.
+# Each line: the code point and a LaTeX fragment that both renderers
+# accept alone, or `none` for a character that has no command and is
+# written as text.
+#
+# Where several commands draw the same symbol, the choice is the one
+# that authors type most often. The counts below are formulas, in a
+# sample of 20,000 distinct formulas that authors of encyclopedia
+# articles typed, that contain the command; the first command of each
+# comment is the choice. A character for which unicode.xml offers
+# several commands that both renderers accept needs a line here, and
+# `cargo xtask tables` fails without one.
+
+# Arrows. \to 398, \rightarrow 261. \leftarrow 4, \gets 2.
+U+2192 \to
+U+2190 \leftarrow
+
+# Relations. \leq 259, \le 176. \geq 143, \ge 94. \neq 105, \ne 40.
+# \models 10, \vDash 2. \ni 4, \owns 0. \sim 452, \thicksim 7.
+# \approx 162, \thickapprox 1.
+U+2264 \leq
+U+2265 \geq
 U+2260 \neq
-# The double bar is written as authors type it.
+U+22A8 \models
+U+220B \ni
+U+223C \sim
+U+2248 \approx
+
+# \succsim 17, \succapprox 0; no author used \precsim or \precapprox, so
+# \precsim follows its mirror image. The two commands of each pair draw
+# different symbols, and each symbol has a character of its own.
+U+227E \precsim
+U+227F \succsim
+
+# Logic. \wedge 24, \land 12. \vee 16, \lor 13. \neg 25, \lnot 15.
+U+2227 \wedge
+U+2228 \vee
+U+00AC \neg
+
+# Dots. \dots 259, \ldots 251, \dotsc 27. \cdots 225, \dotsb 27,
+# \dotsm 7. \cdot 1044, \centerdot 1, \cdotp 0.
+U+2026 \dots
+U+22EF \cdots
+U+00B7 \cdot
+
+# Sets and constants. \emptyset 14, \varnothing 9: the renderers draw
+# both as U+2205, and two generators write \varnothing as U+2300.
+# \hbar 181, \hslash 3. \setminus 29, \smallsetminus 1.
+U+2205 \emptyset
+U+2300 \varnothing
+U+210F \hbar
+U+2216 \setminus
+
+# Bars. \mid 171, \vert 29, \shortmid 1. \| 80, \parallel 7, \lVert 7,
+# \rVert 5, \Vert 4: both double bars are \|.
+U+2223 \mid
 U+2016 \|
-# Letters that LaTeX draws in another form than the plain letter command.
+U+2225 \|
+
+# Shapes. \Box 16, \square 7. \triangle 22, \bigtriangleup 2.
+# \bigtriangledown 3, \triangledown 0. \lozenge 0 and \Diamond 2, but
+# \Diamond is another symbol in LaTeX. \diamondsuit 0.
+U+25A1 \Box
+U+25FB \Box
+U+25B3 \triangle
+U+25BD \bigtriangledown
+U+25CA \lozenge
+U+2662 \diamondsuit
+
+# No author used either command of these pairs; the symbol is the
+# first command that unicode.xml offers. \upharpoonright and
+# \upharpoonleft draw different symbols, one for each character.
+U+21BE \upharpoonright
+U+21BF \upharpoonleft
+U+2251 \doteqdot
+
+# Letters. \varepsilon 366, \epsilon 178 for U+03B5; \epsilon is U+03F5.
 U+03B5 \varepsilon
+
 # A reversed esh loop is not eth.
 U+01AA none
+
 # Characters that ordinary scientific text uses.
 U+00B0 {}^{\circ}
 U+00B5 \mu
@@ -22,9 +91,22 @@ U+2329 \langle
 U+232A \rangle
 U+3008 \langle
 U+3009 \rangle
+
 # A mark with no accent command of its own, and the characters that
 # draw the same bar, are an accent on an empty group.
 U+0305 \bar{}
 U+00AF \bar{}
 U+02C9 \bar{}
 U+203E \bar{}
+
+# The role of a token chooses between commands for one character.
+# U+22A5: in the markup of five generators, the operator is what an
+# author wrote as \perp (18 formulas) and the identifier is \bot (8).
+# U+2223: a generator that writes both | and \vert as an identifier
+# holding U+2223 covers 378 formulas, and 310 of them have a | where
+# 12 have \vert; the operator is \mid, which 5 of 6 generators keep
+# apart from | (171 formulas). U+27C2 is another \perp.
+U+22A5 \perp
+U+22A5 identifier \bot
+U+27C2 \perp
+U+2223 identifier |

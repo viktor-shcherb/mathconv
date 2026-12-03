@@ -379,7 +379,7 @@ fn spelling(character: char, class: Class) -> Spelling {
         ('`', _) => Spelling::Text("\\`{}"),
         _ if character.is_ascii_control() => Spelling::Unmapped,
         _ if character.is_ascii() => Spelling::Char(character),
-        _ => tables::symbol(character).map_or(Spelling::Unmapped, |command| {
+        _ => symbol(character, class).map_or(Spelling::Unmapped, |command| {
             // A symbol that is one plain character, such as the minus
             // sign's `-`, is written as that character.
             let mut characters = command.chars();
@@ -389,6 +389,16 @@ fn spelling(character: char, class: Class) -> Spelling {
             }
         }),
     }
+}
+
+/// The table's command for a character outside ASCII: the command of an
+/// identifier where the table has one, otherwise the general command.
+fn symbol(character: char, class: Class) -> Option<&'static str> {
+    match class {
+        Class::Identifier => tables::identifier_symbol(character),
+        _ => None,
+    }
+    .or_else(|| tables::symbol(character))
 }
 
 /// The command that sets a token's characters in its variant, if any.

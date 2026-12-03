@@ -136,9 +136,9 @@ pub fn run(check: bool) -> Result<(), Error> {
 /// of the committed list and the fragments in it.
 fn renderer_commands(
     document: &Document,
-    choices: &BTreeMap<char, Option<String>>,
+    choices: &Choices,
 ) -> Result<(String, BTreeSet<String>), Error> {
-    let mut candidates: BTreeSet<String> = choices.values().flatten().cloned().collect();
+    let mut candidates: BTreeSet<String> = choices.fragments().cloned().collect();
     for node in character_elements(document) {
         let combining = is_combining(node);
         for name in OFFERED {
@@ -316,11 +316,8 @@ fn functions() -> Result<String, Error> {
 }
 
 /// Rejects a chosen fragment that a renderer does not accept.
-fn check_choices(
-    choices: &BTreeMap<char, Option<String>>,
-    accepted: &BTreeSet<String>,
-) -> Result<(), Error> {
-    for command in choices.values().flatten() {
+fn check_choices(choices: &Choices, accepted: &BTreeSet<String>) -> Result<(), Error> {
+    for command in choices.fragments() {
         if !accepted.contains(command) {
             return Err(format!(
                 "{COMMAND_CHOICES}: `{command}` is not accepted by both renderers"
@@ -342,21 +339,46 @@ fn read_list(path: &str) -> Result<BTreeSet<String>, Error> {
         .collect())
 }
 
+/// The chosen commands: for each character, the fragment written for it,
+/// or `None` for a character written as text, and for a character that
+/// is written differently as an identifier, the fragment for that.
+#[derive(Default)]
+struct Choices {
+    all: BTreeMap<char, Option<String>>,
+    identifier: BTreeMap<char, String>,
+}
+
+impl Choices {
+    /// Every fragment that is chosen for some character.
+    fn fragments(&self) -> impl Iterator<Item = &String> {
+        self.all.values().flatten().chain(self.identifier.values())
+    }
+}
+
 /// Reads the command choices: lines of a code point such as `U+2260` and
 /// a LaTeX fragment, or the word `none` for a character that has no
-/// command.
-fn read_choices() -> Result<BTreeMap<char, Option<String>>, Error> {
-    let mut choices = BTreeMap::new();
+/// command. A line with the word `identifier` between the two chooses
+/// the fragment for the character when it is an identifier.
+fn read_choices() -> Result<Choices, Error> {
+    let mut choices = Choices::default();
     for line in read_list(COMMAND_CHOICES)? {
-        let mut parts = line.split_whitespace();
-        let (Some(point), Some(command), None) = (parts.next(), parts.next(), parts.next()) else {
-            return Err(format!("{COMMAND_CHOICES}: malformed line `{line}`").into());
+        let parts: Vec<&str> = line.split_whitespace().collect();
+        let (point, identifier, command) = match parts[..] {
+            [point, command] => (point, false, command),
+            [point, "identifier", command] => (point, true, command),
+            _ => return Err(format!("{COMMAND_CHOICES}: malformed line `{line}`").into()),
         };
         let character = point
             .strip_prefix("U+")
             .and_then(code_point)
             .ok_or_else(|| format!("{COMMAND_CHOICES}: bad code point `{point}`"))?;
-        choices.insert(character, (command != "none").then(|| command.to_owned()));
+        if identifier {
+            choices.identifier.insert(character, command.to_owned());
+        } else {
+            choices
+                .all
+                .insert(character, (command != "none").then(|| command.to_owned()));
+        }
     }
     Ok(choices)
 }
@@ -413,14 +435,18 @@ fn child_texts<'a>(node: Node<'a, '_>, name: &'a str) -> impl Iterator<Item = &'
 /// renderers accept. A combining mark takes its accent command on an
 /// empty group, as `\tilde{}`. The mathematical alphanumeric symbols are
 /// left out, because the table of styled letters maps them to a plain
-/// letter and a variant. A choice of `none` leaves its character out.
+/// letter and a variant. A choice of `none` leaves its character out. A
+/// character with several commands that both renderers accept needs a
+/// choice. The second table holds the commands of characters that are
+/// written differently as identifiers.
 fn symbols(
     document: &Document,
     accepted: &BTreeSet<String>,
-    choices: &BTreeMap<char, Option<String>>,
+    choices: &Choices,
 ) -> Result<String, Error> {
     let mut table = BTreeMap::new();
     let mut listed = BTreeSet::new();
+    let mut undecided = Vec::new();
     for node in character_elements(document) {
         let Some(character) = characters(node).as_deref().and_then(single) else {
             continue;
@@ -430,26 +456,42 @@ fn symbols(
         }
         listed.insert(character);
         let combining = is_combining(node);
-        let offered = OFFERED
-            .into_iter()
-            .flat_map(|name| child_texts(node, name))
-            .map(|command| {
-                if combining {
-                    on_empty_group(command)
-                } else {
-                    command.to_owned()
-                }
-            })
-            .find(|command| accepted.contains(command));
-        let chosen = match choices.get(&character) {
-            Some(choice) => choice.clone(),
-            None => offered,
+        let mut offered: Vec<String> = Vec::new();
+        for command in OFFERED.into_iter().flat_map(|name| child_texts(node, name)) {
+            let command = if combining {
+                on_empty_group(command)
+            } else {
+                command.to_owned()
+            };
+            if accepted.contains(&command) && !offered.contains(&command) {
+                offered.push(command);
+            }
+        }
+        let chosen = match (choices.all.get(&character), offered.as_slice()) {
+            (Some(choice), _) => choice.clone(),
+            (None, []) => None,
+            (None, [only]) => Some(only.clone()),
+            (None, several) => {
+                undecided.push(format!(
+                    "U+{:04X} ({})",
+                    u32::from(character),
+                    several.join(", ")
+                ));
+                None
+            }
         };
         if let Some(command) = chosen {
             table.insert(character, command);
         }
     }
-    for character in choices.keys() {
+    if !undecided.is_empty() {
+        return Err(format!(
+            "several commands that both renderers accept; choose one in {COMMAND_CHOICES}: {}",
+            undecided.join("; ")
+        )
+        .into());
+    }
+    for character in choices.all.keys().chain(choices.identifier.keys()) {
         if !listed.contains(character) {
             return Err(format!(
                 "{COMMAND_CHOICES}: U+{:04X} is not a character outside ASCII in unicode.xml",
@@ -462,6 +504,21 @@ fn symbols(
     out.push_str("/// LaTeX command of each character outside ASCII that has one, by character.\n");
     out.push_str("#[rustfmt::skip]\npub(super) static SYMBOLS: &[(char, &str)] = &[\n");
     for (character, command) in &table {
+        writeln!(
+            out,
+            "    ({}, {}),",
+            char_literal(*character),
+            string_literal(command)
+        )?;
+    }
+    out.push_str("];\n\n");
+    out.push_str(
+        "/// The command of a character that is written differently as an identifier, by\n\
+         /// character.\n\
+         #[rustfmt::skip]\n\
+         pub(super) static IDENTIFIER_SYMBOLS: &[(char, &str)] = &[\n",
+    );
+    for (character, command) in &choices.identifier {
         writeln!(
             out,
             "    ({}, {}),",

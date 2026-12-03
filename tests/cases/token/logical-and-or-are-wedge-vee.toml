@@ -1,0 +1,4 @@
+input = '<math><mi>p</mi><mo>∧</mo><mi>q</mi><mo>∨</mo><mi>r</mi></math>'
+expected = 'p \wedge q \vee r'
+tags = ["token"]
+origin = "hand-written"

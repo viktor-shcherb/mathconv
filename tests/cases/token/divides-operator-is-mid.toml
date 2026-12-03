@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>∣</mo><mi>b</mi></math>'
+expected = 'a \mid b'
+tags = ["token"]
+origin = "hand-written"

@@ -57,6 +57,17 @@ pub fn symbol(character: char) -> Option<&'static str> {
         .map(|(_, command)| *command)
 }
 
+/// The LaTeX command of a character outside ASCII that is an identifier,
+/// where it differs from [`symbol`]: the bottom element `\bot` is an
+/// identifier, and the relation `\perp` is not.
+pub fn identifier_symbol(character: char) -> Option<&'static str> {
+    symbols::IDENTIFIER_SYMBOLS
+        .binary_search_by(|(known, _)| known.cmp(&character))
+        .ok()
+        .and_then(|i| symbols::IDENTIFIER_SYMBOLS.get(i))
+        .map(|(_, command)| *command)
+}
+
 /// The character that Unicode composes from a base character and a
 /// combining mark, such as `é` from `e` and U+0301.
 pub fn compose(base: char, mark: char) -> Option<char> {
@@ -202,6 +213,9 @@ mod tests {
     fn tables_are_sorted_by_their_search_keys() {
         assert!(sorted(entities::ENTITIES, |(name, _)| *name));
         assert!(sorted(symbols::SYMBOLS, |(character, _)| *character));
+        assert!(sorted(symbols::IDENTIFIER_SYMBOLS, |(character, _)| {
+            *character
+        }));
         assert!(sorted(letters::STYLED, |(styled, ..)| *styled));
         assert!(sorted(letters::PLAIN, |(plain, variant, _)| (
             *plain, *variant
@@ -218,6 +232,9 @@ mod tests {
         assert_eq!(entity("alpha"), Some("\u{3b1}"));
         assert_eq!(entity("nosuchname"), None);
         assert_eq!(symbol('\u{2264}'), Some("\\leq"));
+        assert_eq!(symbol('\u{22a5}'), Some("\\perp"));
+        assert_eq!(identifier_symbol('\u{22a5}'), Some("\\bot"));
+        assert_eq!(identifier_symbol('\u{2264}'), None);
         assert_eq!(plain_letter('\u{1d431}'), Some(('x', Variant::Bold)));
         assert_eq!(plain_letter('\u{211d}'), Some(('R', Variant::DoubleStruck)));
         assert_eq!(styled_letter('x', Variant::Bold), Some('\u{1d431}'));
