@@ -170,6 +170,13 @@ def test_input_with_lone_surrogate_is_converted():
     assert "x" in mathconv.convert("<math><mi>x\ud800</mi></math>")
 
 
+def test_batch_input_with_lone_surrogate_is_converted():
+    texts = [SUM, "<math><mi>x\ud800</mi></math>", SUM]
+    converter = mathconv.Converter()
+    assert converter.convert_batch(texts) == [converter.convert(t) for t in texts]
+    assert [r.output for r in converter.result_batch(texts)] == converter.convert_batch(texts)
+
+
 # the result
 
 

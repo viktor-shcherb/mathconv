@@ -143,11 +143,12 @@ so only one thread executes Python code at a time. Native extensions
 can release the GIL while they run.
 
 Single-formula calls hold the GIL, because one conversion takes less
-time than releasing and reacquiring it. A batch call copies its inputs,
-releases the GIL, converts the formulas sequentially on the calling
-thread, and reacquires the GIL to build the results, so other Python
-threads can run in the meantime. To use several cores, call the batch
-methods from several threads or processes.
+time than releasing and reacquiring it. A batch call collects its
+inputs, releases the GIL, converts the formulas sequentially on the
+calling thread, and reacquires the GIL to build the results, so other
+Python threads can run in the meantime. It reads each `str` in place
+rather than copying it. To use several cores, call the batch methods
+from several threads or processes.
 
 ### Python versions and platforms
 

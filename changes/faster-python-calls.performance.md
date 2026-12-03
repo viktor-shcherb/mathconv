@@ -1,0 +1,1 @@
+The Python calls read their inputs in place instead of copying them and build their results from one buffer, so `convert_batch` and `result_batch` are about 4% to 8% faster on typical formulas, and `convert` and `result` about 3% to 5%.
