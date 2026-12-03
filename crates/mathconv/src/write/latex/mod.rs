@@ -15,8 +15,8 @@ use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
 use crate::tree::{
-    Class, Dimensions, Form, FractionLine, NodeId, Notations, TableRole, TextRef, Token, Tree,
-    UnderOver, Variant,
+    Class, Dimensions, Form, FractionLine, MAX_SPACE, NodeId, Notations, TableRole, TextRef, Token,
+    Tree, UnderOver, Variant,
 };
 use crate::{Delimiters, FallbackCode, Recorded};
 
@@ -153,22 +153,28 @@ impl Format for Latex {
     /// Writes a space as the spacing commands nearest to its width:
     /// `\qquad` for each full 36 eighteenths of an em, then the nearest
     /// command for the rest, which is left out when it is narrower than
-    /// one eighteenth.
+    /// one eighteenth. A negative space is `\!`, as many times as comes
+    /// nearest to its width, and at least once.
     fn space(w: &mut Writer<'_, Self>, width: i32) {
-        const COMMANDS: [(i32, &str); 6] = [
-            (-3, "\\!"),
+        const COMMANDS: [(i32, &str); 5] = [
             (3, "\\,"),
             (4, "\\:"),
             (5, "\\;"),
             (18, "\\quad"),
             (36, "\\qquad"),
         ];
-        let mut rest = width;
+        let mut rest = width.clamp(-MAX_SPACE, MAX_SPACE);
+        if rest < 0 {
+            for _ in 0..((1 - rest) / 3).max(1) {
+                w.command("\\!");
+            }
+            return;
+        }
         while rest > 36 {
             w.command("\\qquad");
             rest -= 36;
         }
-        if rest.abs() < 1 {
+        if rest < 1 {
             return;
         }
         let nearest = COMMANDS
@@ -316,5 +322,40 @@ fn text_command(variant: Variant) -> Option<&'static str> {
         Variant::SansSerif => Some("\\textsf"),
         Variant::Monospace => Some("\\texttt"),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tree::Kind;
+
+    fn spaces(width: i32) -> String {
+        let mut tree = Tree::default();
+        tree.leaf(Kind::Space { width });
+        let mut out = String::new();
+        let texts = Texts {
+            input: "",
+            scratch: "",
+        };
+        write(
+            &tree,
+            texts,
+            &mut out,
+            &mut Vec::new(),
+            &mut Ledger::default(),
+        );
+        out
+    }
+
+    #[test]
+    fn spaces_use_the_nearest_commands() {
+        assert_eq!(spaces(0), "");
+        assert_eq!(spaces(3), "\\,");
+        assert_eq!(spaces(40), "\\qquad\\:");
+        assert_eq!(spaces(-1), "\\!");
+        assert_eq!(spaces(-5), "\\!\\!");
+        assert_eq!(spaces(i32::MAX), "\\qquad".repeat(16));
+        assert_eq!(spaces(i32::MIN), "\\!".repeat(192));
     }
 }

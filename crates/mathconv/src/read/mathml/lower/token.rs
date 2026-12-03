@@ -6,7 +6,8 @@ use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::Element;
 use crate::tables;
 use crate::tree::{
-    Class, Form, Kind, Operator, OperatorProperties, TextRef, Texts, Token, Variant, append_text,
+    Class, Form, Kind, MAX_SPACE, Operator, OperatorProperties, TextRef, Texts, Token, Variant,
+    append_text,
 };
 
 /// Space around an operator that the dictionary does not list, in
@@ -285,14 +286,15 @@ const SPACE_CHARACTERS: [(char, i32); 7] = [
     ('\u{205f}', 4),
 ];
 
-/// The total width of text made only of space characters.
+/// The total width of text made only of space characters, at most
+/// [`MAX_SPACE`].
 fn space_width(text: &str) -> Option<i32> {
     let mut total = 0_i32;
     for character in text.chars() {
         let (_, width) = SPACE_CHARACTERS
             .iter()
             .find(|(space, _)| *space == character)?;
-        total = total.saturating_add(*width);
+        total = total.saturating_add(*width).min(MAX_SPACE);
     }
     (!text.is_empty()).then_some(total)
 }

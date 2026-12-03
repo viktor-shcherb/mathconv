@@ -118,6 +118,10 @@ pub fn append_text(scratch: &mut String, input: &str, text: TextRef) {
 /// Index of a node in a [`super::Tree`].
 pub type NodeId = u32;
 
+/// The widest `Space`, in eighteenths of an em: 32 em, wider than any
+/// space a formula needs.
+pub const MAX_SPACE: i32 = 576;
+
 /// The kind of a node with its fields.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -144,7 +148,8 @@ pub enum Kind {
     Table { role: TableRole, layout: u32 },
     /// Children: content.
     Enclosure { notations: Notations },
-    /// Blank space, in eighteenths of an em. No children.
+    /// Blank space, in eighteenths of an em, at most [`MAX_SPACE`] wide in
+    /// either direction. No children.
     Space { width: i32 },
     /// Children: content.
     Phantom { shown: bool, kept: Dimensions },
