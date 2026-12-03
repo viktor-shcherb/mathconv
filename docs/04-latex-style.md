@@ -42,6 +42,13 @@ exist, the table holds the full name.
 | `<mo>…</mo>` | `\ldots`      |
 | `<mi>φ</mi>` | `\varphi`     |
 | `<mi>ϕ</mi>` | `\phi`        |
+| `<mi>ε</mi>` | `\varepsilon` |
+| `<mi>ϵ</mi>` | `\epsilon`    |
+
+The command draws the character it stands for: LaTeX draws `\varphi`
+as φ and `\phi` as ϕ, `\varepsilon` as ε and `\epsilon` as ϵ. Letter
+variants such as θ and ϑ, ρ and ϱ, σ and ς, π and ϖ, κ and ϰ likewise
+have one command each.
 
 ### C2. Characters that need no command are written as themselves
 
@@ -110,6 +117,25 @@ space after it. A space inside a number is written `\,`.
 |------------------|-----------|
 | `<mn>1,000</mn>` | `1{,}000` |
 | `<mn>1 000</mn>` | `1\,000`  |
+
+### C8. Characters of ordinary scientific text have a fixed spelling
+
+Some characters are written as the symbol a person types for them.
+The micro sign is `\mu`, the degree sign is a raised circle on an empty
+group, the minus sign is `-`, Å is a ring over A, and a medium black
+circle, used as a radical dot, is `\bullet`. Angle brackets of every
+block are `\langle` and `\rangle`. A macron or overline character
+alone, such as `¯` or `‾`, and a combining accent alone, such as U+0303,
+are written as their accent on an empty group.
+
+| Input                                          | Output              |
+|------------------------------------------------|---------------------|
+| `<mi>µ</mi><mi>m</mi>`                         | `\mu m`             |
+| `<mn>30</mn><mi>°</mi><mi mathvariant="normal">C</mi>` | `30{}^\circ\mathrm{C}` |
+| `<mi>a</mi><mo>−</mo><mi>b</mi>` | `a - b`             |
+| `<mn>5</mn><mi>Å</mi>`                         | `5\mathring{A}`     |
+| `<mo>〈</mo><mi>a</mi><mo>〉</mo>`              | `\langle a\rangle` |
+| `<mi>&#x303;</mi>`                             | `\tilde{}`          |
 
 ## Spacing
 

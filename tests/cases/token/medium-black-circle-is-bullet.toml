@@ -1,0 +1,4 @@
+input = '<math><mi>R</mi><mi>⚫</mi></math>'
+expected = 'R\bullet'
+tags = ["token"]
+origin = "hand-written"

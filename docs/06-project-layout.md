@@ -139,8 +139,11 @@ a comment naming the command that produces it.
 the commit of `xml-entities` it comes from and its SHA-256 checksum,
 and fails if the checksum differs. The file is not committed. Where it
 offers several commands for one character, a short committed list
-beside it in `xtask/` decides. Only commands that both KaTeX and
-MathJax accept alone as a formula in math mode are kept. The generator
+beside it in `xtask/` decides. That list gives a character any LaTeX
+fragment that both renderers accept, such as `{}^\circ`, or `none` for
+a character that is written as text. A combining mark takes its accent
+command on an empty group, as `\tilde{}`. Only fragments that both KaTeX
+and MathJax accept alone as a formula in math mode are kept. The generator
 finds them by asking the pinned renderers through the render check
 about every command that `unicode.xml` offers, and writes the answer to
 `xtask/tables/renderer-commands.txt`; it also confirms that each known

@@ -1,0 +1,4 @@
+input = '<math><mi>̇</mi></math>'
+expected = '\dot{}'
+tags = ["token"]
+origin = "hand-written"

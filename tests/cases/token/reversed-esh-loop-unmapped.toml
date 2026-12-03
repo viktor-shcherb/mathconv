@@ -1,0 +1,5 @@
+input = '<math><mi>ƪ</mi></math>'
+expected = '\text{ƪ}'
+tags = ["token"]
+origin = "hand-written"
+fallbacks = ["unmapped-character"]

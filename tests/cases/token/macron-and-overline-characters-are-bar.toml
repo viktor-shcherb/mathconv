@@ -1,0 +1,4 @@
+input = '<math><mi>¯</mi><mi>‾</mi></math>'
+expected = '\bar{}\bar{}'
+tags = ["token"]
+origin = "hand-written"

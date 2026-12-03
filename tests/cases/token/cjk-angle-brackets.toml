@@ -1,0 +1,4 @@
+input = '<math><mo>〈</mo><mi>a</mi><mo>〉</mo></math>'
+expected = '\langle a\rangle'
+tags = ["token"]
+origin = "hand-written"

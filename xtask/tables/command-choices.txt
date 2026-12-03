@@ -1,5 +1,28 @@
-# The command chosen for a character that unicode.xml names in several
-# ways, where its first accepted command is not the one written by hand.
-# Each line: the code point and the command.
+# The LaTeX written for a character where the first command that
+# unicode.xml offers and both renderers accept is not the one written by
+# hand, and for characters that unicode.xml gives no such command. Each
+# line: the code point and a LaTeX fragment that both renderers accept
+# alone, or `none` for a character that has no command and is written as
+# text.
 U+00AC \neg
 U+2260 \neq
+# Letters that LaTeX draws in another form than the plain letter command.
+U+03B5 \varepsilon
+# A reversed esh loop is not eth.
+U+01AA none
+# Characters that ordinary scientific text uses.
+U+00B0 {}^\circ
+U+00B5 \mu
+U+00C5 \mathring{A}
+U+2212 -
+U+26AB \bullet
+U+2329 \langle
+U+232A \rangle
+U+3008 \langle
+U+3009 \rangle
+# A mark with no accent command of its own, and the characters that
+# draw the same bar, are an accent on an empty group.
+U+0305 \bar{}
+U+00AF \bar{}
+U+02C9 \bar{}
+U+203E \bar{}

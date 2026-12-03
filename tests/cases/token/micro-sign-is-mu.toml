@@ -1,0 +1,4 @@
+input = '<math><mi>µ</mi><mi>m</mi></math>'
+expected = '\mu m'
+tags = ["token"]
+origin = "hand-written"

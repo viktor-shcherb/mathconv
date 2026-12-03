@@ -1,0 +1,4 @@
+input = '<math><mn>5</mn><mi>Å</mi></math>'
+expected = '5\mathring{A}'
+tags = ["token"]
+origin = "hand-written"

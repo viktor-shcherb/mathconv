@@ -1,0 +1,4 @@
+input = '<math><mi>ε</mi></math>'
+expected = '\varepsilon'
+tags = ["token"]
+origin = "hand-written"
