@@ -1,20 +1,20 @@
 # Testing
 
-mathconv is tested in four ways, and the same conversion checks run in
-the first three:
+mathconv is tested in four ways, the first three of which run the
+same conversion checks:
 
 - **test cases**: small inputs with the exact output expected for them;
 - **corpus evaluation**: converting a **corpus**, a large collection of
   real formulas from one source, and measuring the results;
-- **fuzzing**: generated inputs that search for crashes and broken
+- **fuzzing**: generated inputs that search for crashes and failing
   checks;
 - **the benchmark**: a fixed set of formulas whose conversion speed is
   measured and guarded.
 
 ## Test cases
 
-A **test case** is one file holding one input, its expected output,
-and where the input came from. Every behaviour of mathconv is pinned by
+A **test case** is a file holding one input, its expected output and
+the origin of the input. Every behaviour of mathconv is pinned by
 at least one test case, so changing a behaviour means changing or
 adding test cases.
 
@@ -63,7 +63,7 @@ case that leaves out `fallbacks` asserts that the conversion makes no
 fallback.
 
 **Origin** names the kind of source and its licence, so that anyone can
-see the case may be published: `hand-written`, `specification example,
+check that the case may be published: `hand-written`, `specification example,
 W3C Document License`, `journal XML, CC BY 4.0`, `fuzzing`. It never
 holds a URL, a host name or a publisher's name.
 
@@ -89,9 +89,9 @@ cargo test --test cases                 # every case
 cargo test --test cases -- fraction/    # the fraction cases
 ```
 
-When a deliberate change alters many outputs, rewrite the `expected`
-fields from the current outputs, then read the whole diff of the case
-files; every changed line must be a change you intend:
+When a deliberate change alters many outputs, regenerate the
+`expected` fields from the current outputs, then review the whole diff
+of the case files; every changed line must be intended:
 
 ```sh
 cargo xtask bless tests/cases/fraction/
@@ -99,8 +99,9 @@ cargo xtask bless tests/cases/fraction/
 
 ## Conversion checks
 
-These checks hold for every input, so a failure is a bug whatever the
-input. In Rust, a **panic** is an abrupt stop on an internal error.
+Conversion checks are invariants that hold for every input, so any
+failure is a bug. In Rust, a **panic** aborts the current operation on
+an unrecoverable internal error.
 
 | Check                    | Holds when | Runs on |
 |--------------------------|------------|---------|
@@ -132,7 +133,7 @@ input with its default packages plus `textmacros`, without `noundefined`
 (which would show an undefined control sequence as red text instead of
 failing), and any parse error fails the check. The renderer versions are
 pinned in `tools/render-check/package.json` and its lock file, and the
-settings sit in `tools/render-check/render-check.mjs`. Carried TeX is
+settings live in `tools/render-check/render-check.mjs`. Carried TeX is
 returned as its author wrote it and is not checked.
 
 `cargo xtask render` runs the check on the LaTeX output of every test
@@ -173,8 +174,8 @@ cargo xtask eval --corpus <path>  # a local corpus file; prints the scorecard on
 
 A corpus file is JSON Lines: one object per line with at least the
 fields `id`, `mathml` and `source`, as in the public corpus. The
-command streams the file, skips a formula whose `id` it has already
-seen, and converts each remaining formula for every pair of a source
+command streams the file, skips duplicate `id` values, and converts
+each remaining formula for every pair of a source
 format and a target format that the engine supports, with default
 options. It prints a **scorecard** and writes it to
 `target/eval/scorecard.txt`. For each pair the scorecard gives:
@@ -198,12 +199,12 @@ fallback code, so every element, entity and character was converted.
 The README holds a table with one row per supported pair: the formulas
 evaluated and the share converted without fallback, measured on the
 pinned public corpus. The table sits between the marker comments
-`<!-- coverage:start -->` and `<!-- coverage:end -->`, and nobody edits
-it by hand. `cargo xtask eval` rewrites it, and `cargo xtask check`
+`<!-- coverage:start -->` and `<!-- coverage:end -->` and is never
+edited by hand. `cargo xtask eval` rewrites it, and `cargo xtask check`
 fails when it differs from a fresh evaluation, so a change that alters
 coverage includes the new table. Each column is one entry in the
-`COLUMNS` list of `xtask/src/eval.rs`; a further measurement is one more
-entry.
+`COLUMNS` list of `xtask/src/eval.rs`, so adding a measurement means
+adding an entry.
 
 The corpus is pinned in `xtask/src/eval.rs` by the commit of the
 dataset and the SHA-256 checksum of `data/formulas.jsonl` at that
@@ -219,7 +220,7 @@ checks that need no renderer on every `cargo test`: random bytes,
 random markup built from fragments of every element, each test case
 input cut at twelve points, and long inputs such as deep nesting closed
 by unmatched tags. Each conversion must also finish within two seconds,
-which catches work that grows faster than the input.
+which catches superlinear behaviour.
 
 ## Fuzzing
 
@@ -234,8 +235,8 @@ numbers of generated inputs, using `cargo fuzz`. The two targets in
   tags, and reaches deep into lowering, rewriting and writing.
 
 The checks run each target for two minutes; a longer run happens daily
-on `main`. An input that breaks a check is reduced to a minimal input
-and becomes a test case in `tests/cases/fuzz/`, together with the fix.
+on `main`. An input that fails a check is minimised and becomes a test
+case in `tests/cases/fuzz/`, together with the fix.
 
 ## The benchmark
 
@@ -290,28 +291,27 @@ instructions of one pass, for each file and pair. The base is the merge
 base with `origin/dev`; for a tree that is already on `dev` or `main`
 it is the previous commit; `--base <revision>` names another.
 
-A change that teaches the engine to convert something it used to skip
-makes it run more instructions without being slower at the same work.
-The gate therefore compares the converted results of the two trees
-before it applies a limit. For every formula, the driver computes a
-digest of the output, the display flag, where the output came from and
-the fallbacks, in both trees. A formula whose digest is the same in both
-trees is done by the same job, and a formula whose digest differs has
-changed behaviour.
+A change that lets the engine convert something it skipped before
+runs more instructions without being slower at the same work, so the
+gate compares the results of the two trees before it applies a limit.
+For every formula, the driver computes a digest of the output, the
+display flag, where the output came from and the fallbacks, in both
+trees. A formula with the same digest in both trees does the same
+work; a formula whose digest differs has changed behaviour.
 
 - The formulas with unchanged results are held to the limits. The gate
   fails when they execute more than 1% more instructions in total, or
   more than 3% more in any one file and pair. In a file where some
   formulas changed, the unchanged ones are measured as a file of their
-  own, so a slowdown of conversion that has not changed still fails.
+  own, so a slowdown in unchanged conversions still fails.
 - The files with changed results are printed in a second group, with
   their change and the number of formulas whose result changed, and are
-  not limited. A large cost there is visible in the report, and a change
+  not subject to the limits. A large cost there is visible in the report, and a change
   that touches few formulas but costs a lot shows as a small count next
   to a large increase.
 
-The report prints both groups, and names the file, the pair and the
-increase of every limit that fails.
+The report shows both groups and names the file, pair and increase
+for every limit that fails.
 
 A pass is measured as the difference between a run that converts the
 file twice and one that converts it once, which leaves out the start of
@@ -321,8 +321,8 @@ carry no allowance for noise.
 
 Continuous integration runs the gate on every pull request, against the
 `dev` commit it is based on, and on every push to `dev` or `main`,
-against the previous commit. On other systems than Linux the command compares wall
-clock times instead, with the same two groups, labels the comparison as
+against the previous commit. On systems other than Linux the command
+compares wall-clock times instead, with the same two groups, labels the comparison as
 such, and only warns when the total grows by more than 5% or a file and
 pair by more than 25%; the authoritative gate is the one in continuous
 integration.
