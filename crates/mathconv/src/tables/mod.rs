@@ -42,7 +42,7 @@ pub fn plain_letter(styled: char) -> Option<(char, Variant)> {
 pub fn styled_letter(plain: char, variant: Variant) -> Option<char> {
     letters::PLAIN
         .binary_search_by(|(known, known_variant, _)| {
-            (*known, known_variant.name()).cmp(&(plain, variant.name()))
+            (*known, *known_variant).cmp(&(plain, variant))
         })
         .ok()
         .and_then(|i| letters::PLAIN.get(i))
@@ -57,19 +57,38 @@ pub struct OperatorEntry {
     pub properties: OperatorProperties,
 }
 
-/// The dictionary entry of an operator in a form.
+/// The dictionary entry of an operator in a form. When the dictionary
+/// lists the operator only in other forms, the entry of the first of
+/// infix, postfix and prefix that it lists applies.
 pub fn operator(text: &str, form: Form) -> Option<OperatorEntry> {
-    operators::OPERATORS
-        .binary_search_by(|(known, known_form, ..)| {
-            (*known, known_form.name()).cmp(&(text, form.name()))
-        })
-        .ok()
-        .and_then(|i| operators::OPERATORS.get(i))
-        .map(|(_, _, before, after, properties)| OperatorEntry {
-            space_before: *before,
-            space_after: *after,
-            properties: *properties,
-        })
+    let start = operators::OPERATORS.partition_point(|(known, ..)| *known < text);
+    let entries = operators::OPERATORS
+        .get(start..)?
+        .iter()
+        .take_while(|(known, ..)| *known == text);
+    let mut chosen = None;
+    for (_, known_form, before, after, properties) in entries {
+        let rank = if *known_form == form {
+            0
+        } else {
+            match known_form {
+                Form::Infix => 1,
+                Form::Postfix => 2,
+                Form::Prefix => 3,
+            }
+        };
+        if chosen.is_none_or(|(best, _)| rank < best) {
+            chosen = Some((
+                rank,
+                OperatorEntry {
+                    space_before: *before,
+                    space_after: *after,
+                    properties: *properties,
+                },
+            ));
+        }
+    }
+    chosen.map(|(_, entry)| entry)
 }
 
 #[cfg(test)]
@@ -89,12 +108,10 @@ mod tests {
         assert!(sorted(symbols::SYMBOLS, |(character, _)| *character));
         assert!(sorted(letters::STYLED, |(styled, ..)| *styled));
         assert!(sorted(letters::PLAIN, |(plain, variant, _)| (
-            *plain,
-            variant.name()
+            *plain, *variant
         )));
         assert!(sorted(operators::OPERATORS, |(text, form, ..)| (
-            *text,
-            form.name()
+            *text, *form
         )));
     }
 
@@ -110,5 +127,11 @@ mod tests {
             operator("+", Form::Infix).map(|e| (e.space_before, e.space_after)),
             Some((4, 4))
         );
+        assert_eq!(
+            operator("=", Form::Prefix).map(|e| (e.space_before, e.space_after)),
+            Some((5, 5)),
+            "an operator listed only in infix form takes its infix entry"
+        );
+        assert_eq!(operator("nosuchoperator", Form::Infix), None);
     }
 }

@@ -335,6 +335,7 @@ impl Lowering<'_> {
             (Attr::MovableLimits, OperatorProperties::MOVABLE_LIMITS),
             (Attr::Fence, OperatorProperties::FENCE),
             (Attr::Separator, OperatorProperties::SEPARATOR),
+            (Attr::Accent, OperatorProperties::ACCENT),
         ] {
             match self.document.attribute(element, name, texts).map(str::trim) {
                 Some("true") => operator.properties.set(property, true),
@@ -423,13 +424,9 @@ fn form_at(position: usize, count: usize) -> Form {
     }
 }
 
-/// The operator dictionary entry for an operator in a form. An operator
-/// without an entry for its form takes the entry of the first form that
-/// has one, in the order infix, postfix, prefix.
+/// The operator dictionary entry for an operator in a form.
 fn dictionary_operator(text: &str, form: Form) -> Operator {
-    let entry = [form, Form::Infix, Form::Postfix, Form::Prefix]
-        .into_iter()
-        .find_map(|candidate| tables::operator(text, candidate));
+    let entry = tables::operator(text, form);
     Operator {
         form,
         properties: entry.map_or(OperatorProperties::NONE, |e| e.properties),

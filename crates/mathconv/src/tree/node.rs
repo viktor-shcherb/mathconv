@@ -176,7 +176,9 @@ pub struct Operator {
     pub space_after: u8,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The form of an operator. The order is the order of the operator
+/// table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Form {
     Prefix,
     Infix,
@@ -184,14 +186,6 @@ pub enum Form {
 }
 
 impl Form {
-    pub fn name(self) -> &'static str {
-        match self {
-            Form::Prefix => "prefix",
-            Form::Infix => "infix",
-            Form::Postfix => "postfix",
-        }
-    }
-
     pub fn from_name(name: &str) -> Option<Self> {
         match name {
             "prefix" => Some(Form::Prefix),
@@ -213,6 +207,7 @@ impl OperatorProperties {
     pub const MOVABLE_LIMITS: Self = Self(1 << 2);
     pub const FENCE: Self = Self(1 << 3);
     pub const SEPARATOR: Self = Self(1 << 4);
+    pub const ACCENT: Self = Self(1 << 5);
 
     pub const fn union(self, other: Self) -> Self {
         Self(self.0 | other.0)
@@ -227,8 +222,9 @@ impl OperatorProperties {
     }
 }
 
-/// A letter style, named as by the MathML `mathvariant` attribute.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A letter style, named as by the MathML `mathvariant` attribute. The
+/// order is the order of the table of plain letters.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Variant {
     Normal,
     Bold,
@@ -273,13 +269,6 @@ const VARIANTS: [(Variant, &str); 18] = [
 ];
 
 impl Variant {
-    pub fn name(self) -> &'static str {
-        VARIANTS
-            .iter()
-            .find(|(variant, _)| *variant == self)
-            .map_or("normal", |(_, name)| name)
-    }
-
     pub fn from_name(name: &str) -> Option<Self> {
         VARIANTS
             .iter()
@@ -400,6 +389,9 @@ const PHANTOM: u32 = 11;
 const VERBATIM: u32 = 12;
 const UNKNOWN: u32 = 13;
 
+/// The bits an operator's properties take in the head word.
+const PROPERTY_BITS: u32 = 6;
+
 /// Packs small fields into the head word, each at the next free bit.
 struct Packer(u32, u32);
 
@@ -475,7 +467,7 @@ impl Node {
                     Class::Operator(operator) => packer
                         .put(2, 2)
                         .put(form_number(operator.form), 2)
-                        .put(u32::from(operator.properties.0), 5)
+                        .put(u32::from(operator.properties.0), PROPERTY_BITS)
                         .put(u32::from(operator.space_before), 3)
                         .put(u32::from(operator.space_after), 3),
                 };
@@ -551,7 +543,9 @@ impl Node {
                     3 => Class::FunctionName,
                     _ => Class::Operator(Operator {
                         form: form_from(fields.take(2)),
-                        properties: OperatorProperties(u8::try_from(fields.take(5)).unwrap_or(0)),
+                        properties: OperatorProperties(
+                            u8::try_from(fields.take(PROPERTY_BITS)).unwrap_or(0),
+                        ),
                         space_before: u8::try_from(fields.take(3)).unwrap_or(0),
                         space_after: u8::try_from(fields.take(3)).unwrap_or(0),
                     }),
@@ -646,7 +640,9 @@ mod tests {
             Kind::Token(Token {
                 class: Class::Operator(Operator {
                     form: Form::Postfix,
-                    properties: OperatorProperties::STRETCHY.union(OperatorProperties::SEPARATOR),
+                    properties: OperatorProperties::STRETCHY
+                        .union(OperatorProperties::SEPARATOR)
+                        .union(OperatorProperties::ACCENT),
                     space_before: 7,
                     space_after: 3,
                 }),

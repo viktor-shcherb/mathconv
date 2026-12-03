@@ -24,10 +24,15 @@ const FUNCTION_NAMES_DOCUMENT: &str = "docs/01-concepts.md";
 /// The elements of `unicode.xml` that offer a LaTeX command for a character.
 const OFFERED: [&str; 4] = ["latex", "mathlatex", "AMS", "IEEE"];
 
+/// The operator forms in the order of the engine's `Form`, which the
+/// operator table is sorted by.
+const FORMS: [&str; 3] = ["prefix", "infix", "postfix"];
+
 /// Entity sets whose names HTML defines: the `html5` and `mathml` groups.
 const ENTITY_GROUPS: [&str; 2] = ["html5", "mathml"];
 
-/// The `mathvariant` names that the math tree knows.
+/// The `mathvariant` names that the math tree knows, in the order of the
+/// engine's `Variant`, which the table of plain letters is sorted by.
 const VARIANTS: [&str; 18] = [
     "normal",
     "bold",
@@ -359,9 +364,12 @@ fn letters(document: &Document) -> Result<String, Error> {
             styled.insert(encoded, (plain, variant));
         }
     }
-    let by_plain: BTreeMap<(char, &str), char> = styled
+    let by_plain: BTreeMap<(char, usize), char> = styled
         .iter()
-        .map(|(encoded, (plain, variant))| ((*plain, *variant), *encoded))
+        .filter_map(|(encoded, (plain, variant))| {
+            let rank = VARIANTS.iter().position(|known| known == variant)?;
+            Some(((*plain, rank), *encoded))
+        })
         .collect();
     let mut out = String::from(HEADER);
     out.push_str("use crate::tree::Variant;\n\n");
@@ -378,10 +386,11 @@ fn letters(document: &Document) -> Result<String, Error> {
     }
     out.push_str("];\n\n");
     out.push_str(
-        "/// Plain letters with a variant and their styled letter, by plain letter and variant name.\n",
+        "/// Plain letters with a variant and their styled letter, by plain letter and variant.\n",
     );
     out.push_str("#[rustfmt::skip]\npub(super) static PLAIN: &[(char, Variant, char)] = &[\n");
-    for ((plain, variant), encoded) in &by_plain {
+    for ((plain, rank), encoded) in &by_plain {
+        let variant = VARIANTS.get(*rank).copied().unwrap_or("normal");
         writeln!(
             out,
             "    ({}, Variant::{}, {}),",
@@ -462,6 +471,10 @@ fn operators(document: &Document) -> Result<String, Error> {
             .filter(|c| c.has_tag_name("operator-dictionary"))
         {
             let form = entry.attribute("form").unwrap_or("infix");
+            let rank = FORMS
+                .iter()
+                .position(|known| *known == form)
+                .ok_or_else(|| format!("operator {text:?}: unknown form `{form}`"))?;
             let space = |name| -> Result<u8, Error> {
                 let value = entry.attribute(name).unwrap_or("0");
                 match value.parse::<u8>() {
@@ -475,33 +488,34 @@ fn operators(document: &Document) -> Result<String, Error> {
                 ("movablelimits", "MOVABLE_LIMITS"),
                 ("fence", "FENCE"),
                 ("separator", "SEPARATOR"),
+                ("accent", "ACCENT"),
             ]
             .into_iter()
             .filter(|(attribute, _)| entry.attribute(*attribute) == Some("true"))
             .map(|(_, name)| name)
             .collect();
-            table.entry((text.clone(), form)).or_insert((
-                space("lspace")?,
-                space("rspace")?,
-                properties,
-            ));
+            let value = (space("lspace")?, space("rspace")?, properties);
+            if table.insert((text.clone(), rank), value).is_some() {
+                return Err(format!("operator {text:?} has two entries in {form} form").into());
+            }
         }
     }
     let mut out = String::from(HEADER);
     out.push_str("use crate::tree::{Form, OperatorProperties as P};\n\n");
     out.push_str(
-        "/// Operator text, form, space before, space after and properties, by text and form name.\n",
+        "/// Operator text, form, space before, space after and properties, by text and form.\n",
     );
     out.push_str(
         "#[rustfmt::skip]\npub(super) static OPERATORS: &[(&str, Form, u8, u8, P)] = &[\n",
     );
-    for ((text, form), (before, after, properties)) in &table {
+    for ((text, rank), (before, after, properties)) in &table {
         let properties = match properties.split_first() {
             None => "P::NONE".to_owned(),
             Some((first, rest)) => rest.iter().fold(format!("P::{first}"), |all, name| {
                 format!("{all}.union(P::{name})")
             }),
         };
+        let form = FORMS.get(*rank).copied().unwrap_or("infix");
         writeln!(
             out,
             "    ({}, Form::{}, {before}, {after}, {properties}),",
