@@ -32,9 +32,8 @@ pub trait Format: Sized {
     const WRITES_CASES_BRACE: bool;
     fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant);
     fn space(w: &mut Writer<'_, Self>, width: i32);
-    /// Writes a run of nodes that are pieces of one text: text, and
-    /// accents over a letter of text that have composed characters.
-    fn text_run(w: &mut Writer<'_, Self>, nodes: impl Iterator<Item = NodeId>);
+    /// Writes a run of nodes that are pieces of one kind: of one text.
+    fn run(w: &mut Writer<'_, Self>, kind: RunKind, nodes: impl Iterator<Item = NodeId>);
     /// Whether an operator spelled from `text` keeps its spaces inside a
     /// script, a limit or a root index.
     fn spaced_in_script(text: &str) -> bool;
@@ -48,11 +47,26 @@ pub trait Format: Sized {
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions);
 }
 
-/// A node that is written as part of a text.
+/// A node that is written as part of a run: a piece of one text.
 #[derive(Clone, Copy)]
 pub enum Piece {
     Text(TextRef),
     Composed(Composed),
+}
+
+/// What the pieces of a run have in common: they are written in one
+/// text.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum RunKind {
+    Text,
+}
+
+impl Piece {
+    fn kind(self) -> RunKind {
+        match self {
+            Piece::Text(_) | Piece::Composed(_) => RunKind::Text,
+        }
+    }
 }
 
 /// What the output ends with, as far as spacing decisions need to know.
@@ -150,13 +164,14 @@ impl<'a, F: Format> Writer<'a, F> {
 
     /// Writes the children of a node one after another, as a row.
     ///
-    /// Text with an accent over one of its letters, as in a word whose
-    /// accented letter is a node of its own, is written as one text
-    /// with the composed character.
+    /// Consecutive items that are pieces of the same kind are written
+    /// as one run: text with an accent over one of its letters, as in a
+    /// word whose accented letter is a node of its own, is one text with
+    /// the composed character.
     pub fn children(&mut self, id: NodeId) {
         let tree = self.tree;
         let mut items = tree.children(id);
-        // The items of a run that holds no composed character.
+        // The items of a run that is written item by item.
         let mut plain = 0;
         let mut before = None;
         while let Some(child) = items.next() {
@@ -166,10 +181,11 @@ impl<'a, F: Format> Writer<'a, F> {
             let kind = tree.kind(child);
             if plain > 0 {
                 plain -= 1;
-            } else if let Some((len, composed)) = self.run(child, kind, items.clone()) {
-                if composed {
-                    F::text_run(
+            } else if let Some((len, run)) = self.run(child, kind, items.clone()) {
+                if let Some(run) = run {
+                    F::run(
                         self,
+                        run,
                         std::iter::once(child).chain(items.clone().take(len - 1)),
                     );
                     for _ in 1..len {
@@ -183,17 +199,28 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
-    /// The length of the run of pieces of text that starts at `first`, of
-    /// kind `kind`, with the items `rest` after it, and whether the run
-    /// holds a composed character. A node that is no piece starts no run.
-    fn run(&self, first: NodeId, kind: Kind, mut rest: Children<'_>) -> Option<(usize, bool)> {
-        let mut composed = matches!(self.piece_of(first, kind)?, Piece::Composed(_));
+    /// The length of the run of pieces that starts at `first`, of kind
+    /// `kind`, with the items `rest` after it, and the kind of the run
+    /// when it is written as one: a run of text only when it holds a
+    /// composed character. A node that is no piece starts no run.
+    fn run(
+        &self,
+        first: NodeId,
+        kind: Kind,
+        mut rest: Children<'_>,
+    ) -> Option<(usize, Option<RunKind>)> {
+        let piece = self.piece_of(first, kind)?;
+        let run = piece.kind();
+        let mut composed = matches!(piece, Piece::Composed(_));
         let mut len = 1;
         while let Some(piece) = rest.next().and_then(|next| self.piece(next)) {
+            if piece.kind() != run {
+                break;
+            }
             composed |= matches!(piece, Piece::Composed(_));
             len += 1;
         }
-        Some((len, composed))
+        Some((len, composed.then_some(run)))
     }
 
     /// The piece of text that node `id` is: text, or an accent over a
@@ -202,7 +229,7 @@ impl<'a, F: Format> Writer<'a, F> {
         self.piece_of(id, self.tree.kind(id))
     }
 
-    /// The piece of text that node `id`, of kind `kind`, is.
+    /// The piece that node `id`, of kind `kind`, is.
     fn piece_of(&self, id: NodeId, kind: Kind) -> Option<Piece> {
         match kind {
             Kind::Text {

@@ -9,7 +9,7 @@ mod style;
 mod table;
 mod under_over;
 
-use super::{Format, Piece, Writer, prime_count};
+use super::{Format, Piece, RunKind, Writer, prime_count};
 use crate::Recorded;
 use crate::ledger::Ledger;
 use crate::tables;
@@ -57,7 +57,7 @@ impl Format for Text {
         }
     }
 
-    fn text_run(w: &mut Writer<'_, Self>, nodes: impl Iterator<Item = NodeId>) {
+    fn run(w: &mut Writer<'_, Self>, _kind: RunKind, nodes: impl Iterator<Item = NodeId>) {
         let texts = w.texts;
         for node in nodes {
             let Some(piece) = w.piece(node) else {

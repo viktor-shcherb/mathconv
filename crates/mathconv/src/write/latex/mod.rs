@@ -10,7 +10,7 @@ mod style;
 mod table;
 mod under_over;
 
-use super::{Format, Piece, Writer};
+use super::{Format, Piece, RunKind, Writer};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
@@ -95,35 +95,7 @@ impl Format for Latex {
             w.command(command);
             w.open_group();
         }
-        let mut in_text = false;
-        for (offset, character) in text.char_indices() {
-            let spelling = spelling(character, token.class);
-            let textual = matches!(spelling, Spelling::Text(_) | Spelling::Unmapped);
-            if in_text != textual {
-                if textual {
-                    w.command("\\text");
-                    w.open_group();
-                } else {
-                    w.close_group();
-                }
-                in_text = textual;
-            }
-            match spelling {
-                Spelling::Char(character) => w.char(character),
-                Spelling::Command(command) | Spelling::Text(command) => w.command(command),
-                Spelling::Unmapped => {
-                    text_char(w, character);
-                    w.fallbacks.push(Recorded {
-                        code: FallbackCode::UnmappedCharacter,
-                        detail: token.text.slice(offset, offset + character.len_utf8()),
-                    });
-                }
-            }
-            w.ledger.written(token.text, offset);
-        }
-        if in_text {
-            w.close_group();
-        }
+        characters(w, token, text);
         if variant.is_some() {
             w.close_group();
         }
@@ -155,10 +127,11 @@ impl Format for Latex {
     }
 
     /// Writes the pieces of one text in one `\text`.
-    fn text_run(w: &mut Writer<'_, Self>, nodes: impl Iterator<Item = NodeId>) {
+    fn run(w: &mut Writer<'_, Self>, kind: RunKind, nodes: impl Iterator<Item = NodeId>) {
+        let texts = w.texts;
+        let RunKind::Text = kind;
         w.command("\\text");
         w.open_group();
-        let texts = w.texts;
         for node in nodes {
             let Some(piece) = w.piece(node) else {
                 continue;
@@ -252,6 +225,40 @@ impl Format for Latex {
 
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {
         style::phantom(w, id, shown, kept);
+    }
+}
+
+/// Writes the characters of a token in math mode, each as its command
+/// or character; a character with no math-mode symbol goes in `\text`.
+fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
+    let mut in_text = false;
+    for (offset, character) in text.char_indices() {
+        let spelling = spelling(character, token.class);
+        let textual = matches!(spelling, Spelling::Text(_) | Spelling::Unmapped);
+        if in_text != textual {
+            if textual {
+                w.command("\\text");
+                w.open_group();
+            } else {
+                w.close_group();
+            }
+            in_text = textual;
+        }
+        match spelling {
+            Spelling::Char(character) => w.char(character),
+            Spelling::Command(command) | Spelling::Text(command) => w.command(command),
+            Spelling::Unmapped => {
+                text_char(w, character);
+                w.fallbacks.push(Recorded {
+                    code: FallbackCode::UnmappedCharacter,
+                    detail: token.text.slice(offset, offset + character.len_utf8()),
+                });
+            }
+        }
+        w.ledger.written(token.text, offset);
+    }
+    if in_text {
+        w.close_group();
     }
 }
 
