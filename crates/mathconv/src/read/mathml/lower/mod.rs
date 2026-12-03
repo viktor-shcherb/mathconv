@@ -304,6 +304,78 @@ impl Lowering<'_> {
         );
     }
 
+    /// Lowers a layout element whose node has exactly `count` children,
+    /// one per operand of the element: a node of `kind` holding them.
+    ///
+    /// Missing operands are empty rows. Operands beyond `count` follow the
+    /// node in a row of their own, and either case records `child-count`.
+    fn operands(&mut self, at: At, kind: Kind, count: usize) {
+        let document = self.document;
+        let found = document
+            .children(at.id)
+            .filter(|&child| self.is_operand(child))
+            .count();
+        if found != count {
+            self.fallbacks.push(Recorded {
+                code: FallbackCode::ChildCount,
+                detail: at.element.local_name,
+            });
+        }
+        let wrapper = (found > count).then(|| self.tree.open(Kind::Row));
+        let node = self.tree.open(kind);
+        let mut children = document.children(at.id);
+        for _ in 0..count {
+            match self.next_operand(&mut children) {
+                Some(child) => self.operand(child, at.depth + 1),
+                None => {
+                    self.tree.leaf(Kind::Row);
+                }
+            }
+        }
+        self.tree.close(node);
+        while let Some(child) = self.next_operand(&mut children) {
+            self.operand(child, at.depth + 1);
+        }
+        if let Some(wrapper) = wrapper {
+            self.tree.close(wrapper);
+        }
+    }
+
+    fn next_operand(&self, children: &mut impl Iterator<Item = u32>) -> Option<u32> {
+        children.find(|&child| self.is_operand(child))
+    }
+
+    /// Whether a child of a layout element is an operand: an element, or
+    /// text that is not only whitespace. Annotations outside `semantics`
+    /// are not.
+    fn is_operand(&self, child: u32) -> bool {
+        match self.document.item(child) {
+            Some(ItemData::Element(element)) => !is_dropped(element.name),
+            Some(ItemData::Text(text)) => self
+                .texts()
+                .get(text.decoded)
+                .chars()
+                .any(|character| !is_whitespace(character)),
+            None => false,
+        }
+    }
+
+    /// Lowers one operand of a layout element as one node. Loose text
+    /// becomes a row of tokens.
+    fn operand(&mut self, child: u32, depth: u32) {
+        match self.document.item(child) {
+            Some(ItemData::Text(text)) => {
+                self.record_unknown_entities(text);
+                let row = self.tree.open(Kind::Row);
+                let mut items = RowItems::default();
+                self.char_tokens(text.decoded, &mut items);
+                self.settle_forms(&items);
+                self.tree.close(row);
+            }
+            _ => self.element(child, depth, Form::Infix),
+        }
+    }
+
     fn unknown(&mut self, at: At, code: FallbackCode) {
         let unknown = self.open_unknown(code, at.element);
         self.row(at.id, at.depth);

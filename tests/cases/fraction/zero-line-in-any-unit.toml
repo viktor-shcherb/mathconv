@@ -1,0 +1,4 @@
+input = '<math><mfrac linethickness="0.0em"><mi>a</mi><mi>b</mi></mfrac></math>'
+expected = '\genfrac{}{}{0pt}{}{a}{b}'
+tags = ["fraction"]
+origin = "hand-written"

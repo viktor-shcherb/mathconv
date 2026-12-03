@@ -1,0 +1,4 @@
+input = '<math><mroot><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>3</mn></mroot></math>'
+expected = '\sqrt[3]{a + b}'
+tags = ["root"]
+origin = "hand-written"

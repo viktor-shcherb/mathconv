@@ -1,0 +1,4 @@
+input = '<math><mroot><mi>x</mi><mrow/></mroot></math>'
+expected = '\sqrt{x}'
+tags = ["root"]
+origin = "hand-written"

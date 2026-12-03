@@ -1,0 +1,5 @@
+input = '<math><mfrac><mi>a</mi></mfrac></math>'
+expected = '\frac{a}{}'
+fallbacks = ["child-count"]
+tags = ["fraction", "fallback:child-count"]
+origin = "hand-written"

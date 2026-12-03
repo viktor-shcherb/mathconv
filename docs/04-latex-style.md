@@ -275,9 +275,14 @@ is written `\mathrm{…}`.
 
 ### F1. A fraction with a line is `\frac`
 
-| Input                                 | Output        |
-|---------------------------------------|---------------|
-| `<mfrac><mn>1</mn><mn>2</mn></mfrac>` | `\frac{1}{2}` |
+Its numerator and denominator are written by the ordinary rules, with
+the ordinary spaces; an empty one is `{}` (G5).
+
+| Input                                                                  | Output                  |
+|------------------------------------------------------------------------|-------------------------|
+| `<mfrac><mn>1</mn><mn>2</mn></mfrac>`                                  | `\frac{1}{2}`           |
+| `<mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac>` | `\frac{a + b}{2}`       |
+| `<mfrac><mfrac><mi>a</mi><mi>b</mi></mfrac><mi>c</mi></mfrac>`         | `\frac{\frac{a}{b}}{c}` |
 
 ### F2. A fraction without a line is `\binom` or `\genfrac`
 
@@ -293,10 +298,18 @@ not apply to them. Any other fraction without a line is written
 
 ### F3. Roots use `\sqrt`
 
-| Input                                 | Output        |
-|---------------------------------------|---------------|
-| `<msqrt><mi>x</mi></msqrt>`           | `\sqrt{x}`    |
-| `<mroot><mi>x</mi><mn>3</mn></mroot>` | `\sqrt[3]{x}` |
+A root with an index writes the index in square brackets. Operators
+written as one character get no spaces in the index (S2). An empty
+index is not written. An index that holds a `]` is put in braces, so
+that the `]` does not end it.
+
+| Input                                                                  | Output          |
+|------------------------------------------------------------------------|-----------------|
+| `<msqrt><mi>x</mi></msqrt>`                                            | `\sqrt{x}`      |
+| `<msqrt><mi>a</mi><mo>+</mo><mi>b</mi></msqrt>`                        | `\sqrt{a + b}`  |
+| `<mroot><mi>x</mi><mn>3</mn></mroot>`                                  | `\sqrt[3]{x}`   |
+| `<mroot><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mroot>` | `\sqrt[n+1]{x}` |
+| `<mroot><mi>x</mi><mo>]</mo></mroot>`                                  | `\sqrt[{]}]{x}` |
 
 ## Under and over
 

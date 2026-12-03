@@ -1,0 +1,4 @@
+input = '<math><msqrt><mfrac><mn>1</mn><mn>2</mn></mfrac></msqrt></math>'
+expected = '\sqrt{\frac{1}{2}}'
+tags = ["root", "fraction"]
+origin = "hand-written"

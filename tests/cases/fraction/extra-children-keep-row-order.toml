@@ -1,0 +1,5 @@
+input = '<math><mi>x</mi><mfrac><mi>a</mi><mi>b</mi><mi>c</mi><mo>+</mo><mi>d</mi></mfrac></math>'
+expected = 'x\frac{a}{b}c + d'
+fallbacks = ["child-count"]
+tags = ["fraction", "fallback:child-count"]
+origin = "hand-written"

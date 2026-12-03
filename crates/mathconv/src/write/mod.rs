@@ -144,10 +144,6 @@ impl<'a, F: Format> Writer<'a, F> {
     }
 
     /// Writes what `write` writes as a script, a limit or a root index.
-    #[expect(
-        dead_code,
-        reason = "scripts, limits and root indices are written through it"
-    )]
     pub fn in_script(&mut self, write: impl FnOnce(&mut Self)) {
         let outer = std::mem::replace(&mut self.in_script, true);
         write(self);
@@ -219,9 +215,23 @@ impl<'a, F: Format> Writer<'a, F> {
     }
 
     pub fn close_group(&mut self) {
+        self.close_delimiter('}');
+    }
+
+    /// Writes an opening delimiter that starts a group of its own: no
+    /// space follows it.
+    pub fn open_delimiter(&mut self, delimiter: char) {
+        self.separate(delimiter);
+        self.out.push(delimiter);
         self.pending_space = false;
-        self.out.push('}');
-        self.last = Last::Char('}');
+        self.last = Last::GroupStart;
+    }
+
+    /// Writes a closing delimiter with no space before it.
+    pub fn close_delimiter(&mut self, delimiter: char) {
+        self.pending_space = false;
+        self.out.push(delimiter);
+        self.last = Last::Char(delimiter);
     }
 }
 

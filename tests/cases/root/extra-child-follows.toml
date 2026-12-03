@@ -1,0 +1,5 @@
+input = '<math><mroot><mi>x</mi><mn>3</mn><mi>y</mi></mroot></math>'
+expected = '\sqrt[3]{x}y'
+fallbacks = ["child-count"]
+tags = ["root", "fallback:child-count"]
+origin = "hand-written"

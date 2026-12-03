@@ -1,0 +1,4 @@
+input = '<math><mfrac linethickness="2px"><mi>a</mi><mi>b</mi></mfrac></math>'
+expected = '\frac{a}{b}'
+tags = ["fraction"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><mroot/></math>'
+expected = '\sqrt{}'
+fallbacks = ["child-count"]
+tags = ["root", "fallback:child-count"]
+origin = "hand-written"

@@ -243,8 +243,6 @@ which it lowers as an `Unknown` with the code `unknown-element`:
 
 - scripts: `msub`, `msup`, `msubsup`, `mmultiscripts`;
 - under and over: `munder`, `mover`, `munderover`;
-- fractions: `mfrac`;
-- roots: `msqrt`, `mroot`;
 - fences: `mfenced`;
 - tables: `mtable`, `mtr`, `mlabeledtr`, `mtd`;
 - style and the remaining elements: `menclose`, `mphantom`, `maction`,
@@ -282,7 +280,11 @@ Lowering also settles what MathML leaves to defaults:
   postfix form.
 - **Child counts.** A layout element with too few children gets empty
   rows in the missing positions; extra children are placed in a row
-  after the node. Both record `child-count`.
+  after the node. Both record `child-count`. Whitespace and annotations
+  between the children are not children; other text directly inside the
+  element is one child, a row with one token per character. An `msqrt`
+  takes any number of children as the row of its radicand, so it never
+  records `child-count`.
 - **Combining marks.** A token ending in a combining accent, such as
   `x` followed by U+0302, becomes an `UnderOver` with the accent above.
 - **Accents.** An item set above a base is an accent when the `accent`

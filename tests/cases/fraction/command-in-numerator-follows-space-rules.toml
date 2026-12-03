@@ -1,0 +1,4 @@
+input = '<math><mfrac><mrow><mi>a</mi><mo>≤</mo><mi>b</mi></mrow><mi>c</mi></mfrac></math>'
+expected = '\frac{a \leq b}{c}'
+tags = ["fraction"]
+origin = "hand-written"

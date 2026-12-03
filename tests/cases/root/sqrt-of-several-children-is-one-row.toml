@@ -1,0 +1,4 @@
+input = '<math><msqrt><mi>a</mi><mo>+</mo><mi>b</mi></msqrt></math>'
+expected = '\sqrt{a + b}'
+tags = ["root"]
+origin = "hand-written"

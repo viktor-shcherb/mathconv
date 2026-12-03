@@ -1,0 +1,4 @@
+input = '<math><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>x</mi></math>'
+expected = '\frac{1}{2}x'
+tags = ["fraction"]
+origin = "hand-written"

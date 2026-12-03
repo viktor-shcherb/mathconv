@@ -1,0 +1,5 @@
+input = '<math><mfrac/></math>'
+expected = '\frac{}{}'
+fallbacks = ["child-count"]
+tags = ["fraction", "fallback:child-count"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><msqrt/></math>'
+expected = '\sqrt{}'
+tags = ["root"]
+origin = "hand-written"

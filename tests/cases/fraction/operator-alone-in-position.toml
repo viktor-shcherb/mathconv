@@ -1,0 +1,4 @@
+input = '<math><mfrac><mo>+</mo><mo>-</mo></mfrac></math>'
+expected = '\frac{+}{-}'
+tags = ["fraction"]
+origin = "hand-written"

@@ -100,6 +100,13 @@ impl Tree {
         }
     }
 
+    /// Whether a node holds nothing: an empty row, or a row or unknown
+    /// content of nothing but such nodes.
+    pub fn is_empty(&self, id: NodeId) -> bool {
+        matches!(self.kind(id), Kind::Row | Kind::Unknown)
+            && self.children(id).all(|child| self.is_empty(child))
+    }
+
     /// The columns of a table layout.
     pub fn columns(&self, layout: u32) -> &[Column] {
         self.layout(layout)
