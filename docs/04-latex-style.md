@@ -341,7 +341,7 @@ function name is written `\operatorname{…}`. Rule S1 puts a space between
 a function name and a following letter or digit.
 
 Which tokens are function names is decided by the
-[rewrite stage](03-how-conversion-works.md#rewrite): an upright
+[rewrite stage](03-architecture.md#rewrite): an upright
 identifier that spells a known function name is one, with or without
 function application after it, and so is any other upright identifier of
 several ASCII letters that function application follows. A run of
