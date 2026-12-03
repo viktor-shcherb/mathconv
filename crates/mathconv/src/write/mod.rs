@@ -80,10 +80,11 @@ pub struct Writer<'a, F> {
     /// Whether the writer is inside a script, a limit or a root index,
     /// where operators get fewer spaces.
     in_script: bool,
-    /// The row whose items are being written, and the item being
-    /// written; see [`Writer::neighbours`].
+    /// The row whose items are being written, the item being written
+    /// and the item before it; see [`Writer::neighbours`].
     row: NodeId,
     item: NodeId,
+    before: Option<NodeId>,
     /// The table that a `{` just written opens as `cases`, if any.
     cases: NodeId,
     format: std::marker::PhantomData<F>,
@@ -108,6 +109,7 @@ impl<'a, F: Format> Writer<'a, F> {
             in_script: false,
             row: NodeId::MAX,
             item: NodeId::MAX,
+            before: None,
             cases: NodeId::MAX,
             format: std::marker::PhantomData,
         }
@@ -151,9 +153,11 @@ impl<'a, F: Format> Writer<'a, F> {
         let mut items = tree.children(id);
         // The items of a run that holds no composed character.
         let mut plain = 0;
+        let mut before = None;
         while let Some(child) = items.next() {
             self.row = id;
             self.item = child;
+            self.before = before.replace(child);
             if plain > 0 {
                 plain -= 1;
             } else if let Some((len, composed)) = self.run(child, items.clone()) {
@@ -163,7 +167,7 @@ impl<'a, F: Format> Writer<'a, F> {
                         std::iter::once(child).chain(items.clone().take(len - 1)),
                     );
                     for _ in 1..len {
-                        items.next();
+                        before = items.next().or(before);
                     }
                     continue;
                 }
@@ -207,15 +211,11 @@ impl<'a, F: Format> Writer<'a, F> {
         if self.item != id {
             return (None, None);
         }
-        let mut before = None;
-        let mut items = self.tree.children(self.row);
-        for item in items.by_ref() {
-            if item == id {
-                break;
-            }
-            before = Some(item);
-        }
-        (before, items.next())
+        let next = self.tree.end(id).max(id.saturating_add(1));
+        (
+            self.before,
+            (next < self.tree.end(self.row)).then_some(next),
+        )
     }
 
     /// The table that the token `id` opens as `cases`: the token is a
