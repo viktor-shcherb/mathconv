@@ -458,13 +458,10 @@ fn square_argument(w: &mut Writer<'_, Latex>, id: NodeId) {
 }
 
 /// Writes one character in text mode. Returns whether it was left out
-/// although it is a character that text holds: one that no renderer can
-/// show, and a combining mark with no letter before it, which KaTeX
-/// cannot read.
+/// by [`text_drops`].
 fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
     match character {
-        _ if tables::is_omitted(character) => return true,
-        '\u{300}'..='\u{36f}' | '\u{20d0}'..='\u{20ff}' if w.out.ends_with('{') => return true,
+        _ if text_drops(w.out, character) => return true,
         '#' => w.command("\\#"),
         '$' => w.command("\\$"),
         '%' => w.command("\\%"),
@@ -493,6 +490,16 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
         _ => w.char(character),
     }
     false
+}
+
+/// Whether text leaves out `character` when it follows `written`, the
+/// output so far: a character that no renderer can show, and a combining
+/// mark with no letter before it, which KaTeX cannot read.
+fn text_drops(written: &str, character: char) -> bool {
+    match character {
+        '\u{300}'..='\u{36f}' | '\u{20d0}'..='\u{20ff}' => written.ends_with('{'),
+        _ => tables::is_omitted(character),
+    }
 }
 
 /// Records a character of text that is left out.
