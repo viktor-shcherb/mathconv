@@ -471,7 +471,7 @@ formulas. The set lives in `bench/formulas/`, one file per kind of
 formula and one formula per line, and is frozen: it changes only in a
 commit that says why. It is weighted like real data, where the median
 formula has 5 elements and one in a hundred has more than 48. Of the
-2,147 formulas of the set, 82% have at most 8 elements and the median
+2,147 formulas of presentation markup in the set, 82% have at most 8 elements and the median
 is 5.
 
 | File | Formulas | Holds |
@@ -480,6 +480,7 @@ is 5.
 | `scripts.txt` | 700 | real formulas with subscripts, superscripts, accents, fractions and roots, up to 60 elements |
 | `rows.txt` | 100 | real formulas of 9 to 20 elements made of rows, text, fences and spaces |
 | `tables.txt` | 22 | real tables, and synthetic matrices and labelled equation systems |
+| `content.txt` | 36 | synthetic content markup: rate laws, rules and function definitions shaped like those of systems-biology models, content generated from TeX, constructors, malformed applications, a product of 300 factors and applications nested 80 deep |
 | `large.txt` | 26 | real formulas of more than 60 elements, and synthetic formulas of about 1,000 elements |
 | `malformed.txt` | 87 | synthetic broken markup: truncated, unclosed and misordered tags, bad entities, stray text, unusual structure |
 | `pathological.txt` | 12 | synthetic formulas that stress one dimension: nesting up to and beyond the depth limit, a row of 3,001 children, 1,100 entity references, a text run of 16,000 characters, 300 attributes |

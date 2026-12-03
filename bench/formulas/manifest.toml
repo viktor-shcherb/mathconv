@@ -171,6 +171,48 @@ origin = "https://doi.org/10.5194/wcd-7-1009-2026"
 licence = "CC-BY-4.0"
 
 [[file]]
+name = "content.txt"
+about = "Synthetic content markup: rate laws, rules and function definitions shaped like those of systems-biology models, content generated from TeX, constructors, malformed applications, and large and deeply nested applications."
+formulas = 36
+synthetic = [
+  { line = 1, about = "mass action rate law: compartment times a difference of products" },
+  { line = 2, about = "Michaelis-Menten rate law" },
+  { line = 3, about = "Hill function with a power" },
+  { line = 4, about = "product of a compartment and one parameter" },
+  { line = 5, about = "single identifier" },
+  { line = 6, about = "single number" },
+  { line = 7, about = "sum of five species" },
+  { line = 8, about = "exponential with a negative product in the exponent" },
+  { line = 9, about = "logarithm with a base" },
+  { line = 10, about = "square root and a root with a degree" },
+  { line = 11, about = "piecewise with two pieces and otherwise" },
+  { line = 12, about = "function definition with four bound variables" },
+  { line = 13, about = "call of a function definition" },
+  { line = 14, about = "delay of a species" },
+  { line = 15, about = "number in e-notation times a species" },
+  { line = 16, about = "rational number" },
+  { line = 17, about = "relation chain combined by and and or" },
+  { line = 18, about = "sign and nested differences" },
+  { line = 19, about = "absolute value, floor and factorial" },
+  { line = 20, about = "equation with a subscript and superscript symbol" },
+  { line = 21, about = "sum with limits" },
+  { line = 22, about = "integral with limits and a bound variable" },
+  { line = 23, about = "derivative and partial derivative" },
+  { line = 24, about = "limit with a condition" },
+  { line = 25, about = "set with a condition and an interval" },
+  { line = 26, about = "vector and matrix" },
+  { line = 27, about = "chain of relations sharing terms" },
+  { line = 28, about = "large operator head with scripts applied to a body" },
+  { line = 29, about = "operator character and accent character applied" },
+  { line = 30, about = "content with presentation markup inside ci" },
+  { line = 31, about = "semantics with content and a presentation annotation" },
+  { line = 32, about = "content error with fragments" },
+  { line = 33, about = "malformed apply without an operator and with wrong argument counts" },
+  { line = 34, about = "product of 300 factors" },
+  { line = 35, about = "apply nested 80 deep" },
+  { line = 36, about = "fraction nested 60 deep in the denominator" },
+]
+[[file]]
 name = "large.txt"
 about = "Formulas of more than 60 elements, from the largest real formula down, and large synthetic formulas."
 formulas = 26
