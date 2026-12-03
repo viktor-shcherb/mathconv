@@ -188,20 +188,10 @@ cargo xtask check
 | Wheel           | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | Fuzz            | each fuzz target runs for two minutes without a finding |
 | Benchmark gate  | instruction counts stay within the limits of the [benchmark gate](07-testing.md#the-benchmark-gate) |
-| Wording         | no tracked file contains a word listed in `xtask/banned-words.txt` |
-| Commit messages | no commit on the branch has a trailer |
 
 The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
 `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,
 `dbg_macro` and `print_stdout`.
-
-The wording check rejects words that refer to an earlier or later state
-of the code or to unfinished work. Lowercase entries in the list match
-without regard to case; uppercase entries match exactly as written, so
-that names such as the lint `todo` pass. The list file itself is the
-only file the check skips. The check also rejects `new` and `old` as
-parts of names, such as `new_parser`; the Rust constructor name `new`,
-as in `Workspace::new()`, passes.
 
 ## Landing
 

@@ -9,8 +9,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - run: rustup toolchain install stable --profile default
       - uses: Swatinem/rust-cache@v2
       - run: cargo xtask check

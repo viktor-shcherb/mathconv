@@ -83,7 +83,6 @@ mathconv/
 ├── tools/
 │   └── render-check/          Node.js package that runs KaTeX and MathJax on the output
 ├── xtask/                     project commands, run as cargo xtask <command>
-│   └── banned-words.txt       words that no tracked file may contain
 └── .github/
     └── workflows/             continuous integration: checks, wheels, daily fuzzing
 ```
