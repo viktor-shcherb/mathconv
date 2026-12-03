@@ -453,4 +453,4 @@ string, and looks up the command for each character in the symbol
 table. Its rules are in [LaTeX output style](04-latex-style.md).
 
 The **text writer** writes readable plain Unicode text on one line,
-such as `x^2 + 1`. Its rules are in [Text style](05-text-style.md).
+such as `x^2 + 1`. Its rules are in [Text output](05-text-output.md).

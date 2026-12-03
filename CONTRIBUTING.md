@@ -34,7 +34,7 @@ only on its structure.
 For a change in behaviour, such as a different LaTeX form for some
 construct, open an issue first and describe the input, the output you
 propose and why it is better. The rules in
-[LaTeX output style](docs/04-latex-style.md) and [Text style](docs/05-text-style.md)
+[LaTeX output style](docs/04-latex-style.md) and [Text output](docs/05-text-output.md)
 fit together, so agreeing on the rule before writing code saves you
 work. A small fix, such as an output that clearly breaks a documented
 rule, can go straight to a pull request.
@@ -266,7 +266,7 @@ a release is cut.
 ### Add a test case
 
 1. Find the behaviour in [LaTeX output style](docs/04-latex-style.md) or
-   [Text style](docs/05-text-style.md).
+   [Text output](docs/05-text-output.md).
 2. Write its smallest input as a case file in the directory of its
    area, as described in [Testing](docs/07-testing.md#test-cases).
 3. Run it with `cargo test --test cases -- <directory>/`.

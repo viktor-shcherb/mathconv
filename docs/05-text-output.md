@@ -1,17 +1,18 @@
-# Text style
+# Text output
 
-The text writer writes a formula as readable plain Unicode text on one
-line. It keeps the structure of the formula with marks that people
-commonly type: `^`, `_`, `/` and parentheses, and a few names such as
-`sqrt`. A plain reading of the text means the same formula as the
-input. The text writer has no options and no delimiters.
+The text writer renders a formula as readable plain Unicode text on a
+single line. It preserves the structure of the formula with the
+notation people commonly type, `^`, `_`, `/` and parentheses, plus a
+few names such as `sqrt`, so that a plain reading of the text gives the
+same formula as the input. The text writer has no options and writes
+no delimiters.
 
 Examples follow the conventions of [LaTeX output style](04-latex-style.md).
 Here a **simple** item is a single token, a fence, or a name applied to
 arguments in parentheses, such as `x`, `10`, `α`, `(a + b)` or `sqrt(x)`;
 any other item is **compound**.
 
-| Code | Group                      | Decides |
+| Code | Section                    | Covers  |
 |------|----------------------------|---------|
 | C    | Characters and spacing     | characters, text and spaces |
 | L    | Letters                    | letter styles |
@@ -97,16 +98,18 @@ follows is put in parentheses too, so that `x^(2)3` is not read as `x^23`.
 ### F1. Fractions use `/`
 
 A fraction is written as numerator, `/` and denominator. A compound
-numerator or denominator is put in parentheses; an empty one is not
-written. A fraction directly next to an item other than an operator is
-itself put in parentheses. A space written between items, as for a
-`Space` at least 5 eighteenths of an em wide, is not an item.
+numerator or denominator is put in parentheses, and an empty one is
+not written. A fraction directly next to anything other than an
+operator is itself put in parentheses. A space between items, such as
+a `Space` at least 5 eighteenths of an em wide, does not count as an
+item.
 
-A fraction without a line is `binom(n, k)` when it is alone inside
-round parentheses, which then are not written, as in LaTeX rule
+As in LaTeX rule
 [F2](04-latex-style.md#f2-a-fraction-without-a-line-is-binom-or-genfrac),
-and `stack(n, k)` otherwise. It is written with its own parentheses, so
-it never gets others.
+a fraction without a line that is alone inside round parentheses is
+`binom(n, k)`, and the parentheses are not written. Any other fraction
+without a line is `stack(n, k)`. Both carry their own parentheses, so
+they never get others.
 
 | Input                                                                       | Output          |
 |-----------------------------------------------------------------------------|-----------------|
@@ -167,8 +170,8 @@ output: |x|
 
 A matrix is written in square brackets, with `, ` between cells and
 `; ` between rows. A matrix alone inside a fence uses the fence's
-delimiters in place of the square brackets. A table that LaTeX writes
-as `cases` keeps its `{` and gets no closing delimiter.
+delimiters in place of the square brackets. A table that the LaTeX
+writer writes as `cases` keeps its `{` and gets no closing delimiter.
 
 A table of equations is written row by row, with `; ` between rows.
 The cells of a row are joined with one space. A relation that begins a
