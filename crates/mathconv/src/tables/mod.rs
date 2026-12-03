@@ -57,6 +57,11 @@ const SPACE_CHARACTERS: [(char, i32); 16] = [
 /// The width of a space character in eighteenths of an em, when the
 /// character is one.
 pub fn space_character_width(character: char) -> Option<i32> {
+    // Every character from the exclamation mark to the last of ASCII and
+    // the Latin-1 controls is no space; most text is of these.
+    if ('!'..'\u{a0}').contains(&character) {
+        return None;
+    }
     SPACE_CHARACTERS
         .iter()
         .find(|(space, _)| *space == character)

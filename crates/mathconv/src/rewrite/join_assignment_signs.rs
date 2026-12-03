@@ -14,8 +14,21 @@ pub const RULE: Rule = Rule {
     visit,
 };
 
-fn changes(_: &Tree, _: NodeId, kind: Kind, texts: Texts) -> bool {
-    matches!(kind, Kind::Token(token) if is_operator(token) && matches!(texts.get(token.text), ":" | "="))
+/// A colon or an equals sign with an operator of the other kind, or the
+/// end of its row, after it. A colon or sign whose next node is not a
+/// token cannot be joined.
+fn changes(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> bool {
+    let Kind::Token(token) = kind else {
+        return false;
+    };
+    let wanted = match texts.get(token.text) {
+        ":" => "=",
+        "=" => ":",
+        _ => return false,
+    };
+    is_operator(token)
+        && matches!(tree.kind(id.saturating_add(1)), Kind::Token(next)
+            if is_operator(next) && texts.get(next.text) == wanted)
 }
 
 fn is_operator(token: Token) -> bool {
