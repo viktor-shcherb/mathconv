@@ -77,7 +77,8 @@ parentheses; a text of one word counts as simple. Primes are
 apostrophes, as in LaTeX rule
 [C6](04-latex-style.md#c6-primes-are-apostrophes). An empty base is not
 written. Left scripts are written before the base, after and followed
-by a space.
+by a space. A token or text script that a letter or a digit directly
+follows is put in parentheses too, so that `x^(2)3` is not read as `x^23`.
 
 | Input                                                                          | Output    |
 |--------------------------------------------------------------------------------|-----------|
@@ -86,6 +87,7 @@ by a space.
 | `<msup><mrow><mi>a</mi><mi>b</mi></mrow><mn>2</mn></msup>`                     | `(ab)^2`  |
 | `<msub><mi>x</mi><mtext>max</mtext></msub>`                                    | `x_max`   |
 | `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`                                      | `90^∘`    |
+| `<msup><mi>x</mi><mn>2</mn></msup><mn>3</mn>`                                  | `x^(2)3`  |
 | `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `_6^14 C` |
 
 ## Fractions and roots

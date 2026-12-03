@@ -255,14 +255,25 @@ the scripts.
 |--------------------------------------------------------------------------------|--------------|
 | `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `{}_6^{14}C` |
 
-### G7. An empty base is an empty group
+### G7. An empty base attaches to the item before it
 
-A script whose base is empty is written after `{}`, so that it does not
-attach to the item before it.
+Marks such as the degree sign are written as scripts on an empty base.
+Such a script, with no left scripts, attaches to the item before it in
+the row when that item is a token that is not an operator, a text, a
+fence, or a script with one pair, and the new scripts do not clash with
+it: no script of a kind it already holds, and no subscript after its
+superscript. The empty base is then not written. In every other case,
+including at the start of a row, after an operator and after an item that
+holds a script of the same kind, the script follows an empty group, so
+that it does not attach to the item before it.
 
-| Input                                                 | Output          |
-|-------------------------------------------------------|-----------------|
-| `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`            | `90{}^{\circ}`  |
+| Input                                                         | Output          |
+|---------------------------------------------------------------|-----------------|
+| `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`                    | `90^{\circ}`    |
+| `<msub><mi>x</mi><mn>1</mn></msub><msup><mi/><mo>∘</mo></msup>` | `x_1^{\circ}` |
+| `<msup><mi>x</mi><mn>2</mn></msup><msup><mi/><mo>∘</mo></msup>` | `x^2{}^{\circ}` |
+| `<msup><mi>x</mi><mn>2</mn></msup><msub><mi/><mn>1</mn></msub>` | `x^2{}_1`       |
+| `<mo>+</mo><msup><mi/><mn>2</mn></msup>`                      | `+{}^2`         |
 
 ### G8. Several pairs of scripts on one side
 
@@ -275,6 +286,19 @@ empty group. A pair whose scripts are both empty is left out.
 | `<mmultiscripts><mi>T</mi><mi>a</mi><mi>b</mi><mi>c</mi><mi>d</mi></mmultiscripts>`                      | `T_a^b{}_c^d`   |
 | `<mmultiscripts><mi>x</mi><none/><mi>a</mi><mi>b</mi><none/></mmultiscripts>`                            | `x^a{}_b`       |
 | `<mmultiscripts><mi>X</mi><mi>a</mi><mi>b</mi><mprescripts/><mi>c</mi><mi>d</mi></mmultiscripts>`        | `{}_c^dX_a^b`   |
+
+### G9. A bare script is braced before a letter or digit
+
+A script written without braces by rule G1, directly followed by an item
+that starts with a Latin letter or a digit, is written in braces, so
+that `x^{2}3` is not read as `x^{23}`. A space between the two, as after
+a large operator, or any other following item leaves the script bare.
+
+| Input                                                            | Output      |
+|------------------------------------------------------------------|-------------|
+| `<msup><mi>x</mi><mn>2</mn></msup><mn>3</mn>`                    | `x^{2}3`    |
+| `<msup><mi>x</mi><mn>2</mn></msup><mi>α</mi>`                    | `x^2\alpha` |
+| `<msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>y</mi>`          | `x^2 + y`   |
 
 ## Letters and names
 

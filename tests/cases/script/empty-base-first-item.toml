@@ -1,4 +1,4 @@
 input = '<math><msup><mi></mi><mn>1</mn></msup><mi>O</mi></math>'
-expected = '{}^1O'
+expected = '{}^{1}O'
 tags = ["script"]
 origin = "hand-written"

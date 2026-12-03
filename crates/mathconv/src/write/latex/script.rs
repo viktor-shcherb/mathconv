@@ -2,13 +2,15 @@
 //! one base with one subscript and one superscript, as limits do.
 
 use super::{Latex, variant_command};
-use crate::tree::{Kind, NodeId, Token};
+use crate::tree::{Class, Kind, NodeId, Token};
 use crate::write::Writer;
 
 /// Writes a script node: the left pairs, then the base, then the right
 /// pairs. Each pair of left scripts follows an empty group, and the base
 /// follows them. A right pair after the first written one also follows
-/// an empty group, so that it does not join the scripts before it.
+/// an empty group, so that it does not join the scripts before it. An
+/// empty base with no left scripts is left out when its scripts attach
+/// to the item before the node (see [`attaches`]).
 pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, left_pairs: u32) {
     let tree = w.tree;
     let Some(base_id) = tree.children(id).next() else {
@@ -18,21 +20,106 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
     let left_parts = tree
         .children(id)
         .skip(right.saturating_mul(2).saturating_add(1));
-    pairs(w, left_parts, left_pairs, true);
-    base(w, base_id);
-    pairs(w, tree.children(id).skip(1), right_pairs, false);
+    pairs(w, left_parts, left_pairs, true, false);
+    let (before, after) = w.neighbours(id);
+    let attached = left_pairs == 0
+        && w.is_blank(base_id)
+        && first_pair(w, tree.children(id).skip(1), right_pairs)
+            .zip(before)
+            .is_some_and(|((sub, sup), before)| attaches(w, before, sub, sup));
+    if !attached {
+        base(w, base_id);
+    }
+    let followed = after.is_some_and(|next| starts_with_letter_or_digit(w, next));
+    pairs(w, tree.children(id).skip(1), right_pairs, false, followed);
+}
+
+/// The first pair of `count` pairs of scripts that holds a script.
+fn first_pair(
+    w: &Writer<'_, Latex>,
+    mut parts: impl Iterator<Item = NodeId>,
+    count: u32,
+) -> Option<(NodeId, NodeId)> {
+    for _ in 0..count {
+        let (sub, sup) = (parts.next()?, parts.next()?);
+        if !(w.is_blank(sub) && w.is_blank(sup)) {
+            return Some((sub, sup));
+        }
+    }
+    None
+}
+
+/// Whether scripts `sub` and `sup` can attach to node `before`, the item
+/// before an empty base, without an empty group between them. That holds
+/// when `before` is a token that is not an operator, a text, a fence, or
+/// a script with one pair whose scripts do not clash: the new scripts
+/// may not repeat a script it holds, and a subscript may not follow its
+/// superscript.
+fn attaches(w: &Writer<'_, Latex>, before: NodeId, sub: NodeId, sup: NodeId) -> bool {
+    match w.tree.kind(before) {
+        Kind::Token(Token { class, text, .. }) => {
+            !matches!(class, Class::Operator(_)) && !w.texts.get(text).is_empty()
+        }
+        Kind::Text { text, .. } => !w.texts.get(text).is_empty(),
+        Kind::Fence { .. } => true,
+        Kind::Script {
+            right_pairs: 1,
+            left_pairs: _,
+        } => {
+            let mut held = w.tree.children(before);
+            let (Some(base), Some(below), Some(above)) = (held.next(), held.next(), held.next())
+            else {
+                return false;
+            };
+            let (held_below, held_above) = (!w.is_blank(below), !w.is_blank(above));
+            let (added_below, added_above) = (!w.is_blank(sub), !w.is_blank(sup));
+            let clash = (held_below && added_below) || (held_above && (added_above || added_below));
+            !w.is_blank(base) && !clash
+        }
+        _ => false,
+    }
+}
+
+/// Whether node `id` is written starting with a Latin letter or a digit
+/// that no command precedes.
+fn starts_with_letter_or_digit(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    match w.tree.kind(id) {
+        Kind::Token(Token {
+            class,
+            text,
+            variant,
+            ..
+        }) => {
+            let text = w.texts.get(text);
+            !matches!(class, Class::FunctionName)
+                && text
+                    .chars()
+                    .next()
+                    .is_some_and(|c| c.is_ascii_alphanumeric())
+                && variant_command(variant, text).is_none()
+        }
+        Kind::Script { left_pairs: 0, .. } | Kind::Row | Kind::Unknown => w
+            .tree
+            .children(id)
+            .next()
+            .is_some_and(|first| starts_with_letter_or_digit(w, first)),
+        _ => false,
+    }
 }
 
 /// Writes `count` pairs of scripts, each pair after an empty group
-/// except, when `group_first` is false, the first one written.
+/// except, when `group_first` is false, the first one written. The last
+/// pair is `followed` when an item that starts with a letter or digit
+/// comes directly after the node.
 fn pairs(
     w: &mut Writer<'_, Latex>,
     mut parts: impl Iterator<Item = NodeId>,
     count: u32,
     group_first: bool,
+    followed: bool,
 ) {
     let mut grouped = group_first;
-    for _ in 0..count {
+    for index in 0..count {
         let (Some(sub), Some(sup)) = (parts.next(), parts.next()) else {
             return;
         };
@@ -42,7 +129,7 @@ fn pairs(
         if grouped {
             w.command("{}");
         }
-        scripts(w, sub, sup);
+        scripts(w, sub, sup, followed && index + 1 == count);
         grouped = true;
     }
 }
@@ -68,16 +155,19 @@ pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
 /// Writes the subscript and the superscript that attach to what was
 /// written before, the subscript first. An empty script is left out. A
 /// superscript of primes is written as apostrophes. The space that the
-/// last item asked for comes after the scripts.
-pub(super) fn scripts(w: &mut Writer<'_, Latex>, sub: NodeId, sup: NodeId) {
+/// last item asked for comes after the scripts. When `followed`, a letter
+/// or a digit comes directly after them, so a last script that would be
+/// bare is braced, unless that space separates them.
+pub(super) fn scripts(w: &mut Writer<'_, Latex>, sub: NodeId, sup: NodeId, followed: bool) {
     let space = w.take_space();
+    let brace = followed && !space;
     if !w.is_blank(sub) {
-        part(w, '_', sub);
+        part(w, '_', sub, brace && w.is_blank(sup));
     }
     if w.is_primes(sup) {
         w.in_script(|w| w.node(sup));
     } else if !w.is_blank(sup) {
-        part(w, '^', sup);
+        part(w, '^', sup, brace);
     }
     if space {
         w.ask_space();
@@ -85,11 +175,11 @@ pub(super) fn scripts(w: &mut Writer<'_, Latex>, sub: NodeId, sup: NodeId) {
 }
 
 /// Writes a script after its marker: bare when it is one Latin letter or
-/// one digit, in braces otherwise.
-fn part(w: &mut Writer<'_, Latex>, marker: char, id: NodeId) {
+/// one digit and `brace` is false, in braces otherwise.
+fn part(w: &mut Writer<'_, Latex>, marker: char, id: NodeId, brace: bool) {
     w.char(marker);
     w.in_script(|w| {
-        if is_letter_or_digit(w, id) {
+        if !brace && is_letter_or_digit(w, id) {
             w.node(id);
         } else {
             w.open_group();

@@ -1,0 +1,4 @@
+input = '<math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>y</mi></math>'
+expected = 'x^2 + y'
+tags = ["script"]
+origin = "hand-written"

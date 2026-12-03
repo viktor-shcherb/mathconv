@@ -1,0 +1,5 @@
+input = '<math><msup><mi>x</mi><mn>2</mn></msup><mn>3</mn></math>'
+expected = 'x^(2)3'
+target = "text"
+tags = ["script", "output:text"]
+origin = "hand-written"

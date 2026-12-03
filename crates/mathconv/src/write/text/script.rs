@@ -2,7 +2,7 @@
 //! one base with one subscript and one superscript, as limits do.
 
 use super::Text;
-use crate::tree::{Kind, NodeId};
+use crate::tree::{Kind, NodeId, Token};
 use crate::write::Writer;
 
 /// Writes a script node: the left pairs, a space, the base, then the
@@ -22,17 +22,21 @@ pub(super) fn script(w: &mut Writer<'_, Text>, id: NodeId, right_pairs: u32, lef
         };
         if !(w.is_blank(sub) && w.is_blank(sup)) {
             w.ask_space();
-            parts(w, sub, sup);
+            parts(w, sub, sup, false);
             w.ask_space();
         }
     }
     base(w, base_id);
+    let followed = w
+        .neighbours(id)
+        .1
+        .is_some_and(|next| starts_with_letter_or_digit(w, next));
     let mut right = tree.children(id).skip(1);
-    for _ in 0..right_pairs {
+    for index in 0..right_pairs {
         let (Some(sub), Some(sup)) = (right.next(), right.next()) else {
             break;
         };
-        scripts(w, sub, sup);
+        scripts(w, sub, sup, followed && index + 1 == right_pairs);
     }
 }
 
@@ -53,37 +57,61 @@ pub(super) fn base(w: &mut Writer<'_, Text>, id: NodeId) {
 /// Writes the subscript and the superscript that attach to what was
 /// written before, the subscript first. An empty script is left out. A
 /// superscript of primes is written as apostrophes. The space that the
-/// last item asked for comes after the scripts.
-pub(super) fn scripts(w: &mut Writer<'_, Text>, sub: NodeId, sup: NodeId) {
+/// last item asked for comes after the scripts. When `followed`, a letter
+/// or a digit comes directly after them, so a last script that is a
+/// token or text is put in parentheses, unless that space separates them.
+pub(super) fn scripts(w: &mut Writer<'_, Text>, sub: NodeId, sup: NodeId, followed: bool) {
     let space = w.take_space();
-    parts(w, sub, sup);
+    parts(w, sub, sup, followed && !space);
     if space {
         w.ask_space();
     }
 }
 
-/// Writes the two scripts of a pair.
-fn parts(w: &mut Writer<'_, Text>, sub: NodeId, sup: NodeId) {
+/// Writes the two scripts of a pair; `followed` says that the last one
+/// is followed directly by a letter or a digit.
+fn parts(w: &mut Writer<'_, Text>, sub: NodeId, sup: NodeId, followed: bool) {
     if !w.is_blank(sub) {
-        part(w, '_', sub);
+        part(w, '_', sub, followed && w.is_blank(sup));
     }
     if w.is_primes(sup) {
         w.in_script(|w| w.node(sup));
     } else if !w.is_blank(sup) {
-        part(w, '^', sup);
+        part(w, '^', sup, followed);
     }
 }
 
 /// Writes a script after its marker, in parentheses unless it is simple.
-fn part(w: &mut Writer<'_, Text>, marker: char, id: NodeId) {
+/// A token or text that `followed` directly by a letter or a digit is in
+/// parentheses too.
+fn part(w: &mut Writer<'_, Text>, marker: char, id: NodeId, followed: bool) {
     w.char(marker);
+    let ends_open = matches!(w.tree.kind(id), Kind::Token(_) | Kind::Text { .. });
     w.in_script(|w| {
-        if is_simple(w, id) {
+        if is_simple(w, id) && !(followed && ends_open) {
             w.node(id);
         } else {
             parenthesised(w, id);
         }
     });
+}
+
+/// Whether node `id` is written starting with a letter or a digit.
+fn starts_with_letter_or_digit(w: &Writer<'_, Text>, id: NodeId) -> bool {
+    match w.tree.kind(id) {
+        Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => w
+            .texts
+            .get(text)
+            .chars()
+            .next()
+            .is_some_and(char::is_alphanumeric),
+        Kind::Script { left_pairs: 0, .. } | Kind::Row | Kind::Unknown => w
+            .tree
+            .children(id)
+            .next()
+            .is_some_and(|first| starts_with_letter_or_digit(w, first)),
+        _ => false,
+    }
 }
 
 fn parenthesised(w: &mut Writer<'_, Text>, id: NodeId) {

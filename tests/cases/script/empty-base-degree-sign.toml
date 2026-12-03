@@ -1,4 +1,4 @@
 input = '<math><mn>90</mn><msup><mi/><mo>∘</mo></msup></math>'
-expected = '90{}^{\circ}'
+expected = '90^{\circ}'
 tags = ["script"]
 origin = "hand-written"
