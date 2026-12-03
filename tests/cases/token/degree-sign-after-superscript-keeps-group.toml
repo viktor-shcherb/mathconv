@@ -1,0 +1,4 @@
+input = '<math><msup><mi>x</mi><mn>2</mn></msup><mo>°</mo></math>'
+expected = 'x^2{}^{\circ}'
+tags = ["token", "script"]
+origin = "hand-written"

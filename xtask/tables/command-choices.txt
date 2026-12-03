@@ -11,7 +11,7 @@ U+03B5 \varepsilon
 # A reversed esh loop is not eth.
 U+01AA none
 # Characters that ordinary scientific text uses.
-U+00B0 {}^\circ
+U+00B0 {}^{\circ}
 U+00B5 \mu
 U+00C5 \mathring{A}
 U+2212 -

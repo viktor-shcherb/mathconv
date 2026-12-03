@@ -9,7 +9,7 @@ pub(super) static SYMBOLS: &[(char, &str)] = &[
     ('\u{ac}', "\\neg"),
     ('\u{ae}', "\\circledR"),
     ('\u{af}', "\\bar{}"),
-    ('\u{b0}', "{}^\\circ"),
+    ('\u{b0}', "{}^{\\circ}"),
     ('\u{b1}', "\\pm"),
     ('\u{b5}', "\\mu"),
     ('\u{b7}', "\\cdot"),

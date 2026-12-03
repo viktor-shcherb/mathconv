@@ -15,6 +15,9 @@ use crate::tree::{
 /// operator gets no space in prefix or postfix form.
 const DEFAULT_OPERATOR_SPACE: u8 = 5;
 
+/// The degree sign, which lowers as a script on an empty base.
+const DEGREE_SIGN: &str = "\u{b0}";
+
 impl Lowering<'_> {
     /// Lowers `mi`, `mn`, `mo` and `mtext`. An `mo` or `mtext` holding
     /// only space characters becomes a `Space` of their total width.
@@ -48,12 +51,37 @@ impl Lowering<'_> {
         } else {
             text
         };
+        if matches!(element.name, Name::Mi | Name::Mn | Name::Mo)
+            && self.texts().get(text) == DEGREE_SIGN
+        {
+            self.degree_sign();
+            return;
+        }
         let variant = self
             .document
             .attribute(element, Attr::MathVariant, self.texts())
             .and_then(|name| Variant::from_name(name.trim()))
             .or(self.inherited.variant);
         self.styled_runs(at, text, variant);
+    }
+
+    /// Lowers a degree sign as the ring operator in the superscript of
+    /// a script with an empty base, the construct that markup uses for
+    /// it, so that both are written alike.
+    fn degree_sign(&mut self) {
+        self.ledger.left_out("degree-sign", '\u{b0}');
+        let start = self.scratch.len();
+        self.scratch.push('\u{2218}');
+        let ring = TextRef::scratch(start, self.scratch.len());
+        let operator = dictionary_operator("\u{2218}", Form::Infix);
+        let script = self.tree.open(Kind::Script {
+            right_pairs: 1,
+            left_pairs: 0,
+        });
+        self.tree.leaf(Kind::Row);
+        self.tree.leaf(Kind::Row);
+        self.leaf(token(Class::Operator(operator), ring, Variant::Normal));
+        self.tree.close(script);
     }
 
     /// Lowers token text as one node per run of styled letters of one
