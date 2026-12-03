@@ -1,0 +1,5 @@
+input = '<math><mo>:</mo><mo>&foo;</mo></math>'
+expected = ': \&\mathrm{foo};'
+fallbacks = ["unknown-entity"]
+tags = ["parse", "fallback:unknown-entity"]
+origin = "hand-written"

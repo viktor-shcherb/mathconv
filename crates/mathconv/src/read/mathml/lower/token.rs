@@ -436,22 +436,32 @@ impl Lowering<'_> {
         self.leaf(kind);
     }
 
-    /// The text of a token element. Text the parser could not keep in one
-    /// piece is joined in the scratch buffer.
+    /// The text of a token element, with each unknown entity in it
+    /// recorded as a fallback.
     pub(super) fn token_text(&mut self, id: u32) -> TextRef {
+        let mut pieces = self.document.texts_inside(id);
+        if let Some(first) = pieces.next() {
+            self.record_unknown_entities(first);
+            for piece in pieces.filter(|piece| piece.raw != first.raw) {
+                self.record_unknown_entities(piece);
+            }
+        }
+        self.joined_text(id)
+    }
+
+    /// The text of a token element, for a test that does not lower the
+    /// token, so that it records nothing. Text the parser could not keep
+    /// in one piece is joined in the scratch buffer.
+    pub(super) fn joined_text(&mut self, id: u32) -> TextRef {
         let mut pieces = self.document.texts_inside(id);
         let Some(first) = pieces.next() else {
             return TextRef::EMPTY;
         };
-        self.record_unknown_entities(first);
         if pieces.next().is_none() {
             return first.decoded;
         }
         let start = self.scratch.len();
         for piece in self.document.texts_inside(id) {
-            if piece.raw != first.raw {
-                self.record_unknown_entities(piece);
-            }
             append_text(self.scratch, self.input, piece.decoded);
         }
         TextRef::scratch(start, self.scratch.len())

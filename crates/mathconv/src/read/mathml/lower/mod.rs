@@ -365,7 +365,7 @@ impl Lowering<'_> {
             "=" => ":",
             _ => return false,
         };
-        let text = self.token_text(child);
+        let text = self.joined_text(child);
         if self.texts().get(text).trim_matches(is_whitespace) != wanted {
             return false;
         }
@@ -398,7 +398,7 @@ impl Lowering<'_> {
     /// Whether the `mtext` element `child` is a comma between a number
     /// before it and an `mn` element `next` after it.
     fn is_digit_group_comma(&mut self, child: u32, items: &RowItems, next: Option<u32>) -> bool {
-        let text = self.token_text(child);
+        let text = self.joined_text(child);
         self.texts().get(text).trim_matches(is_whitespace) == ","
             && items.previous.is_some_and(|previous| {
                 matches!(

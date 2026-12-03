@@ -1,0 +1,5 @@
+input = '<math><mtext>&foo;</mtext></math>'
+expected = '\text{\&foo;}'
+fallbacks = ["unknown-entity"]
+tags = ["parse", "fallback:unknown-entity"]
+origin = "hand-written"
