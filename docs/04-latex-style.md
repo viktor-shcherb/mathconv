@@ -170,7 +170,8 @@ spaces.
 ### C6. Primes are apostrophes
 
 A prime (′, ″, ‴) in a superscript, or directly after a base, is
-written as apostrophes, one per prime. A superscript made only of
+written as apostrophes, one per prime, whether the markup holds one
+prime character per element or several in one. A superscript made only of
 primes has no `^`, and follows the subscript. A superscript with other
 content keeps its braces.
 
@@ -178,12 +179,15 @@ content keeps its braces.
 |------------------------------------------------------------|----------|
 | `<msup><mi>f</mi><mo>″</mo></msup>`                        | `f''`    |
 | `<mi>f</mi><mo>′</mo>`                                     | `f'`     |
+| `<msup><mi>T</mi><mo>′′</mo></msup>`                       | `T''`    |
 | `<msubsup><mi>f</mi><mi>n</mi><mo>′</mo></msubsup>`        | `f_n'`   |
 
 ### C7. Digit group separators
 
 A comma inside a number is written `{,}`, which keeps LaTeX from adding
-space after it. A space inside a number is written `\,`, whatever its
+space after it. A comma that an `mtext` sets between two numbers is the
+same separator; one in an `mo` is a comma of a list, as the markup cannot
+tell it from a decimal comma. A space inside a number is written `\,`, whatever its
 width: the space, the no-break space and every space separator of
 Unicode (U+2000 to U+200A, U+202F, U+205F, U+3000) group digits alike.
 
@@ -191,6 +195,7 @@ Unicode (U+2000 to U+200A, U+202F, U+205F, U+3000) group digits alike.
 |------------------|-----------|
 | `<mn>1,000</mn>` | `1{,}000` |
 | `<mn>1 000</mn>` | `1\,000`  |
+| `<mn>50</mn><mtext>,</mtext><mn>000</mn>` | `50{,}000` |
 | `<mn>1&#x2009;000</mn>` | `1\,000` |
 
 ### C8. Common scientific symbols have a fixed spelling
@@ -285,11 +290,13 @@ gives it space in its form:
   binary operator: `(a) - b`, `n! - 1`;
 - a prefix sign is tight against whatever follows, including a large
   operator, which would otherwise take the space its dictionary entry
-  gives before it: `-\sum y`, `a = -\oint y`, but `a - \sum y` where the
-  sign is binary;
+  gives before it: `-\sum y`, `a = -\oint y`, `y = -\partial x`, but
+  `a - \sum y` where the sign is binary; the hyphen and the en dash that
+  producers write for a minus are signs there too: `a = -1`;
 - a colon directly followed by an equals sign, or an equals sign by a
   colon, is one relation, `:=` or `=:`, with space around the pair;
-- brackets get none: `(a)`;
+- brackets get none: `(a)`, and an opening bracket that has no partner
+  is tight against a large operator after it: `(\sum_i a_i`;
 - inside a script, a limit or a root index, operators written as one
   character get no spaces, and operators written as commands keep
   them: `x^{n+1}`, `\lim_{x \to 0}`.
@@ -304,6 +311,8 @@ gives it space in its form:
 | `<mi>a</mi><mo>:</mo><mo>=</mo><mi>b</mi>`                           | `a := b`    |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mi>b</mi>`                           | `a = -b`    |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mo>∮</mo><mi>y</mi>`                 | `a = -\oint y` |
+| `<mi>a</mi><mo>=</mo><mo>-</mo><mo>Δ</mo><mi>V</mi>`                 | `a = -\Delta V` |
+| `<mo>(</mo><mo>∑</mo><mi>n</mi>`                                     | `(\sum n`   |
 | `<mo>(</mo><mi>a</mi><mo>)</mo><mo>-</mo><mi>b</mi>`                 | `(a) - b`   |
 | `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>` | `x^{n+1}`   |
 

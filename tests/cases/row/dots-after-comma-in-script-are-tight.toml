@@ -1,0 +1,4 @@
+input = '<math><msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi></mrow></msub></math>'
+expected = 'x_{1,\dots,n}'
+tags = ["row"]
+origin = "hand-written"

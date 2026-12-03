@@ -1,0 +1,4 @@
+input = '<math><msup><mi>T</mi><mo>′′′</mo></msup></math>'
+expected = "T'''"
+tags = ["token"]
+origin = "hand-written"

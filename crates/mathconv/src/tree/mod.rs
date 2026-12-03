@@ -295,10 +295,12 @@ impl Tree {
 
     /// The form that the position of the operator `text` among the items
     /// of its row gives it: the only item is infix, the first of several
-    /// prefix, the last postfix, any other infix. A sign, an operator that
-    /// the dictionary lists in prefix and infix form and not in postfix
-    /// form, is prefix instead of infix when the item before it cannot end
-    /// an operand, as in `a = -b` and `(a, -b)`.
+    /// prefix, the last postfix, any other infix. An operator that has no
+    /// infix form to take is prefix instead of infix when the item before
+    /// it cannot end an operand, as in `a = -b`, `(a, -b)` and `-\nabla b`:
+    /// a sign, which the dictionary lists in prefix and infix form and
+    /// not in postfix form, and an operator that the dictionary does not
+    /// list or lists only in prefix form.
     pub fn form_at(&self, position: Position, text: &str, texts: Texts) -> Form {
         let form = Form::at(position);
         let among_items = position.index > 0 && position.count > 1;
@@ -307,7 +309,12 @@ impl Tree {
                 .previous
                 .is_none_or(|previous| !self.ends_operand(previous, texts))
         };
-        if form == Form::Infix && among_items && after_operator() && tables::is_sign(text) {
+        if form == Form::Infix
+            && among_items
+            && after_operator()
+            && (tables::is_sign(text)
+                || !(tables::lists(text, Form::Infix) || tables::lists(text, Form::Postfix)))
+        {
             Form::Prefix
         } else {
             form

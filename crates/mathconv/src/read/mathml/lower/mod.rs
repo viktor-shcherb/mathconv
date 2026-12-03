@@ -277,8 +277,25 @@ impl Lowering<'_> {
     ) {
         let mut items = RowItems::default();
         let mut after_operator = false;
-        for child in ids {
+        let mut ids = ids.peekable();
+        while let Some(child) = ids.next() {
             match self.document.item(child) {
+                Some(ItemData::Element(element))
+                    if element.name == Name::Mtext
+                        && self.is_digit_group_comma(child, &items, ids.peek().copied()) =>
+                {
+                    // A comma that text sets between two numbers is the
+                    // separator of their digits, as inside one number.
+                    let start = self.scratch.len();
+                    self.scratch.push(',');
+                    let text = TextRef::scratch(start, self.scratch.len());
+                    let id = self.leaf(Kind::Token(Token {
+                        class: Class::Number,
+                        text,
+                        variant: Variant::Normal,
+                    }));
+                    items.add(None, Some(id));
+                }
                 Some(ItemData::Element(element)) if !is_dropped(element.name) => {
                     // An operator that takes operands already separates
                     // them from the items next to it.
@@ -325,6 +342,25 @@ impl Lowering<'_> {
             }
         }
         self.settle_forms(&items);
+    }
+
+    /// Whether the `mtext` element `child` is a comma between a number
+    /// before it and an `mn` element `next` after it.
+    fn is_digit_group_comma(&mut self, child: u32, items: &RowItems, next: Option<u32>) -> bool {
+        let text = self.token_text(child);
+        self.texts().get(text).trim_matches(is_whitespace) == ","
+            && items.previous.is_some_and(|previous| {
+                matches!(
+                    self.tree.kind(previous),
+                    Kind::Token(Token {
+                        class: Class::Number,
+                        ..
+                    })
+                )
+            })
+            && next
+                .and_then(|next| self.document.element(next))
+                .is_some_and(|next| next.name == Name::Mn)
     }
 
     /// Lowers loose text as one token per character: digits are numbers,

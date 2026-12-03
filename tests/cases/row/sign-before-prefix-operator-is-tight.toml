@@ -1,0 +1,4 @@
+input = '<math><mi>y</mi><mo>=</mo><mo>-</mo><mo>∂</mo><mi>V</mi></math>'
+expected = 'y = -\partial V'
+tags = ["row"]
+origin = "hand-written"

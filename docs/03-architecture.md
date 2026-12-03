@@ -327,6 +327,11 @@ Lowering also resolves what MathML leaves to defaults:
   rewrite stage drops the invisible operators. An explicit `form`
   attribute wins.
 
+  The same holds for an operator that has no infix form to take, one
+  that the dictionary does not list or lists only in prefix form, such
+  as `Δ`, `∇` or `∂` written in an `mo`: after an item that cannot end an
+  operand it is prefix, so `a = -∇b` has no relation spacing around `∇`.
+
   | Row                          | Form of the sign                           |
   |------------------------------|--------------------------------------------|
   | `a = -b`                     | prefix, after a relation                   |

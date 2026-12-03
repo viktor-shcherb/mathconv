@@ -111,9 +111,9 @@ pub struct Writer<'a, F> {
     row: NodeId,
     item: NodeId,
     before: Option<NodeId>,
-    /// Whether the last item written is a prefix sign, which stands
-    /// tight against what follows.
-    after_sign: bool,
+    /// Whether the last item written is a prefix sign or an opening
+    /// bracket, which stands tight against what follows.
+    tight: bool,
     format: std::marker::PhantomData<F>,
 }
 
@@ -137,7 +137,7 @@ impl<'a, F: Format> Writer<'a, F> {
             row: NodeId::MAX,
             item: NodeId::MAX,
             before: None,
-            after_sign: false,
+            tight: false,
             format: std::marker::PhantomData,
         }
     }
@@ -162,7 +162,7 @@ impl<'a, F: Format> Writer<'a, F> {
             kind,
             Kind::Token(_) | Kind::Row | Kind::Unknown | Kind::Script { .. } | Kind::UnderOver(_)
         ) {
-            self.after_sign = false;
+            self.tight = false;
         }
         match kind {
             Kind::Token(token) => self.token(token),
@@ -421,20 +421,20 @@ impl<'a, F: Format> Writer<'a, F> {
         if text.is_empty() {
             return;
         }
+        // Primes touch what they follow, however many one token holds.
+        let primes = text.chars().all(|c| prime_count(c) > 0);
         let spacing = match token.class {
-            Class::Operator(operator) if !self.in_script || F::spaced_in_script(text) => {
+            Class::Operator(operator)
+                if !primes && (!self.in_script || F::spaced_in_script(text)) =>
+            {
                 Some(operator)
             }
             _ => None,
         };
-        let after_sign = std::mem::take(&mut self.after_sign);
-        let large = matches!(
-            token.class,
-            Class::Operator(operator) if operator.properties.contains(OperatorProperties::LARGE_OPERATOR)
-        );
+        let after_tight = std::mem::take(&mut self.tight);
         if let Some(operator) = spacing {
             if operator.space_before > 0 {
-                if !(after_sign && large) {
+                if !after_tight {
                     self.pending_space = true;
                 }
             } else if operator.properties.contains(OperatorProperties::SEPARATOR) {
@@ -444,9 +444,12 @@ impl<'a, F: Format> Writer<'a, F> {
             }
         }
         F::token(self, token, text);
-        self.after_sign = matches!(
+        self.tight = matches!(
             token.class,
-            Class::Operator(operator) if operator.form == Form::Prefix && tables::is_sign(text)
+            Class::Operator(operator) if (operator.form == Form::Prefix && tables::is_sign(text))
+                || (operator.properties.contains(OperatorProperties::FENCE)
+                    && tables::lists(text, Form::Prefix)
+                    && !tables::lists(text, Form::Postfix))
         );
         if token.class == Class::FunctionName && self.last != Last::ControlWord {
             self.last = Last::FunctionName;

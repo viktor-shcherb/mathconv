@@ -1,0 +1,4 @@
+input = '<math><mo>[</mo><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><mi>R</mi></munderover><mi>n</mi></math>'
+expected = '[\sum_{r=1}^R n'
+tags = ["row"]
+origin = "hand-written"
