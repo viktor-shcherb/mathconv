@@ -1,0 +1,5 @@
+input = '<math><menclose notation="box circle"><mi>x</mi></menclose></math>'
+expected = '\boxed{x}'
+tags = ["style", "fallback:unsupported-notation"]
+origin = "hand-written"
+fallbacks = ["unsupported-notation"]

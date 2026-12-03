@@ -1,0 +1,4 @@
+input = '<math><maction actiontype="statusline" selection="2"><mi>a</mi><mtext>note</mtext></maction></math>'
+expected = 'a'
+tags = ["style"]
+origin = "hand-written"

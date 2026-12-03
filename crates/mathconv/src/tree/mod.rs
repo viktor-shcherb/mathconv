@@ -9,8 +9,8 @@
 mod node;
 
 pub use node::{
-    Align, Class, Column, Dimensions, Form, FractionLine, Kind, Line, MAX_SPACE, NodeId, Notations,
-    Operator, OperatorProperties, TableRole, TextRef, Texts, Token, UnderOver, Variant,
+    Align, Class, Column, Dimensions, Form, FractionLine, Kind, Layer, Line, MAX_SPACE, NodeId,
+    Notations, Operator, OperatorProperties, TableRole, TextRef, Texts, Token, UnderOver, Variant,
     append_text,
 };
 

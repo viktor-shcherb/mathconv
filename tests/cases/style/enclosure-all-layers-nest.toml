@@ -1,0 +1,4 @@
+input = '<math><menclose notation="radical bottom top downdiagonalstrike box"><mi>x</mi></menclose></math>'
+expected = '\boxed{\bcancel{\overline{\underline{\sqrt{x}}}}}'
+tags = ["style"]
+origin = "hand-written"

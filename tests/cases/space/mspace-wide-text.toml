@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><mspace width="1em"/><mi>b</mi></math>'
+expected = 'a b'
+tags = ["space", "style", "output:text"]
+origin = "hand-written"
+target = "text"

@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><menclose notation="radical"><mi>x</mi></menclose></math>'
+expected = 'a sqrt(x)'
+tags = ["style", "output:text"]
+origin = "hand-written"
+target = "text"

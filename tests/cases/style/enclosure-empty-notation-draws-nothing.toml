@@ -1,0 +1,4 @@
+input = '<math><menclose notation=""><mi>x</mi></menclose></math>'
+expected = 'x'
+tags = ["style"]
+origin = "hand-written"

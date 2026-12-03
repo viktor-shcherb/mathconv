@@ -1,0 +1,5 @@
+input = '<math><menclose notation="circle"><mi>x</mi></menclose></math>'
+expected = 'x'
+tags = ["style", "fallback:unsupported-notation"]
+origin = "hand-written"
+fallbacks = ["unsupported-notation"]

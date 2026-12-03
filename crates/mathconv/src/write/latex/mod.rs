@@ -214,8 +214,8 @@ impl Format for Latex {
         table::table(w, id, role, layout);
     }
 
-    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations) {
-        style::enclosure(w, id, notations);
+    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations, names: TextRef) {
+        style::enclosure(w, id, notations, names);
     }
 
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {
@@ -372,5 +372,41 @@ mod tests {
         assert_eq!(spaces(-5), "\\!\\!");
         assert_eq!(spaces(i32::MAX), "\\qquad".repeat(16));
         assert_eq!(spaces(i32::MIN), "\\!".repeat(192));
+    }
+
+    #[test]
+    fn phantoms_keep_the_dimensions_they_keep() {
+        let phantom = |shown, width, height, depth| {
+            let mut tree = Tree::default();
+            let id = tree.open(Kind::Phantom {
+                shown,
+                kept: Dimensions {
+                    width,
+                    height,
+                    depth,
+                },
+            });
+            tree.leaf(Kind::Row);
+            tree.close(id);
+            let mut out = String::new();
+            let texts = Texts {
+                input: "",
+                scratch: "",
+            };
+            write(
+                &tree,
+                texts,
+                &mut out,
+                &mut Vec::new(),
+                &mut Ledger::default(),
+            );
+            out
+        };
+        assert_eq!(phantom(false, true, true, true), "\\phantom{}");
+        assert_eq!(phantom(false, true, false, false), "\\hphantom{}");
+        assert_eq!(phantom(false, false, true, true), "\\vphantom{}");
+        assert_eq!(phantom(true, true, false, false), "\\smash{}");
+        assert_eq!(phantom(true, true, true, true), "");
+        assert_eq!(phantom(false, false, false, false), "");
     }
 }

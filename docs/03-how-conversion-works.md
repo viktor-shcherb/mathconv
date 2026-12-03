@@ -236,7 +236,7 @@ into its parent, by a fixed table:
 | `mlabeledtr`                   | like `mtr`; its label cell is dropped           |
 | `maligngroup`, `malignmark`    | nothing                                         |
 | `mphantom`                     | `Phantom`, hidden, keeping all dimensions       |
-| `maction`                      | the child it shows (chosen by `selection`, else the first) |
+| `maction`                      | the child it shows: the one `selection` counts from 1 for a toggle, else the first |
 | `semantics`                    | the formula chosen as described above           |
 | `mglyph`                       | `Unknown` holding the `alt` text; code `glyph`  |
 | content markup                 | `Unknown`; code `content-markup`                |
@@ -247,8 +247,12 @@ The reader converts every element of this table except the following,
 which it lowers as an `Unknown` with the code `unknown-element`:
 
 - under and over: `munder`, `mover`, `munderover`;
+<<<<<<< HEAD
 - style and the remaining elements: `menclose`, `mphantom`, `maction`,
   `ms`, `mspace`.
+=======
+- tables: `mtable`, `mtr`, `mlabeledtr`, `mtd`.
+>>>>>>> b6eea5b (Lower and write spacing, strings, phantoms, enclosures and actions)
 
 An `Unknown` node holds the children of its element, lowered by the
 same table. Text directly inside the element, or directly inside a row
@@ -306,6 +310,22 @@ Lowering also settles what MathML leaves to defaults:
 - **Fraction lines.** A `linethickness` of zero, in any unit, gives a
   fraction without a line; any other value gives a normal line.
   `bevelled` is dropped: a bevelled fraction is a fraction.
+- **Space elements.** An `mspace` becomes a `Space` of its `width`,
+  0 when it has none. A width is a number with a unit (`em`, `ex`,
+  `px`, `pt`, `pc`, `in`, `cm`, `mm` or `q`) or a named width
+  (`thinmathspace` and the others up to `veryverythickmathspace`, each
+  also with `negative` before it). A 16-pixel em is 12 points, an ex is
+  half an em, and an inch is 96 pixels. A number without a unit is in
+  em. The width is rounded to the nearest eighteenth of an em, halves
+  toward zero. A length not listed here, such as a percentage, is 0.
+  A `linebreak` of `newline` or `indentingnewline` makes the space at
+  least one quad wide, so that what it divides stays apart; every other
+  `linebreak` value is dropped.
+- **Enclosures.** An `menclose` becomes an `Enclosure` of the notations
+  its `notation` attribute lists, `longdiv` when the attribute is
+  missing. A word that names no notation is ignored.
+- **Quotes.** An `ms` becomes `Text` with `lquote` before and `rquote`
+  after its content, `"` for each that is missing.
 - **Space characters.** An `mo` or `mtext` holding only space
   characters becomes a `Space` of their total width: U+2009 thin space
   is 3 eighteenths of an em, U+2003 em space is 18. A `Space` is at
@@ -343,9 +363,13 @@ Lowering also settles what MathML leaves to defaults:
   aligned one holds the left sides of aligned equations.
 - **Dropped settings.** Colours, sizes, `lspace` and `rspace`, `mpadded`
   dimensions, `scriptlevel`, `displaystyle` (once tables have their
+<<<<<<< HEAD
   role), line breaks and table row labels are dropped. Of a table
   the settings `rowalign`, `align`, `frame`, spacing, widths, spans and
   the `columnalign` of a row or a cell are dropped as well.
+=======
+  role) and table row labels are dropped.
+>>>>>>> b6eea5b (Lower and write spacing, strings, phantoms, enclosures and actions)
 - **Errors.** An `merror` keeps its content and records
   `error-element`.
 - **Depth.** Elements nested deeper than 256 levels become one

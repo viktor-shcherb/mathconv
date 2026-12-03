@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mspace linebreak="newline"/><mi>b</mi></math>'
+expected = 'a\quad b'
+tags = ["space", "style"]
+origin = "hand-written"

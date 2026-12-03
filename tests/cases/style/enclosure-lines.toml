@@ -1,0 +1,4 @@
+input = '<math><menclose notation="top"><mi>x</mi></menclose><menclose notation="bottom"><mi>y</mi></menclose></math>'
+expected = '\overline{x}\underline{y}'
+tags = ["style"]
+origin = "hand-written"

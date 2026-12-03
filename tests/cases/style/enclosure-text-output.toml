@@ -1,0 +1,5 @@
+input = '<math><menclose notation="box top"><mi>x</mi></menclose></math>'
+expected = 'box(overline(x))'
+tags = ["style", "output:text"]
+origin = "hand-written"
+target = "text"

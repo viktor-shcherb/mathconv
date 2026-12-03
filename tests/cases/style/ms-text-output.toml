@@ -1,0 +1,5 @@
+input = '<math><ms>abc</ms></math>'
+expected = '"abc"'
+tags = ["style", "output:text"]
+origin = "hand-written"
+target = "text"

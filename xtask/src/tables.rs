@@ -248,9 +248,10 @@ fn check_choices(
 ) -> Result<(), Error> {
     for command in choices.values().flatten() {
         if !accepted.contains(command) {
-            return Err(
-                format!("{COMMAND_CHOICES}: `{command}` is not accepted by both renderers").into(),
-            );
+            return Err(format!(
+                "{COMMAND_CHOICES}: `{command}` is not accepted by both renderers"
+            )
+            .into());
         }
     }
     Ok(())

@@ -139,7 +139,7 @@ impl Lowering<'_> {
             Name::Annotation | Name::AnnotationXml => {
                 self.tree.leaf(Kind::Row);
             }
-            Name::Mi | Name::Mn | Name::Mo | Name::Mtext => self.token(at),
+            Name::Mi | Name::Mn | Name::Mo | Name::Mtext | Name::Ms => self.token(at),
             Name::Msub
             | Name::Msup
             | Name::Msubsup
@@ -162,7 +162,6 @@ impl Lowering<'_> {
             | Name::Merror
             | Name::Maction
             | Name::Menclose
-            | Name::Ms
             | Name::Mspace
             | Name::Mglyph => self.style(at),
             Name::Content => self.unknown(at, FallbackCode::ContentMarkup),
@@ -280,6 +279,7 @@ impl Lowering<'_> {
                     Formula::Element(child) => id = child,
                     _ => return None,
                 },
+                Name::Maction => id = self.selected_child(id)?,
                 _ => return None,
             }
         }

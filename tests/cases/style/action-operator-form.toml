@@ -1,0 +1,4 @@
+input = '<math><maction><mo>+</mo></maction></math>'
+expected = '+'
+tags = ["style"]
+origin = "hand-written"

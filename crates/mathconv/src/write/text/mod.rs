@@ -80,8 +80,8 @@ impl Format for Text {
         table::table(w, id, role, layout);
     }
 
-    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations) {
-        style::enclosure(w, id, notations);
+    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations, names: TextRef) {
+        style::enclosure(w, id, notations, names);
     }
 
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {

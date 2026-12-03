@@ -1,0 +1,4 @@
+input = '<math><menclose notation="radical"><mi>x</mi></menclose></math>'
+expected = '\sqrt{x}'
+tags = ["style"]
+origin = "hand-written"

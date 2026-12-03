@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><maction/><mi>b</mi></math>'
+expected = 'ab'
+tags = ["style"]
+origin = "hand-written"

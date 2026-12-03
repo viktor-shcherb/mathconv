@@ -146,8 +146,12 @@ pub enum Kind {
     /// Children: one `Row` per table row, each holding one `Row` per
     /// cell. `layout` indexes the table layouts of the tree.
     Table { role: TableRole, layout: u32 },
-    /// Children: content.
-    Enclosure { notations: Notations },
+    /// Children: content. `names` is the text that lists the notations, as
+    /// the source wrote it, which names the ones a writer cannot draw.
+    Enclosure {
+        notations: Notations,
+        names: TextRef,
+    },
     /// Blank space, in eighteenths of an em, at most [`MAX_SPACE`] wide in
     /// either direction. No children.
     Space { width: i32 },
@@ -325,12 +329,97 @@ pub enum TableRole {
 }
 
 /// A set of `menclose` notations. Bit `n` stands for notation `n` of
-/// this list: box, roundedbox, circle, left, right, top, bottom,
-/// updiagonalstrike, downdiagonalstrike, verticalstrike,
-/// horizontalstrike, radical, longdiv, actuarial, phasorangle, madruwb,
-/// updiagonalarrow, northeastarrow.
+/// [`NOTATIONS`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Notations(u32);
+
+/// Every notation with its name, in bit order.
+const NOTATIONS: [&str; 18] = [
+    "box",
+    "roundedbox",
+    "circle",
+    "left",
+    "right",
+    "top",
+    "bottom",
+    "updiagonalstrike",
+    "downdiagonalstrike",
+    "verticalstrike",
+    "horizontalstrike",
+    "radical",
+    "longdiv",
+    "actuarial",
+    "phasorangle",
+    "madruwb",
+    "updiagonalarrow",
+    "northeastarrow",
+];
+
+/// What a writer draws of the notations, from the outermost: a box, a
+/// diagonal strike, a line above, a line below and a radical.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layer {
+    Box,
+    /// A strike up, down or both.
+    UpStrike,
+    DownStrike,
+    CrossStrike,
+    Top,
+    Bottom,
+    Radical,
+}
+
+impl Notations {
+    pub const EMPTY: Self = Self(0);
+
+    /// The notation of a name, if it is one.
+    pub fn from_name(name: &str) -> Option<Self> {
+        NOTATIONS
+            .iter()
+            .position(|known| *known == name)
+            .map(|bit| Self(1 << bit))
+    }
+
+    pub fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    pub fn contains(self, other: Self) -> bool {
+        self.0 & other.0 == other.0
+    }
+
+    /// The layers a writer draws, outermost first, up to five.
+    pub fn layers(self) -> [Option<Layer>; 5] {
+        let has = |name: &str| Self::from_name(name).is_some_and(|n| self.contains(n));
+        let strike = match (has("updiagonalstrike"), has("downdiagonalstrike")) {
+            (true, true) => Some(Layer::CrossStrike),
+            (true, false) => Some(Layer::UpStrike),
+            (false, true) => Some(Layer::DownStrike),
+            (false, false) => None,
+        };
+        [
+            (has("box") || has("roundedbox")).then_some(Layer::Box),
+            strike,
+            has("top").then_some(Layer::Top),
+            has("bottom").then_some(Layer::Bottom),
+            has("radical").then_some(Layer::Radical),
+        ]
+    }
+
+    /// Whether the notation of this name is one the writers draw.
+    pub fn is_drawn(name: &str) -> bool {
+        matches!(
+            name,
+            "box"
+                | "roundedbox"
+                | "updiagonalstrike"
+                | "downdiagonalstrike"
+                | "top"
+                | "bottom"
+                | "radical"
+        )
+    }
+}
 
 /// Which dimensions of phantom content take up space.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -525,7 +614,10 @@ impl Node {
                 layout,
                 0,
             ),
-            Kind::Enclosure { notations } => (ENCLOSURE, notations.0, 0),
+            Kind::Enclosure { notations, names } => {
+                let (a, b) = text_words(names);
+                (Packer::new(ENCLOSURE).put(notations.0, 18).0, a, b)
+            }
             Kind::Space { width } => (SPACE, width.cast_unsigned(), 0),
             Kind::Phantom { shown, kept } => (
                 Packer::new(PHANTOM)
@@ -607,7 +699,8 @@ impl Node {
                 layout: self.a,
             },
             ENCLOSURE => Kind::Enclosure {
-                notations: Notations(self.a),
+                notations: Notations(fields.take(18)),
+                names: text_from(self.a, self.b),
             },
             SPACE => Kind::Space {
                 width: self.a.cast_signed(),
@@ -696,7 +789,8 @@ mod tests {
                 layout: 12,
             },
             Kind::Enclosure {
-                notations: Notations(0b1010_0000_0000_0001),
+                notations: Notations(0b10_1000_0000_0000_0001),
+                names: text,
             },
             Kind::Space { width: -3 },
             Kind::Phantom {

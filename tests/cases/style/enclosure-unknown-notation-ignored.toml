@@ -1,0 +1,4 @@
+input = '<math><menclose notation="foo box"><mi>x</mi></menclose></math>'
+expected = '\boxed{x}'
+tags = ["style"]
+origin = "hand-written"

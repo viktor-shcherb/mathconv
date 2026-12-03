@@ -188,7 +188,9 @@ written as names, nested in the same order: `box(…)` for `box` and
 `roundedbox`, `cancel(…)` for each diagonal strike and both together,
 `overline(…)` for `top`, `underline(…)` for `bottom` and `sqrt(…)` for
 `radical`. Any other notation is not written: the content is written
-alone, and the fallback `unsupported-notation` is recorded.
+alone, and the fallback `unsupported-notation` is recorded. A name
+directly after a letter or digit is separated from it by a space, as
+in `a sqrt(x)`.
 
 | Input                                               | Output   |
 |-----------------------------------------------------|----------|

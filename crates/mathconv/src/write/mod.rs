@@ -8,12 +8,12 @@
 pub mod latex;
 pub mod text;
 
-use crate::Recorded;
 use crate::ledger::Ledger;
 use crate::tree::{
     Class, Dimensions, Form, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts,
     Token, Tree, UnderOver, Variant,
 };
+use crate::{FallbackCode, Recorded};
 
 /// How a target format spells each kind of node. A function receives the
 /// writer, positioned where the node goes, and the node's fields. The
@@ -34,7 +34,7 @@ pub trait Format: Sized {
     fn root(w: &mut Writer<'_, Self>, id: NodeId);
     fn fence(w: &mut Writer<'_, Self>, id: NodeId, stretchy: bool);
     fn table(w: &mut Writer<'_, Self>, id: NodeId, role: TableRole, layout: u32);
-    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations);
+    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations, names: TextRef);
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions);
 }
 
@@ -114,7 +114,7 @@ impl<'a, F: Format> Writer<'a, F> {
             Kind::Root => F::root(self, id),
             Kind::Fence { stretchy } => F::fence(self, id, stretchy),
             Kind::Table { role, layout } => F::table(self, id, role, layout),
-            Kind::Enclosure { notations } => F::enclosure(self, id, notations),
+            Kind::Enclosure { notations, names } => F::enclosure(self, id, notations, names),
             Kind::Phantom { shown, kept } => F::phantom(self, id, shown, kept),
         }
     }
@@ -244,6 +244,34 @@ impl<'a, F: Format> Writer<'a, F> {
     /// after the script.
     pub fn take_space(&mut self) -> bool {
         std::mem::take(&mut self.pending_space)
+    }
+
+    /// Leaves the content of a node unwritten, and accounts for the
+    /// characters of its tokens and text as hidden.
+    pub fn hide(&mut self, id: NodeId) {
+        for node in self.tree.subtree(id) {
+            if let Kind::Token(Token { text, .. }) | Kind::Text { text, .. } = self.tree.kind(node)
+            {
+                self.ledger.removed("hidden-phantom", text, self.texts);
+            }
+        }
+    }
+
+    /// Records the fallback `unsupported-notation` for each notation of
+    /// the list `names` that no writer draws.
+    pub fn record_undrawn(&mut self, names: TextRef) {
+        let text = self.texts.get(names);
+        let mut start = 0;
+        for word in text.split(|c: char| c.is_ascii_whitespace()) {
+            let end = start + word.len();
+            if Notations::from_name(word).is_some() && !Notations::is_drawn(word) {
+                self.fallbacks.push(Recorded {
+                    code: FallbackCode::UnsupportedNotation,
+                    detail: names.slice(start, end),
+                });
+            }
+            start = end + 1;
+        }
     }
 
     /// Asks for a space before the next item.

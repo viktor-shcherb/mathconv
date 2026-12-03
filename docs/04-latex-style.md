@@ -197,6 +197,7 @@ width, and at least once.
 |-------------------------|---------|
 | `<mspace width="1em"/>` | `\quad` |
 | `<mo>&#x2009;</mo>`     | `\,`    |
+| `<mspace width="thinmathspace"/>` | `\,` |
 
 ## Groups and scripts
 
@@ -650,8 +651,10 @@ environment.
 `downdiagonalstrike` and both together are `\cancel`, `\bcancel` and
 `\xcancel`; `top` and `bottom` are `\overline` and `\underline`; and
 `radical` is `\sqrt`. Several notations nest in this order, the first
-outermost. Any other notation is not written: the content is written
-alone, and the fallback `unsupported-notation` is recorded.
+outermost. Any other notation, including the default `longdiv` of an `menclose`
+without a `notation`, is not written: the content is written alone, and
+the fallback `unsupported-notation` is recorded with the notation's
+name as its detail.
 
 | Input                                                             | Output               |
 |-------------------------------------------------------------------|----------------------|

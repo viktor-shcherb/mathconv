@@ -43,6 +43,11 @@ impl Lowering<'_> {
             return;
         }
         let text = self.collapse_whitespace(text);
+        let text = if element.name == Name::Ms {
+            self.quoted(at, text)
+        } else {
+            text
+        };
         let variant = self
             .document
             .attribute(element, Attr::MathVariant, self.texts())
