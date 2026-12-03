@@ -1,0 +1,4 @@
+input = '''<math><mrow><mphantom><mi>x</mi></mphantom><mphantom/><mo>=</mo><mi>b</mi></mrow></math>'''
+expected = '\phantom{x} = b'
+tags = ["style", "rule:drop-empty-phantoms"]
+origin = "hand-written"

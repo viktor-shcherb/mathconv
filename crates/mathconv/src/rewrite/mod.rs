@@ -18,6 +18,7 @@
 //! A rule does one job, may rely on the rules before it, gives the same
 //! tree when applied to its own output, and produces a valid tree.
 
+mod drop_empty_phantoms;
 mod drop_invisible_operators;
 mod flatten_rows;
 mod pair_fences;
@@ -135,6 +136,7 @@ pub struct Rule {
 /// states the order.
 const RULES: &[Rule] = &[
     unwrap_single_line_tables::RULE,
+    drop_empty_phantoms::RULE,
     flatten_rows::RULE,
     recognise_function_names::RULE,
     drop_invisible_operators::RULE,
@@ -313,6 +315,8 @@ impl<'a> Walk<'a, '_> {
                 Action::Drop => {
                     self.remove(rule, id, kind);
                     self.leave(kind, slot);
+                    // The items after the node have new places.
+                    self.spliced |= slot == Slot::Item;
                     return;
                 }
                 Action::Unwrap => {
@@ -835,7 +839,7 @@ mod tests {
             lengths.push(pass.len());
             start += pass.len();
         }
-        assert_eq!(lengths, [1, 1, 1, 1, 1]);
+        assert_eq!(lengths, [1, 2, 1, 1, 1]);
         assert!(RULES.len() <= 32, "one bit per rule");
     }
 

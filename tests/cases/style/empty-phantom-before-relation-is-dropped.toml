@@ -1,0 +1,4 @@
+input = '''<math><mrow><mphantom></mphantom><mo>=</mo><mi>b</mi></mrow></math>'''
+expected = '= b'
+tags = ["style", "rule:drop-empty-phantoms"]
+origin = "hand-written"

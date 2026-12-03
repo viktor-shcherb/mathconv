@@ -61,6 +61,7 @@ content = "content markup: apply, operators, tokens, qualifiers and constructors
 
 # Rewrite rules
 
+"rule:drop-empty-phantoms" = "the rewrite rule that drops empty phantoms"
 "rule:drop-invisible-operators" = "the rewrite rule that drops invisible operators"
 "rule:unwrap-single-line-tables" = "the rewrite rule that unwraps tables of one line"
 "rule:flatten-rows" = "the rewrite rule that flattens rows"

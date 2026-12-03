@@ -1,0 +1,4 @@
+input = '''<math><mtable columnalign="right left"><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mtr><mtr><mtd><mphantom/></mtd><mtd><mo>=</mo><mi>c</mi></mtd></mtr></mtable></math>'''
+expected = '\begin{aligned}a & = b \\ & = c\end{aligned}'
+tags = ["style", "table", "rule:drop-empty-phantoms"]
+origin = "hand-written"

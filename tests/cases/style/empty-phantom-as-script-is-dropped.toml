@@ -1,0 +1,4 @@
+input = '''<math><msup><mi>x</mi><mphantom/></msup></math>'''
+expected = 'x'
+tags = ["style", "rule:drop-empty-phantoms"]
+origin = "hand-written"

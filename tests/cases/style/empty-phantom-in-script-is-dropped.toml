@@ -1,0 +1,4 @@
+input = '''<math><msub><mi>N</mi><mrow><mphantom/><mo>&#x2265;</mo><mn>2</mn></mrow></msub></math>'''
+expected = 'N_{\geq 2}'
+tags = ["style", "rule:drop-empty-phantoms"]
+origin = "hand-written"

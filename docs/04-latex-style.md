@@ -938,8 +938,6 @@ input:  <mtable columnalign="right left">
 output: \begin{aligned}a & = b \\ c & = d\end{aligned}
 ```
 
-### M2. Cells and rows are separated by ` & ` and ` \\ `
-
 The alignment of a column and the role of a table follow from the
 markup as [Architecture](03-architecture.md#lower) describes: from the
 alignment of the table, the row and the cell, and from the classes that
@@ -979,6 +977,8 @@ input:  <mtable columnalign="left">
         </mtable>
 output: \begin{aligned} & a + b \\ & = c\end{aligned}
 ```
+
+### M2. Cells and rows are separated by ` & ` and ` \\ `
 
 Cells are separated by a space, `&` and a space; rows by a space, `\\`
 and a space. There is no `\\` after the last row and no space next to
@@ -1035,8 +1035,6 @@ input:  <mtable displaystyle="true">
 output: \begin{gathered}a \\ b\end{gathered}
 ```
 
-### M5. A table of one line is not an environment
-
 ```
 input:  <mtable columnalign="right left right left">
           <mtr><mtd/><mtd><mi>x</mi></mtd><mtd><mo>=</mo><mn>1</mn></mtd><mtd/>
@@ -1049,6 +1047,8 @@ output: \begin{aligned}x & = 1 & y & = 2 \\ u & = 3 & v & = 4\end{aligned}
 
 A row label of an `mlabeledtr` is the first child when another child
 follows it. A row of one child shows that child.
+
+### M5. A table of one line is not an environment
 
 A table of one cell is written as its content, and a table of equations
 with one row as its cells one after another. Such tables only wrap an
@@ -1096,6 +1096,15 @@ nearest of these.
 | Input                             | Output        |
 |-----------------------------------|---------------|
 | `<mphantom><mi>x</mi></mphantom>` | `\phantom{x}` |
+
+A phantom with no content takes no space and is not written, so the
+line that continues a split equation starts with its relation, or with
+an empty first cell in an aligned table.
+
+| Input                                             | Output       |
+|---------------------------------------------------|--------------|
+| `<mrow><mphantom/><mo>=</mo><mi>b</mi></mrow>`    | `= b`        |
+| `<msub><mi>N</mi><mrow><mphantom/><mo>≥</mo><mn>2</mn></mrow></msub>` | `N_{\geq 2}` |
 
 ### P2. Unknown content is written like a row
 
