@@ -245,13 +245,16 @@ for every change that lands before yours.
 
 1. Check in [Project layout](docs/06-project-layout.md#where-new-code-goes)
    that the rewrite stage is the right place for the rule.
-2. Write the rule as one function in its own file,
-   `crates/mathconv/src/rewrite/<rule_name>.rs`.
+2. Write the rule in its own file,
+   `crates/mathconv/src/rewrite/<rule_name>.rs`, as a `Rule`: a check
+   whether the tree holds anything the rule changes, and a hook that
+   tells the walker, node by node, to keep, drop, replace or unwrap.
 3. Add it to the list in `rewrite/mod.rs`, after every rule it relies
    on.
-4. Mark every token character the rule removes with the rule's name in
-   the ledger described in
-   [Testing](docs/07-testing.md#conversion-checks).
+4. When the rule changes the text of a node it keeps, mark the removed
+   characters with the rule's name in the ledger described in
+   [Testing](docs/07-testing.md#conversion-checks); the walker marks
+   the characters of dropped nodes.
 5. Add the tag `rule:<rule-name>` to `tests/cases/tags.toml`, and test
    cases that carry it.
 6. Update the documents that describe the behaviour.

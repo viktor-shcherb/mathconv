@@ -58,13 +58,15 @@ ordinary are written directly.
 `#`, `$`, `%`, `&`, `_`, `{` and `}` are written with a backslash
 before them. The backslash is `\backslash`, `^` is `\hat{}` and `~` is
 `\sim`. `<`, `>` and `|` are written as themselves, subject to rules C5
-and B4.
+and B4. `"` and the backtick have no math-mode symbol and are written
+in text mode: `\text{"}` and `` \text{\`{}} ``.
 
 | Input        | Output       |
 |--------------|--------------|
 | `<mo>%</mo>` | `\%`         |
 | `<mo>\</mo>` | `\backslash` |
 | `<mo>~</mo>` | `\sim`       |
+| `<mo>"</mo>` | `\text{"}`   |
 
 ### C4. A character with no command is written as text
 
@@ -153,9 +155,10 @@ never more than one space in a row.
 ### S4. Space uses the nearest named command
 
 A `Space` is written as the spacing command whose width is closest to
-it. A space narrower than one eighteenth of an em in either direction
-is not written. A space wider than `\qquad` is `\qquad` followed by the
-rest, by the same rule.
+it. A space narrower than one eighteenth of an em is not written. A
+space wider than `\qquad` is `\qquad` followed by the rest, by the same
+rule. A negative space is `\!` as many times as comes closest to its
+width, and at least once.
 
 | Command                        | `\!` | `\,` | `\:` | `\;` | `\quad` | `\qquad` |
 |--------------------------------|------|------|------|------|---------|----------|
@@ -232,8 +235,11 @@ argument is written `{}`.
 | sans-serif, all kinds   | `\mathsf`     | `\mathsf{A}`     |
 | monospace               | `\mathtt`     | `\mathtt{x}`     |
 
-A bold Greek letter is `\boldsymbol{\alpha}`. A digit or a symbol in
-the normal variant gets no command.
+A bold Greek letter is `\boldsymbol{\alpha}`. `\mathrm` changes only
+Latin letters, so a token in the normal variant without a Latin letter
+gets no command: a digit, a symbol or a Greek letter is written alone,
+and a normal-variant α is `\alpha`, which both renderers show
+italic.
 
 ### L2. One command per token
 
@@ -396,12 +402,15 @@ output: \{x \mid x > 0\}
 ### T1. Text uses `\text`
 
 Text is written in `\text{}`. Bold, italic, sans-serif and monospace
-text use `\textbf`, `\textit`, `\textsf` and `\texttt`.
+text use `\textbf`, `\textit`, `\textsf` and `\texttt`. Text in any
+other variant has no text command and is written as math, with the
+variant's command of rule L1.
 
 | Input                                    | Output          |
 |------------------------------------------|-----------------|
 | `<mtext>if</mtext>`                      | `\text{if}`     |
 | `<mtext mathvariant="bold">Note</mtext>` | `\textbf{Note}` |
+| `<mtext>𝔸</mtext>`                       | `\mathbb{A}`    |
 
 ### T2. Whitespace in text follows MathML
 

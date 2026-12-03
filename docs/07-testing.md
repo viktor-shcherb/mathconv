@@ -104,19 +104,24 @@ input. In Rust, a **panic** is an abrupt stop on an internal error.
 
 | Check                    | Holds when | Runs on |
 |--------------------------|------------|---------|
-| No panic                 | the conversion returns a result | cases, corpus, fuzzing |
-| No raw tags              | the output contains no raw tag | cases, corpus, fuzzing |
-| Characters accounted for | every token character of the input reaches the output or was removed by a named step | cases, corpus, fuzzing |
+| No panic                 | the conversion returns a result | cases, arbitrary input, corpus, fuzzing |
+| No raw tags              | the output contains no raw tag | cases, arbitrary input, corpus, fuzzing |
+| No control characters    | the output contains no control character other than tab, line feed and carriage return | arbitrary input |
+| Characters accounted for | every token character of the input reaches the output or was removed by a named step | cases, arbitrary input, fuzzing |
 | Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, fuzzing |
 | Renderers accept         | KaTeX and MathJax both accept the converted LaTeX | cases, corpus |
 | Reference match          | the output matches the reference TeX | cases with `reference`; corpus formulas with carried TeX |
 
-**Characters accounted for.** The test build of the engine keeps a
-**ledger**: lowering enters each token character, the writer marks each
-one it writes, directly or through a command, and a lowering step or
-rewrite rule that removes characters marks them with its name. A
-character left unmarked fails the check, which catches content that
-disappears silently.
+**Characters accounted for.** Built with its `ledger` feature, as the
+case runner and the arbitrary input test build it, the engine keeps a
+**ledger**: lowering enters each character of each token and text node
+it creates, and records the characters a lowering step leaves out, such
+as control characters, with the step's name; the rewrite walker marks
+the characters of every node a rule drops with the rule's name; and the
+writer marks each character it writes, directly or through a command. A
+character entered and left unmarked fails the check, which catches
+content that disappears silently. Without the feature the ledger does
+nothing.
 
 **Renderers accept.** The render check runs the LaTeX output through
 KaTeX and MathJax in Node.js, in batches, so that tens of thousands of
@@ -206,6 +211,15 @@ commit. The file is downloaded into `target/xtask/` and verified. To
 move to a newer corpus, set both constants to the new commit and the
 checksum of its file, run `cargo xtask eval`, and commit the new table
 with the new constants.
+
+## Arbitrary input
+
+`crates/mathconv-cases/tests/arbitrary_input.rs` runs the conversion
+checks that need no renderer on every `cargo test`: random bytes,
+random markup built from fragments of every element, each test case
+input cut at twelve points, and long inputs such as deep nesting closed
+by unmatched tags. Each conversion must also finish within two seconds,
+which catches work that grows faster than the input.
 
 ## Fuzzing
 

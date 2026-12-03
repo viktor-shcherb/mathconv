@@ -139,8 +139,9 @@ node, such as the column alignments of a table, sits in a side array.
 All arrays and buffers belong to the workspace, which each conversion
 clears and reuses.
 
-This layout serves throughput. The parser looks at each input byte
-once; text is never copied unless it changes; trees are walked by
+This layout serves throughput. The parser reads the input in one
+forward pass and recognises each element and attribute name once;
+text is never copied unless it changes; trees are walked by
 index; a reused workspace removes allocation once it has grown to fit
 the largest formula; every table is a static sorted array; and the
 writer appends to one output string.
@@ -203,7 +204,12 @@ With `prefer_carried_tex`, the conversion takes the first suitable
 source in this order: the TeX annotation, `alttext`, the markup.
 Carried TeX is prepared by removing surrounding whitespace and one pair
 of surrounding delimiters (`$…$`, `$$…$$`, `\(…\)` or `\[…\]`). It is
-suitable when the prepared text is not empty and contains no raw tag.
+suitable when the prepared text is not empty and contains no raw tag
+and no control character. When the output gets delimiters, it must
+also leave the closing delimiter working: it may not end in an
+unpaired backslash or hold an unescaped `%`, and between dollar signs
+it may not hold an odd number of unescaped `$`. The parser looks for
+carried TeX only when the conversion prefers it.
 
 ### Lower
 
@@ -232,23 +238,48 @@ into its parent, by a fixed table:
 | elementary math                | `Unknown`; code `elementary-math`               |
 | any other element              | `Unknown`; code `unknown-element`               |
 
+The reader converts every element of this table except the following,
+which it lowers as an `Unknown` with the code `unknown-element`:
+
+- scripts: `msub`, `msup`, `msubsup`, `mmultiscripts`;
+- under and over: `munder`, `mover`, `munderover`;
+- fractions: `mfrac`;
+- roots: `msqrt`, `mroot`;
+- fences: `mfenced`;
+- tables: `mtable`, `mtr`, `mlabeledtr`, `mtd`;
+- style and the remaining elements: `menclose`, `mphantom`, `maction`,
+  `ms`, `mspace`.
+
 An `Unknown` node holds the children of its element, lowered by the
-same table. Text directly inside the element becomes one token per
-character: digits are numbers, letters are identifiers, other
-characters are operators, and whitespace is dropped. Only the outermost
-`Unknown` of a nested group records a fallback.
+same table. Text directly inside the element, or directly inside a row
+such as `math` or `mrow`, becomes one token per character: digits are
+numbers, letters are identifiers, other characters are operators, and
+whitespace is dropped. Only the outermost `Unknown` of a nested group
+records a fallback.
 
 Lowering also settles what MathML leaves to defaults:
 
 - **Variants.** Each token gets an explicit variant. A one-letter
   identifier without `mathvariant` is italic; a longer one is normal
-  (upright). A `mathvariant` on `mstyle` applies to the tokens inside.
-  A styled Unicode letter becomes the plain letter with its variant:
-  𝐱 becomes `x` in bold.
+  (upright). A `mathvariant` on `mstyle` applies to the tokens inside
+  that have none of their own. A styled Unicode letter in any token or
+  in loose text becomes the plain letter with its variant: 𝐱 becomes
+  `x` in bold. A token that mixes styled and other characters becomes a
+  row of one node per run, so `𝐱y` becomes a bold `x` and an italic
+  `y`.
+- **Characters left out.** Control characters other than tab, line
+  feed and carriage return, and the byte order mark U+FEFF, are left
+  out of every token and of loose text. Invisible operators are left
+  out of `mi` and `mn`, where they mean nothing.
 - **Operators.** Each operator token gets its form from its position or
   its `form` attribute, and its properties from the operator
   dictionary, adjusted by the `stretchy`, `largeop`, `movablelimits`,
-  `fence` and `separator` attributes.
+  `fence`, `separator` and `accent` attributes. When the dictionary
+  lists the operator only in other forms, the entry of the first of
+  infix, postfix and prefix that it lists applies. An operator the
+  dictionary does not list gets the space of a relation, 5 eighteenths
+  of an em on each side, in infix form and no space in prefix or
+  postfix form.
 - **Child counts.** A layout element with too few children gets empty
   rows in the missing positions; extra children are placed in a row
   after the node. Both record `child-count`.
@@ -264,7 +295,8 @@ Lowering also settles what MathML leaves to defaults:
   `bevelled` is dropped: a bevelled fraction is a fraction.
 - **Space characters.** An `mo` or `mtext` holding only space
   characters becomes a `Space` of their total width: U+2009 thin space
-  is 3 eighteenths of an em, U+2003 em space is 18.
+  is 3 eighteenths of an em, U+2003 em space is 18. A `Space` is at
+  most 32 em wide in either direction; a wider one is cut to 32 em.
 - **Tables.** A table has the role *equations* when it has
   `displaystyle="true"`, or when it has at least two columns and its
   columns alternate right and left: the first, third and every odd
@@ -278,20 +310,30 @@ Lowering also settles what MathML leaves to defaults:
 - **Depth.** Elements nested deeper than 256 levels become one
   `Unknown` holding their flattened text as one token per character,
   with `depth-limit`. This bound keeps every later stage within a known
-  amount of stack.
+  amount of stack. The parser keeps no element below that depth: the
+  text of deeper markup joins the deepest element it keeps, and each
+  closing tag of deeper markup is absorbed, so deep markup takes time
+  in proportion to its length.
 
 ## Rewrite
 
-The rewrite stage is an ordered list of **rules**. Each rule reads the
-whole tree and writes a changed copy into a second array of the
-workspace; the two arrays then swap roles for the next rule. A rule:
+The rewrite stage is an ordered list of **rules**. A rule is a hook
+that one shared walker calls for every node: it keeps the node, drops
+it, replaces its kind, or unwraps it so that its children take its
+place. The walker writes the changed copy into a second array of the
+workspace, and the two arrays then swap roles for the next rule. A
+dropped node leaves what its position requires: nothing in a row, a
+delimiter with empty text in a fence, an empty row anywhere else. A
+rule also states whether the tree holds anything it changes; when
+nothing does, the rule is skipped. A rule:
 
 - is stated in terms of the math tree only;
 - does one job, relying only on the rules before it;
 - gives the same tree when applied to its own output;
 - produces a valid tree;
 - records every token character it removes, so that tests can account
-  for all input characters.
+  for all input characters; the walker records the characters of every
+  node a rule drops.
 
 The rules run in this order:
 

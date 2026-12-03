@@ -78,7 +78,7 @@ such as `mstack` or `&foo;`. The codes are:
 | Code                   | Meaning                                                  | The output contains |
 |------------------------|----------------------------------------------------------|---------------------|
 | `no-math`              | the input has no `math` element                          | nothing             |
-| `unknown-element`      | an element that is not presentation MathML               | its text            |
+| `unknown-element`      | an element that is not presentation MathML, or one the reader does not convert | its text |
 | `content-markup`       | content markup with no presentation markup beside it     | its text            |
 | `elementary-math`      | `mstack`, `mlongdiv` or one of their parts               | its text            |
 | `glyph`                | an `mglyph`                                              | its `alt` text      |

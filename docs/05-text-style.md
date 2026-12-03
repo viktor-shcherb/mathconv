@@ -57,9 +57,9 @@ or `?`, after all other spacing, in tokens and in text alike.
 
 ### L1. Variants become styled letters
 
-A letter in a variant other than normal or italic is written as the
-Unicode letter with that style built in, when Unicode has one, and as
-the plain letter otherwise.
+A letter of a token or of text in a variant other than normal or
+italic is written as the Unicode letter with that style built in, when
+Unicode has one, and as the plain letter otherwise.
 
 | Input                                    | Output |
 |------------------------------------------|--------|

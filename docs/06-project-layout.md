@@ -24,6 +24,25 @@ Prefer the earliest stage that can state the rule and serve every case
 of it. A normalisation that holds whatever the source format goes in
 `rewrite/`, so that every reader benefits.
 
+The MathML reader and both writers are split by **element family**,
+one file per family in each, so that families change separate files:
+
+| Family | Lowering, in `read/mathml/lower/` | Writing, in `write/latex/` and `write/text/` |
+|--------|-----------------------------------|-----------------------------------------------|
+| tokens | `token.rs`: `token` | `mod.rs`: `token`, `text`, `space` |
+| scripts | `script.rs`: `script` | `script.rs`: `script` |
+| under and over | `under_over.rs`: `under_over` | `under_over.rs`: `under_over` |
+| fractions | `fraction.rs`: `fraction` | `fraction.rs`: `fraction` |
+| roots | `root.rs`: `root` | `root.rs`: `root` |
+| fences | `fence.rs`: `fence` | `fence.rs`: `fence` |
+| tables | `table.rs`: `table` | `table.rs`: `table` |
+| style and the remaining elements | `style.rs`: `style` | `style.rs`: `enclosure`, `phantom` |
+
+`lower/mod.rs` sends each element name to its family's function, and
+`write/mod.rs` sends each kind of node to its format's function and
+holds what the writers share: the walk, the spaces between items and
+the output.
+
 Each function lives with the thing it serves: code shared by several
 stages lives in `tree/` when it concerns the math tree, and otherwise
 in the module of the stage that owns it. There are no general-purpose
@@ -37,7 +56,7 @@ changes, they change in the same commit.
 
 ```
 mathconv/
-├── Cargo.toml                 Rust workspace: members, shared lints, release profile
+├── Cargo.toml                 Rust workspace: members, shared lints, test and release profiles
 ├── pyproject.toml             Python package metadata and build settings
 ├── README.md
 ├── CONTRIBUTING.md            how to report problems and contribute changes
@@ -49,22 +68,24 @@ mathconv/
 │   │   ├── src/
 │   │   │   ├── lib.rs         public interface: converter, formats, options, result
 │   │   │   ├── workspace.rs   the workspace and its buffers
+│   │   │   ├── ledger.rs      the account of every character, kept with the `ledger` feature
 │   │   │   ├── tree/          the math tree: node kinds, storage, the only code that builds and walks it
 │   │   │   ├── read/
 │   │   │   │   └── mathml/    the MathML reader
+│   │   │   │       ├── names.rs       element and attribute names
 │   │   │   │       ├── parse.rs       parser and MathML tree
 │   │   │   │       ├── annotation.rs  annotation selection and carried TeX
-│   │   │   │       └── lower.rs       lowering into the math tree
-│   │   │   ├── rewrite/       one file per rewrite rule; mod.rs lists them in running order
-│   │   │   ├── write/
-│   │   │   │   ├── latex/     the LaTeX writer
-│   │   │   │   └── text/      the text writer
+│   │   │   │       └── lower/         lowering into the math tree, one file per element family
+│   │   │   ├── rewrite/       one file per rewrite rule; mod.rs holds the walker and lists the rules in running order
+│   │   │   ├── write/         the shared walk and spacing
+│   │   │   │   ├── latex/     the LaTeX writer, one file per element family
+│   │   │   │   └── text/      the text writer, one file per element family
 │   │   │   └── tables/        generated tables: symbols, styled letters, entities, operator dictionary
-│   │   └── tests/
-│   │       └── arbitrary_input.rs  random and broken input never panics
 │   ├── mathconv-cases/        the test case format, read by the case runner and xtask
 │   │   ├── src/lib.rs
-│   │   └── tests/cases.rs     the test case runner
+│   │   └── tests/
+│   │       ├── cases.rs            the test case runner
+│   │       └── arbitrary_input.rs  random, broken and long input passes the conversion checks
 │   └── mathconv-python/       the binding crate: Python objects to engine types, the GIL
 │       └── src/lib.rs
 ├── python/
@@ -124,9 +145,14 @@ finds them by asking the pinned renderers through the render check
 about every command that `unicode.xml` offers, and writes the answer to
 `xtask/tables/renderer-commands.txt`; it also confirms that each known
 function name in [Concepts](01-concepts.md#function-names) is an
-operator command in both renderers. The generated tables and the list
-are committed, and a check confirms that running the generator again
-gives the same files.
+operator command in both renderers. The mathematical alphanumeric
+symbols, such as 𝐱, are left out of the symbol table: the table of
+styled letters maps each to its plain letter and variant. The generator
+fails when the operator dictionary lists an operator twice in one form.
+The generated tables and the list are committed, and a check confirms
+that running the generator again gives the same files. Offline, with no
+cached copy of `unicode.xml`, a local check says so and is skipped;
+where the `CI` variable is set, it fails.
 
 ## Licence and notices
 
