@@ -45,8 +45,8 @@ exist, the table holds the full name.
 | `<mi>ε</mi>` | `\varepsilon` |
 | `<mi>ϵ</mi>` | `\epsilon`    |
 
-The command draws the character it stands for: LaTeX draws `\varphi`
-as φ and `\phi` as ϕ, `\varepsilon` as ε and `\epsilon` as ϵ. Letter
+Each command renders as the character it stands for: LaTeX renders
+`\varphi` as φ and `\phi` as ϕ, `\varepsilon` as ε and `\epsilon` as ϵ. Letter
 variants such as θ and ϑ, ρ and ϱ, σ and ς, π and ϖ, κ and ϰ likewise
 have one command each.
 
@@ -118,14 +118,14 @@ space after it. A space inside a number is written `\,`.
 | `<mn>1,000</mn>` | `1{,}000` |
 | `<mn>1 000</mn>` | `1\,000`  |
 
-### C8. Characters of ordinary scientific text have a fixed spelling
+### C8. Common scientific symbols have a fixed spelling
 
-Some characters are written as the symbol a person types for them.
-The micro sign is `\mu`, the degree sign is the ring operator as a
-superscript on an empty base, which rule G7 attaches to the item before
-it, the minus sign is `-`, Å is a ring over A, and a medium black
-circle, used as a radical dot, is `\bullet`. Angle brackets of every
-block are `\langle` and `\rangle`. A macron or overline character
+Some characters are written the way authors usually type them. The
+micro sign is `\mu`, the degree sign is the ring operator as a
+superscript on an empty base, which rule G7 attaches to the preceding
+item, the minus sign is `-`, Å is a ring over A, and a medium black
+circle, used as a radical dot, is `\bullet`. Angle brackets from every
+Unicode block are `\langle` and `\rangle`. A macron or overline character
 alone, such as `¯` or `‾`, and a combining accent alone, such as U+0303,
 are written as their accent on an empty group.
 
@@ -225,7 +225,7 @@ including a single command and a number of several digits.
 |-----------------------------------------------------|---------|
 | `<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>` | `x_1^2` |
 
-### G4. A base is braced unless it is one token, one text or a fence
+### G4. A base is braced unless it is a single token, text or fence
 
 Any other base, such as a row, a fraction or another script, is braced.
 
@@ -255,17 +255,17 @@ the scripts.
 |--------------------------------------------------------------------------------|--------------|
 | `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `{}_6^{14}C` |
 
-### G7. An empty base attaches to the item before it
+### G7. An empty base attaches to the preceding item
 
 Marks such as the degree sign are written as scripts on an empty base.
-Such a script, with no left scripts, attaches to the item before it in
-the row when that item is a token that is not an operator, a text, a
-fence, or a script with one pair, and the new scripts do not clash with
-it: no script of a kind it already holds, and no subscript after its
-superscript. The empty base is then not written. In every other case,
-including at the start of a row, after an operator and after an item that
-holds a script of the same kind, the script follows an empty group, so
-that it does not attach to the item before it.
+Such a script, without left scripts, attaches to the preceding item in
+the row, and the empty base is not written, when that item is a token
+other than an operator, a text, a fence, or a script with one pair,
+and the scripts do not clash: the item holds no script of the same
+kind, and no subscript would follow its superscript. Otherwise,
+including at the start of a row, after an operator and after an item
+that holds a script of the same kind, the script follows an empty
+group so that it does not attach to the preceding item.
 
 | Input                                                         | Output          |
 |---------------------------------------------------------------|-----------------|
@@ -278,8 +278,8 @@ that it does not attach to the item before it.
 
 ### G8. Several pairs of scripts on one side
 
-Pairs on the right are written in order, each after the first one
-written following an empty group. Left pairs are each written after an
+Right pairs are written in order, and each pair after the first
+follows an empty group. Left pairs are each written after an
 empty group. A pair whose scripts are both empty is left out.
 
 | Input                                                                                                    | Output          |
@@ -396,8 +396,8 @@ not apply to them. Any other fraction without a line is written
 
 A root with an index writes the index in square brackets. Operators
 written as one character get no spaces in the index (S2). An empty
-index is not written. An index that holds a `]` is put in braces, so
-that the `]` does not end it.
+index is not written. An index that contains `]` is put in braces, so
+that the `]` does not end the optional argument.
 
 | Input                                                                  | Output          |
 |------------------------------------------------------------------------|-----------------|
@@ -468,13 +468,12 @@ With both, `\underset` is outside.
 
 A stretchy fence is written with `\left` and `\right` when its content
 contains a fraction, a root, a table, an under or over construct, or a
-large operator. Any other fence is written
-plainly, and so is a fence with a delimiter that `\left` and `\right`
-do not take in both renderers: they take `(`, `)`, `[`, `]`, `{`, `}`,
-`|`, `‖`, `⟨`, `⟩`, `⌈`, `⌉`, `⌊` and `⌋`. A fence with no delimiter at
-all is its content alone. A fence that
-belongs to `\binom` (F2) or to a matrix environment (M1) is part of
-that command.
+large operator. Any other fence is written plainly, and so is a fence
+with a delimiter that one of the renderers does not accept after
+`\left` or `\right`. Both accept `(`, `)`, `[`, `]`, `{`, `}`, `|`,
+`‖`, `⟨`, `⟩`, `⌈`, `⌉`, `⌊` and `⌋`. A fence with no delimiter at all
+is its content alone. A fence that belongs to `\binom` (F2) or to a
+matrix environment (M1) is part of that command.
 
 | Input                                                     | Output                     |
 |-----------------------------------------------------------|----------------------------|
@@ -511,11 +510,10 @@ input:  <mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo
 output: \{x \mid x > 0\}
 ```
 
-### B5. Brackets of different kinds are written as they are
+### B5. Mismatched brackets are written as they are
 
 A fence may have different brackets on its two sides, as a half-open
-interval has. Brackets that pair with nothing are written as ordinary
-characters.
+interval has. Unpaired brackets are written as ordinary characters.
 
 | Input                                                              | Output   |
 |--------------------------------------------------------------------|----------|
@@ -652,13 +650,12 @@ input:  <mo>[</mo>
 output: \left[\begin{array}{c|c}1 & 0 \\ 0 & 1\end{array}\right]
 ```
 
-### M4. The label of a row is not written
+### M4. Row labels are not written
 
-The label of a row, such as an equation number, is not part of the
-table, and no `\tag` takes its place: neither renderer accepts `\tag`
-in every position. An empty column in front of the equations of a
-table is not written either, unless it holds the left sides of aligned
-equations.
+A row label, such as an equation number, is dropped, and no `\tag`
+replaces it, because neither renderer accepts `\tag` in every
+position. An empty leading column in a table of equations is dropped
+too, unless it holds the left-hand sides of aligned equations.
 
 ```
 input:  <mtable displaystyle="true">
@@ -671,9 +668,9 @@ output: \begin{gathered}a \\ b\end{gathered}
 ### M5. A table of one line is not an environment
 
 A table of one cell is written as its content, and a table of equations
-with one row as its cells one after another. Such a table only wraps an
-equation or splits it at the relation sign, and a careful person writes
-the equation itself. A matrix of one row or one column keeps its
+with one row as its cells one after another. Such tables only wrap an
+equation or split it at its relation, and a careful author writes the
+equation directly. A matrix of one row or one column keeps its
 environment.
 
 | Input                                                                                                    | Output  |
