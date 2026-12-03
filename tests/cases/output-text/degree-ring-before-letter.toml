@@ -1,0 +1,5 @@
+input = '<math><mn>30</mn><msup><mi/><mo>∘</mo></msup><mi mathvariant="normal">C</mi></math>'
+expected = '30°C'
+target = "text"
+tags = ["script", "output:text"]
+origin = "hand-written"

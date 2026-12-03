@@ -1,0 +1,5 @@
+input = '<math><mn>90</mn><mo>°</mo></math>'
+expected = '90°'
+target = "text"
+tags = ["token", "script", "output:text"]
+origin = "hand-written"

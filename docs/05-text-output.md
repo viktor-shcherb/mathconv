@@ -84,13 +84,20 @@ and after them. A token or text script directly followed by a letter
 or digit is also put in parentheses, so that `x^(2)3` is not read as
 `x^23`.
 
+A superscript that is exactly the ring operator U+2218 or the degree
+sign, with no subscript, is written as the character `°` directly after
+its base or the previous item, with no caret and no parentheses. Both
+encodings of the degree sign read `90°` and `30°C`.
+
 | Input                                                                          | Output    |
 |--------------------------------------------------------------------------------|-----------|
 | `<msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup>`                            | `a_i^2`   |
 | `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>`           | `x^(n+1)` |
 | `<msup><mrow><mi>a</mi><mi>b</mi></mrow><mn>2</mn></msup>`                     | `(ab)^2`  |
 | `<msub><mi>x</mi><mtext>max</mtext></msub>`                                    | `x_max`   |
-| `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`                                      | `90^∘`    |
+| `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`                                      | `90°`     |
+| `<mn>30</mn><mo>°</mo><mi mathvariant="normal">C</mi>`                         | `30°C`    |
+| `<msubsup><mi>x</mi><mn>1</mn><mo>∘</mo></msubsup>`                            | `x_1^∘`   |
 | `<msup><mi>x</mi><mn>2</mn></msup><mn>3</mn>`                                  | `x^(2)3`  |
 | `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `_6^14 C` |
 

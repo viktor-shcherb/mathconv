@@ -1,0 +1,5 @@
+input = '<math><msubsup><mi>x</mi><mn>1</mn><mo>∘</mo></msubsup></math>'
+expected = 'x_1^∘'
+target = "text"
+tags = ["script", "output:text"]
+origin = "hand-written"

@@ -2,7 +2,7 @@
 //! one base with one subscript and one superscript, as limits do.
 
 use super::Text;
-use crate::tree::{Kind, NodeId, Token};
+use crate::tree::{Kind, NodeId, TextRef, Token};
 use crate::write::Writer;
 
 /// Writes a script node: the left pairs, a space, the base, then the
@@ -68,9 +68,31 @@ pub(super) fn scripts(w: &mut Writer<'_, Text>, sub: NodeId, sup: NodeId, follow
     }
 }
 
+/// The text of node `id` when it is exactly the ring operator or the
+/// degree sign, the superscript that is written as `°`.
+fn degree(w: &Writer<'_, Text>, id: NodeId) -> Option<TextRef> {
+    match w.tree.kind(id) {
+        Kind::Token(Token { text, .. }) | Kind::Text { text, .. }
+            if matches!(w.texts.get(text), "\u{2218}" | "\u{b0}") =>
+        {
+            Some(text)
+        }
+        _ => None,
+    }
+}
+
 /// Writes the two scripts of a pair; `followed` says that the last one
-/// is followed directly by a letter or a digit.
+/// is followed directly by a letter or a digit. A superscript that is
+/// the ring operator or the degree sign, with no subscript, is written
+/// as `°` directly after what came before.
 fn parts(w: &mut Writer<'_, Text>, sub: NodeId, sup: NodeId, followed: bool) {
+    if w.is_blank(sub)
+        && let Some(text) = degree(w, sup)
+    {
+        w.char('\u{b0}');
+        w.ledger.written(text, 0);
+        return;
+    }
     if !w.is_blank(sub) {
         part(w, '_', sub, followed && w.is_blank(sup));
     }
