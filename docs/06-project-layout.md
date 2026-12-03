@@ -177,7 +177,7 @@ extension modules. It is built for **abi3**, the stable Python
 interface, so one compiled module serves every supported Python
 version. **maturin** builds the package: a **wheel**, the prebuilt
 package that pip installs without compiling, for each platform listed
-in [Using mathconv](02-using-mathconv.md#python-versions-and-platforms),
+in [Usage](02-usage.md#python-versions-and-platforms),
 and a source distribution for the others.
 
 The version is set once, in `[workspace.package]` of the root

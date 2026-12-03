@@ -35,7 +35,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/viktor-shcherb/mathconv"
-Documentation = "https://github.com/viktor-shcherb/mathconv/blob/main/docs/02-using-mathconv.md"
+Documentation = "https://github.com/viktor-shcherb/mathconv/blob/main/docs/02-usage.md"
 Source = "https://github.com/viktor-shcherb/mathconv"
 Issues = "https://github.com/viktor-shcherb/mathconv/issues"
 

@@ -733,7 +733,7 @@ head followed by its arguments in their recorded brackets.
 ### D1. Delimiters touch the body, and an empty formula stays empty
 
 The option `delimiters` chooses the markers, as described in
-[Using mathconv](02-using-mathconv.md#formats-and-options). No space
+[Usage](02-usage.md#formats-and-options). No space
 separates a marker from the body. A formula with an empty body has
 empty output, whatever the option, so no empty `$$` appears.
 

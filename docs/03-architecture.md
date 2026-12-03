@@ -1,4 +1,4 @@
-# How conversion works
+# Architecture
 
 ## Readers, writers and the math tree
 

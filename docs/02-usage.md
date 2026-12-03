@@ -1,4 +1,4 @@
-# Using mathconv
+# Usage
 
 This document is the reference for calling mathconv from Python and
 from Rust.
@@ -18,7 +18,7 @@ Options belong to a format and are passed as keyword arguments:
 
 - `prefer_carried_tex=True` returns the formula's carried TeX, when
   it has suitable carried TeX, instead of converting the markup.
-  [How conversion works](03-how-conversion-works.md#carried-tex) says
+  [Architecture](03-architecture.md#carried-tex) says
   which carried TeX is suitable.
 - `delimiters` chooses the markers around the body. `"none"` writes
   the body alone; `"dollar"` writes `$…$` for an inline formula and

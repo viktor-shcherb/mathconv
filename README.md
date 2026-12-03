@@ -29,7 +29,7 @@ each version changes.
 
 mathconv supports Python 3.10 and later. Prebuilt packages exist for
 Linux, macOS and Windows; the platforms are listed in
-[Using mathconv](docs/02-using-mathconv.md#python-versions-and-platforms).
+[Usage](docs/02-usage.md#python-versions-and-platforms).
 On other platforms pip builds mathconv from source, which needs a Rust
 compiler.
 
@@ -89,9 +89,9 @@ Read the documents in this order. Each document uses only terms
 defined in it or in the documents before it.
 
 1. [Concepts](docs/01-concepts.md): the words used everywhere else.
-2. [Using mathconv](docs/02-using-mathconv.md): the Python and Rust
+2. [Usage](docs/02-usage.md): the Python and Rust
    interfaces, options, the result and its fallback codes.
-3. [How conversion works](docs/03-how-conversion-works.md): readers,
+3. [Architecture](docs/03-architecture.md): readers,
    writers, the stages of a conversion and the math tree.
 4. [LaTeX style](docs/04-latex-style.md): the rules that decide the
    exact LaTeX for each kind of formula.

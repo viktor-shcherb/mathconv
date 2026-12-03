@@ -306,12 +306,12 @@ a release is cut.
 3. Add the tag `output:<format>` for a writer, or a tag for the
    reader's parse stage, with test cases.
 4. Add the format to
-   [Using mathconv](docs/02-using-mathconv.md#formats-and-options)
+   [Usage](docs/02-usage.md#formats-and-options)
    and, for a writer, a style document.
 
 If the format needs something the math tree cannot express, reshape the
 tree first, in a commit of its own that updates every reader and
-writer, as [How conversion works](docs/03-how-conversion-works.md#the-stages)
+writer, as [Architecture](docs/03-architecture.md#the-stages)
 explains.
 
 ## Licence
