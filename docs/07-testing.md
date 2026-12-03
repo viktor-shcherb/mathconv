@@ -157,8 +157,9 @@ corpus row. The output matches it when KaTeX renders both to the
 same MathML, after both are reduced to element names and text, so `x^2`
 matches `x^{2}`. A mismatch fails a case; in a corpus, the match rate
 is a measurement, because reference TeX is often written differently from
-the markup beside it. [Corpus evaluation](#corpus-evaluation) describes
-the measurement.
+the markup beside it, and a corpus reference first passes through the
+[reference rules](#reference-rules-normalisation-and-clusters).
+[Corpus evaluation](#corpus-evaluation) describes the measurement.
 
 ## Corpus evaluation
 
@@ -212,15 +213,18 @@ each `producer` value, the scorecard gives:
 - for the LaTeX target, the share of outputs **accepted** by KaTeX and
   by MathJax, with the settings of the [render check](#conversion-checks);
 - for formulas with a `tex` field, separately for each `tex_kind`, the
-  agreement with the reference at two levels:
-  - **renders the same**: the render check's comparison of output and
-    reference, which renders both with KaTeX and compares the MathML;
-  - **identical after normalisation**: string equality of the output
-    and the reference after both pass through the normalisation below.
+  agreement with the reference at two levels, which
+  [the next section](#reference-rules-normalisation-and-clusters)
+  defines:
+  - **renders like the reference**: KaTeX renders the output and the
+    reference, after the reference rules, to the same MathML;
+  - **identical after normalisation**: the output and the reference,
+    after the reference rules and the normalisation, are the same
+    string.
 
   A reference that KaTeX rejects, such as one that uses macros defined
   elsewhere in its document, cannot be compared. It is counted
-  separately and left out of both denominators.
+  separately, by reason, and left out of both denominators.
 
 Beside the measures, the scorecard lists what to fix first. For the
 whole corpus it lists the 20 most frequent entries of each kind, and for
@@ -237,7 +241,57 @@ to three example ids:
   vs reference `_`. One list holds outputs that render differently and
   one holds outputs that render the same but are spelled differently.
 
-### Normalisation and clusters
+For each kind of reference the scorecard also counts how many references
+each [reference rule](#reference-rules-normalisation-and-clusters)
+changed and how many were excluded, by reason.
+
+### Reference rules, normalisation and clusters
+
+A reference is what an author typed, and an author's TeX often asks for
+something that the canonical output never writes: an old font switch, a
+forced size, a spacing command that no MathML records. The comparison
+should measure the engine against what the author meant, so the
+**reference rules** rewrite such a choice into the spelling that the
+[style rules](04-latex-style.md) write, or remove it where the engine
+writes nothing for it. They apply to the reference before it is
+rendered or compared, never to the output, and each follows from a
+style rule:
+
+| Rule                 | Rewrites in the reference                                                                                                                                                           | Because                                                                                                              |
+|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| old font switches    | `{\rm x}` to `\mathrm{x}`, likewise `\bf`, `\it`, `\cal`, `\sf` and `\tt`; a switch reaches to the end of its group or table cell                                                   | L1 maps variants to the `\math…` commands                                                                            |
+| infix fractions      | `{a \over b}` to `\frac{a}{b}`, `\choose` to `\binom`, `\atop` to `\genfrac`                                                                                                        | F1 and F2 write `\frac`, `\binom` and `\genfrac`                                                                     |
+| fraction styles      | `\dfrac` and `\tfrac` to `\frac`, `\dbinom` and `\tbinom` to `\binom`                                                                                                               | the markup records no request for a style, and F1 writes `\frac`                                                     |
+| style switches       | `\displaystyle`, `\textstyle`, `\scriptstyle` and `\scriptscriptstyle` removed                                                                                                      | no rule writes a style switch                                                                                        |
+| limits placement     | `\nolimits` removed, and `\limits` removed unless an integral precedes it                                                                                                           | U1 writes `\limits` only for the items of an integral                                                                |
+| left and right       | `\left` and `\right` removed around content without a fraction, root, table, under or over construct, large operator or function name that takes limits; a dot delimiter is dropped | B1 and B2                                                                                                            |
+| manual sizes         | `\big`, `\Big`, `\bigg`, `\Bigg` and their `l`, `r` and `m` forms removed, the delimiter kept                                                                                       | B1 writes no manual size                                                                                             |
+| negative space       | `\!` removed                                                                                                                                                                        | the tools that render TeX to MathML drop it, so the markup cannot carry it                                           |
+| display environments | `align`, `flalign`, `gather`, `multline` and `alignat`, starred or not, to `aligned`, `gathered` or `alignedat`; `equation` to its content                                          | M1 writes the inner environments, and the display-only ones need display mode and number their lines, which M4 drops |
+
+A fence whose content may be tall stays as the author wrote it when the
+TeX alone cannot tell, as for a function name that takes limits:
+whether it is set below depends on the display mode, which is the
+engine's decision. The scorecard counts, for each kind of reference,
+the references that each rule changed, so that the size of each effect
+is visible, and the references that KaTeX rejects after the rules, by
+reason: an undefined control sequence, such as a macro of the author's
+document, a private-use character, or another error. These stay a
+reason to exclude a reference and are never rewritten.
+
+The two measures claim different things:
+
+- **Renders like the reference** says that the output shows the formula
+  as the reference, once the rules have removed the reference's choices
+  that the engine never writes. It ignores the spelling: `\rightarrow`
+  and `\to` render alike. It is exactly as strict as KaTeX's MathML,
+  reduced to element names and text: an output that KaTeX builds other
+  elements for, such as `\mathrm` where the reference has
+  `\operatorname`, counts as different.
+- **Identical after normalisation** says that the output is spelled as
+  the reference, after the rules, white space and script braces below.
+  It is stricter: strings that are identical after normalisation render
+  alike, and `\rightarrow` against `\to` is a difference.
 
 The normalisation changes the spelling of a TeX string and nothing
 that affects how it renders. It applies to the output as well as the
@@ -254,9 +308,10 @@ counts against the output:
   `x^{2}` becomes `x^2` and `x_{\text{a}}` becomes `x_\text{a}`.
 
 Braces around other command arguments (`\frac{a}{b}`), around longer
-scripts and around a base are kept, as are all commands. A reference
-that spells a thing another way, such as `\dfrac` or `\displaystyle`,
-therefore differs, and the first-difference lists show it.
+scripts and around a base are kept, as are all commands that the rules
+do not rewrite. A reference that spells a thing another way, such as
+`\to` for `\rightarrow`, therefore differs, and the first-difference
+lists show it.
 
 The first difference is found on the normalised strings split into
 tokens: a control word or control symbol, the whole argument of a text

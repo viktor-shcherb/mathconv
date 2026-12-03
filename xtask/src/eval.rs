@@ -13,6 +13,7 @@
 mod cache;
 mod reference;
 mod report;
+mod rules;
 mod tally;
 
 use std::collections::{BTreeMap, HashSet};
@@ -26,7 +27,7 @@ use serde_json::{Value, json};
 
 use crate::{Error, download, root};
 use cache::RenderCache;
-use tally::{Comparison, Tally, Verdict};
+use tally::{Comparison, Exclusion, Reference, Tally, Verdict};
 
 /// Commit of the Hugging Face dataset `viktor-shcherb/mathconv-corpus`
 /// that `data/formulas.jsonl` comes from.
@@ -286,23 +287,32 @@ fn judge(
     cache: &mut RenderCache,
 ) -> Result<Vec<Verdict>, Error> {
     let mut requests = Vec::new();
+    let mut rewrites = Vec::with_capacity(chunk.len());
     for (formula, outcome) in chunk.iter().zip(outcomes) {
         requests.push(json!({ "tex": outcome.output, "display": outcome.display }));
-        if let Some(tex) = &formula.tex {
-            requests.push(json!({ "compare": [outcome.output, tex], "display": outcome.display }));
+        let rewritten = formula.tex.as_deref().map(rules::apply);
+        if let Some(rewritten) = &rewritten {
+            requests.push(
+                json!({ "compare": [outcome.output, rewritten.tex], "display": outcome.display }),
+            );
         }
+        rewrites.push(rewritten);
     }
     let mut answers = cache.ask(&requests)?.into_iter();
     let mut verdicts = Vec::with_capacity(chunk.len());
-    for (formula, outcome) in chunk.iter().zip(outcomes) {
+    for ((formula, outcome), rewritten) in chunk.iter().zip(outcomes).zip(rewrites) {
         let accepted = answers.next().ok_or("missing answer")?;
-        let reference = match &formula.tex {
-            Some(tex) => {
+        let reference = match (&formula.tex, rewritten) {
+            (Some(tex), Some(rewritten)) => {
                 let compared = answers.next().ok_or("missing answer")?;
                 let kind = formula.tex_kind.as_deref().unwrap_or("unspecified");
-                Some((kind.to_owned(), compare(&compared, &outcome.output, tex)))
+                Some(Reference {
+                    kind: kind.to_owned(),
+                    comparison: compare(&compared, &outcome.output, tex, &rewritten.tex),
+                    rules: rewritten.changed.iter().map(|rule| rule.name()).collect(),
+                })
             }
-            None => None,
+            _ => None,
         };
         verdicts.push(Verdict {
             katex: rejection(&accepted["katex"]),
@@ -327,17 +337,34 @@ fn rejection(answer: &Value) -> Option<String> {
 }
 
 /// How an output compares with its reference, from the answer of the
-/// render check.
-fn compare(answer: &Value, output: &str, tex: &str) -> Comparison {
+/// render check, which compared it with the reference after the rules
+/// of [`rules`]. `tex` is the reference as the corpus holds it and
+/// `rewritten` the reference after the rules.
+fn compare(answer: &Value, output: &str, tex: &str, rewritten: &str) -> Comparison {
     // The reference is the second string of the comparison.
-    if answer["errors"][1].is_string() {
-        return Comparison::Unrenderable;
+    if let Some(message) = answer["errors"][1].as_str() {
+        return Comparison::Unrenderable(exclusion(message, tex));
     }
-    let (output, reference) = (reference::normalise(output), reference::normalise(tex));
+    let (output, reference) = (
+        reference::normalise(output),
+        reference::normalise(rewritten),
+    );
     Comparison::Compared {
         same: answer["same"] == true,
         identical: output == reference,
         difference: reference::first_difference(&output, &reference),
+    }
+}
+
+/// Why KaTeX rejects a reference, from its message and the reference as
+/// the corpus holds it.
+fn exclusion(message: &str, tex: &str) -> Exclusion {
+    if tex.chars().any(|c| ('\u{e000}'..='\u{f8ff}').contains(&c)) {
+        Exclusion::PrivateUse
+    } else if message.contains("Undefined control sequence") {
+        Exclusion::UndefinedMacro
+    } else {
+        Exclusion::Other
     }
 }
 

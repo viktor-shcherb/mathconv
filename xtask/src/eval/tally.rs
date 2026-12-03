@@ -28,10 +28,32 @@ fn note<K: std::hash::Hash + Eq>(failures: &mut HashMap<K, Example>, key: K, id:
     failures.entry(key).or_default().add(id);
 }
 
+/// Why a reference cannot be compared: KaTeX rejects it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Exclusion {
+    /// It uses a control sequence that KaTeX does not define, such as
+    /// a macro of its document.
+    UndefinedMacro,
+    /// It holds a private-use character, which no font of KaTeX draws.
+    PrivateUse,
+    /// Any other reason.
+    Other,
+}
+
+impl Exclusion {
+    pub fn name(self) -> &'static str {
+        match self {
+            Exclusion::UndefinedMacro => "undefined macro",
+            Exclusion::PrivateUse => "private-use character",
+            Exclusion::Other => "other",
+        }
+    }
+}
+
 /// How the output of one formula fared against the reference TeX.
 pub enum Comparison {
     /// KaTeX rejects the reference, so there is nothing to compare with.
-    Unrenderable,
+    Unrenderable(Exclusion),
     Compared {
         /// KaTeX renders output and reference to the same MathML.
         same: bool,
@@ -42,14 +64,22 @@ pub enum Comparison {
     },
 }
 
+/// The reference TeX of one formula and what became of it.
+pub struct Reference {
+    pub kind: String,
+    pub comparison: Comparison,
+    /// The names of the rules that changed the reference before the
+    /// comparison.
+    pub rules: Vec<&'static str>,
+}
+
 /// What the renderers and the reference say about the LaTeX output of
 /// one formula.
 pub struct Verdict {
     /// The messages of the renderers that reject the output.
     pub katex: Option<String>,
     pub mathjax: Option<String>,
-    /// The kind of the reference TeX and the comparison with it.
-    pub reference: Option<(String, Comparison)>,
+    pub reference: Option<Reference>,
 }
 
 /// The comparison with the reference TeX of one kind.
@@ -58,6 +88,10 @@ pub struct Agreement {
     pub references: u64,
     /// References that KaTeX rejects; they leave the counts below.
     pub unrenderable: u64,
+    /// The rejected references, by reason.
+    pub excluded: BTreeMap<Exclusion, u64>,
+    /// References changed by each rule before the comparison.
+    pub rewritten: BTreeMap<&'static str, u64>,
     pub same_render: u64,
     pub identical: u64,
     /// Outputs that render differently, by first differing tokens.
@@ -131,13 +165,19 @@ impl Tally {
                 Some(message) => note(&mut latex.rejections, (renderer, message.clone()), id),
             }
         }
-        let Some((kind, comparison)) = &verdict.reference else {
+        let Some(reference) = &verdict.reference else {
             return;
         };
-        let agreement = latex.agreement.entry(kind.clone()).or_default();
+        let agreement = latex.agreement.entry(reference.kind.clone()).or_default();
         agreement.references += 1;
-        match comparison {
-            Comparison::Unrenderable => agreement.unrenderable += 1,
+        for rule in &reference.rules {
+            *agreement.rewritten.entry(rule).or_default() += 1;
+        }
+        match &reference.comparison {
+            Comparison::Unrenderable(reason) => {
+                agreement.unrenderable += 1;
+                *agreement.excluded.entry(*reason).or_default() += 1;
+            }
             Comparison::Compared {
                 same,
                 identical,

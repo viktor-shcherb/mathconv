@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use super::rules::Rule;
 use super::tally::{Agreement, Example, Tally};
 use super::{DATASET_URL, Pair, REVISION};
 
@@ -253,6 +254,22 @@ fn write_agreement(out: &mut String, indent: &str, kind: &str, agreement: &Agree
         percent(agreement.same_render, compared),
         percent(agreement.identical, compared),
     );
+    if !agreement.excluded.is_empty() {
+        let reasons: Vec<String> = agreement
+            .excluded
+            .iter()
+            .map(|(reason, count)| format!("{} {count}", reason.name()))
+            .collect();
+        let _ = writeln!(out, "{indent}  excluded by reason: {}", reasons.join(", "));
+    }
+    if !agreement.rewritten.is_empty() {
+        let _ = writeln!(out, "{indent}  references changed by each rule:");
+        for rule in Rule::ALL {
+            if let Some(count) = agreement.rewritten.get(rule.name()) {
+                let _ = writeln!(out, "{indent}    {}: {count}", rule.name());
+            }
+        }
+    }
 }
 
 /// The `top` most frequent entries of a failure map, most frequent
