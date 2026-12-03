@@ -1,12 +1,19 @@
 //! Rewriting: ordered rules that normalise the math tree so that writers
 //! see one shape for each kind of formula.
 //!
-//! A rule is a hook that the walker calls for every node, in pre-order:
-//! it keeps the node, drops it, replaces its kind, unwraps it so that
-//! its children take its place, or makes it the first delimiter of a
-//! node that encloses the siblings after it. The walker copies the tree into a second
-//! tree as the hook decides; the two trees then swap roles for the next
-//! rule. A rule whose pre-scan finds nothing to do is skipped.
+//! A rule is a hook that the walker calls for nodes in pre-order: it
+//! keeps the node, drops it, replaces its kind, unwraps it so that its
+//! children take its place, or makes it the first delimiter of a node
+//! that encloses the siblings after it. The walker copies the tree into
+//! a second tree as the hooks decide, offering each node to the rules of
+//! a pass in their order, and the two trees then swap roles.
+//!
+//! Consecutive rules that look at the visited node alone share a pass; a
+//! rule that reads the other items of a row runs in a pass of its own, so
+//! that the items it reads are those the rules before it left.
+//! One scan before the passes asks each rule whether it may change any
+//! node, and a pass runs only when one of its rules may. A tree that no
+//! rule changes is not copied.
 //!
 //! A rule does one job, may rely on the rules before it, gives the same
 //! tree when applied to its own output, and produces a valid tree.
@@ -28,13 +35,15 @@ use std::ops::Range;
 
 /// What a rule does with one node.
 pub enum Action {
-    /// Copy the node and walk its children.
+    /// Copy the node and walk its children, unless a later rule of the
+    /// pass acts on it.
     Keep,
     /// Leave the node and everything inside it out. The walker leaves
     /// what its slot requires: nothing in a row, an empty delimiter in a
     /// fence, an empty row elsewhere.
     Drop,
     /// Copy the node as this kind, with its children walked as usual.
+    /// The later rules of the pass see the new kind.
     Replace(Kind),
     /// Leave the node out and walk its children in its place. Allowed in a
     /// row, or where any node may stand and the node has exactly one
@@ -56,7 +65,8 @@ pub enum Action {
 }
 
 /// The siblings of the visited node in its row. Both are empty where the
-/// node does not stand in a row.
+/// node does not stand in a row, and for rules that do not read their
+/// neighbours.
 #[derive(Clone, Debug, Default)]
 pub struct Neighbours {
     /// The sibling directly before the node.
@@ -78,7 +88,7 @@ pub struct Context<'a> {
     pub ledger: &'a mut Ledger,
     /// A mark for each node of the tree being walked, which a rule may
     /// use to pass what it found in one node to the nodes after it. It
-    /// is empty when a rule starts.
+    /// is empty when a pass starts.
     pub marks: &'a mut Vec<Mark>,
     /// Where the visited node stands.
     pub neighbours: Neighbours,
@@ -95,15 +105,29 @@ impl Context<'_> {
     }
 }
 
+/// What a rule looks at besides the visited node.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Reach {
+    /// The node alone: the rule keeps, drops, replaces or unwraps it.
+    Node,
+    /// Also the other items of a row: the siblings of the node, given as
+    /// [`Context::neighbours`], or the items of a row the rule visits.
+    /// The rule may join or enclose siblings.
+    Row,
+}
+
 /// One rewrite rule.
 pub struct Rule {
     /// The rule's name, as in its file name and its test tag.
     pub name: &'static str,
-    /// Whether the tree holds anything the rule changes. The walk is
-    /// skipped when it does not.
-    pub applies: fn(&Tree, &Context) -> bool,
-    /// What the rule does with node `id`.
-    pub visit: fn(&Tree, NodeId, &mut Context) -> Action,
+    pub reach: Reach,
+    /// Whether the rule may change node `id` of kind `kind` or one of its
+    /// children. It may answer yes when the rule then changes nothing,
+    /// never no when it changes something.
+    pub changes: fn(&Tree, NodeId, Kind, Texts) -> bool,
+    /// What the rule does with node `id`, whose kind the earlier rules of
+    /// the pass may have replaced by `kind`.
+    pub visit: fn(&Tree, NodeId, Kind, &mut Context) -> Action,
 }
 
 /// The rules in the order they run. This list is the only place that
@@ -125,8 +149,6 @@ pub fn rewrite(
     scratch: &mut String,
     ledger: &mut Ledger,
 ) {
-    spare.reserve_like(tree);
-    tree.reserve_like(spare);
     let mut context = Context {
         input,
         scratch,
@@ -135,29 +157,73 @@ pub fn rewrite(
         neighbours: Neighbours::default(),
         slot: Slot::Row,
     };
-    for rule in RULES {
+    let mut changing = scan(tree, RULES, context.texts());
+    let mut start = 0;
+    while start < RULES.len() {
+        let pass = pass_at(start);
+        let end = start + pass.len();
         let Some(root) = tree.root() else {
             return;
         };
-        if !(rule.applies)(tree, &context) {
-            continue;
+        if changing & span(start, end) != 0 {
+            spare.reserve_like(tree);
+            tree.reserve_like(spare);
+            spare.clear();
+            context.marks.clear();
+            let mut walk = Walk {
+                rules: pass,
+                from: tree,
+                out: spare,
+                context: &mut context,
+                spliced: false,
+            };
+            walk.root(root);
+            std::mem::swap(tree, spare);
+            // The rules after the pass see the tree it left.
+            let rest = RULES.get(end..).unwrap_or(&[]);
+            changing = scan(tree, rest, context.texts()) << end;
         }
-        spare.clear();
-        context.marks.clear();
-        let mut walk = Walk {
-            rule,
-            from: tree,
-            out: spare,
-            context: &mut context,
-            spliced: false,
-        };
-        walk.root(root);
-        std::mem::swap(tree, spare);
+        start = end;
     }
 }
 
+/// The pass that starts with rule `start`: that rule and the rules after
+/// it that look at single nodes, or a rule that reads rows alone.
+fn pass_at(start: usize) -> &'static [Rule] {
+    let rest = RULES.get(start..).unwrap_or(&[]);
+    let len = match rest.first() {
+        Some(rule) if rule.reach == Reach::Row => 1,
+        _ => rest
+            .iter()
+            .position(|rule| rule.reach == Reach::Row)
+            .unwrap_or(rest.len()),
+    };
+    rest.get(..len).unwrap_or(&[])
+}
+
+/// The bits of the rules from `start` to `end`.
+fn span(start: usize, end: usize) -> u32 {
+    (start..end).fold(0, |bits, rule| bits | 1 << rule)
+}
+
+/// The rules of `rules` that may change the tree, one bit per rule in
+/// order.
+fn scan(tree: &Tree, rules: &[Rule], texts: Texts) -> u32 {
+    let mut changing = 0;
+    for id in 0..tree.next_id() {
+        let kind = tree.kind(id);
+        for (bit, rule) in rules.iter().enumerate() {
+            if changing & (1 << bit) == 0 && (rule.changes)(tree, id, kind, texts) {
+                changing |= 1 << bit;
+            }
+        }
+    }
+    changing
+}
+
 struct Walk<'a, 'b> {
-    rule: &'a Rule,
+    /// The rules of the pass, in order.
+    rules: &'a [Rule],
     from: &'a Tree,
     out: &'a mut Tree,
     context: &'a mut Context<'b>,
@@ -216,102 +282,121 @@ impl<'a> Walk<'a, '_> {
     }
 
     /// Walks node `id`, which stands in `slot` before the nodes of
-    /// `siblings`.
+    /// `siblings`, offering it to each rule of the pass in turn.
     fn node(&mut self, id: NodeId, slot: Slot, siblings: &mut Siblings<'a>) {
-        let kind = self.from.kind(id);
+        let mut kind = self.from.kind(id);
         self.context.slot = slot;
-        self.context.neighbours = if slot == Slot::Item {
-            let end = siblings.end;
-            Neighbours {
-                before: siblings.previous,
-                after: siblings.peek().map_or(end, |&(_, next)| next)..end,
+        for rule in self.rules {
+            if rule.reach == Reach::Row {
+                self.context.neighbours = if slot == Slot::Item {
+                    let end = siblings.end;
+                    Neighbours {
+                        before: siblings.previous,
+                        after: siblings.peek().map_or(end, |&(_, next)| next)..end,
+                    }
+                } else {
+                    Neighbours::default()
+                };
+            }
+            match (rule.visit)(self.from, id, kind, self.context) {
+                Action::Keep => {}
+                Action::Replace(replacement) => {
+                    self.replace_text(rule, kind, replacement);
+                    kind = replacement;
+                }
+                Action::Drop => {
+                    self.remove(rule, id, kind);
+                    self.leave(kind, slot);
+                    return;
+                }
+                Action::Unwrap => {
+                    self.unwrap(rule, id, kind, slot);
+                    return;
+                }
+                Action::Join {
+                    kind: joined,
+                    until,
+                } => {
+                    self.replace_text(rule, kind, joined);
+                    kind = joined;
+                    if slot == Slot::Item {
+                        while let Some(&(_, next)) = siblings.peek() {
+                            if next >= until {
+                                break;
+                            }
+                            siblings.next();
+                            self.remove(rule, next, self.from.kind(next));
+                        }
+                    }
+                }
+                Action::Enclose { node, close } => {
+                    if slot == Slot::Item {
+                        self.enclose(id, kind, node, close, siblings);
+                        return;
+                    }
+                }
+            }
+        }
+        self.copy(id, kind);
+    }
+
+    /// Leaves node `id` of kind `kind` out and walks its children in its
+    /// place, as [`Action::Unwrap`] describes.
+    fn unwrap(&mut self, rule: &Rule, id: NodeId, kind: Kind, slot: Slot) {
+        if text_of(kind).is_some() {
+            self.remove(rule, id, kind);
+        }
+        let mut children = self.from.children(id);
+        let single = children.next().is_some() && children.next().is_none();
+        if slot.can_unwrap(single) {
+            self.spliced |= slot == Slot::Item;
+            let mut inner = Siblings::of(self.from, id);
+            while let Some((_, child)) = inner.next() {
+                self.node(child, slot, &mut inner);
             }
         } else {
-            Neighbours::default()
+            let copied = self.copy(id, kind);
+            if slot == Slot::Fixed && kind == Kind::Row && self.out.has_one_child(copied) {
+                self.out.unwrap(copied);
+            }
+        }
+    }
+
+    /// Marks the text of `kind` as removed by `rule` and enters the text of
+    /// its replacement, when they differ.
+    fn replace_text(&mut self, rule: &Rule, kind: Kind, replacement: Kind) {
+        if text_of(kind) == text_of(replacement) {
+            return;
+        }
+        let Context {
+            input,
+            scratch,
+            ledger,
+            ..
+        } = &mut *self.context;
+        let texts = Texts {
+            input,
+            scratch: scratch.as_str(),
         };
-        match (self.rule.visit)(self.from, id, self.context) {
-            Action::Keep => {
-                self.copy(id, kind);
-            }
-            Action::Replace(replacement) => {
-                self.replace_text(id, kind, replacement);
-                self.copy(id, replacement);
-            }
-            Action::Drop => {
-                self.remove(id);
-                self.leave(kind, slot);
-            }
-            Action::Unwrap => {
-                if text_of(kind).is_some() {
-                    self.remove(id);
-                }
-                let mut children = self.from.children(id);
-                let single = children.next().is_some() && children.next().is_none();
-                if slot.can_unwrap(single) {
-                    self.spliced |= slot == Slot::Item;
-                    let mut inner = Siblings::of(self.from, id);
-                    while let Some((_, child)) = inner.next() {
-                        self.node(child, slot, &mut inner);
-                    }
-                } else {
-                    let copied = self.copy(id, kind);
-                    if slot == Slot::Fixed && kind == Kind::Row && self.out.has_one_child(copied) {
-                        self.out.unwrap(copied);
-                    }
-                }
-            }
-            Action::Join {
-                kind: joined,
-                until,
-            } => {
-                self.replace_text(id, kind, joined);
-                if slot == Slot::Item {
-                    while let Some(&(_, next)) = siblings.peek() {
-                        if next >= until {
-                            break;
-                        }
-                        siblings.next();
-                        self.remove(next);
-                    }
-                }
-                self.copy(id, joined);
-            }
-            Action::Enclose { node, close } => {
-                if slot == Slot::Item {
-                    self.enclose(id, node, close, siblings);
-                } else {
-                    self.copy(id, kind);
-                }
-            }
+        if let Some(text) = text_of(kind) {
+            ledger.removed(rule.name, text, texts);
+        }
+        if let Some(text) = text_of(replacement) {
+            ledger.enter(text, texts);
         }
     }
 
-    /// Marks the text of node `id` as removed and enters the text of its
-    /// replacement, when they differ.
-    fn replace_text(&mut self, id: NodeId, kind: Kind, replacement: Kind) {
-        if text_of(kind) != text_of(replacement) {
-            self.remove(id);
-            if let Some(text) = text_of(replacement) {
-                let Context {
-                    input,
-                    scratch,
-                    ledger,
-                    ..
-                } = &mut *self.context;
-                let texts = Texts {
-                    input,
-                    scratch: scratch.as_str(),
-                };
-                ledger.enter(text, texts);
-            }
-        }
-    }
-
-    /// Writes `node` around the siblings from `open` to `close`, which
-    /// are the first and last of its delimiters.
-    fn enclose(&mut self, open: NodeId, node: Kind, close: NodeId, siblings: &mut Siblings<'a>) {
+    /// Writes `node` around the siblings from `open`, of kind `open_kind`,
+    /// to `close`, which are the first and last of its delimiters.
+    fn enclose(
+        &mut self,
+        open: NodeId,
+        open_kind: Kind,
+        node: Kind,
+        close: NodeId,
+        siblings: &mut Siblings<'a>,
+    ) {
         let enclosing = self.out.open_from(self.from, node);
-        let open_kind = self.from.kind(open);
         self.copy(open, open_kind);
         let content = self.out.open(Kind::Row);
         while let Some(&(_, next)) = siblings.peek() {
@@ -353,9 +438,9 @@ impl<'a> Walk<'a, '_> {
         copied
     }
 
-    /// Marks the characters of node `id` and of the nodes inside it as
-    /// removed by the rule.
-    fn remove(&mut self, id: NodeId) {
+    /// Marks the characters of node `id`, now of kind `kind`, and of the
+    /// nodes inside it as removed by `rule`.
+    fn remove(&mut self, rule: &Rule, id: NodeId, kind: Kind) {
         let Context {
             input,
             scratch,
@@ -366,9 +451,12 @@ impl<'a> Walk<'a, '_> {
             input,
             scratch: scratch.as_str(),
         };
-        for node in self.from.subtree(id) {
+        if let Some(text) = text_of(kind) {
+            ledger.removed(rule.name, text, texts);
+        }
+        for node in self.from.subtree(id).skip(1) {
             if let Some(text) = text_of(self.from.kind(node)) {
-                ledger.removed(self.rule.name, text, texts);
+                ledger.removed(rule.name, text, texts);
             }
         }
     }
@@ -473,7 +561,7 @@ mod tests {
             slot: Slot::Row,
         };
         let mut walk = Walk {
-            rule,
+            rules: std::slice::from_ref(rule),
             from: tree,
             out: &mut out,
             context: &mut context,
@@ -512,8 +600,9 @@ mod tests {
     fn a_dropped_node_leaves_what_its_slot_requires() {
         let rule = Rule {
             name: "drop-y",
-            applies: |_, _| true,
-            visit: |tree, id, _| {
+            reach: Reach::Node,
+            changes: |_, _, _, _| true,
+            visit: |tree, id, _, _| {
                 if named(tree, id, "y") || named(tree, id, "x") {
                     Action::Drop
                 } else {
@@ -532,8 +621,9 @@ mod tests {
     fn unwrapping_splices_children_into_a_row_only() {
         let rule = Rule {
             name: "unwrap",
-            applies: |_, _| true,
-            visit: |tree, id, _| match tree.kind(id) {
+            reach: Reach::Node,
+            changes: |_, _, _, _| true,
+            visit: |_, id, kind, _| match kind {
                 Kind::Row if id != 0 => Action::Unwrap,
                 Kind::Script { .. } => Action::Replace(Kind::Row),
                 _ => Action::Keep,
@@ -558,12 +648,15 @@ mod tests {
     fn enclosing() -> Rule {
         Rule {
             name: "enclose",
-            applies: |_, _| true,
-            visit: |tree, id, _| {
+            reach: Reach::Row,
+            changes: |_, _, _, _| true,
+            visit: |tree, id, _, _| {
                 if named(tree, id, "x") {
                     Action::Enclose {
                         node: Kind::Fence { stretchy: true },
-                        close: tree.ids().find(|&i| named(tree, i, "z")).unwrap_or(0),
+                        close: (0..tree.next_id())
+                            .find(|&i| named(tree, i, "z"))
+                            .unwrap_or(0),
                     }
                 } else {
                     Action::Keep
@@ -582,8 +675,9 @@ mod tests {
     fn enclosing_where_the_closing_node_is_missing_ends_with_an_empty_delimiter() {
         let rule = Rule {
             name: "enclose",
-            applies: |_, _| true,
-            visit: |tree, id, _| {
+            reach: Reach::Row,
+            changes: |_, _, _, _| true,
+            visit: |tree, id, _, _| {
                 if named(tree, id, "x") {
                     Action::Enclose {
                         node: Kind::Fence { stretchy: true },
@@ -604,8 +698,9 @@ mod tests {
         // siblings into it, reading them from the siblings of the node.
         let rule = Rule {
             name: "join",
-            applies: |_, _| true,
-            visit: |tree, id, context| {
+            reach: Reach::Row,
+            changes: |_, _, _, _| true,
+            visit: |tree, id, _, context| {
                 let after = context.neighbours.after.clone();
                 assert_eq!(context.neighbours.before.is_some(), id > 1);
                 if id == 1 && named(tree, id, "x") && after.len() == 2 {
@@ -639,8 +734,9 @@ mod tests {
         };
         let rule = Rule {
             name: "unwrap",
-            applies: |_, _| true,
-            visit: |tree, id, _| match tree.kind(id) {
+            reach: Reach::Node,
+            changes: |_, _, _, _| true,
+            visit: |_, id, kind, _| match kind {
                 Kind::Row if id != 0 => Action::Unwrap,
                 _ => Action::Keep,
             },
@@ -662,6 +758,68 @@ mod tests {
             panic!("an operator");
         };
         assert_eq!(operator.form, Form::Infix);
+    }
+
+    #[test]
+    fn a_later_rule_of_a_pass_sees_the_kind_an_earlier_one_gave() {
+        // The first rule turns the script into a row, which the second
+        // unwraps in the same walk.
+        let rules = [
+            Rule {
+                name: "replace",
+                reach: Reach::Node,
+                changes: |_, _, _, _| true,
+                visit: |_, _, kind, _| match kind {
+                    Kind::Script { .. } => Action::Replace(Kind::Row),
+                    _ => Action::Keep,
+                },
+            },
+            Rule {
+                name: "unwrap",
+                reach: Reach::Node,
+                changes: |_, _, _, _| true,
+                visit: |_, id, kind, _| match kind {
+                    Kind::Row if id != 0 => Action::Unwrap,
+                    _ => Action::Keep,
+                },
+            },
+        ];
+        let tree = sample();
+        let mut out = Tree::default();
+        let mut ledger = Ledger::default();
+        let mut marks = Vec::new();
+        let mut scratch = String::new();
+        let mut context = Context {
+            input: INPUT,
+            scratch: &mut scratch,
+            ledger: &mut ledger,
+            marks: &mut marks,
+            neighbours: Neighbours::default(),
+            slot: Slot::Row,
+        };
+        let mut walk = Walk {
+            rules: &rules,
+            from: &tree,
+            out: &mut out,
+            context: &mut context,
+            spliced: false,
+        };
+        walk.root(0);
+        assert_eq!(shape_of(&out), "row(fence(x y z ) y y )");
+    }
+
+    #[test]
+    fn rules_that_read_rows_run_in_passes_of_their_own() {
+        let mut start = 0;
+        let mut lengths = Vec::new();
+        while start < RULES.len() {
+            let pass = pass_at(start);
+            assert!(pass.len() == 1 || pass.iter().all(|rule| rule.reach == Reach::Node));
+            lengths.push(pass.len());
+            start += pass.len();
+        }
+        assert_eq!(lengths, [1, 1, 1, 1, 1]);
+        assert!(RULES.len() <= 32, "one bit per rule");
     }
 
     #[test]

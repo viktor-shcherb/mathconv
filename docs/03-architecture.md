@@ -388,17 +388,25 @@ Lowering also resolves what MathML leaves to defaults:
 
 ## Rewrite
 
-The rewrite stage applies an ordered list of **rules**, each in one
-pass over the tree. A rule is a hook that a shared walker calls for
-every node: it keeps the node, drops it, replaces its kind, unwraps it
-so that its children take its place, or makes it the opening delimiter
-of a new node that encloses the siblings up to a later one. The walker
-writes the changed copy into a second array of the workspace, and the
-two arrays swap roles for the next rule. A dropped node leaves what its
-position requires: nothing in a row, a delimiter with empty text in a
-fence, an empty row anywhere else. Each rule also reports whether the
-tree contains anything it would change, and is skipped when it does
-not. A rule:
+The rewrite stage applies an ordered list of **rules**. A rule is a
+hook that a shared walker calls for nodes: it keeps the node, drops it,
+replaces its kind, unwraps it so that its children take its place, or
+makes it the opening delimiter of a new node that encloses the siblings
+up to a later one. The walker copies the tree into a second array of
+the workspace as the hooks decide, offering each node to the rules of a
+**pass** in their order, each rule seeing the kind the rules before it
+gave the node; the two arrays then swap roles. A dropped node leaves
+what its position requires: nothing in a row, a delimiter with empty
+text in a fence, an empty row anywhere else.
+
+Consecutive rules that look only at the node they visit share one
+pass. A rule that reads the other items of a row, such as the siblings
+of the node it visits, runs in a pass of its own, so that it reads the
+items as the rules before it left them. Before the passes, one scan
+over the tree asks each rule whether it may change any node; a pass
+runs only when one of its rules may, and a tree that no rule changes is
+not copied. After a pass, the scan asks the rules after it again. A
+rule:
 
 - is stated in terms of the math tree only;
 - does one job, relying only on the rules before it;

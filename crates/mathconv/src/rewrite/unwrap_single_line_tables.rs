@@ -3,23 +3,24 @@
 //! after another. Such a table only wraps a display equation, or splits
 //! one equation at its relation sign.
 
-use super::{Action, Context, Mark, Rule};
-use crate::tree::{Class, Kind, NodeId, TableRole, Token, Tree};
+use super::{Action, Context, Mark, Reach, Rule};
+use crate::tree::{Class, Kind, NodeId, TableRole, Texts, Token, Tree};
 
 pub const RULE: Rule = Rule {
     name: "unwrap-single-line-tables",
-    applies,
+    reach: Reach::Row,
+    changes,
     visit,
 };
 
-fn applies(tree: &Tree, _context: &Context) -> bool {
-    tree.has_tables() && tree.ids().any(|id| replacement(tree, id).is_some())
+fn changes(tree: &Tree, id: NodeId, kind: Kind, _: Texts) -> bool {
+    replacement(tree, id, kind).is_some()
 }
 
 /// A row of equations that is the whole content of a fence is a row of
 /// a matrix in that fence, so it stays a table.
-fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
-    if matches!(tree.kind(id), Kind::Fence { .. })
+fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
+    if matches!(kind, Kind::Fence { .. })
         && let Some(parts) = tree.fence_parts(id)
         && let Some(table) = tree.whole_content(parts.content)
     {
@@ -40,15 +41,15 @@ fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
         .and_then(|i| context.marks.get(i))
         .is_some_and(|&mark| mark == Mark::Fenced)
         || between_brackets(tree, context);
-    match replacement(tree, id) {
+    match replacement(tree, id, kind) {
         Some(Action::Replace(_)) if fenced => Action::Keep,
         action => action.unwrap_or(Action::Keep),
     }
 }
 
-/// What replaces node `id`, when it is a table of one line.
-fn replacement(tree: &Tree, id: NodeId) -> Option<Action> {
-    let Kind::Table { role, layout } = tree.kind(id) else {
+/// What replaces node `id` of kind `kind`, when it is a table of one line.
+fn replacement(tree: &Tree, id: NodeId, kind: Kind) -> Option<Action> {
+    let Kind::Table { role, layout } = kind else {
         return None;
     };
     let width = tree.columns(layout).len();

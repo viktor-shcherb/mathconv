@@ -1,31 +1,32 @@
 //! Drops tokens that hold only invisible operators: function application,
 //! invisible times, invisible separator and invisible plus.
 
-use super::{Action, Context, Rule};
-use crate::tree::{Kind, NodeId, Tree};
+use super::{Action, Context, Reach, Rule};
+use crate::tree::{Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "drop-invisible-operators",
-    applies,
+    reach: Reach::Node,
+    changes,
     visit,
 };
 
-fn applies(tree: &Tree, context: &Context) -> bool {
-    tree.ids().any(|id| is_invisible(tree, id, context))
+fn changes(_: &Tree, _: NodeId, kind: Kind, texts: Texts) -> bool {
+    is_invisible(kind, texts)
 }
 
-fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
-    if is_invisible(tree, id, context) {
+fn visit(_: &Tree, _: NodeId, kind: Kind, context: &mut Context) -> Action {
+    if is_invisible(kind, context.texts()) {
         Action::Drop
     } else {
         Action::Keep
     }
 }
 
-fn is_invisible(tree: &Tree, id: NodeId, context: &Context) -> bool {
-    let Kind::Token(token) = tree.kind(id) else {
+fn is_invisible(kind: Kind, texts: Texts) -> bool {
+    let Kind::Token(token) = kind else {
         return false;
     };
-    let text = context.texts().get(token.text);
+    let text = texts.get(token.text);
     !text.is_empty() && text.chars().all(|c| matches!(c, '\u{2061}'..='\u{2064}'))
 }

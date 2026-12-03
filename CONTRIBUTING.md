@@ -286,9 +286,13 @@ a release is cut.
 1. Check in [Project layout](docs/06-project-layout.md#where-new-code-goes)
    that the rewrite stage is the right place for the rule.
 2. Write the rule in its own file,
-   `crates/mathconv/src/rewrite/<rule_name>.rs`, as a `Rule`: a check
-   whether the tree holds anything the rule changes, and a hook that
-   tells the walker, node by node, to keep, drop, replace or unwrap.
+   `crates/mathconv/src/rewrite/<rule_name>.rs`, as a `Rule`: its
+   reach, `Node` when it looks only at the node it visits and `Row`
+   when it reads the other items of a row; a check whether it may
+   change a node, which must not miss a node it changes; and a hook
+   that tells the walker, node by node, to keep, drop, replace, unwrap,
+   join or enclose. The walker groups the rules into passes by their
+   reach, so a `Node` rule next to other `Node` rules adds no pass.
 3. Add it to the list in `rewrite/mod.rs`, after every rule it relies
    on.
 4. When the rule changes the text of a node it keeps, mark the removed

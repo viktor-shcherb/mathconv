@@ -5,7 +5,7 @@
 //! open delimiters threaded through the marks of their nodes, so the
 //! work is linear in the length of the row.
 
-use super::{Action, Context, Rule};
+use super::{Action, Context, Reach, Rule};
 use crate::tables;
 use crate::tree::{
     Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, Texts, Token, Tree,
@@ -13,7 +13,8 @@ use crate::tree::{
 
 pub const RULE: Rule = Rule {
     name: "pair-fences",
-    applies,
+    reach: Reach::Row,
+    changes,
     visit,
 };
 
@@ -90,13 +91,12 @@ fn closes(open: Family, close: Family) -> bool {
             && matches!(close, Family::Round | Family::Square))
 }
 
-fn applies(tree: &Tree, context: &Context) -> bool {
-    tree.ids()
-        .any(|id| delimiter(tree, id, context.texts()).is_some())
+fn changes(tree: &Tree, id: NodeId, _: Kind, texts: Texts) -> bool {
+    delimiter(tree, id, texts).is_some()
 }
 
-fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
-    match tree.kind(id) {
+fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
+    match kind {
         Kind::Row | Kind::Unknown => {
             scan(tree, id, context);
             Action::Keep

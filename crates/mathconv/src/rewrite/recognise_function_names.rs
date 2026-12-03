@@ -9,22 +9,24 @@
 //! application follows, it is the base of a script or of an under and
 //! over construct, or an opening bracket or fence follows it.
 
-use super::{Action, Context, Rule};
+use super::{Action, Context, Reach, Rule};
 use crate::tables;
-use crate::tree::{Class, FUNCTION_APPLICATION, Kind, NodeId, TextRef, Token, Tree, Variant};
+use crate::tree::{
+    Class, FUNCTION_APPLICATION, Kind, NodeId, TextRef, Texts, Token, Tree, Variant,
+};
 
 pub const RULE: Rule = Rule {
     name: "recognise-function-names",
-    applies,
+    reach: Reach::Row,
+    changes,
     visit,
 };
 
 /// The longest known function name, in letters.
 const LONGEST_NAME: usize = 6;
 
-fn applies(tree: &Tree, context: &Context) -> bool {
-    let texts = context.texts();
-    tree.ids().any(|id| match tree.kind(id) {
+fn changes(_: &Tree, _: NodeId, kind: Kind, texts: Texts) -> bool {
+    match kind {
         Kind::Token(token) if is_candidate(token.class) => {
             let text = texts.get(token.text);
             // A name has two letters at least, and function application
@@ -35,11 +37,11 @@ fn applies(tree: &Tree, context: &Context) -> bool {
                         && tables::function_command(text).is_some()))
         }
         _ => false,
-    })
+    }
 }
 
-fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
-    let Kind::Token(token) = tree.kind(id) else {
+fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
+    let Kind::Token(token) = kind else {
         return Action::Keep;
     };
     if !is_candidate(token.class) {

@@ -3,50 +3,33 @@
 //! that a slot needs, and a row of several items that is an argument of
 //! a fixed slot, stay.
 
-use super::{Action, Context, Rule};
-use crate::tree::{Kind, NodeId, Slot, Tree};
+use super::{Action, Context, Reach, Rule};
+use crate::tree::{Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "flatten-rows",
-    applies,
+    reach: Reach::Node,
+    changes,
     visit,
 };
 
-fn applies(tree: &Tree, _: &Context) -> bool {
-    // Most formulas hold no row besides the root; one pass says so.
-    tree.root().is_some_and(|root| {
-        tree.ids().skip(1).any(|id| tree.is_row(id)) && holds_flattenable_row(tree, root, Slot::Row)
+/// Whether a child of the node is a row the walker unwraps: any row in a
+/// row, or a row of one child where any node may stand.
+fn changes(tree: &Tree, id: NodeId, kind: Kind, _: Texts) -> bool {
+    let end = tree.end(id);
+    tree.children(id).enumerate().any(|(index, child)| {
+        tree.is_row(child)
+            && kind
+                .slot(index, tree.end(child) >= end)
+                .can_unwrap(tree.has_one_child(child))
     })
 }
 
-fn visit(tree: &Tree, id: NodeId, _: &mut Context) -> Action {
-    match tree.kind(id) {
+fn visit(_: &Tree, _: NodeId, kind: Kind, _: &mut Context) -> Action {
+    match kind {
         Kind::Row => Action::Unwrap,
         _ => Action::Keep,
     }
-}
-
-/// Whether node `id`, standing in `slot`, or a node inside it is a row
-/// the walker would unwrap.
-fn holds_flattenable_row(tree: &Tree, id: NodeId, slot: Slot) -> bool {
-    let kind = tree.kind(id);
-    if kind == Kind::Row {
-        let mut children = tree.children(id);
-        let single = children.next().is_some() && children.next().is_none();
-        if slot.can_unwrap(single) {
-            return true;
-        }
-    }
-    let mut children = tree.children(id).peekable();
-    let mut index = 0;
-    while let Some(child) = children.next() {
-        let child_slot = kind.slot(index, children.peek().is_none());
-        if holds_flattenable_row(tree, child, child_slot) {
-            return true;
-        }
-        index += 1;
-    }
-    false
 }
 
 #[cfg(test)]
@@ -66,7 +49,7 @@ mod tests {
 
     /// The kinds of the nodes in pre-order, as letters.
     fn shape(tree: &Tree) -> String {
-        tree.ids()
+        (0..tree.next_id())
             .map(|id| match tree.kind(id) {
                 Kind::Row => 'r',
                 Kind::Token(_) => 't',

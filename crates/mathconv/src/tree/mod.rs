@@ -189,11 +189,6 @@ impl Tree {
         })
     }
 
-    /// Whether the tree holds a table: every table has a layout.
-    pub fn has_tables(&self) -> bool {
-        !self.layouts.is_empty()
-    }
-
     /// The columns of a table layout.
     pub fn columns(&self, layout: u32) -> &[Column] {
         self.layout(layout)
@@ -326,11 +321,6 @@ impl Tree {
     /// pre-order.
     pub fn subtree(&self, id: NodeId) -> std::ops::Range<NodeId> {
         id..self.end(id).max(id.saturating_add(1))
-    }
-
-    /// The indices of all nodes, in pre-order.
-    pub fn ids(&self) -> std::ops::Range<NodeId> {
-        0..self.next_id()
     }
 
     fn push(&mut self, mut node: Node) -> NodeId {
