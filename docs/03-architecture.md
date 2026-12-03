@@ -298,7 +298,9 @@ Lowering also resolves what MathML leaves to defaults:
   entry has the accent property, as `^`, `¯` and `→` have. `accentunder`
   decides the same for the item below.
 - **Space as an item.** A space set below or above a base only widens
-  it; it becomes an empty row.
+  it; it becomes an empty row. This rule and the two above read the
+  base and the items as flattening rows leaves them, so a row holding
+  only an operator or a space counts as that operator or space.
 - **Scripts.** `msub`, `msup` and `msubsup` become a `Script` with one
   right pair, and a missing script is an empty row. In
   `mmultiscripts`, the pairs before `mprescripts` are right pairs and

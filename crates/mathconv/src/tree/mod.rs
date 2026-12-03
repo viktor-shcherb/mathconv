@@ -237,6 +237,36 @@ impl Tree {
         }
     }
 
+    /// The node that node `id` comes to once rows are flattened, when
+    /// that is a single node other than a row: `id` itself when it is
+    /// no row, and for a row, its only item once the rows inside it are
+    /// flattened.
+    pub fn flat_item(&self, id: NodeId) -> Option<NodeId> {
+        if !self.is_row(id) {
+            return Some(id);
+        }
+        let mut found = None;
+        for child in self.children(id) {
+            if self.is_row(child) {
+                if !self.is_empty_flat(child) {
+                    if found.is_some() {
+                        return None;
+                    }
+                    found = Some(self.flat_item(child)?);
+                }
+            } else if found.replace(child).is_some() {
+                return None;
+            }
+        }
+        found
+    }
+
+    /// Whether a row holds no node once the rows inside it are flattened.
+    fn is_empty_flat(&self, id: NodeId) -> bool {
+        self.children(id)
+            .all(|child| self.is_row(child) && self.is_empty_flat(child))
+    }
+
     /// Whether node `id` has exactly one child.
     pub fn has_one_child(&self, id: NodeId) -> bool {
         let mut children = self.children(id);

@@ -25,8 +25,10 @@ impl Lowering<'_> {
             [items.next(), items.next()]
         };
         for item in scripts.into_iter().flatten() {
-            if matches!(self.tree.kind(item), Kind::Space { .. }) {
-                self.tree.replace(item, Kind::Row);
+            if let Some(single) = self.tree.flat_item(item)
+                && matches!(self.tree.kind(single), Kind::Space { .. })
+            {
+                self.tree.replace(single, Kind::Row);
             }
         }
         let kind = self.under_over_flags(at, node);
@@ -70,25 +72,16 @@ impl Lowering<'_> {
         })
     }
 
-    /// Whether the operator that node `id` consists of has `property`: a
-    /// token, or a row holding only such a node.
+    /// Whether node `id` is an operator with `property` once rows are
+    /// flattened.
     fn has_property(&self, id: Option<NodeId>, property: OperatorProperties) -> bool {
-        let mut id = id;
-        while let Some(current) = id {
-            match self.tree.kind(current) {
-                Kind::Token(token) => {
-                    return matches!(
-                        token.class,
-                        Class::Operator(operator) if operator.properties.contains(property)
-                    );
-                }
-                Kind::Row => {
-                    let mut items = self.tree.children(current);
-                    id = items.next().filter(|_| items.next().is_none());
-                }
-                _ => return false,
-            }
-        }
-        false
+        id.and_then(|id| self.tree.flat_item(id))
+            .is_some_and(|item| match self.tree.kind(item) {
+                Kind::Token(token) => matches!(
+                    token.class,
+                    Class::Operator(operator) if operator.properties.contains(property)
+                ),
+                _ => false,
+            })
     }
 }
