@@ -1,15 +1,14 @@
 # Usage
 
-This document is the reference for calling mathconv from Python and
-from Rust.
+Reference for the Python and Rust APIs.
 
 ## Formats and options
 
-A conversion names its source format and its target format. The source
-format is `mathml`; the target formats are `latex` and `text`. They
-default to `mathml` and `latex`.
+Each conversion has a source format and a target format. The source
+format is `mathml`, and the target formats are `latex` and `text`. The
+defaults are `mathml` and `latex`.
 
-Options belong to a format and are passed as keyword arguments:
+Each option belongs to a format and is passed as a keyword argument:
 
 | Option               | Belongs to                     | Values                           | Default  |
 |----------------------|--------------------------------|----------------------------------|----------|
@@ -17,12 +16,12 @@ Options belong to a format and are passed as keyword arguments:
 | `delimiters`         | `latex`                        | `"none"`, `"dollar"`, `"paren"`  | `"none"` |
 
 - `prefer_carried_tex=True` returns the formula's carried TeX, when
-  it has suitable carried TeX, instead of converting the markup.
-  [Architecture](03-architecture.md#carried-tex) says
-  which carried TeX is suitable.
-- `delimiters` chooses the markers around the body. `"none"` writes
-  the body alone; `"dollar"` writes `$…$` for an inline formula and
-  `$$…$$` for a display formula; `"paren"` writes `\(…\)` and
+  it has suitable carried TeX, instead of converting the markup. See
+  [Architecture](03-architecture.md#carried-tex) for which carried TeX
+  is suitable.
+- `delimiters` selects the math delimiters around the body. `"none"`
+  writes the body alone, `"dollar"` writes `$…$` for an inline formula
+  and `$$…$$` for a display formula, and `"paren"` writes `\(…\)` and
   `\[…\]`.
 
 ## Python
@@ -33,8 +32,8 @@ Options belong to a format and are passed as keyword arguments:
 mathconv.convert(text, source="mathml", target="latex", **options) -> str
 ```
 
-converts one formula to a string. Everything else goes through a
-converter:
+converts a single formula to a string. Everything else goes through a
+`Converter`:
 
 ```python
 converter = mathconv.Converter(source="mathml", target="latex", **options)
@@ -44,8 +43,7 @@ converter.convert_batch(texts) -> list[str]
 converter.result_batch(texts) -> list[mathconv.Result]
 ```
 
-A converter cannot be changed after it is made, so threads may share
-it.
+Converters are immutable and can be shared between threads.
 
 ### Input
 
@@ -94,49 +92,47 @@ such as `mstack` or `&foo;`. The codes are:
 
 `convert_batch` and `result_batch` take any iterable of `str`, such as
 a list, and return a list with one entry per input, in input order.
-Each formula is converted on its own: broken markup in one formula
+Formulas are converted independently, so broken markup in one formula
 affects only that formula's result.
 
 ### Errors
 
-Making a converter with an unknown format, or with an option that does
-not belong to its formats, raises `ValueError`. Passing input that is
-not a `str`, including one such item in a batch, raises `TypeError`,
-and the call returns nothing. Nothing else raises.
+Creating a converter with an unknown format, or with an option that
+does not belong to its formats, raises `ValueError`. Passing an input
+that is not a `str`, even as a single item of a batch, raises
+`TypeError`, and the call returns no results. Nothing else raises.
 
 ### Threads
 
-Python runs its code under the **GIL**, the global interpreter lock:
-only one thread runs Python code at a time. Code written in another
-language can release the GIL while it works.
+CPython runs Python code under the **GIL** (global interpreter lock),
+so only one thread executes Python code at a time. Native extensions
+can release the GIL while they run.
 
-A call that converts one formula keeps the GIL, because one conversion
-takes less time than releasing and retaking it. A batch call copies its
-inputs, releases the GIL, converts the formulas one after another on
-the calling thread, and takes the GIL back to build the results. Other
-Python threads run in the meantime. To use several processor cores,
-call the batch methods from several threads or processes.
+Single-formula calls hold the GIL, because one conversion takes less
+time than releasing and reacquiring it. A batch call copies its inputs,
+releases the GIL, converts the formulas sequentially on the calling
+thread, and reacquires the GIL to build the results, so other Python
+threads can run in the meantime. To use several cores, call the batch
+methods from several threads or processes.
 
 ### Python versions and platforms
 
-mathconv supports Python 3.10 and later. Prebuilt packages exist for
+mathconv supports Python 3.10 and later. Wheels are available for
 Linux on x86_64 and aarch64 (with glibc or musl), macOS on x86_64 and
 arm64, and Windows on x86_64. On other platforms pip builds mathconv
 from source, which needs a Rust compiler.
 
 ## Rust
 
-The engine is a Rust library, a **crate**, named `mathconv`. A
-`Converter` is made from a source format and a target format, each a
-variant of an enumeration that carries that format's options. Its
-`convert` method takes the input `&str` and a `Workspace` and returns
-the result.
+The engine is the `mathconv` crate. A `Converter` is created from a
+`Source` and a `Target`, enums whose variants carry each format's
+options. Its `convert` method takes the input `&str` and a `Workspace`
+and returns the result.
 
-A **workspace** holds the memory a conversion uses. Reusing one
-workspace for many conversions avoids allocating memory again. The
-result borrows its output from the workspace, so it lives until the
-next conversion with that workspace.
+A **workspace** owns the buffers a conversion uses, so reusing one
+workspace across conversions avoids repeated allocation. The result
+borrows its output from the workspace and is valid until the next
+conversion with that workspace.
 
-The engine starts no threads and has no global state that changes.
-Conversions may run on any threads, each thread with its own
-workspace.
+The engine spawns no threads and has no mutable global state.
+Conversions can run on any thread, each with its own workspace.
