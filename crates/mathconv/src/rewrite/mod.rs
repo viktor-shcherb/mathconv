@@ -64,6 +64,29 @@ pub enum Action {
     /// apply. Allowed where the node is an item of a row; elsewhere the
     /// node is kept. `close` must be a later sibling.
     Enclose { node: Kind, close: NodeId },
+    /// Make the node the opening delimiter of a new node of kind `node`
+    /// with an empty closing delimiter, whose content is the siblings
+    /// between this node and its later sibling `until`, which stays
+    /// outside. A `until` beyond the last sibling ends the content with
+    /// the row. Allowed where the node is an item of a row.
+    EncloseOpening { node: Kind, until: NodeId },
+    /// Make the node the content of a new node of kind `node` with an
+    /// empty opening delimiter and the later sibling `close`, which must
+    /// follow the node directly, as its closing delimiter. Allowed where
+    /// the node is an item of a row.
+    EncloseClosing { node: Kind, close: NodeId },
+}
+
+/// Where the delimiters of a node made by [`Action::Enclose`] and its
+/// kin come from.
+#[derive(Clone, Copy)]
+enum Delimiters {
+    /// The visited node and the later sibling `close`.
+    Both(NodeId),
+    /// The visited node, with the content ending before sibling `until`.
+    Opening(NodeId),
+    /// The sibling `close`, with the visited node as the content.
+    Closing(NodeId),
 }
 
 /// The siblings of the visited node in its row. Both are empty where the
@@ -306,7 +329,8 @@ impl<'a> Walk<'a, '_> {
                     Neighbours::default()
                 };
             }
-            match (rule.visit)(self.from, id, kind, self.context) {
+            let action = (rule.visit)(self.from, id, kind, self.context);
+            match action {
                 Action::Keep => {}
                 Action::Replace(replacement) => {
                     self.replace_text(rule, kind, replacement);
@@ -340,12 +364,17 @@ impl<'a> Walk<'a, '_> {
                     }
                 }
                 Action::Enclose { node, close } => {
-                    // The new node and its content row go two levels
-                    // deeper; where that passes the tree's depth limit
-                    // the siblings stay as they are.
-                    let levels = if self.is_script(close) { 3 } else { 2 };
-                    if slot == Slot::Item && self.depth + levels < MAX_TREE_DEPTH {
-                        self.enclose(id, kind, node, close, siblings);
+                    if self.enclosed(id, kind, node, Delimiters::Both(close), slot, siblings) {
+                        return;
+                    }
+                }
+                Action::EncloseOpening { node, until } => {
+                    if self.enclosed(id, kind, node, Delimiters::Opening(until), slot, siblings) {
+                        return;
+                    }
+                }
+                Action::EncloseClosing { node, close } => {
+                    if self.enclosed(id, kind, node, Delimiters::Closing(close), slot, siblings) {
                         return;
                     }
                 }
@@ -400,31 +429,69 @@ impl<'a> Walk<'a, '_> {
         }
     }
 
-    /// Writes `node` around the siblings from `open`, of kind `open_kind`,
-    /// to `close`, which are the first and last of its delimiters.
+    /// Writes the enclosing node of an [`Action::Enclose`] or one of its
+    /// kin, and returns whether it did. The new node and its content row
+    /// go two levels deeper, three with a script on the closing
+    /// delimiter; where that passes the tree's depth limit, or the node
+    /// is no item of a row, the siblings stay as they are.
+    fn enclosed(
+        &mut self,
+        id: NodeId,
+        kind: Kind,
+        node: Kind,
+        delimiters: Delimiters,
+        slot: Slot,
+        siblings: &mut Siblings<'a>,
+    ) -> bool {
+        let levels = match delimiters {
+            Delimiters::Both(end) | Delimiters::Closing(end) if self.is_script(end) => 3,
+            _ => 2,
+        };
+        let fits = slot == Slot::Item && self.depth + levels < MAX_TREE_DEPTH;
+        if fits {
+            self.enclose(id, kind, node, delimiters, siblings);
+        }
+        fits
+    }
+
+    /// Writes `node` around the siblings from node `id`, of kind `kind`,
+    /// with the delimiters that `delimiters` gives it.
     fn enclose(
         &mut self,
-        open: NodeId,
-        open_kind: Kind,
+        id: NodeId,
+        kind: Kind,
         node: Kind,
-        close: NodeId,
+        delimiters: Delimiters,
         siblings: &mut Siblings<'a>,
     ) {
+        let (end, opened, closed) = match delimiters {
+            Delimiters::Both(close) => (close, true, true),
+            Delimiters::Opening(until) => (until, true, false),
+            Delimiters::Closing(close) => (close, false, true),
+        };
         // A closing delimiter that is the base of a script ends the new
         // node, and the script, with its other children, is applied to
         // the new node as a whole.
-        let scripted = self.is_script(close).then(|| self.from.kind(close));
+        let scripted = (closed && self.is_script(end)).then(|| self.from.kind(end));
         let script = scripted.map(|kind| {
             self.depth += 1;
             self.out.open_from(self.from, kind)
         });
         let enclosing = self.out.open_from(self.from, node);
         self.depth += 1;
-        self.copy(open, open_kind);
+        if opened {
+            self.copy(id, kind);
+        } else {
+            let delimiter = self.delimiter_of(end);
+            self.leave(self.from.kind(delimiter), Slot::Delimiter);
+        }
         let content = self.out.open(Kind::Row);
         self.depth += 1;
+        if !opened {
+            self.copy(id, kind);
+        }
         while let Some(&(_, next)) = siblings.peek() {
-            if next == close {
+            if next == end {
                 break;
             }
             siblings.next();
@@ -436,21 +503,17 @@ impl<'a> Walk<'a, '_> {
         // The fence is one item of the row that holds it, so the
         // operators around it are settled again.
         self.spliced = true;
-        if siblings.next_if(|&(_, next)| next == close).is_some() {
-            let delimiter = if scripted.is_some() {
-                self.from.children(close).next().unwrap_or(close)
-            } else {
-                close
-            };
+        if closed && siblings.next_if(|&(_, next)| next == end).is_some() {
+            let delimiter = self.delimiter_of(end);
             let close_kind = self.from.kind(delimiter);
             self.copy(delimiter, close_kind);
         } else {
-            self.leave(open_kind, Slot::Delimiter);
+            self.leave(kind, Slot::Delimiter);
         }
         self.depth -= 1;
         self.out.close(enclosing);
         if let (Some(script), Some(kind)) = (script, scripted) {
-            let mut children = Siblings::of(self.from, close);
+            let mut children = Siblings::of(self.from, end);
             children.next();
             while let Some((index, child)) = children.next() {
                 let last = children.peek().is_none();
@@ -458,6 +521,16 @@ impl<'a> Walk<'a, '_> {
             }
             self.depth -= 1;
             self.out.close(script);
+        }
+    }
+
+    /// The closing delimiter that node `id` is: the node itself, or the
+    /// base of the script that it is.
+    fn delimiter_of(&self, id: NodeId) -> NodeId {
+        if self.is_script(id) {
+            self.from.children(id).next().unwrap_or(id)
+        } else {
+            id
         }
     }
 

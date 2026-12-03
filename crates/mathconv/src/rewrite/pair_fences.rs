@@ -39,6 +39,13 @@ pub enum Mark {
     Fenced,
     /// A bar without a partner, with the form it has among its siblings.
     Lone(Form),
+    /// An opening delimiter without a partner that stands directly before
+    /// a table; holds the node after the table, where the fence it
+    /// opens ends.
+    Embraces(NodeId),
+    /// A table directly before a closing delimiter without a partner;
+    /// holds that delimiter.
+    Surrounded(NodeId),
 }
 
 /// The kind of bracket a delimiter is.
@@ -115,7 +122,22 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
             }
             Action::Keep
         }
+        Kind::Table { .. } => match mark(context.marks, id) {
+            Mark::Surrounded(close) => Action::EncloseClosing {
+                node: Kind::Fence {
+                    stretchy: stretchy(tree, delimiter_token(tree, close), false, context.texts()),
+                },
+                close,
+            },
+            _ => Action::Keep,
+        },
         Kind::Token(token) => match mark(context.marks, id) {
+            Mark::Embraces(until) => Action::EncloseOpening {
+                node: Kind::Fence {
+                    stretchy: stretchy(tree, id, true, context.texts()),
+                },
+                until,
+            },
             Mark::Opens(close) => Action::Enclose {
                 node: Kind::Fence {
                     stretchy: stretchy(tree, id, true, context.texts())
@@ -269,7 +291,9 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
     let mut previous = Previous::Start;
     let mut bars = false;
     let mut counted = Counted::default();
+    let mut before: Option<NodeId> = None;
     for id in tree.children(row) {
+        let preceding = before.replace(id);
         previous = match delimiter(tree, id, texts) {
             Some((_, Role::Open)) => {
                 set(marks, id, Mark::Stacked(top));
@@ -280,6 +304,8 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
                 if top != 0 && family(top).is_some_and(|open| closes(open, close)) {
                     top = pop(marks, top, id);
                     set(marks, id, Mark::Closes);
+                } else if let Some(table) = preceding.filter(|&table| is_table(tree, table)) {
+                    set(marks, table, Mark::Surrounded(id));
                 }
                 Previous::Operand
             }
@@ -334,12 +360,38 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
             Mark::Stacked(below) => below,
             _ => 0,
         };
-        set(marks, top, Mark::None);
+        let embraced = embrace(tree, row, top, marks, texts);
+        set(marks, top, embraced);
         top = below;
     }
     if bars {
         settle_bars(tree, row, context);
     }
+}
+
+/// What an opening delimiter without a partner is marked as: a delimiter
+/// directly before a table opens a fence around that table, which ends
+/// where the table does, or at the closing delimiter without a partner
+/// that directly follows it; any other stays as written.
+fn embrace(tree: &Tree, row: NodeId, open: NodeId, marks: &mut [Mark], texts: Texts) -> Mark {
+    let table = tree.end(open);
+    if !matches!(delimiter(tree, open, texts), Some((_, Role::Open)))
+        || table >= tree.end(row)
+        || !is_table(tree, table)
+    {
+        return Mark::None;
+    }
+    match mark(marks, table) {
+        Mark::Surrounded(close) => {
+            set(marks, table, Mark::None);
+            Mark::Opens(close)
+        }
+        _ => Mark::Embraces(tree.end(table)),
+    }
+}
+
+fn is_table(tree: &Tree, id: NodeId) -> bool {
+    matches!(tree.kind(id), Kind::Table { .. })
 }
 
 /// The bars of a row that pair by counting. A bar of one kind opens and

@@ -722,6 +722,13 @@ The rules run in this order:
    the fence is now one item of their row: in `a + (-x)` the `-` is a
    sign.
 
+   An opening bracket that is never closed, and directly followed by a
+   table, opens a fence around that table alone, with an empty closing
+   side; a closing bracket that does not close anything and directly
+   follows a table closes a fence around it with an empty opening side.
+   Between an unpaired opening bracket and an unpaired closing one, the
+   table is the content of one fence.
+
    The vertical bars `|` and `‖` open and close with the same
    character, and the divides sign `∣` (U+2223), which several producers
    use for the bar of a ket, a bra or an absolute value, counts as `|`, so the bars of one kind in a row are first paired by

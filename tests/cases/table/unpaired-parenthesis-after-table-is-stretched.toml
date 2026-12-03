@@ -1,0 +1,4 @@
+input = '<math><mi>f</mi><mo>=</mo><mtable><mtr><mtd><mi>x</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mi>y</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>)</mo><mo>+</mo><mi>z</mi></math>'
+expected = 'f = \left.\begin{matrix}x & = & 1 \\ y & = & 2\end{matrix}\right) + z'
+tags = ["table", "rule:pair-fences"]
+origin = "hand-written"

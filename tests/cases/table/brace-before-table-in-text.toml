@@ -1,0 +1,5 @@
+input = '<math><mo>[</mo><mtable><mtr><mtd><mi>x</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mi>y</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn>2</mn></mtd></mtr></mtable></math>'
+target = 'text'
+expected = '[x, = , 1; y, = , 2'
+tags = ["table", "rule:pair-fences", "output:text"]
+origin = "hand-written"

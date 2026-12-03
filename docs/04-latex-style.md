@@ -778,12 +778,26 @@ output: |k\rangle
 ### B5. Mismatched brackets are written as they are
 
 A fence may have different brackets on its two sides, as a half-open
-interval has. Unpaired brackets are written as ordinary characters.
+interval has. Unpaired brackets are written as ordinary characters,
+except beside a table: an opening bracket without a partner directly
+before a table, and a closing bracket without a partner directly after
+one, make a fence around that table alone, with the other side empty, so
+that the bracket is as tall as the table. A table between an opening and
+a closing bracket that do not pair is the content of one fence.
 
 | Input                                                              | Output   |
 |--------------------------------------------------------------------|----------|
 | `<mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo>`               | `[a, b)` |
 | `<mo>]</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>[</mo>`               | `]a, b[` |
+
+```
+input:  <mo>{</mo>
+        <mtable>
+          <mtr><mtd><mi>x</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn>1</mn></mtd></mtr>
+          <mtr><mtd><mi>y</mi></mtd><mtd><mo>=</mo></mtd><mtd><mn>2</mn></mtd></mtr>
+        </mtable>
+output: \left\{\begin{matrix}x & = & 1 \\ y & = & 2\end{matrix}\right.
+```
 
 ### B6. Bars pair by counting
 
@@ -914,9 +928,10 @@ the accent keeps rule U2.
 The first matching entry applies:
 
 1. `cases`: a table of at most two columns and no lines, directly after
-   a `{` that has no closing partner: a lone `{` token, or the opening
-   side of a fence whose closing side is empty. The `{` belongs to
-   `cases` and is not written.
+   a `{` that has no closing partner, which is the opening side of a
+   fence whose closing side is empty. The `{` belongs to `cases` and is
+   not written. Any other table after such a `{` is written inside
+   `\left\{` … `\right.`.
 2. `aligned`: a table of equations without lines whose columns alternate
    right and left, or that has one column, aligned right. A single
    column aligned left is written with an empty left-hand side, `&`

@@ -1,0 +1,1 @@
+An opening bracket without a partner before a table, and a closing bracket without a partner after one, are drawn at the height of the table, as in `\left\{\begin{matrix}…\end{matrix}\right.`, instead of as small characters beside it.
