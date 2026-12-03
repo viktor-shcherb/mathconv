@@ -632,6 +632,19 @@ An `ms` is written as text with its quotes, which are `"` unless the
 |----------------|----------------|
 | `<ms>abc</ms>` | `\text{"abc"}` |
 
+### T5. An accented letter of text is one character
+
+An accent set over text of one letter, where Unicode composes the
+letter and the accent into one character, is that character. It joins
+the text next to it, so a word whose accented letter is a node of its
+own is written as one `\text`. Where Unicode has no composed character,
+the accent keeps rule U2.
+
+| Input                                                                                                                              | Output          |
+|------------------------------------------------------------------------------------------------------------------------------------|-----------------|
+| `<mtext>m</mtext><mover accent="true"><mtext>e</mtext><mo>ˊ</mo></mover><mtext>dia</mtext>`                                       | `\text{média}`  |
+| `<mtext>a</mtext><mover accent="true"><mtext>q</mtext><mo>ˊ</mo></mover><mtext>b</mtext>`                                         | `\text{a}\acute{\text{q}}\text{b}` |
+
 ## Matrices and tables
 
 ### M1. The environment follows from role, fences and alignment

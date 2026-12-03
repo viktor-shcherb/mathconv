@@ -1,0 +1,4 @@
+input = '<math><mover accent="true"><mtext>o</mtext><mo>^</mo></mover><mover accent="true"><mtext>n</mtext><mo>~</mo></mover><mover accent="true"><mtext>c</mtext><mo>ˇ</mo></mover><mover accent="true"><mtext>a</mtext><mo>˚</mo></mover></math>'
+expected = '\text{ôñčå}'
+tags = ["text", "under-over"]
+origin = "hand-written"

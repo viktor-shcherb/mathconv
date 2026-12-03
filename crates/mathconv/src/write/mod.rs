@@ -9,10 +9,12 @@ pub mod latex;
 pub mod text;
 mod under_over;
 
+pub use under_over::Composed;
+
 use crate::ledger::Ledger;
 use crate::tree::{
-    Class, Dimensions, Form, FractionLine, Kind, Line, NodeId, Notations, TableRole, TextRef,
-    Texts, Token, Tree, UnderOver, Variant,
+    Children, Class, Dimensions, Form, FractionLine, Kind, Line, NodeId, Notations, TableRole,
+    TextRef, Texts, Token, Tree, UnderOver, Variant,
 };
 use crate::{FallbackCode, Recorded};
 
@@ -30,6 +32,9 @@ pub trait Format: Sized {
     const WRITES_CASES_BRACE: bool;
     fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant);
     fn space(w: &mut Writer<'_, Self>, width: i32);
+    /// Writes a run of nodes that are pieces of one text: text, and
+    /// accents over a letter of text that have composed characters.
+    fn text_run(w: &mut Writer<'_, Self>, nodes: impl Iterator<Item = NodeId>);
     /// Whether an operator spelled from `text` keeps its spaces inside a
     /// script, a limit or a root index.
     fn spaced_in_script(text: &str) -> bool;
@@ -41,6 +46,13 @@ pub trait Format: Sized {
     fn table(w: &mut Writer<'_, Self>, id: NodeId, role: TableRole, layout: u32);
     fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations, names: TextRef);
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions);
+}
+
+/// A node that is written as part of a text.
+#[derive(Clone, Copy)]
+pub enum Piece {
+    Text(TextRef),
+    Composed(Composed),
 }
 
 /// What the output ends with, as far as spacing decisions need to know.
@@ -130,12 +142,60 @@ impl<'a, F: Format> Writer<'a, F> {
     }
 
     /// Writes the children of a node one after another, as a row.
+    ///
+    /// Text with an accent over one of its letters, as in a word whose
+    /// accented letter is a node of its own, is written as one text
+    /// with the composed character.
     pub fn children(&mut self, id: NodeId) {
         let tree = self.tree;
-        for child in tree.children(id) {
+        let mut items = tree.children(id);
+        // The items of a run that holds no composed character.
+        let mut plain = 0;
+        while let Some(child) = items.next() {
             self.row = id;
             self.item = child;
+            if plain > 0 {
+                plain -= 1;
+            } else if let Some((len, composed)) = self.run(child, items.clone()) {
+                if composed {
+                    F::text_run(
+                        self,
+                        std::iter::once(child).chain(items.clone().take(len - 1)),
+                    );
+                    for _ in 1..len {
+                        items.next();
+                    }
+                    continue;
+                }
+                plain = len - 1;
+            }
             self.node(child);
+        }
+    }
+
+    /// The length of the run of pieces of text that starts at `first`,
+    /// with the items `rest` after it, and whether the run holds a
+    /// composed character. A node that is no piece starts no run.
+    fn run(&self, first: NodeId, mut rest: Children<'_>) -> Option<(usize, bool)> {
+        let mut composed = matches!(self.piece(first)?, Piece::Composed(_));
+        let mut len = 1;
+        while let Some(piece) = rest.next().and_then(|next| self.piece(next)) {
+            composed |= matches!(piece, Piece::Composed(_));
+            len += 1;
+        }
+        Some((len, composed))
+    }
+
+    /// The piece of text that node `id` is: text, or an accent over a
+    /// letter of text that composes to one character.
+    pub fn piece(&self, id: NodeId) -> Option<Piece> {
+        match self.tree.kind(id) {
+            Kind::Text {
+                text,
+                variant: Variant::Normal,
+            } => Some(Piece::Text(text)),
+            Kind::UnderOver(_) => under_over::composed(self, id).map(Piece::Composed),
+            _ => None,
         }
     }
 

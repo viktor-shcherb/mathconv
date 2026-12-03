@@ -9,7 +9,7 @@ mod style;
 mod table;
 mod under_over;
 
-use super::{Format, Writer, prime_count};
+use super::{Format, Piece, Writer, prime_count};
 use crate::Recorded;
 use crate::ledger::Ledger;
 use crate::tables;
@@ -54,6 +54,23 @@ impl Format for Text {
     fn space(w: &mut Writer<'_, Self>, width: i32) {
         if width >= WIDE_SPACE {
             w.ask_space();
+        }
+    }
+
+    fn text_run(w: &mut Writer<'_, Self>, nodes: impl Iterator<Item = NodeId>) {
+        let texts = w.texts;
+        for node in nodes {
+            let Some(piece) = w.piece(node) else {
+                continue;
+            };
+            match piece {
+                Piece::Text(text) => styled_chars(w, text, texts.get(text), Variant::Normal),
+                Piece::Composed(composed) => {
+                    text_char(w, composed.character);
+                    w.ledger.written(composed.letter, 0);
+                    w.account(composed.mark);
+                }
+            }
         }
     }
 

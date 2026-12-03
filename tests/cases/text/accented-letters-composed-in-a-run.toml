@@ -1,0 +1,4 @@
+input = '<math><mtext>f</mtext><mover accent="true"><mtext>u</mtext><mo>¨</mo></mover><mtext>r</mtext><mover accent="true"><mtext>a</mtext><mo>ˋ</mo></mover></math>'
+expected = '\text{fürà}'
+tags = ["text", "under-over"]
+origin = "hand-written"

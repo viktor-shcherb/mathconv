@@ -1,0 +1,4 @@
+input = '<math><mover accent="true"><mtext>e</mtext><mo>ˊ</mo></mover></math>'
+expected = '\text{é}'
+tags = ["text", "under-over"]
+origin = "hand-written"

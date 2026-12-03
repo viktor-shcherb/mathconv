@@ -39,12 +39,16 @@ at least 5 eighteenths of an em wide is one space; a narrower one is
 not written. There is never more than one space in a row, and none at
 the start or end.
 
+An accent over text of one letter is the composed character, as in
+LaTeX rule [T5](04-latex-style.md#t5-an-accented-letter-of-text-is-one-character).
+
 | Input                                                | Output      |
 |------------------------------------------------------|-------------|
 | `<mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi>` | `a + b = c` |
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`            | `sgn x`     |
 | `<mn>2</mn><mi>sin</mi><mi>x</mi>`                   | `2 sin x`   |
 | `<mi>x</mi><mtext>&#xA0;if&#xA0;</mtext><mi>y</mi>`  | `x if y`    |
+| `<mtext>m</mtext><mover accent="true"><mtext>e</mtext><mo>ˊ</mo></mover><mtext>dia</mtext>` | `média` |
 
 ### C2. `<` never starts a raw tag
 

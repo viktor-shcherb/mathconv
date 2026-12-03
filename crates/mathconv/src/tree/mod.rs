@@ -330,6 +330,7 @@ fn range<T>(items: &[T], start: u32, len: u32) -> Option<&[T]> {
 }
 
 /// The children of a node; see [`Tree::children`].
+#[derive(Clone)]
 pub struct Children<'a> {
     tree: &'a Tree,
     next: NodeId,

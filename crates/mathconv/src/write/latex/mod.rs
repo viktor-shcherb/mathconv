@@ -10,7 +10,7 @@ mod style;
 mod table;
 mod under_over;
 
-use super::{Format, Writer};
+use super::{Format, Piece, Writer};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
@@ -150,6 +150,32 @@ impl Format for Latex {
         for (offset, character) in characters.char_indices() {
             text_char(w, character);
             w.ledger.written(text, offset);
+        }
+        w.close_group();
+    }
+
+    /// Writes the pieces of one text in one `\text`.
+    fn text_run(w: &mut Writer<'_, Self>, nodes: impl Iterator<Item = NodeId>) {
+        w.command("\\text");
+        w.open_group();
+        let texts = w.texts;
+        for node in nodes {
+            let Some(piece) = w.piece(node) else {
+                continue;
+            };
+            match piece {
+                Piece::Text(text) => {
+                    for (offset, character) in texts.get(text).char_indices() {
+                        text_char(w, character);
+                        w.ledger.written(text, offset);
+                    }
+                }
+                Piece::Composed(composed) => {
+                    text_char(w, composed.character);
+                    w.ledger.written(composed.letter, 0);
+                    w.account(composed.mark);
+                }
+            }
         }
         w.close_group();
     }

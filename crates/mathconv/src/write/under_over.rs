@@ -5,7 +5,7 @@
 
 use super::{Format, Writer};
 use crate::tables;
-use crate::tree::{Class, Form, Kind, NodeId, OperatorProperties, Token};
+use crate::tree::{Class, Form, Kind, NodeId, OperatorProperties, TextRef, Token, Variant};
 
 /// The base, the item below and the item above of an `UnderOver` node.
 #[derive(Clone, Copy)]
@@ -74,6 +74,25 @@ impl Accent {
         })
     }
 
+    /// The combining mark that draws this accent, when there is one.
+    fn combining(self) -> Option<char> {
+        Some(match self {
+            Accent::Hat => '\u{302}',
+            Accent::Tilde => '\u{303}',
+            Accent::Bar => '\u{304}',
+            Accent::Dot => '\u{307}',
+            Accent::Ddot => '\u{308}',
+            Accent::Check => '\u{30c}',
+            Accent::Breve => '\u{306}',
+            Accent::Acute => '\u{301}',
+            Accent::Grave => '\u{300}',
+            Accent::Ring => '\u{30a}',
+            Accent::Right | Accent::Left | Accent::Both | Accent::Dddot | Accent::Ddddot => {
+                return None;
+            }
+        })
+    }
+
     /// Whether this accent can be set below a base.
     pub fn below_base(self) -> bool {
         matches!(
@@ -94,6 +113,46 @@ pub fn accent<F: Format>(
 ) -> Option<Accent> {
     let accent = flagged.then(|| Accent::of(mark(w, id)?)).flatten()?;
     (!below || accent.below_base()).then_some(accent)
+}
+
+/// An accent over one letter of text that Unicode has a character for.
+#[derive(Clone, Copy)]
+pub struct Composed {
+    /// The text of the letter.
+    pub letter: TextRef,
+    /// The character that the letter and the accent make.
+    pub character: char,
+    /// The token of the accent.
+    pub mark: NodeId,
+}
+
+/// What `UnderOver` node `id` composes to: an accent over text of one
+/// letter, when the letter and the accent's combining mark have a
+/// composed character.
+pub fn composed<F: Format>(w: &Writer<'_, F>, id: NodeId) -> Option<Composed> {
+    let Kind::UnderOver(flags) = w.tree.kind(id) else {
+        return None;
+    };
+    let items = items(w, id)?;
+    if !flags.accent_above || !w.is_blank(items.below) {
+        return None;
+    }
+    let Kind::Text {
+        text: letter,
+        variant: Variant::Normal,
+    } = w.tree.kind(items.base)
+    else {
+        return None;
+    };
+    let mut characters = w.texts.get(letter).chars();
+    let base = characters.next().filter(|c| c.is_alphabetic())?;
+    characters.next().is_none().then_some(())?;
+    let mark = accent(w, items.above, true, false)?.combining()?;
+    Some(Composed {
+        letter,
+        character: tables::compose(base, mark)?,
+        mark: items.above,
+    })
 }
 
 /// Whether item `id` is a horizontal brace: a mark of one character.

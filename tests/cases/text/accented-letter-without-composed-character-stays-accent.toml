@@ -1,0 +1,4 @@
+input = '<math><mtext>a</mtext><mover accent="true"><mtext>q</mtext><mo>ˊ</mo></mover><mtext>b</mtext></math>'
+expected = '\text{a}\acute{\text{q}}\text{b}'
+tags = ["text", "under-over"]
+origin = "hand-written"

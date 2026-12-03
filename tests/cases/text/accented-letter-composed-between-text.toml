@@ -1,0 +1,4 @@
+input = '<math><mtext>m</mtext><mover accent="true"><mtext>e</mtext><mo>ˊ</mo></mover><mtext>dia</mtext></math>'
+expected = '\text{média}'
+tags = ["text", "under-over"]
+origin = "hand-written"

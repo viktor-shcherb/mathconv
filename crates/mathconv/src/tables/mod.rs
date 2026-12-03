@@ -3,6 +3,7 @@
 //! The tables are sorted arrays in the files beside this one, written by
 //! `cargo xtask tables`. Each lookup is a binary search.
 
+mod compositions;
 mod entities;
 mod functions;
 mod letters;
@@ -47,6 +48,18 @@ pub fn symbol(character: char) -> Option<&'static str> {
         .ok()
         .and_then(|i| symbols::SYMBOLS.get(i))
         .map(|(_, command)| *command)
+}
+
+/// The character that Unicode composes from a base character and a
+/// combining mark, such as `é` from `e` and U+0301.
+pub fn compose(base: char, mark: char) -> Option<char> {
+    compositions::COMPOSITIONS
+        .binary_search_by(|(known_base, known_mark, _)| {
+            (*known_base, *known_mark).cmp(&(base, mark))
+        })
+        .ok()
+        .and_then(|i| compositions::COMPOSITIONS.get(i))
+        .map(|(_, _, composed)| *composed)
 }
 
 /// The plain letter and variant of a styled letter, such as `x` and bold
@@ -218,6 +231,8 @@ mod tests {
         assert_eq!(function_command("sgn"), None);
         assert!(is_unit_name("min"));
         assert!(!is_unit_name("sin"));
+        assert_eq!(compose('e', '\u{301}'), Some('\u{e9}'));
+        assert_eq!(compose('x', '\u{301}'), None);
         assert!(takes_limits("lim"));
         assert!(!takes_limits("sin"));
     }

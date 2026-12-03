@@ -103,6 +103,7 @@ pub fn run(check: bool) -> Result<(), Error> {
             operators(&document, &read_accents()?)?,
         ),
         (tables.join("functions.rs"), functions()?),
+        (tables.join("compositions.rs"), compositions(&document)?),
     ];
     let mut stale = Vec::new();
     for (path, contents) in files {
@@ -590,6 +591,54 @@ fn entities(document: &Document) -> Result<String, Error> {
             "    ({}, {}),",
             string_literal(name),
             string_literal(text)
+        )?;
+    }
+    out.push_str("];\n");
+    Ok(out)
+}
+
+/// The combining marks that accents set over a letter, which
+/// [`compositions`] composes with it.
+const COMPOSING_MARKS: [char; 10] = [
+    '\u{300}', '\u{301}', '\u{302}', '\u{303}', '\u{304}', '\u{306}', '\u{307}', '\u{308}',
+    '\u{30a}', '\u{30c}',
+];
+
+/// The characters that Unicode decomposes into a base character and one
+/// of the combining marks of accents, by base and mark.
+fn compositions(document: &Document) -> Result<String, Error> {
+    let mut table = BTreeMap::new();
+    for node in character_elements(document) {
+        let (Some(composed), Some(data)) = (
+            characters(node).as_deref().and_then(single),
+            node.children().find(|c| c.has_tag_name("unicodedata")),
+        ) else {
+            continue;
+        };
+        let Some(decomposition) = data.attribute("decomp") else {
+            continue;
+        };
+        let parts: Vec<Option<char>> = decomposition.split(' ').map(code_point).collect();
+        if let [Some(base), Some(mark)] = parts[..]
+            && COMPOSING_MARKS.contains(&mark)
+            && !COMPOSING_MARKS.contains(&base)
+        {
+            table.insert((base, mark), composed);
+        }
+    }
+    let mut out = String::from(HEADER);
+    out.push_str(
+        "/// Characters with their base letter and combining mark, by base and mark.\n\
+         #[rustfmt::skip]\n\
+         pub(super) static COMPOSITIONS: &[(char, char, char)] = &[\n",
+    );
+    for ((base, mark), composed) in &table {
+        writeln!(
+            out,
+            "    ({}, {}, {}),",
+            char_literal(*base),
+            char_literal(*mark),
+            char_literal(*composed)
         )?;
     }
     out.push_str("];\n");
