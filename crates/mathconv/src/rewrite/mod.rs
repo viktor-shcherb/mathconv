@@ -2,8 +2,9 @@
 //! see one shape for each kind of formula.
 //!
 //! A rule is a hook that the walker calls for every node, in pre-order:
-//! it keeps the node, drops it, replaces its kind, or unwraps it so that
-//! its children take its place. The walker copies the tree into a second
+//! it keeps the node, drops it, replaces its kind, unwraps it so that
+//! its children take its place, or makes it the first delimiter of a
+//! node that encloses the siblings after it. The walker copies the tree into a second
 //! tree as the hook decides; the two trees then swap roles for the next
 //! rule. A rule whose pre-scan finds nothing to do is skipped.
 //!
@@ -13,7 +14,9 @@
 mod drop_invisible_operators;
 
 use crate::ledger::Ledger;
-use crate::tree::{Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TextRef, Texts};
+use crate::tree::{
+    Children, Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TextRef, Texts,
+};
 use crate::tree::{Token, Tree, Variant};
 
 /// What a rule does with one node.
@@ -38,6 +41,17 @@ pub enum Action {
         expect(dead_code, reason = "rules that flatten rows use it")
     )]
     Unwrap,
+    /// Make the node the opening delimiter of a new node of kind `node`,
+    /// whose content is a row of the siblings between this node and its
+    /// later sibling `close`, and whose closing delimiter is `close`.
+    /// The siblings between are walked as usual, so rules inside them
+    /// apply. Allowed where the node is an item of a row; elsewhere the
+    /// node is kept. `close` must be a later sibling.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "rules that pair siblings use it")
+    )]
+    Enclose { node: Kind, close: NodeId },
 }
 
 /// What a rule sees besides the tree.
@@ -83,7 +97,7 @@ pub fn rewrite(tree: &mut Tree, spare: &mut Tree, texts: Texts, ledger: &mut Led
             out: spare,
             context: &mut context,
         };
-        walk.node(root, Slot::Fixed);
+        walk.root(root);
         std::mem::swap(tree, spare);
     }
 }
@@ -95,8 +109,21 @@ struct Walk<'a, 'b> {
     context: &'a mut Context<'b>,
 }
 
-impl Walk<'_, '_> {
-    fn node(&mut self, id: NodeId, slot: Slot) {
+/// The siblings of a node that a walk has not reached yet, with each
+/// one's position. The walker takes nodes from it one by one; an action
+/// that encloses siblings takes the ones it encloses.
+type Siblings<'a> = std::iter::Peekable<std::iter::Enumerate<Children<'a>>>;
+
+impl<'a> Walk<'a, '_> {
+    /// Walks the root of the tree, which has no siblings.
+    fn root(&mut self, id: NodeId) {
+        let mut none = self.from.children(NodeId::MAX).enumerate().peekable();
+        self.node(id, Slot::Fixed, &mut none);
+    }
+
+    /// Walks node `id`, which stands in `slot` before the nodes of
+    /// `siblings`.
+    fn node(&mut self, id: NodeId, slot: Slot, siblings: &mut Siblings<'a>) {
         let kind = self.from.kind(id);
         match (self.rule.visit)(self.from, id, self.context) {
             Action::Keep => self.copy(id, kind),
@@ -120,14 +147,46 @@ impl Walk<'_, '_> {
                 let mut children = self.from.children(id);
                 let single = children.next().is_some() && children.next().is_none();
                 if slot == Slot::Item || single {
-                    for child in self.from.children(id) {
-                        self.node(child, slot);
+                    let mut inner = self.from.children(id).enumerate().peekable();
+                    while let Some((_, child)) = inner.next() {
+                        self.node(child, slot, &mut inner);
                     }
                 } else {
                     self.copy(id, kind);
                 }
             }
+            Action::Enclose { node, close } => {
+                if slot == Slot::Item {
+                    self.enclose(id, node, close, siblings);
+                } else {
+                    self.copy(id, kind);
+                }
+            }
         }
+    }
+
+    /// Writes `node` around the siblings from `open` to `close`, which
+    /// are the first and last of its delimiters.
+    fn enclose(&mut self, open: NodeId, node: Kind, close: NodeId, siblings: &mut Siblings<'a>) {
+        let enclosing = self.out.open_from(self.from, node);
+        let open_kind = self.from.kind(open);
+        self.copy(open, open_kind);
+        let content = self.out.open(Kind::Row);
+        while let Some(&(_, next)) = siblings.peek() {
+            if next == close {
+                break;
+            }
+            siblings.next();
+            self.node(next, Slot::Item, siblings);
+        }
+        self.out.close(content);
+        if siblings.next_if(|&(_, next)| next == close).is_some() {
+            let close_kind = self.from.kind(close);
+            self.copy(close, close_kind);
+        } else {
+            self.leave(open_kind, Slot::Delimiter);
+        }
+        self.out.close(enclosing);
     }
 
     /// Copies node `id` as `kind` and walks its children.
@@ -136,7 +195,7 @@ impl Walk<'_, '_> {
         let mut children = self.from.children(id).enumerate().peekable();
         while let Some((index, child)) = children.next() {
             let slot = kind.slot(index, children.peek().is_none());
-            self.node(child, slot);
+            self.node(child, slot, &mut children);
         }
         self.out.close(copied);
     }
@@ -250,7 +309,7 @@ mod tests {
             out: &mut out,
             context: &mut context,
         };
-        walk.node(0, Slot::Fixed);
+        walk.root(0);
         out
     }
 
@@ -312,6 +371,61 @@ mod tests {
         };
         let out = run(&rule, &sample());
         assert_eq!(shape_of(&out), "row(fence(x y z ) row(y ) y )");
+    }
+
+    /// A row of the tokens `x`, `y`, `z`, `y`.
+    fn run_of_tokens() -> Tree {
+        let mut tree = Tree::default();
+        let row = tree.open(Kind::Row);
+        for (start, end) in [(0, 1), (1, 2), (2, 3), (1, 2)] {
+            tree.leaf(token(TextRef::input(start, end)));
+        }
+        tree.close(row);
+        tree
+    }
+
+    /// Encloses the siblings after each `x` up to the `z`.
+    fn enclosing() -> Rule {
+        Rule {
+            name: "enclose",
+            applies: |_, _| true,
+            visit: |tree, id, _| {
+                if named(tree, id, "x") {
+                    Action::Enclose {
+                        node: Kind::Fence { stretchy: true },
+                        close: tree.ids().find(|&i| named(tree, i, "z")).unwrap_or(0),
+                    }
+                } else {
+                    Action::Keep
+                }
+            },
+        }
+    }
+
+    #[test]
+    fn enclosing_makes_a_fence_of_the_siblings_between() {
+        let out = run(&enclosing(), &run_of_tokens());
+        assert_eq!(shape_of(&out), "row(fence(x row(y ) z ) y )");
+    }
+
+    #[test]
+    fn enclosing_where_the_closing_node_is_missing_ends_with_an_empty_delimiter() {
+        let rule = Rule {
+            name: "enclose",
+            applies: |_, _| true,
+            visit: |tree, id, _| {
+                if named(tree, id, "x") {
+                    Action::Enclose {
+                        node: Kind::Fence { stretchy: true },
+                        close: NodeId::MAX,
+                    }
+                } else {
+                    Action::Keep
+                }
+            },
+        };
+        let out = run(&rule, &run_of_tokens());
+        assert_eq!(shape_of(&out), "row(fence(x row(y z y )  ) )");
     }
 
     #[test]

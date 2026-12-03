@@ -329,8 +329,9 @@ Lowering also settles what MathML leaves to defaults:
 
 The rewrite stage is an ordered list of **rules**. A rule is a hook
 that one shared walker calls for every node: it keeps the node, drops
-it, replaces its kind, or unwraps it so that its children take its
-place. The walker writes the changed copy into a second array of the
+it, replaces its kind, unwraps it so that its children take its place,
+or makes it the first delimiter of a new node that encloses the
+siblings up to a later one. The walker writes the changed copy into a second array of the
 workspace, and the two arrays then swap roles for the next rule. A
 dropped node leaves what its position requires: nothing in a row, a
 delimiter with empty text in a fence, an empty row anywhere else. A
