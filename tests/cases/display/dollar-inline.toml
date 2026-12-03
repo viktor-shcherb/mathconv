@@ -1,0 +1,5 @@
+input = '<math><mi>x</mi></math>'
+expected = '$x$'
+options = { delimiters = "dollar" }
+tags = ["display"]
+origin = "hand-written"

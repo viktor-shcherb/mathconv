@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["crates/mathconv", "xtask"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/viktor-shcherb/mathconv"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

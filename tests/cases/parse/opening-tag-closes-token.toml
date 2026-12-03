@@ -1,0 +1,4 @@
+input = '<math><mi>a<mo>+</mo><mi>b</math>'
+expected = 'a + b'
+tags = ["parse"]
+origin = "hand-written"

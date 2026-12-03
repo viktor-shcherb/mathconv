@@ -1,0 +1,7 @@
+input = '<math display="block" alttext="x"><mi>y</mi></math>'
+expected = '\[x\]'
+options = { prefer_carried_tex = true, delimiters = "paren" }
+display = true
+taken_from = "alttext"
+tags = ["annotation", "display"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+# The command chosen for a character that unicode.xml names in several
+# ways, where its first accepted command is not the one written by hand.
+# Each line: the code point and the command.
+U+2260 \neq

@@ -1,0 +1,4 @@
+input = '<math><semantics><apply><ci>a</ci></apply><annotation-xml encoding="MathML-Presentation"><mi>b</mi></annotation-xml></semantics></math>'
+expected = 'b'
+tags = ["annotation"]
+origin = "hand-written"

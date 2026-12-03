@@ -1,0 +1,232 @@
+//! The math tree: a flat array of 16-byte nodes in pre-order.
+//!
+//! Each node comes directly before its children and records the index
+//! just past its last descendant. The first child of node `i` is node
+//! `i + 1`; the next sibling of a child is the node at the child's end
+//! index. Table layouts sit in side arrays and the table node holds the
+//! index of its layout.
+
+mod node;
+
+pub use node::{
+    Class, Column, Form, Kind, Line, NodeId, Operator, OperatorProperties, TextRef, Texts, Token,
+    Variant, append_text,
+};
+
+use node::Node;
+
+/// Column specifications and row lines of one table, as ranges of the
+/// side arrays of the tree.
+#[derive(Clone, Copy, Debug, Default)]
+struct TableLayout {
+    columns_start: u32,
+    columns_len: u32,
+    row_lines_start: u32,
+    row_lines_len: u32,
+}
+
+#[derive(Debug, Default)]
+pub struct Tree {
+    nodes: Vec<Node>,
+    layouts: Vec<TableLayout>,
+    columns: Vec<Column>,
+    row_lines: Vec<Line>,
+}
+
+impl Tree {
+    pub fn clear(&mut self) {
+        self.nodes.clear();
+        self.layouts.clear();
+        self.columns.clear();
+        self.row_lines.clear();
+    }
+
+    /// The root node, when the tree is not empty.
+    pub fn root(&self) -> Option<NodeId> {
+        (!self.nodes.is_empty()).then_some(0)
+    }
+
+    /// The kind of a node. A missing node reads as an empty row.
+    pub fn kind(&self, id: NodeId) -> Kind {
+        self.node(id).map_or(Kind::Row, Node::kind)
+    }
+
+    /// The children of a node, in order.
+    pub fn children(&self, id: NodeId) -> Children<'_> {
+        Children {
+            tree: self,
+            next: id.saturating_add(1),
+            end: self.end(id),
+        }
+    }
+
+    /// The columns of a table layout.
+    pub fn columns(&self, layout: u32) -> &[Column] {
+        self.layout(layout)
+            .and_then(|l| range(&self.columns, l.columns_start, l.columns_len))
+            .unwrap_or(&[])
+    }
+
+    /// The lines after each row of a table layout but the last.
+    pub fn row_lines(&self, layout: u32) -> &[Line] {
+        self.layout(layout)
+            .and_then(|l| range(&self.row_lines, l.row_lines_start, l.row_lines_len))
+            .unwrap_or(&[])
+    }
+
+    /// Appends a node whose children follow; [`Tree::close`] ends it.
+    pub fn open(&mut self, kind: Kind) -> NodeId {
+        self.push(Node::encode(kind))
+    }
+
+    /// Ends a node opened with [`Tree::open`] after its last child.
+    pub fn close(&mut self, id: NodeId) {
+        let end = self.next_id();
+        if let Some(node) = usize::try_from(id).ok().and_then(|i| self.nodes.get_mut(i)) {
+            node.end = end;
+        }
+    }
+
+    /// Appends a node without children.
+    pub fn leaf(&mut self, kind: Kind) -> NodeId {
+        let id = self.open(kind);
+        self.close(id);
+        id
+    }
+
+    /// Stores a table layout and returns its index for a `Table` node.
+    pub fn add_layout(&mut self, columns: &[Column], row_lines: &[Line]) -> u32 {
+        let layout = TableLayout {
+            columns_start: count(self.columns.len()),
+            columns_len: count(columns.len()),
+            row_lines_start: count(self.row_lines.len()),
+            row_lines_len: count(row_lines.len()),
+        };
+        self.columns.extend_from_slice(columns);
+        self.row_lines.extend_from_slice(row_lines);
+        self.layouts.push(layout);
+        count(self.layouts.len() - 1)
+    }
+
+    /// Opens a node equal to node `id` of `from`, with its side data;
+    /// [`Tree::close`] ends it. Rules use it to copy what they keep.
+    pub fn open_copy(&mut self, from: &Tree, id: NodeId) -> NodeId {
+        let Some(node) = from.node(id) else {
+            return self.open(Kind::Row);
+        };
+        let node = match node.kind() {
+            Kind::Table { layout, .. } => {
+                let layout = self.add_layout(from.columns(layout), from.row_lines(layout));
+                node.with_layout(layout)
+            }
+            _ => node,
+        };
+        self.push(node)
+    }
+
+    fn push(&mut self, mut node: Node) -> NodeId {
+        let id = self.next_id();
+        node.end = id.saturating_add(1);
+        self.nodes.push(node);
+        id
+    }
+
+    fn next_id(&self) -> NodeId {
+        count(self.nodes.len())
+    }
+
+    fn node(&self, id: NodeId) -> Option<Node> {
+        usize::try_from(id)
+            .ok()
+            .and_then(|i| self.nodes.get(i))
+            .copied()
+    }
+
+    fn end(&self, id: NodeId) -> NodeId {
+        self.node(id).map_or(id, |node| node.end)
+    }
+
+    fn layout(&self, layout: u32) -> Option<TableLayout> {
+        usize::try_from(layout)
+            .ok()
+            .and_then(|i| self.layouts.get(i))
+            .copied()
+    }
+}
+
+/// Converts a length of a tree array to an index. The arrays stay far
+/// below `u32::MAX` because the input is limited to
+/// [`crate::MAX_INPUT_LEN`] bytes.
+fn count(len: usize) -> u32 {
+    u32::try_from(len).unwrap_or(u32::MAX)
+}
+
+fn range<T>(items: &[T], start: u32, len: u32) -> Option<&[T]> {
+    let start = usize::try_from(start).ok()?;
+    let end = start.checked_add(usize::try_from(len).ok()?)?;
+    items.get(start..end)
+}
+
+/// The children of a node; see [`Tree::children`].
+pub struct Children<'a> {
+    tree: &'a Tree,
+    next: NodeId,
+    end: NodeId,
+}
+
+impl Iterator for Children<'_> {
+    type Item = NodeId;
+
+    fn next(&mut self) -> Option<NodeId> {
+        if self.next >= self.end {
+            return None;
+        }
+        let id = self.next;
+        // A node always ends after itself, so the walk moves forward.
+        self.next = self.tree.end(id).max(id.saturating_add(1));
+        Some(id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::node::{Align, TableRole};
+    use super::*;
+
+    #[test]
+    fn children_follow_end_indices() {
+        let mut tree = Tree::default();
+        let row = tree.open(Kind::Row);
+        let inner = tree.open(Kind::Row);
+        tree.leaf(Kind::Unknown);
+        tree.close(inner);
+        let last = tree.leaf(Kind::Root);
+        tree.close(row);
+        assert_eq!(tree.children(row).collect::<Vec<_>>(), [inner, last]);
+        assert_eq!(tree.children(last).count(), 0);
+        assert_eq!(tree.children(99).count(), 0);
+    }
+
+    #[test]
+    fn copies_carry_their_table_layout() {
+        let column = Column {
+            align: Align::Right,
+            line_after: Line::Dashed,
+        };
+        let mut from = Tree::default();
+        from.add_layout(&[], &[]);
+        let layout = from.add_layout(&[column], &[Line::Solid]);
+        let table = from.leaf(Kind::Table {
+            role: TableRole::Matrix,
+            layout,
+        });
+        let mut to = Tree::default();
+        let copy = to.open_copy(&from, table);
+        to.close(copy);
+        let Kind::Table { layout, .. } = to.kind(copy) else {
+            panic!("the copy is a table");
+        };
+        assert_eq!(to.columns(layout), [column]);
+        assert_eq!(to.row_lines(layout), [Line::Solid]);
+    }
+}

@@ -88,6 +88,7 @@ such as `mstack` or `&foo;`. The codes are:
 | `unmapped-character`   | a character with no LaTeX command                        | the character in text mode |
 | `unsupported-notation` | an `menclose` notation the target format cannot draw     | the content without that notation |
 | `depth-limit`          | elements nested deeper than 256 levels                   | the text of the deeper part |
+| `size-limit`           | an input longer than 256 MiB                             | nothing             |
 
 ### Batches
 

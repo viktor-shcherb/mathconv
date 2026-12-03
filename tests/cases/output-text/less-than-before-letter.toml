@@ -1,0 +1,5 @@
+input = '<math><mtext>&lt;b&gt;</mtext></math>'
+expected = '< b>'
+target = "text"
+tags = ["output:text"]
+origin = "hand-written"

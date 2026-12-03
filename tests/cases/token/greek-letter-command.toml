@@ -1,0 +1,4 @@
+input = '<math><mi>φ</mi><mi>ϕ</mi></math>'
+expected = '\varphi\phi'
+tags = ["token"]
+origin = "hand-written"

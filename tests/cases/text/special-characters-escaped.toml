@@ -1,0 +1,4 @@
+input = '<math><mtext>50% off</mtext></math>'
+expected = '\text{50\% off}'
+tags = ["text"]
+origin = "hand-written"

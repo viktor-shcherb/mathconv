@@ -1,0 +1,4 @@
+input = '<math><mi>&#945;</mi></math>'
+expected = '\alpha'
+tags = ["parse"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><mi>ℝ</mi></math>'
+expected = '\mathbb{R}'
+tags = ["token"]
+origin = "hand-written"

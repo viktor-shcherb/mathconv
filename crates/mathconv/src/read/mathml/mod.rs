@@ -1,0 +1,38 @@
+//! The MathML reader: parse into the MathML tree, then lower it into the
+//! math tree.
+
+mod annotation;
+mod lower;
+mod parse;
+
+pub use lower::lower;
+pub use parse::Document;
+
+use crate::TakenFrom;
+use crate::tree::{TextRef, Texts};
+
+/// What parsing reports about the formula besides its MathML tree.
+pub struct Parsed {
+    pub display: bool,
+    /// The usable carried TeX and where it was found.
+    pub carried_tex: Option<(TextRef, TakenFrom)>,
+}
+
+/// Parses the input into `document`. Returns `None` when the input has
+/// no `math` element.
+pub fn parse(input: &str, document: &mut Document, scratch: &mut String) -> Option<Parsed> {
+    parse::parse(input, document, scratch);
+    let root = document.root().and_then(|root| document.element(root))?;
+    let texts = Texts { input, scratch };
+    let is = |name, value: &str| {
+        document
+            .attribute(root, name, texts)
+            .is_some_and(|found| found.trim().eq_ignore_ascii_case(value))
+    };
+    let display = is("display", "block") || is("mode", "display");
+    let carried_tex = annotation::carried_tex(document, input, scratch);
+    Some(Parsed {
+        display,
+        carried_tex,
+    })
+}

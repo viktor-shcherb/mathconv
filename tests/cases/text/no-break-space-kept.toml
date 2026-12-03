@@ -1,0 +1,4 @@
+input = '<math><mtext>&#xA0;if&#xA0;</mtext></math>'
+expected = '\text{ if }'
+tags = ["text"]
+origin = "hand-written"

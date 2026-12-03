@@ -1,0 +1,4 @@
+input = '<math><mn>3.14</mn></math>'
+expected = '3.14'
+tags = ["token"]
+origin = "hand-written"

@@ -1,0 +1,723 @@
+//! Node kinds of the math tree and their packing into 16-byte records.
+//!
+//! The typed [`Kind`] is what readers, rules and writers see. A [`Node`]
+//! stores it as a head word (the kind number in the low 4 bits and the
+//! small fields above it), two data words and the end index.
+
+/// A byte range of the input string or of the workspace scratch buffer.
+///
+/// The top bit of `start` selects the scratch buffer. Both buffers are
+/// limited to `2^31` bytes by [`crate::MAX_INPUT_LEN`] and the bounded
+/// growth of the scratch buffer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TextRef {
+    start: u32,
+    len: u32,
+}
+
+const SCRATCH_BIT: u32 = 1 << 31;
+
+impl TextRef {
+    pub const EMPTY: Self = Self { start: 0, len: 0 };
+
+    /// A range of the input. Out-of-range positions give the empty text.
+    pub fn input(start: usize, end: usize) -> Self {
+        Self::make(start, end, 0)
+    }
+
+    /// A range of the scratch buffer. Out-of-range positions give the
+    /// empty text.
+    pub fn scratch(start: usize, end: usize) -> Self {
+        Self::make(start, end, SCRATCH_BIT)
+    }
+
+    fn make(start: usize, end: usize, bit: u32) -> Self {
+        match (
+            u32::try_from(start),
+            u32::try_from(end.saturating_sub(start)),
+        ) {
+            (Ok(start), Ok(len)) if start < SCRATCH_BIT && len < SCRATCH_BIT => Self {
+                start: start | bit,
+                len,
+            },
+            _ => Self::EMPTY,
+        }
+    }
+
+    pub fn is_scratch(self) -> bool {
+        self.start & SCRATCH_BIT != 0
+    }
+
+    pub fn start(self) -> usize {
+        (self.start & !SCRATCH_BIT) as usize
+    }
+
+    pub fn end(self) -> usize {
+        self.start() + self.len as usize
+    }
+
+    /// The part of this text from byte `from` to byte `to`, both relative
+    /// to its start.
+    pub fn slice(self, from: usize, to: usize) -> Self {
+        let to = to.min(self.len as usize);
+        let from = from.min(to);
+        let bit = self.start & SCRATCH_BIT;
+        Self::make(self.start() + from, self.start() + to, bit)
+    }
+
+    /// This text extended to end at `end`, in the same buffer.
+    pub fn extended_to(self, end: usize) -> Self {
+        Self::make(self.start(), end, self.start & SCRATCH_BIT)
+    }
+}
+
+/// The two buffers that text references point into.
+#[derive(Clone, Copy, Debug)]
+pub struct Texts<'a> {
+    pub input: &'a str,
+    pub scratch: &'a str,
+}
+
+impl<'a> Texts<'a> {
+    /// The text of a reference, or the empty string when the reference
+    /// does not fall on character boundaries of its buffer.
+    pub fn get(self, text: TextRef) -> &'a str {
+        let buffer = if text.is_scratch() {
+            self.scratch
+        } else {
+            self.input
+        };
+        buffer.get(text.start()..text.end()).unwrap_or("")
+    }
+}
+
+/// Appends the text of a reference to the end of the scratch buffer.
+pub fn append_text(scratch: &mut String, input: &str, text: TextRef) {
+    if !text.is_scratch() {
+        scratch.push_str(input.get(text.start()..text.end()).unwrap_or(""));
+        return;
+    }
+    let mut position = text.start();
+    while let Some(character) = scratch
+        .get(position..text.end())
+        .and_then(|rest| rest.chars().next())
+    {
+        scratch.push(character);
+        position += character.len_utf8();
+    }
+}
+
+/// Index of a node in a [`super::Tree`].
+pub type NodeId = u32;
+
+/// The kind of a node with its fields.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// One symbol, name or number. No children.
+    Token(Token),
+    /// Ordinary text. No children.
+    Text { text: TextRef, variant: Variant },
+    /// Any number of children placed left to right. Empty, it means
+    /// "nothing here".
+    Row,
+    /// Children: numerator, denominator.
+    Fraction { line: FractionLine },
+    /// Children: base, then each right pair (subscript, superscript),
+    /// then each left pair.
+    Script { right_pairs: u32, left_pairs: u32 },
+    /// Children: base, below, above.
+    UnderOver {
+        accent_below: bool,
+        accent_above: bool,
+        movable_limits: bool,
+    },
+    /// Children: radicand, index.
+    Root,
+    /// Children: opening `Token`, content `Row`, closing `Token`.
+    Fence { stretchy: bool },
+    /// Children: one `Row` per table row, each holding one `Row` per
+    /// cell. `layout` indexes the table layouts of the tree.
+    Table { role: TableRole, layout: u32 },
+    /// Children: content.
+    Enclosure { notations: Notations },
+    /// Blank space, in eighteenths of an em. No children.
+    Space { width: i32 },
+    /// Children: content.
+    Phantom { shown: bool, kept: Dimensions },
+    /// Children: the arguments, then the body of an environment.
+    Verbatim(Verbatim),
+    /// Content that could not be converted, written like a row.
+    Unknown,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Token {
+    pub class: Class,
+    pub text: TextRef,
+    pub variant: Variant,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Class {
+    Identifier,
+    Number,
+    Operator(Operator),
+    FunctionName,
+}
+
+/// The resolved form and properties of an operator token.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Operator {
+    pub form: Form,
+    pub properties: OperatorProperties,
+    /// Space before the operator, in eighteenths of an em, at most 7.
+    pub space_before: u8,
+    /// Space after the operator, in eighteenths of an em, at most 7.
+    pub space_after: u8,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Form {
+    Prefix,
+    Infix,
+    Postfix,
+}
+
+impl Form {
+    pub fn name(self) -> &'static str {
+        match self {
+            Form::Prefix => "prefix",
+            Form::Infix => "infix",
+            Form::Postfix => "postfix",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "prefix" => Some(Form::Prefix),
+            "infix" => Some(Form::Infix),
+            "postfix" => Some(Form::Postfix),
+            _ => None,
+        }
+    }
+}
+
+/// A set of operator properties.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OperatorProperties(u8);
+
+impl OperatorProperties {
+    pub const NONE: Self = Self(0);
+    pub const STRETCHY: Self = Self(1);
+    pub const LARGE_OPERATOR: Self = Self(1 << 1);
+    pub const MOVABLE_LIMITS: Self = Self(1 << 2);
+    pub const FENCE: Self = Self(1 << 3);
+    pub const SEPARATOR: Self = Self(1 << 4);
+
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    pub fn set(&mut self, property: Self, on: bool) {
+        if on {
+            self.0 |= property.0;
+        } else {
+            self.0 &= !property.0;
+        }
+    }
+}
+
+/// A letter style, named as by the MathML `mathvariant` attribute.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Variant {
+    Normal,
+    Bold,
+    Italic,
+    BoldItalic,
+    DoubleStruck,
+    BoldFraktur,
+    Script,
+    BoldScript,
+    Fraktur,
+    SansSerif,
+    BoldSansSerif,
+    SansSerifItalic,
+    SansSerifBoldItalic,
+    Monospace,
+    Initial,
+    Tailed,
+    Looped,
+    Stretched,
+}
+
+/// Every variant with its name, in declaration order.
+const VARIANTS: [(Variant, &str); 18] = [
+    (Variant::Normal, "normal"),
+    (Variant::Bold, "bold"),
+    (Variant::Italic, "italic"),
+    (Variant::BoldItalic, "bold-italic"),
+    (Variant::DoubleStruck, "double-struck"),
+    (Variant::BoldFraktur, "bold-fraktur"),
+    (Variant::Script, "script"),
+    (Variant::BoldScript, "bold-script"),
+    (Variant::Fraktur, "fraktur"),
+    (Variant::SansSerif, "sans-serif"),
+    (Variant::BoldSansSerif, "bold-sans-serif"),
+    (Variant::SansSerifItalic, "sans-serif-italic"),
+    (Variant::SansSerifBoldItalic, "sans-serif-bold-italic"),
+    (Variant::Monospace, "monospace"),
+    (Variant::Initial, "initial"),
+    (Variant::Tailed, "tailed"),
+    (Variant::Looped, "looped"),
+    (Variant::Stretched, "stretched"),
+];
+
+impl Variant {
+    pub fn name(self) -> &'static str {
+        VARIANTS
+            .iter()
+            .find(|(variant, _)| *variant == self)
+            .map_or("normal", |(_, name)| name)
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        VARIANTS
+            .iter()
+            .find(|(_, known)| *known == name)
+            .map(|(variant, _)| *variant)
+    }
+
+    fn number(self) -> u32 {
+        self as u32
+    }
+
+    fn from_number(number: u32) -> Self {
+        usize::try_from(number)
+            .ok()
+            .and_then(|n| VARIANTS.get(n))
+            .map_or(Variant::Normal, |(variant, _)| *variant)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FractionLine {
+    Normal,
+    None,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TableRole {
+    Matrix,
+    Equations,
+}
+
+/// A set of `menclose` notations. Bit `n` stands for notation `n` of
+/// this list: box, roundedbox, circle, left, right, top, bottom,
+/// updiagonalstrike, downdiagonalstrike, verticalstrike,
+/// horizontalstrike, radical, longdiv, actuarial, phasorangle, madruwb,
+/// updiagonalarrow, northeastarrow.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Notations(u32);
+
+/// Which dimensions of phantom content take up space.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Dimensions {
+    pub width: bool,
+    pub height: bool,
+    pub depth: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Verbatim {
+    pub notation: Notation,
+    pub form: VerbatimForm,
+    pub head: TextRef,
+    /// Bit `n` is set when argument `n` is in square brackets, clear when
+    /// it is in braces. Up to 16 arguments are recorded.
+    pub square_brackets: u16,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Notation {
+    Latex,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VerbatimForm {
+    Command,
+    Environment,
+}
+
+/// Column alignment of a table.
+#[allow(dead_code, reason = "the MathML reader does not lower tables")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Align {
+    Left,
+    Center,
+    Right,
+}
+
+/// A line between table rows or columns.
+#[allow(dead_code, reason = "the MathML reader does not lower tables")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Line {
+    None,
+    Solid,
+    Dashed,
+}
+
+/// One column of a table: its alignment and the line after it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Column {
+    pub align: Align,
+    pub line_after: Line,
+}
+
+/// The stored record of one node.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct Node {
+    head: u32,
+    a: u32,
+    b: u32,
+    pub(super) end: u32,
+}
+
+const _: () = assert!(size_of::<Node>() == 16);
+
+// Kind numbers in the low 4 bits of the head word.
+const TOKEN: u32 = 0;
+const TEXT: u32 = 1;
+const ROW: u32 = 2;
+const FRACTION: u32 = 3;
+const SCRIPT: u32 = 4;
+const UNDER_OVER: u32 = 5;
+const ROOT: u32 = 6;
+const FENCE: u32 = 7;
+const TABLE: u32 = 8;
+const ENCLOSURE: u32 = 9;
+const SPACE: u32 = 10;
+const PHANTOM: u32 = 11;
+const VERBATIM: u32 = 12;
+const UNKNOWN: u32 = 13;
+
+/// Packs small fields into the head word, each at the next free bit.
+struct Packer(u32, u32);
+
+impl Packer {
+    fn new(kind: u32) -> Self {
+        Self(kind, 4)
+    }
+
+    fn put(mut self, value: u32, bits: u32) -> Self {
+        self.0 |= (value & ((1 << bits) - 1)) << self.1;
+        self.1 += bits;
+        self
+    }
+
+    fn flag(self, value: bool) -> Self {
+        self.put(u32::from(value), 1)
+    }
+}
+
+/// Reads small fields back in the order they were packed.
+struct Unpacker(u32);
+
+impl Unpacker {
+    fn new(head: u32) -> Self {
+        Self(head >> 4)
+    }
+
+    fn take(&mut self, bits: u32) -> u32 {
+        let value = self.0 & ((1 << bits) - 1);
+        self.0 >>= bits;
+        value
+    }
+
+    fn flag(&mut self) -> bool {
+        self.take(1) == 1
+    }
+}
+
+fn text_words(text: TextRef) -> (u32, u32) {
+    (text.start, text.len)
+}
+
+fn text_from(a: u32, b: u32) -> TextRef {
+    TextRef { start: a, len: b }
+}
+
+fn form_number(form: Form) -> u32 {
+    match form {
+        Form::Prefix => 0,
+        Form::Infix => 1,
+        Form::Postfix => 2,
+    }
+}
+
+fn form_from(number: u32) -> Form {
+    match number {
+        0 => Form::Prefix,
+        2 => Form::Postfix,
+        _ => Form::Infix,
+    }
+}
+
+impl Node {
+    pub(super) fn encode(kind: Kind) -> Self {
+        let (head, a, b) = match kind {
+            Kind::Token(token) => {
+                let (a, b) = text_words(token.text);
+                let packer = Packer::new(TOKEN).put(token.variant.number(), 5);
+                let head = match token.class {
+                    Class::Identifier => packer.put(0, 2),
+                    Class::Number => packer.put(1, 2),
+                    Class::FunctionName => packer.put(3, 2),
+                    Class::Operator(operator) => packer
+                        .put(2, 2)
+                        .put(form_number(operator.form), 2)
+                        .put(u32::from(operator.properties.0), 5)
+                        .put(u32::from(operator.space_before), 3)
+                        .put(u32::from(operator.space_after), 3),
+                };
+                (head.0, a, b)
+            }
+            Kind::Text { text, variant } => {
+                let (a, b) = text_words(text);
+                (Packer::new(TEXT).put(variant.number(), 5).0, a, b)
+            }
+            Kind::Row => (ROW, 0, 0),
+            Kind::Fraction { line } => (
+                Packer::new(FRACTION).flag(line == FractionLine::None).0,
+                0,
+                0,
+            ),
+            Kind::Script {
+                right_pairs,
+                left_pairs,
+            } => (SCRIPT, right_pairs, left_pairs),
+            Kind::UnderOver {
+                accent_below,
+                accent_above,
+                movable_limits,
+            } => (
+                Packer::new(UNDER_OVER)
+                    .flag(accent_below)
+                    .flag(accent_above)
+                    .flag(movable_limits)
+                    .0,
+                0,
+                0,
+            ),
+            Kind::Root => (ROOT, 0, 0),
+            Kind::Fence { stretchy } => (Packer::new(FENCE).flag(stretchy).0, 0, 0),
+            Kind::Table { role, layout } => (
+                Packer::new(TABLE).flag(role == TableRole::Equations).0,
+                layout,
+                0,
+            ),
+            Kind::Enclosure { notations } => (ENCLOSURE, notations.0, 0),
+            Kind::Space { width } => (SPACE, width.cast_unsigned(), 0),
+            Kind::Phantom { shown, kept } => (
+                Packer::new(PHANTOM)
+                    .flag(shown)
+                    .flag(kept.width)
+                    .flag(kept.height)
+                    .flag(kept.depth)
+                    .0,
+                0,
+                0,
+            ),
+            Kind::Verbatim(verbatim) => {
+                let (a, b) = text_words(verbatim.head);
+                let head = Packer::new(VERBATIM)
+                    .put(0, 4)
+                    .flag(verbatim.form == VerbatimForm::Environment)
+                    .put(u32::from(verbatim.square_brackets), 16);
+                (head.0, a, b)
+            }
+            Kind::Unknown => (UNKNOWN, 0, 0),
+        };
+        Node { head, a, b, end: 0 }
+    }
+
+    pub(super) fn kind(self) -> Kind {
+        let mut fields = Unpacker::new(self.head);
+        match self.head & 0xF {
+            TOKEN => {
+                let variant = Variant::from_number(fields.take(5));
+                let class = match fields.take(2) {
+                    0 => Class::Identifier,
+                    1 => Class::Number,
+                    3 => Class::FunctionName,
+                    _ => Class::Operator(Operator {
+                        form: form_from(fields.take(2)),
+                        properties: OperatorProperties(u8::try_from(fields.take(5)).unwrap_or(0)),
+                        space_before: u8::try_from(fields.take(3)).unwrap_or(0),
+                        space_after: u8::try_from(fields.take(3)).unwrap_or(0),
+                    }),
+                };
+                Kind::Token(Token {
+                    class,
+                    text: text_from(self.a, self.b),
+                    variant,
+                })
+            }
+            TEXT => Kind::Text {
+                text: text_from(self.a, self.b),
+                variant: Variant::from_number(fields.take(5)),
+            },
+            FRACTION => Kind::Fraction {
+                line: if fields.flag() {
+                    FractionLine::None
+                } else {
+                    FractionLine::Normal
+                },
+            },
+            SCRIPT => Kind::Script {
+                right_pairs: self.a,
+                left_pairs: self.b,
+            },
+            UNDER_OVER => Kind::UnderOver {
+                accent_below: fields.flag(),
+                accent_above: fields.flag(),
+                movable_limits: fields.flag(),
+            },
+            ROOT => Kind::Root,
+            FENCE => Kind::Fence {
+                stretchy: fields.flag(),
+            },
+            TABLE => Kind::Table {
+                role: if fields.flag() {
+                    TableRole::Equations
+                } else {
+                    TableRole::Matrix
+                },
+                layout: self.a,
+            },
+            ENCLOSURE => Kind::Enclosure {
+                notations: Notations(self.a),
+            },
+            SPACE => Kind::Space {
+                width: self.a.cast_signed(),
+            },
+            PHANTOM => Kind::Phantom {
+                shown: fields.flag(),
+                kept: Dimensions {
+                    width: fields.flag(),
+                    height: fields.flag(),
+                    depth: fields.flag(),
+                },
+            },
+            VERBATIM => {
+                fields.take(4);
+                Kind::Verbatim(Verbatim {
+                    notation: Notation::Latex,
+                    form: if fields.flag() {
+                        VerbatimForm::Environment
+                    } else {
+                        VerbatimForm::Command
+                    },
+                    head: text_from(self.a, self.b),
+                    square_brackets: u16::try_from(fields.take(16)).unwrap_or(0),
+                })
+            }
+            UNKNOWN => Kind::Unknown,
+            _ => Kind::Row,
+        }
+    }
+
+    /// The same node with its table layout index replaced.
+    pub(super) fn with_layout(mut self, layout: u32) -> Self {
+        if self.head & 0xF == TABLE {
+            self.a = layout;
+        }
+        self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_kind_survives_packing() {
+        let text = TextRef::scratch(5, 9);
+        let kinds = [
+            Kind::Token(Token {
+                class: Class::Operator(Operator {
+                    form: Form::Postfix,
+                    properties: OperatorProperties::STRETCHY.union(OperatorProperties::SEPARATOR),
+                    space_before: 7,
+                    space_after: 3,
+                }),
+                text,
+                variant: Variant::Stretched,
+            }),
+            Kind::Token(Token {
+                class: Class::FunctionName,
+                text,
+                variant: Variant::Normal,
+            }),
+            Kind::Text {
+                text,
+                variant: Variant::Monospace,
+            },
+            Kind::Row,
+            Kind::Fraction {
+                line: FractionLine::None,
+            },
+            Kind::Script {
+                right_pairs: 3,
+                left_pairs: 70_000,
+            },
+            Kind::UnderOver {
+                accent_below: true,
+                accent_above: false,
+                movable_limits: true,
+            },
+            Kind::Root,
+            Kind::Fence { stretchy: true },
+            Kind::Table {
+                role: TableRole::Equations,
+                layout: 12,
+            },
+            Kind::Enclosure {
+                notations: Notations(0b1010_0000_0000_0001),
+            },
+            Kind::Space { width: -3 },
+            Kind::Phantom {
+                shown: false,
+                kept: Dimensions {
+                    width: true,
+                    height: false,
+                    depth: true,
+                },
+            },
+            Kind::Verbatim(Verbatim {
+                notation: Notation::Latex,
+                form: VerbatimForm::Environment,
+                head: text,
+                square_brackets: 0b1000_0000_0000_0010,
+            }),
+            Kind::Unknown,
+        ];
+        for kind in kinds {
+            assert_eq!(Node::encode(kind).kind(), kind);
+        }
+    }
+
+    #[test]
+    fn variants_are_listed_in_declaration_order() {
+        for (number, (variant, _)) in VARIANTS.iter().enumerate() {
+            assert_eq!(variant.number() as usize, number);
+        }
+    }
+
+    #[test]
+    fn text_refs_outside_the_limit_are_empty() {
+        assert_eq!(TextRef::input(0, 1 << 31), TextRef::EMPTY);
+        assert_eq!(TextRef::input(5, 3), TextRef::input(5, 5));
+        assert!(TextRef::scratch(2, 4).is_scratch());
+        assert_eq!(TextRef::input(10, 20).slice(2, 4), TextRef::input(12, 14));
+    }
+}

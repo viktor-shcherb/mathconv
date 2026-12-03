@@ -1,0 +1,6 @@
+input = '<math alttext=" $y$ "><mi>x</mi></math>'
+expected = 'y'
+options = { prefer_carried_tex = true }
+taken_from = "alttext"
+tags = ["annotation"]
+origin = "hand-written"

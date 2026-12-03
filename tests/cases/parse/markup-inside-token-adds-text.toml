@@ -1,0 +1,4 @@
+input = '<math><mi>a<b>b</b></mi></math>'
+expected = '\mathrm{ab}'
+tags = ["parse"]
+origin = "hand-written"

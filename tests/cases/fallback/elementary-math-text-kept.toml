@@ -1,0 +1,5 @@
+input = '<math><mstack><mn>12</mn></mstack></math>'
+expected = '12'
+fallbacks = ["elementary-math"]
+tags = ["fallback", "fallback:elementary-math"]
+origin = "hand-written"

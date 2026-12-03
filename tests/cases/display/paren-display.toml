@@ -1,0 +1,6 @@
+input = '<math display="block"><mi>x</mi></math>'
+expected = '\[x\]'
+options = { delimiters = "paren" }
+display = true
+tags = ["display"]
+origin = "hand-written"

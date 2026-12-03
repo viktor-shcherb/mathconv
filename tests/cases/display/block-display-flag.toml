@@ -1,0 +1,5 @@
+input = '<math display="block"><mi>x</mi></math>'
+expected = 'x'
+display = true
+tags = ["display"]
+origin = "hand-written"

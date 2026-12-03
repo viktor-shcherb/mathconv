@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi></math>'
+expected = 'a + b = c'
+target = "text"
+tags = ["output:text"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<m:math><m:mi>x</m:mi></m:math>'
+expected = 'x'
+tags = ["parse"]
+origin = "hand-written"

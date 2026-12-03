@@ -1,0 +1,25 @@
+# The tags a test case may carry, each with its meaning. A tag without a
+# colon names an area, and the area's cases sit in the directory of that
+# name; a tag with a colon is written there with `:` as `-`.
+
+parse = "tolerant parsing: prefixes, case, entities, unclosed and misordered tags"
+annotation = "annotation selection and carried TeX"
+token = "identifiers, numbers, operators, variants and characters"
+text = "text elements and their characters"
+row = "rows and the spacing between their items"
+space = "space characters and spacing commands"
+fallback = "content that is not converted, and its fallback codes"
+display = "the display flag and the delimiters option"
+
+"output:text" = "the text target format"
+
+"rule:drop-invisible-operators" = "the rewrite rule that drops invisible operators"
+
+"fallback:no-math" = "an input without a math element"
+"fallback:unknown-element" = "an element that is not presentation MathML"
+"fallback:content-markup" = "content markup without presentation markup beside it"
+"fallback:elementary-math" = "an elementary math element"
+"fallback:glyph" = "an mglyph element"
+"fallback:unknown-entity" = "an entity name that HTML does not define"
+"fallback:unmapped-character" = "a character with no LaTeX command"
+"fallback:depth-limit" = "nesting deeper than 256 levels"

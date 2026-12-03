@@ -1,0 +1,4 @@
+input = '<math><mtext mathvariant="bold">Note</mtext></math>'
+expected = '\textbf{Note}'
+tags = ["text"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><mglyph alt="ab"/></math>'
+expected = 'ab'
+fallbacks = ["glyph"]
+tags = ["fallback", "fallback:glyph"]
+origin = "hand-written"

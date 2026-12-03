@@ -1,0 +1,5 @@
+input = '<math><semantics><apply><ci>a</ci></apply><annotation encoding="TeX">a</annotation></semantics></math>'
+expected = 'a'
+fallbacks = ["content-markup"]
+tags = ["annotation", "fallback:content-markup"]
+origin = "hand-written"

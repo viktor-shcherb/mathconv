@@ -1,0 +1,4 @@
+input = '<math><mtext>  for   all </mtext></math>'
+expected = '\text{for all}'
+tags = ["text"]
+origin = "hand-written"

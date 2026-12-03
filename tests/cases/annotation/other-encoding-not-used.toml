@@ -1,0 +1,5 @@
+input = '<math><semantics><mi>x</mi><annotation encoding="application/x-starmath">y</annotation></semantics></math>'
+expected = 'x'
+options = { prefer_carried_tex = true }
+tags = ["annotation"]
+origin = "hand-written"

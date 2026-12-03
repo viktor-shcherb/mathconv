@@ -58,9 +58,10 @@ mathconv/
 │   │   │   ├── write/
 │   │   │   │   ├── latex/     the LaTeX writer
 │   │   │   │   └── text/      the text writer
-│   │   │   └── tables/        generated tables: symbols, entities, operator dictionary
+│   │   │   └── tables/        generated tables: symbols, styled letters, entities, operator dictionary
 │   │   ├── tests/
-│   │   │   └── cases.rs       the test case runner
+│   │   │   ├── cases.rs       the test case runner
+│   │   │   └── arbitrary_input.rs  random and broken input never panics
 │   │   └── benches/           the benchmark driver
 │   └── mathconv-python/       the binding crate: Python objects to engine types, the GIL
 │       └── src/lib.rs
@@ -103,8 +104,8 @@ The commands in `xtask/` are:
 
 ## Generated tables
 
-The symbol table, the table of HTML entity names and the operator
-dictionary in `tables/` are generated from `unicode.xml`, the W3C list
+The symbol table, the table of styled letters, the table of HTML
+entity names and the operator dictionary in `tables/` are generated from `unicode.xml`, the W3C list
 of characters with their LaTeX names, published in the W3C
 `xml-entities` repository. Nobody edits them by hand; each starts with
 a comment naming the command that produces it.
@@ -114,7 +115,8 @@ the commit of `xml-entities` it comes from and its SHA-256 checksum,
 and fails if the checksum differs. The file is not committed. Where it
 offers several commands for one character, a short committed list
 beside it in `xtask/` decides, and only commands that both KaTeX and
-MathJax accept are kept. The generated tables are committed, and a
+MathJax accept, as listed in `xtask/tables/renderer-commands.txt`, are
+kept. The generated tables are committed, and a
 check confirms that running the generator again gives the same tables.
 
 ## Licence and notices

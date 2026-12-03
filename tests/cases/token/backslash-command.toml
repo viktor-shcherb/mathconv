@@ -1,0 +1,4 @@
+input = '<math><mo>\</mo></math>'
+expected = '\backslash'
+tags = ["token"]
+origin = "hand-written"

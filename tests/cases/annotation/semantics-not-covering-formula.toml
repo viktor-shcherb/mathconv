@@ -1,0 +1,5 @@
+input = '<math><mi>z</mi><semantics><mi>x</mi><annotation encoding="TeX">y</annotation></semantics></math>'
+expected = 'zx'
+options = { prefer_carried_tex = true }
+tags = ["annotation"]
+origin = "hand-written"

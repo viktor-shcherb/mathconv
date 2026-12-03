@@ -1,0 +1,5 @@
+input = '<mi>x</mi>'
+expected = ''
+fallbacks = ["no-math"]
+tags = ["fallback", "fallback:no-math"]
+origin = "hand-written"

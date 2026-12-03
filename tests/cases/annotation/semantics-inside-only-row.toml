@@ -1,0 +1,6 @@
+input = '<math><mrow><semantics><mi>x</mi><annotation encoding=" latex ">y</annotation></semantics></mrow></math>'
+expected = 'y'
+options = { prefer_carried_tex = true }
+taken_from = "annotation"
+tags = ["annotation"]
+origin = "hand-written"

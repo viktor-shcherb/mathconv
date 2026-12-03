@@ -1,0 +1,4 @@
+input = '<math><mi>𝐱</mi></math>'
+expected = '\mathbf{x}'
+tags = ["token"]
+origin = "hand-written"

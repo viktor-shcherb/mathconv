@@ -1,0 +1,4 @@
+input = '<math><!-- c --><mtext><![CDATA[a<b]]></mtext></math>'
+expected = '\text{a\textless b}'
+tags = ["parse"]
+origin = "hand-written"

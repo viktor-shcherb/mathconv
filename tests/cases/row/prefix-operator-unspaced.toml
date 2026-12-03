@@ -1,0 +1,4 @@
+input = '<math><mo>-</mo><mi>x</mi></math>'
+expected = '-x'
+tags = ["row"]
+origin = "hand-written"

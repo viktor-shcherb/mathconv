@@ -1,0 +1,78 @@
+//! Project commands, run as `cargo xtask <command>`.
+
+mod tables;
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
+
+type Error = Box<dyn std::error::Error>;
+
+const USAGE: &str = "\
+usage: cargo xtask <command>
+
+commands:
+  bless <path>...  rewrite the `expected` fields of the given test cases
+  tables [--check] regenerate the tables from the pinned unicode.xml;
+                   with --check, fail if the committed tables differ";
+
+fn main() -> ExitCode {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let result = match arguments.split_first() {
+        Some((command, rest)) => match (command.as_str(), rest) {
+            ("bless", paths) if !paths.is_empty() => bless(paths),
+            ("tables", []) => tables::run(false),
+            ("tables", [flag]) if flag == "--check" => tables::run(true),
+            _ => Err(USAGE.into()),
+        },
+        None => Err(USAGE.into()),
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// The root of the repository.
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
+}
+
+/// Rewrites the `expected` fields of the cases under the given paths.
+/// The case runner does the rewriting when `MATHCONV_BLESS` is set; the
+/// paths become its filters.
+fn bless(paths: &[String]) -> Result<(), Error> {
+    let cases = root().join("tests/cases");
+    let mut filters = Vec::new();
+    for path in paths {
+        let absolute = std::path::absolute(path)?;
+        let relative = absolute
+            .strip_prefix(&cases)
+            .map_err(|_| format!("{path} is not inside tests/cases"))?;
+        let filter = relative.to_string_lossy().replace('\\', "/");
+        filters.push(filter.strip_suffix(".toml").unwrap_or(&filter).to_owned());
+    }
+    let status = Command::new("cargo")
+        .args([
+            "test",
+            "--quiet",
+            "--package",
+            "mathconv",
+            "--test",
+            "cases",
+            "--",
+        ])
+        .args(&filters)
+        .env("MATHCONV_BLESS", "1")
+        .current_dir(root())
+        .status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err("blessing failed; the case runner reports why".into())
+    }
+}

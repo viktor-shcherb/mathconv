@@ -1,0 +1,5 @@
+input = '<math><apply><plus/><ci>a</ci><ci>b</ci></apply></math>'
+expected = 'ab'
+fallbacks = ["content-markup"]
+tags = ["fallback", "fallback:content-markup"]
+origin = "hand-written"

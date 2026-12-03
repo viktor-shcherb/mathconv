@@ -1,0 +1,4 @@
+input = '<math><mtext>&#x2003;</mtext></math>'
+expected = '\quad'
+tags = ["space"]
+origin = "hand-written"

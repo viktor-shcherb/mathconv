@@ -1,0 +1,6 @@
+input = '<math><semantics><mi>x</mi><annotation encoding="application/x-tex">x^2</annotation></semantics></math>'
+expected = 'x^2'
+options = { prefer_carried_tex = true }
+taken_from = "annotation"
+tags = ["annotation"]
+origin = "hand-written"

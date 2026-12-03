@@ -1,0 +1,4 @@
+input = '<math>x+1</math>'
+expected = 'x + 1'
+tags = ["parse"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><foo><bar>a</bar></foo></math>'
+expected = 'a'
+fallbacks = ["unknown-element"]
+tags = ["fallback", "fallback:unknown-element"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><mtext>&lt;b&gt;</mtext></math>'
+expected = '\text{\textless b\textgreater}'
+tags = ["text"]
+origin = "hand-written"
