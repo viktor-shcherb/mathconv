@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mstyle mathvariant="bold"><mi>b</mi></mstyle></math>'
+expected = 'a\mathbf{b}'
+tags = ["rule:flatten-rows"]
+origin = "hand-written"

@@ -1,0 +1,4 @@
+input = '<math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mn>2</mn></mrow></mfrac></math>'
+expected = '\frac{a + b}{2}'
+tags = ["rule:flatten-rows"]
+origin = "hand-written"

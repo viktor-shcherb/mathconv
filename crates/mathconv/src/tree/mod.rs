@@ -112,6 +112,11 @@ impl Tree {
         self.node(id).map_or(Kind::Row, Node::kind)
     }
 
+    /// Whether a node is a row. A missing node reads as an empty row.
+    pub fn is_row(&self, id: NodeId) -> bool {
+        self.node(id).is_none_or(Node::is_row)
+    }
+
     /// The children of a node, in order.
     pub fn children(&self, id: NodeId) -> Children<'_> {
         Children {

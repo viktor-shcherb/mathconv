@@ -651,6 +651,11 @@ impl Node {
         Node { head, a, b, end: 0 }
     }
 
+    /// Whether the node is a row, which costs less than decoding its kind.
+    pub(super) fn is_row(self) -> bool {
+        self.head & 0xF == ROW
+    }
+
     pub(super) fn kind(self) -> Kind {
         let mut fields = Unpacker::new(self.head);
         match self.head & 0xF {

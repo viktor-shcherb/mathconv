@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><mrow><mo>+</mo><mi>b</mi></mrow></math>'
+expected = 'a + b'
+target = "text"
+tags = ["rule:flatten-rows", "output:text"]
+origin = "hand-written"

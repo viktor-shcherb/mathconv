@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mrow/><mi>b</mi></math>'
+expected = 'ab'
+tags = ["rule:flatten-rows"]
+origin = "hand-written"

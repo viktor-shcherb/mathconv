@@ -409,7 +409,13 @@ The rules run in this order:
    relation sign.
 2. **Flatten rows.** A row inside a row is replaced by its children. A
    row with one child, in a place where any node may stand, is replaced
-   by that child.
+   by that child. The root, the content of a fence and the cells of a
+   table stay rows, and a row of several items that is the argument of
+   a script, a fraction or another fixed place stays one item. The
+   operators among the moved children take the form their new position
+   in the row gives them, as lowering gives it, unless a `form`
+   attribute stated it: `<mi>a</mi><mrow><mo>-</mo><mi>b</mi></mrow>` is
+   `a - b`, as in the flat markup.
 3. **Recognise function names.** An identifier that spells a known
    function name, such as `sin`, becomes a function name. So does a
    run of one-letter identifiers spelling a known function name when

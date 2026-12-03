@@ -12,6 +12,7 @@
 //! tree when applied to its own output, and produces a valid tree.
 
 mod drop_invisible_operators;
+mod flatten_rows;
 mod pair_fences;
 mod unwrap_single_line_tables;
 
@@ -111,6 +112,7 @@ pub struct Rule {
 /// states the order.
 const RULES: &[Rule] = &[
     unwrap_single_line_tables::RULE,
+    flatten_rows::RULE,
     drop_invisible_operators::RULE,
     pair_fences::RULE,
 ];

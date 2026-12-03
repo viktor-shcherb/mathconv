@@ -1,0 +1,4 @@
+input = '<math><mtable><mtr><mtd><mrow><mi>a</mi></mrow></mtd><mtd><mrow><mi>b</mi></mrow></mtd></mtr></mtable></math>'
+expected = '\begin{matrix}a & b\end{matrix}'
+tags = ["rule:flatten-rows"]
+origin = "hand-written"
