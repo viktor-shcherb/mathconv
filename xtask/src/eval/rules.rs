@@ -37,9 +37,6 @@ pub enum Rule {
     /// `\big`, `\Big`, `\bigg`, `\Bigg` and their `l`, `r` and `m` forms
     /// are removed: the engine writes no manual size (B1).
     Sizes,
-    /// `\!` is removed: the tools that render TeX to MathML drop it, so
-    /// the markup cannot carry it.
-    NegativeSpace,
     /// `align`, `gather`, `multline`, `alignat` and `flalign` become the
     /// `aligned`, `gathered` or `alignedat` the engine writes, and
     /// `equation` leaves its content (M1: the environment follows from
@@ -49,7 +46,7 @@ pub enum Rule {
 
 impl Rule {
     /// Every rule, in the order they apply.
-    pub const ALL: [Rule; 9] = [
+    pub const ALL: [Rule; 8] = [
         Rule::Environments,
         Rule::FontSwitches,
         Rule::InfixFractions,
@@ -57,7 +54,6 @@ impl Rule {
         Rule::StyleSwitches,
         Rule::Limits,
         Rule::Sizes,
-        Rule::NegativeSpace,
         Rule::LeftRight,
     ];
 
@@ -71,7 +67,6 @@ impl Rule {
             Rule::Limits => "limits placement",
             Rule::LeftRight => "left and right",
             Rule::Sizes => "manual sizes",
-            Rule::NegativeSpace => "negative space",
             Rule::Environments => "display environments",
         }
     }
@@ -113,11 +108,6 @@ fn rewrite(rule: Rule, tokens: &[Token]) -> Vec<Token> {
         Rule::StyleSwitches => removed(tokens, |_, word| STYLE_SWITCHES.contains(&word)),
         Rule::Limits => limits(tokens),
         Rule::Sizes => removed(tokens, |_, word| SIZES.contains(&word)),
-        Rule::NegativeSpace => tokens
-            .iter()
-            .filter(|token| **token != Token::Symbol('!'))
-            .cloned()
-            .collect(),
         Rule::LeftRight => within(tokens, left_right),
     }
 }
@@ -740,14 +730,6 @@ mod tests {
     }
 
     #[test]
-    fn negative_space_is_removed() {
-        assert_eq!(rewritten(r"\int\!\!f"), r"\int f");
-        assert_eq!(rewritten(r"a\!b"), "ab");
-        assert_eq!(rewritten(r"a\,b"), r"a\,b");
-        assert_eq!(rules(r"a\!b"), vec![Rule::NegativeSpace]);
-    }
-
-    #[test]
     fn display_environments_become_the_inner_environments() {
         assert_eq!(
             rewritten(r"\begin{align}a&=b\\c&=d\end{align}"),
@@ -822,8 +804,8 @@ mod tests {
     #[test]
     fn text_is_left_alone() {
         assert_eq!(
-            rewritten(r"\text{\rm a \over b}\!"),
-            r"\text{\rm a \over b}"
+            rewritten(r"\text{\rm a \over b}\,"),
+            r"\text{\rm a \over b}\,"
         );
     }
 }

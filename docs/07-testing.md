@@ -182,8 +182,9 @@ cargo xtask eval --check          # fails if the README table is out of date
 cargo xtask eval --corpus <path>  # a local corpus; prints the scorecard only
 ```
 
-A corpus is a JSON Lines file, or a directory whose `.jsonl` files
-are read in name order. Each line is an object with at least the
+A corpus is a JSON Lines file, or a directory whose `.jsonl` row files
+are read in name order; files ending in `.documents.jsonl` and hidden
+files are skipped. Each line is an object with at least the
 fields `id`, `mathml` and `source`, as in the public corpus. Three
 optional fields add measurements:
 
@@ -266,7 +267,6 @@ style rule:
 | limits placement     | `\nolimits` removed, and `\limits` removed unless an integral precedes it                                                                                                           | U1 writes `\limits` only for the items of an integral                                                                |
 | left and right       | `\left` and `\right` removed around content without a fraction, root, table, under or over construct, large operator or function name that takes limits; a dot delimiter is dropped | B1 and B2                                                                                                            |
 | manual sizes         | `\big`, `\Big`, `\bigg`, `\Bigg` and their `l`, `r` and `m` forms removed, the delimiter kept                                                                                       | B1 writes no manual size                                                                                             |
-| negative space       | `\!` removed                                                                                                                                                                        | the tools that render TeX to MathML drop it, so the markup cannot carry it                                           |
 | display environments | `align`, `flalign`, `gather`, `multline` and `alignat`, starred or not, to `aligned`, `gathered` or `alignedat`; `equation` to its content                                          | M1 writes the inner environments, and the display-only ones need display mode and number their lines, which M4 drops |
 
 A fence whose content may be tall stays as the author wrote it when the
