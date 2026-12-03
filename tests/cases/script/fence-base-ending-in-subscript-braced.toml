@@ -1,0 +1,4 @@
+input = '''<math><msub><mfenced open="(" close=""><msub><mi>x</mi><mn>1</mn></msub></mfenced><mn>2</mn></msub></math>'''
+expected = '''{(x_1}_2'''
+tags = ["script", "fence"]
+origin = "hand-written"

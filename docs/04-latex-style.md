@@ -204,7 +204,7 @@ superscript with other content keeps its braces.
 - After an item that has no superscript, such as a subscript, a fence or
   a command, the prime follows it directly.
 - A prime that has scripts of its own is their base and is braced, like
-  any base that is not a single plain token (rule G4). So is a token
+  any base that is not a single plain token (rule G4). So is any base
   that ends in a prime.
 - A prime at the start of a row is the superscript of an empty base, and
   so is one at the start of a script.
@@ -446,11 +446,13 @@ including a single command and a number of several digits.
 
 An accent or a brace command with its argument, such as `\overline{AB}`,
 counts as one unit. Any other base, such as a row, a fraction, another
-script, a token that ends in a prime (rule C6), a base with limits, or an
-item set with `\overset`, `\underset` or `\xrightarrow`, is braced. Both
-renderers read a script that follows the last three as a script of a
-limit, and MathJax rejects the second subscript or superscript that
-results.
+script, a base with limits, or an item set with `\overset`, `\underset`
+or `\xrightarrow`, is braced. Both renderers read a script that follows
+the last three as a script of a limit, and MathJax rejects the second
+subscript or superscript that results. A unit whose written form ends in
+a script is braced too, so that the script after it is not a second
+one: a token that ends in a prime (rule C6) or a degree sign, and a
+fence without a closing delimiter whose content ends in a script.
 
 | Input                                                                | Output            |
 |----------------------------------------------------------------------|-------------------|
@@ -459,6 +461,7 @@ results.
 | `<msup><msub><mi>x</mi><mi>i</mi></msub><mn>2</mn></msup>`           | `{x_i}^2`         |
 | `<msub><mtext>max</mtext><mi>x</mi></msub>`                          | `\text{max}_x`    |
 | `<msub><munder><mi>x</mi><mi>y</mi></munder><mi>c</mi></msub>`       | `{\underset{y}{x}}_c` |
+| `<msup><mi mathvariant="italic">f′</mi><mn>2</mn></msup>`           | `{f'}^2`          |
 | `<msup><mover accent="true"><mrow><mi>A</mi><mi>B</mi></mrow><mo>¯</mo></mover><mn>2</mn></msup>` | `\overline{AB}^2` |
 
 ### G5. An empty script is left out
@@ -485,18 +488,20 @@ the scripts.
 Marks such as the degree sign are written as scripts on an empty base.
 Such a script, without left scripts, attaches to the preceding item in
 the row, and the empty base is not written, when that item is a token
-other than an operator, a text, a fence, or a script with one pair,
-and the scripts do not clash: the item holds no script of the same
-kind, no subscript would follow its superscript, and the item does not
-end in a superscript or in a prime (rule C6). A degree sign inside
-token text is a superscript too, so consecutive degree signs are each
-a ring on its own empty group. An operator that
-carries scripts of its own is such a token too: a large operator, which
-takes limits, and a relation or an arrow, which has thick space on both
-sides in the operator dictionary. Otherwise, including at the start of
-a row, after any other operator, such as a sign, and after an item that
-holds a script of the same kind, the script follows an empty group so
-that it does not attach to the preceding item.
+other than an operator, a text, a fence, or a script with one pair, and
+the scripts do not clash with the scripts that the written item ends
+with: it holds no script of the same kind, and no subscript would follow
+its superscript. Primes count as a superscript (rule C6), and so does a
+degree sign inside token text, so consecutive degree signs are each a
+ring on its own empty group. What the item ends with is whatever was
+written last, such as a prime at the end of a token or the subscript of
+the last item inside a fence without a closing delimiter. An operator
+that carries scripts of its own is such a token too: a large operator,
+which takes limits, and a relation or an arrow, which has thick space on
+both sides in the operator dictionary. Otherwise, including at the start
+of a row, after any other operator, such as a sign, and after an item
+that holds a script of the same kind, the script follows an empty group
+so that it does not attach to the preceding item.
 
 | Input                                                         | Output          |
 |---------------------------------------------------------------|-----------------|
@@ -507,6 +512,7 @@ that it does not attach to the preceding item.
 | `<msub><mi>x</mi><mn>1</mn></msub><msup><mi/><mo>∘</mo></msup>` | `x_1^{\circ}` |
 | `<msup><mi>x</mi><mn>2</mn></msup><msup><mi/><mo>∘</mo></msup>` | `x^2{}^{\circ}` |
 | `<msup><mi>x</mi><mn>2</mn></msup><msub><mi/><mn>1</mn></msub>` | `x^2{}_1`       |
+| `<mfenced open="(" close=""><msub><mi>x</mi><mn>1</mn></msub></mfenced><msub><mi/><mn>2</mn></msub>` | `(x_1{}_2` |
 | `<mo>+</mo><msup><mi/><mn>2</mn></msup>`                      | `+{}^2`         |
 | `<mo>∑</mo><msubsup><mrow/><mi>i</mi><mi>n</mi></msubsup>`    | `\sum_i^n`      |
 | `<mi>a</mi><mo>=</mo><msup><mrow/><mi>f</mi></msup><mi>b</mi>`  | `a =^f b`       |

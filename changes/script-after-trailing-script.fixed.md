@@ -1,0 +1,1 @@
+A script after an item that ends in a prime, a degree sign or a subscript written by something other than its own scripts, such as the last item inside a fence without a closing delimiter or styled text that ends in a prime, now follows an empty group instead of forming a double superscript or subscript that LaTeX rejects: `(x_1{}_2` instead of `(x_1_2`.

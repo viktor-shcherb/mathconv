@@ -1,9 +1,8 @@
 //! Scripts: `Script` nodes. The helpers [`base`] and [`scripts`] write
 //! one base with one subscript and one superscript, as limits do.
 
-use super::{Latex, NEGATION_OVERLAY, style_span, under_over, variant_command};
+use super::{Latex, under_over, variant_command};
 use crate::tree::{Class, Form, Kind, NodeId, Operator, OperatorProperties, Token};
-use crate::write::prime_count;
 use crate::write::{Held, Superscript, Writer};
 
 /// Writes a script node: the left pairs, then the base, then the right
@@ -11,8 +10,7 @@ use crate::write::{Held, Superscript, Writer};
 /// follows them. A right pair after the first written one also follows
 /// an empty group, so that it does not join the scripts before it. An
 /// empty base with no left scripts is left out when its scripts attach
-/// to the item before the node (see [`attaches`]), unless that item has a
-/// superscript already.
+/// to the item before the node (see [`attaches`]).
 pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, left_pairs: u32) {
     let tree = w.tree;
     let Some(base_id) = tree.children(id).next() else {
@@ -25,7 +23,6 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
     pairs(w, left_parts, left_pairs, true, false);
     let (before, after) = w.neighbours(id);
     let attached = left_pairs == 0
-        && w.held().superscript != Superscript::Other
         && w.is_blank(base_id)
         && first_pair(w, tree.children(id).skip(1), right_pairs)
             .zip(before)
@@ -67,37 +64,37 @@ fn first_pair(
 /// Whether scripts `sub` and `sup` can attach to node `before`, the item
 /// before an empty base, without an empty group between them. That holds
 /// when `before` is a token that is not an operator or is one that takes
-/// scripts (see [`takes_scripts`]), a text, a fence, or
-/// a script with one pair whose scripts do not clash: the new scripts
-/// may not repeat a script it holds, and a subscript may not follow its
-/// superscript.
+/// scripts (see [`takes_scripts`]), a text, a fence, or a script with one
+/// pair and a base, and when the new scripts do not clash with the
+/// scripts that the output so far ends with: they may not repeat a
+/// script it carries, and a subscript may not follow its superscript,
+/// primes included.
 fn attaches(w: &Writer<'_, Latex>, before: NodeId, sub: NodeId, sup: NodeId) -> bool {
-    match w.tree.kind(before) {
-        Kind::Token(Token { class, text, .. }) => {
-            let operator = match class {
-                Class::Operator(operator) => takes_scripts(operator),
-                _ => true,
-            };
-            operator && !w.texts.get(text).is_empty() && !ends_with_prime(w, before)
+    let held = w.held();
+    let (added_below, added_above) = (!w.is_blank(sub), !w.is_blank(sup));
+    let clash = (held.subscript && added_below)
+        || (held.superscript != Superscript::None && (added_above || added_below));
+    !clash
+        && match w.tree.kind(before) {
+            Kind::Token(Token { class, text, .. }) => {
+                let operator = match class {
+                    Class::Operator(operator) => takes_scripts(operator),
+                    _ => true,
+                };
+                operator && !w.texts.get(text).is_empty()
+            }
+            Kind::Text { text, .. } => !w.texts.get(text).is_empty(),
+            Kind::Fence { .. } => true,
+            Kind::Script {
+                right_pairs: 1,
+                left_pairs: _,
+            } => w
+                .tree
+                .children(before)
+                .next()
+                .is_some_and(|base| !w.is_blank(base)),
+            _ => false,
         }
-        Kind::Text { text, .. } => !w.texts.get(text).is_empty(),
-        Kind::Fence { .. } => true,
-        Kind::Script {
-            right_pairs: 1,
-            left_pairs: _,
-        } => {
-            let mut held = w.tree.children(before);
-            let (Some(base), Some(below), Some(above)) = (held.next(), held.next(), held.next())
-            else {
-                return false;
-            };
-            let (held_below, held_above) = (!w.is_blank(below), !w.is_blank(above));
-            let (added_below, added_above) = (!w.is_blank(sub), !w.is_blank(sup));
-            let clash = (held_below && added_below) || (held_above && (added_above || added_below));
-            !w.is_blank(base) && !clash
-        }
-        _ => false,
-    }
 }
 
 /// Whether an operator carries scripts of its own: a large operator, which
@@ -166,34 +163,22 @@ fn pairs(
     }
 }
 
-/// Whether node `id` is a token written with a prime as its last
-/// character, outside any style command, such as `f'`, `\mathrm{f}?'`, a
-/// struck prime `\not'` or a prime alone. A script after it would be a
-/// second superscript.
-fn ends_with_prime(w: &Writer<'_, Latex>, id: NodeId) -> bool {
-    let Kind::Token(Token { text, variant, .. }) = w.tree.kind(id) else {
-        return false;
-    };
-    let text = w.texts.get(text);
-    // The combining slash after a prime is written as `\not` before it.
-    text.trim_end_matches(NEGATION_OVERLAY)
-        .chars()
-        .next_back()
-        .is_some_and(|c| prime_count(c) > 0)
-        && style_span(variant, text).is_none_or(|(_, _, end)| end < text.len())
-}
-
 /// Writes the base of a script: as it is when it is one token, one text,
 /// a fence or a command with its arguments, and in braces otherwise. An
 /// empty base is an empty group, so that the scripts do not attach to the
-/// item before it. A token that ends with a prime, which is a script of
-/// its own, is in braces too.
+/// item before it. A base that ends in a script of its own, such as a
+/// token that ends in a prime, is in braces too.
 pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
     let id = w.sole(id);
     if w.is_blank(id) {
         w.command("{}");
     } else if is_atom(w, id) {
+        let asked = w.is_space_asked();
+        let start = w.out.len();
         w.node(id);
+        if w.held() != Held::default() {
+            brace_from(w, start, asked);
+        }
     } else {
         w.open_group();
         w.node(id);
@@ -201,13 +186,39 @@ pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
     }
 }
 
+/// Puts the output from `start` on in braces, as if they had been opened
+/// there. A space at `start` stays before them when it was `asked` for;
+/// otherwise it only separated a control word from a letter, which the
+/// brace does too. An empty group that keeps a prime off the item before
+/// gives way to the brace.
+fn brace_from(w: &mut Writer<'_, Latex>, start: usize, asked: bool) {
+    let mut at = start;
+    let mut end = start;
+    if w.out
+        .get(start..)
+        .is_some_and(|written| written.starts_with(' '))
+    {
+        if asked {
+            at += 1;
+        }
+        end += 1;
+    }
+    if w.out
+        .get(end..)
+        .is_some_and(|written| written.starts_with("{}'"))
+    {
+        end += 2;
+    }
+    w.out.replace_range(at..end, "{");
+    w.close_group();
+}
+
 /// Whether node `id` is written as one unit that a script can follow: a
 /// token, a text, a fence, or an accent or other command with its
 /// arguments.
 fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
     match w.tree.kind(id) {
-        Kind::Token(_) => !ends_with_prime(w, id),
-        Kind::Text { .. } | Kind::Fence { .. } => true,
+        Kind::Token(_) | Kind::Text { .. } | Kind::Fence { .. } => true,
         Kind::UnderOver(_) => under_over::is_unit(w, id),
         _ => false,
     }

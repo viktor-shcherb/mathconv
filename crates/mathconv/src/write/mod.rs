@@ -535,6 +535,11 @@ impl<'a, F: Format> Writer<'a, F> {
         self.in_script = outer;
     }
 
+    /// Whether a space has been asked for and not yet written.
+    pub fn is_space_asked(&self) -> bool {
+        self.pending_space
+    }
+
     /// Takes back the space asked for and not yet written, returning
     /// whether there was one. A script that attaches to its base takes
     /// the space the base's operator asked for, and asks for it again
