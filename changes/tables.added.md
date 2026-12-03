@@ -1,1 +1,1 @@
-Tables and matrices convert to LaTeX environments such as `matrix`, `cases` and `array`, with a row on each line and a table of one line written without an environment.
+Tables and matrices convert to LaTeX environments such as `matrix`, `cases` and `array`, written on one line with ` & ` between cells and ` \\ ` between rows. A table of one cell, or of one row of equations, is written without an environment.
