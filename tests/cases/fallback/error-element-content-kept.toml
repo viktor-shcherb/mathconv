@@ -1,0 +1,5 @@
+input = '<math><merror><mtext>Bad</mtext></merror></math>'
+expected = '\text{Bad}'
+fallbacks = ["error-element"]
+tags = ["fallback", "fallback:error-element", "style"]
+origin = "hand-written"

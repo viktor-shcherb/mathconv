@@ -1,0 +1,4 @@
+input = '<math><mpadded width="+1em"><mi>x</mi></mpadded></math>'
+expected = 'x'
+tags = ["style"]
+origin = "hand-written"

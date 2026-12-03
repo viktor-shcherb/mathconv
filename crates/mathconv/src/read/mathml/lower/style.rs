@@ -2,19 +2,43 @@
 //! `mpadded`, `mphantom`, `merror`, `maction`, `menclose`, `ms`, `mspace`
 //! and `mglyph`.
 
-use super::{At, Lowering, RowItems};
-use crate::FallbackCode;
+use super::{At, Inherited, Lowering, RowItems};
 use crate::read::mathml::names::{Attr, Name};
-use crate::tree::TextRef;
+use crate::tree::{TextRef, Variant};
+use crate::{FallbackCode, Recorded};
 
 impl Lowering<'_> {
-    /// Lowers an `mglyph` as its `alt` text, and the other elements as
-    /// unknown content.
+    /// Lowers `mstyle`, `mpadded` and `merror` as rows, an `mglyph` as
+    /// its `alt` text, and the other elements as unknown content.
     pub(super) fn style(&mut self, at: At) {
         match at.element.name {
+            Name::Mstyle => self.mstyle(at),
+            Name::Mpadded => self.row_node(at.id, at.depth),
+            Name::Merror => {
+                self.fallbacks.push(Recorded {
+                    code: FallbackCode::ErrorElement,
+                    detail: at.element.local_name,
+                });
+                self.row_node(at.id, at.depth);
+            }
             Name::Mglyph => self.glyph(at),
             _ => self.unknown(at, FallbackCode::UnknownElement),
         }
+    }
+
+    /// An `mstyle` is a row whose `mathvariant` applies to the tokens
+    /// inside it that have none of their own.
+    fn mstyle(&mut self, at: At) {
+        let variant = self
+            .document
+            .attribute(at.element, Attr::MathVariant, self.texts())
+            .and_then(|name| Variant::from_name(name.trim()));
+        let outer = self.inherited;
+        self.inherited = Inherited {
+            variant: variant.or(outer.variant),
+        };
+        self.row_node(at.id, at.depth);
+        self.inherited = outer;
     }
 
     /// An `mglyph` becomes an `Unknown` node holding its `alt` text.

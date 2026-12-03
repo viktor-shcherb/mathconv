@@ -1,0 +1,4 @@
+input = '<math><mstyle displaystyle="true"><mi>a</mi><mo>+</mo><mi>b</mi></mstyle></math>'
+expected = 'a + b'
+tags = ["style"]
+origin = "hand-written"

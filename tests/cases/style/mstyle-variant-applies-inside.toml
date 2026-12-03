@@ -1,0 +1,4 @@
+input = '<math><mstyle mathvariant="bold"><mi>x</mi><mi mathvariant="normal">y</mi></mstyle></math>'
+expected = '\mathbf{x}\mathrm{y}'
+tags = ["style"]
+origin = "hand-written"
