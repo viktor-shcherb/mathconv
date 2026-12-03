@@ -379,7 +379,9 @@ impl Parser<'_> {
                 self.document.attributes.truncate(tag.attributes_start);
                 return false;
             }
-            self.close_top();
+            if !self.token_becomes_row(name) {
+                self.close_top();
+            }
         }
         if self.document.open.len() > MAX_KEPT_DEPTH {
             self.document.attributes.truncate(tag.attributes_start);
@@ -404,6 +406,46 @@ impl Parser<'_> {
         }
         self.document.open.push(id);
         false
+    }
+
+    /// Whether the open token element holds a row: it has no text but
+    /// whitespace and an element of MathML, `name`, opens inside it.
+    /// Producers write an operator or an identifier around a layout
+    /// element, as `<mo><mover>…</mover></mo>`; the element is then read
+    /// as an `mrow`, so that the layout element stays its child.
+    fn token_becomes_row(&mut self, name: Name) -> bool {
+        let Some(&id) = self.document.open.last() else {
+            return false;
+        };
+        let Some(index) = usize::try_from(id).ok() else {
+            return false;
+        };
+        let Some(element) = self.document.element(id) else {
+            return false;
+        };
+        if !matches!(
+            element.name,
+            Name::Mi | Name::Mn | Name::Mo | Name::Mtext | Name::Ms
+        ) || matches!(name, Name::Mspace | Name::Mglyph)
+        {
+            return false;
+        }
+        let only_whitespace = self.document.items.get(index + 1..).is_some_and(|inside| {
+            inside.iter().all(|item| match item.data {
+                ItemData::Text(text) => self
+                    .input
+                    .get(text.raw.start()..text.raw.end())
+                    .is_some_and(|raw| raw.trim().is_empty()),
+                ItemData::Element(_) => false,
+            })
+        });
+        if !only_whitespace {
+            return false;
+        }
+        if let Some(item) = self.document.items.get_mut(index) {
+            item.data = ItemData::Element(element.with_name(Name::Mrow));
+        }
+        true
     }
 
     /// Applies a closing tag. Inside a token element, a closing tag of

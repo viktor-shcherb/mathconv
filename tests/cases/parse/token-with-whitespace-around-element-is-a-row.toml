@@ -1,0 +1,6 @@
+input = '''<math><mo>
+ <msup><mi>x</mi><mn>2</mn></msup>
+</mo></math>'''
+expected = 'x^2'
+tags = ["parse"]
+origin = "hand-written"

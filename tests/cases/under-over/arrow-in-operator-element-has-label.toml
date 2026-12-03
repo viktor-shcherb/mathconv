@@ -1,0 +1,4 @@
+input = '<math><mi>X</mi><mo><mover><mo><mo>→</mo></mo><mi>d</mi></mover></mo><mi>X</mi></math>'
+expected = 'X\xrightarrow{d}X'
+tags = ["under-over", "parse"]
+origin = "hand-written"

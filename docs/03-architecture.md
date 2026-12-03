@@ -171,7 +171,11 @@ rules:
   open element of its name is ignored. The end of the input closes
   every open element.
 - **Token elements.** A token element holds only text. The opening tag
-  of any MathML element closes an open token element. Other markup
+  of any MathML element closes an open token element that already holds
+  text. A token element that holds nothing but whitespace when a MathML
+  element opens inside it is an `mrow` instead, so
+  `<mo><mover>…</mover></mo>`, which some producers write around a
+  layout element, keeps the layout element as its child. Other markup
   inside a token element, such as an HTML `<b>`, adds its text to the
   token.
 - **Everything else.** Comments, processing instructions and

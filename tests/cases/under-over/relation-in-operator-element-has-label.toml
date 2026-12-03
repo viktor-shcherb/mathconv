@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo><mover><mo><mo>=</mo></mo><mtext>def</mtext></mover></mo><mi>b</mi></math>'
+expected = 'a\overset{\text{def}}{=}b'
+tags = ["under-over", "parse"]
+origin = "hand-written"
