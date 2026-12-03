@@ -8,8 +8,9 @@
 //       or null when it accepts the string.
 //   {"compare": ["x^2", "x^{2}"], "display": false}
 //       {"same": true}: whether KaTeX renders both strings to the same
-//       MathML once reduced to element names and text; "error" holds
-//       the message when a string is rejected.
+//       MathML once reduced to element names and text. When KaTeX
+//       rejects a string, "same" is false and "errors" holds the
+//       message of each string, null for one that renders.
 //   {"command": "\\leq"}
 //       {"katex": true, "mathjax": true}: whether each renderer accepts
 //       the control sequence alone as a formula in math mode.
@@ -18,6 +19,11 @@
 //       the control sequence as an operator that renders its name.
 //   {"versions": true}
 //       {"katex": "0.19.1", "mathjax": "4.1.3"}
+//   {"flush": true}
+//       no answer line; writes the answers still held back. Answers are
+//       held in blocks of 1000 and written at the end of the input, so
+//       a client that keeps the process open sends this after each
+//       batch of requests.
 
 import { createInterface } from "node:readline";
 import { createRequire } from "node:module";
@@ -116,12 +122,18 @@ function reduced(tex, display) {
     .replace(/<(\/?)([A-Za-z][A-Za-z0-9]*)[^>]*>/g, "<$1$2>");
 }
 
-function compare([first, second], display) {
-  try {
-    return { same: reduced(first, display) === reduced(second, display) };
-  } catch (error) {
-    return { same: false, error: message(error) };
+function compare(pair, display) {
+  const rendered = pair.map((tex) => {
+    try {
+      return { mathml: reduced(tex, display) };
+    } catch (error) {
+      return { error: message(error) };
+    }
+  });
+  if (rendered.some((result) => "error" in result)) {
+    return { same: false, errors: rendered.map((result) => result.error ?? null) };
   }
+  return { same: rendered[0].mathml === rendered[1].mathml };
 }
 
 // Whether each renderer accepts the control sequence alone as a formula,
@@ -192,7 +204,12 @@ for await (const line of lines) {
   if (line.trim() === "") continue;
   let response;
   try {
-    response = await answer(JSON.parse(line));
+    const request = JSON.parse(line);
+    if (request.flush === true) {
+      await flush();
+      continue;
+    }
+    response = await answer(request);
   } catch (error) {
     response = { failure: message(error) };
   }

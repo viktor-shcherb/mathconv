@@ -6,8 +6,8 @@
 //! answers JSON Lines requests; see its source for the protocol.
 
 use std::io::{BufRead, BufReader, Write};
-use std::path::Path;
-use std::process::{Command, Stdio};
+use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
 use mathconv::{Delimiters, Workspace};
 use mathconv_cases::{Case, case_paths};
@@ -25,9 +25,9 @@ const MISSING_NODE: &str = "the render check needs Node.js, which was not found.
 const MISSING_PACKAGES: &str = "the render check needs its packages, which are not installed.\n\
     Run `npm ci --prefix tools/render-check`.";
 
-/// Sends the requests to one run of the render check and returns its
-/// answers in the same order.
-pub fn ask(requests: &[Value]) -> Result<Vec<Value>, Error> {
+/// Fails with installation instructions unless Node.js and the packages
+/// of the render check are present; returns the directory of the check.
+pub fn prepare() -> Result<PathBuf, Error> {
     let directory = root().join("tools/render-check");
     if Command::new("node")
         .arg("--version")
@@ -39,42 +39,88 @@ pub fn ask(requests: &[Value]) -> Result<Vec<Value>, Error> {
     if !directory.join("node_modules").is_dir() {
         return Err(MISSING_PACKAGES.into());
     }
-    let mut child = Command::new("node")
-        .arg("render-check.mjs")
-        .current_dir(&directory)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()?;
-    let mut stdin = child.stdin.take().ok_or("no standard input")?;
-    let lines: Vec<String> = requests.iter().map(Value::to_string).collect();
-    // A thread writes while this one reads, so that neither pipe fills.
-    let writer = std::thread::spawn(move || -> std::io::Result<()> {
-        for line in lines {
-            writeln!(stdin, "{line}")?;
+    Ok(directory)
+}
+
+/// A running render check that answers batches of requests.
+pub struct Renderer {
+    child: Child,
+    stdin: ChildStdin,
+    stdout: BufReader<ChildStdout>,
+}
+
+impl Renderer {
+    /// Starts the render check.
+    pub fn start() -> Result<Self, Error> {
+        let mut child = Command::new("node")
+            .arg("render-check.mjs")
+            .current_dir(prepare()?)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()?;
+        let stdin = child.stdin.take().ok_or("no standard input")?;
+        let stdout = BufReader::new(child.stdout.take().ok_or("no standard output")?);
+        Ok(Self {
+            child,
+            stdin,
+            stdout,
+        })
+    }
+
+    /// Sends the requests and returns their answers in the same order.
+    pub fn ask(&mut self, requests: &[Value]) -> Result<Vec<Value>, Error> {
+        let mut lines: Vec<String> = requests.iter().map(Value::to_string).collect();
+        lines.push(json!({ "flush": true }).to_string());
+        let stdin = &mut self.stdin;
+        let stdout = &mut self.stdout;
+        let answers = std::thread::scope(|scope| -> Result<Vec<Value>, Error> {
+            // A thread writes while this one reads, so that neither pipe
+            // fills.
+            let writer = scope.spawn(move || -> std::io::Result<()> {
+                for line in lines {
+                    writeln!(stdin, "{line}")?;
+                }
+                stdin.flush()
+            });
+            let mut answers = Vec::with_capacity(requests.len());
+            let mut line = String::new();
+            while answers.len() < requests.len() {
+                line.clear();
+                if stdout.read_line(&mut line)? == 0 {
+                    return Err("the render check ended early".into());
+                }
+                answers.push(serde_json::from_str::<Value>(&line)?);
+            }
+            writer.join().map_err(|_| "the writer thread panicked")??;
+            Ok(answers)
+        })?;
+        if let Some(failure) = answers.iter().find_map(|answer| answer["failure"].as_str()) {
+            return Err(format!("the render check failed: {failure}").into());
         }
-        Ok(())
-    });
-    let stdout = child.stdout.take().ok_or("no standard output")?;
-    let mut answers = Vec::with_capacity(requests.len());
-    for line in BufReader::new(stdout).lines() {
-        answers.push(serde_json::from_str::<Value>(&line?)?);
+        Ok(answers)
     }
-    let status = child.wait()?;
-    writer.join().map_err(|_| "the writer thread panicked")??;
-    if !status.success() {
-        return Err(format!("the render check failed: {status}").into());
+
+    /// Ends the render check.
+    pub fn finish(self) -> Result<(), Error> {
+        let Self {
+            mut child, stdin, ..
+        } = self;
+        drop(stdin);
+        let status = child.wait()?;
+        if status.success() {
+            Ok(())
+        } else {
+            Err(format!("the render check failed: {status}").into())
+        }
     }
-    if answers.len() != requests.len() {
-        return Err(format!(
-            "the render check answered {} of {} requests",
-            answers.len(),
-            requests.len()
-        )
-        .into());
-    }
-    if let Some(failure) = answers.iter().find_map(|answer| answer["failure"].as_str()) {
-        return Err(format!("the render check failed: {failure}").into());
-    }
+}
+
+/// Sends the requests to one run of the render check and returns its
+/// answers in the same order.
+pub fn ask(requests: &[Value]) -> Result<Vec<Value>, Error> {
+    let mut renderer = Renderer::start()?;
+    let answers = renderer.ask(requests)?;
+    renderer.finish()?;
     Ok(answers)
 }
 
@@ -116,9 +162,17 @@ pub fn check() -> Result<(), Error> {
             let compared = answers.next().ok_or("missing answer")?;
             if compared["same"] != true {
                 failures += 1;
-                let detail = compared["error"]
-                    .as_str()
-                    .map_or_else(String::new, |message| format!(": {message}"));
+                let messages: Vec<&str> = compared["errors"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .collect();
+                let detail = if messages.is_empty() {
+                    String::new()
+                } else {
+                    format!(": {}", messages.join("; "))
+                };
                 report(
                     item,
                     &format!("the output does not match the reference {reference}{detail}"),
