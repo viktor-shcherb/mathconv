@@ -5,12 +5,12 @@ build-backend = "maturin"
 [project]
 name = "mathconv"
 dynamic = ["version"]
-description = "Converts MathML formulas to LaTeX and plain text"
+description = "Converts MathML formulas to LaTeX or plain text in one consistent style"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
-keywords = ["mathml", "latex", "math", "formula", "conversion"]
+keywords = ["mathml", "latex", "tex", "math", "formula", "equation", "conversion", "katex", "mathjax"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
