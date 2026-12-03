@@ -146,7 +146,8 @@ fn write_scorecard(pairs: &[Pair]) -> Result<(), Error> {
     Ok(())
 }
 
-/// The corpus file itself, or the JSON Lines files of a directory.
+/// The corpus file itself, or the row files of a directory: its JSON
+/// Lines files except the `.documents.jsonl` files and hidden ones.
 fn corpus_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
     if !path.is_dir() {
         return Ok(vec![path.to_path_buf()]);
@@ -154,13 +155,20 @@ fn corpus_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
     let mut files = Vec::new();
     for entry in std::fs::read_dir(path)? {
         let file = entry?.path();
-        if file.is_file() && file.extension().is_some_and(|e| e == "jsonl") {
+        let name = file
+            .file_name()
+            .map_or_default(|name| name.to_string_lossy().into_owned());
+        if file.is_file()
+            && file.extension().is_some_and(|e| e == "jsonl")
+            && !name.ends_with(".documents.jsonl")
+            && !name.starts_with('.')
+        {
             files.push(file);
         }
     }
     files.sort();
     if files.is_empty() {
-        return Err(format!("{} holds no .jsonl files", path.display()).into());
+        return Err(format!("{} holds no row files", path.display()).into());
     }
     Ok(files)
 }
