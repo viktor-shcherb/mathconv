@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="bold-italic">dt</mi></math>'
+expected = '\boldsymbol{dt}'
+tags = ["token"]
+origin = "hand-written"

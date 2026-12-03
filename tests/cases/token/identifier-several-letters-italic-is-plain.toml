@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="italic">dt</mi></math>'
+expected = 'dt'
+tags = ["token"]
+origin = "hand-written"

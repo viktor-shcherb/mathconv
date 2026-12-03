@@ -1,4 +1,4 @@
 input = '<math><mi mathvariant="italic">sgn</mi><mo>&#x2061;</mo><mi>x</mi></math>'
-expected = '\mathit{sgn}x'
+expected = 'sgnx'
 tags = ["rule:recognise-function-names"]
 origin = "hand-written"

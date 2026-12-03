@@ -468,8 +468,7 @@ a large operator, or any other following item leaves the script bare.
 
 | Variant                 | Command       | Example          |
 |-------------------------|---------------|------------------|
-| italic, one letter      | none          | `x`              |
-| italic, several letters | `\mathit`     | `\mathit{ab}`    |
+| italic                  | none          | `x`, `ab`        |
 | normal                  | `\mathrm`     | `\mathrm{d}`     |
 | bold                    | `\mathbf`     | `\mathbf{x}`     |
 | bold-italic             | `\boldsymbol` | `\boldsymbol{x}` |
@@ -478,6 +477,10 @@ a large operator, or any other following item leaves the script bare.
 | fraktur, bold-fraktur   | `\mathfrak`   | `\mathfrak{g}`   |
 | sans-serif, all kinds   | `\mathsf`     | `\mathsf{A}`     |
 | monospace               | `\mathtt`     | `\mathtt{x}`     |
+
+The italic variant is the style of the letters of math mode, so several
+letters in it are written plain, as authors type them; `\mathit` draws
+the text italic font, which differs in shape and spacing.
 
 A style command covers letters and digits only, from the first to the
 last letter or digit of the token, because a bracket, a sign or a comma
@@ -552,7 +555,7 @@ is an ordinary upright identifier of several letters, by rule L4.
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\operatorname{sgn} x` |
 | `<mi mathvariant="normal">E</mi><mo>&#x2061;</mo><mi>X</mi>` | `\operatorname{E} X` |
 | `<mi>s</mi><mi>i</mi><mi>n</mi><mi>x</mi>`                  | `sinx`                 |
-| `<mi mathvariant="italic">sin</mi><mi>x</mi>`               | `\mathit{sin}x`        |
+| `<mi mathvariant="italic">sin</mi><mi>x</mi>`               | `sinx`                 |
 | `<mn>5</mn><mi>min</mi>`                                    | `5\mathrm{min}`        |
 | `<msub><mi>min</mi><mi>x</mi></msub>`                       | `\min_x`               |
 | `<mi>min</mi><mo>(</mo><mi>a</mi><mo>)</mo>`                | `\min(a)`              |

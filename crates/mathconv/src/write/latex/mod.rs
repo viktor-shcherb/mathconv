@@ -510,7 +510,6 @@ fn style_span(variant: Variant, text: &str) -> Option<(&'static str, usize, usiz
 
 fn style_command(variant: Variant, text: &str) -> Option<&'static str> {
     match variant {
-        Variant::Italic => (text.chars().nth(1).is_some()).then_some("\\mathit"),
         // Commands and symbols are upright or have no upright form; only
         // Latin letters change.
         Variant::Normal => text
@@ -535,7 +534,13 @@ fn style_command(variant: Variant, text: &str) -> Option<&'static str> {
         | Variant::SansSerifItalic
         | Variant::SansSerifBoldItalic => has_latin(text).then_some("\\mathsf"),
         Variant::Monospace => has_latin(text).then_some("\\mathtt"),
-        Variant::Initial | Variant::Tailed | Variant::Looped | Variant::Stretched => None,
+        // Italic letters are the letters of math mode: the plain letters
+        // draw them, one or several.
+        Variant::Italic
+        | Variant::Initial
+        | Variant::Tailed
+        | Variant::Looped
+        | Variant::Stretched => None,
     }
 }
 
