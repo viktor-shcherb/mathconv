@@ -245,6 +245,23 @@ fn function_name(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
     }
 }
 
+/// Writes node `id` as an optional argument in square brackets, inside
+/// a script. A `]` inside it would end it early, so such an argument
+/// is put in braces.
+fn square_argument(w: &mut Writer<'_, Latex>, id: NodeId) {
+    w.open_delimiter('[');
+    let start = w.out.len();
+    w.in_script(|w| w.node(id));
+    if w.out
+        .get(start..)
+        .is_some_and(|written| written.contains(']'))
+    {
+        w.out.insert(start, '{');
+        w.close_group();
+    }
+    w.close_delimiter(']');
+}
+
 /// Writes one character in text mode.
 fn text_char(w: &mut Writer<'_, Latex>, character: char) {
     match character {

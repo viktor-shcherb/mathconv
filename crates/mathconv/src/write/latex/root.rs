@@ -1,6 +1,6 @@
 //! Roots: `Root` nodes.
 
-use super::Latex;
+use super::{Latex, square_argument};
 use crate::tree::NodeId;
 use crate::write::Writer;
 
@@ -12,18 +12,7 @@ pub(super) fn root(w: &mut Writer<'_, Latex>, id: NodeId) {
     let index = children.next().filter(|&index| !w.tree.is_empty(index));
     w.command("\\sqrt");
     if let Some(index) = index {
-        w.open_delimiter('[');
-        let start = w.out.len();
-        w.in_script(|w| w.node(index));
-        // A `]` inside the index would end it early: group it.
-        if w.out
-            .get(start..)
-            .is_some_and(|written| written.contains(']'))
-        {
-            w.out.insert(start, '{');
-            w.close_group();
-        }
-        w.close_delimiter(']');
+        square_argument(w, index);
     }
     w.open_group();
     if let Some(radicand) = radicand {
