@@ -1,0 +1,4 @@
+input = '<math><mo>&#x2061;max</mo><mi>x</mi></math>'
+expected = '\max x'
+tags = ["token"]
+origin = "hand-written"

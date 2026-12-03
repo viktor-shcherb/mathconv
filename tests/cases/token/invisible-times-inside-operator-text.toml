@@ -1,0 +1,4 @@
+input = '<math><mo>a&#x2062;b</mo></math>'
+expected = '\mathrm{ab}'
+tags = ["token"]
+origin = "hand-written"

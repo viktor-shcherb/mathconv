@@ -267,7 +267,11 @@ Lowering also resolves what MathML leaves to defaults:
 - **Characters left out.** Control characters other than tab, line
   feed and carriage return, and the byte order mark U+FEFF, are left
   out of every token and of loose text. Invisible operators are left
-  out of `mi` and `mn`, where they mean nothing.
+  out of the text of every token that holds other characters, and out
+  of `mtext` and `ms`, where they mean nothing; a token that holds
+  only invisible operators, such as an `mo` with function application,
+  keeps them. Function application at the end of an `mi` or `mo` stays
+  for the rule that recognises function names.
 - **Operators.** Each operator token gets its form from its position or
   its `form` attribute, and its properties from the operator
   dictionary, adjusted by the `stretchy`, `largeop`, `movablelimits`,
@@ -412,9 +416,9 @@ The rules run in this order:
    that a name that is also a unit, such as `min` in `5 min`, needs a
    sign of use: function application follows it, it is the base of a
    script or of an under and over construct, or an opening bracket or
-   fence follows it. So does
-   any other upright identifier of at least two ASCII letters that
-   function application (U+2061) follows, such as `sgn`. A run of
+   fence follows it. Any other upright identifier of at least two
+   ASCII letters that function application (U+2061) follows, such as
+   `sgn`, becomes a function name too. A run of
    one-letter identifiers becomes one function name when the whole run
    spells a known function name and function application follows it,
    so `s`, `i`, `n` and U+2061 give `sin`, while `x`, `s`, `i`, `n` and

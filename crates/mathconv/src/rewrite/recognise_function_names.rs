@@ -54,7 +54,7 @@ fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
     let letters = name.bytes().all(|b| b.is_ascii_alphabetic());
     let operator = matches!(token.class, Class::Operator(_));
     if operator && !letters {
-        return Action::Keep;
+        return strip_application(token, name_ref);
     }
     if token.variant == Variant::Normal
         && letters
@@ -64,12 +64,22 @@ fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
         return Action::Replace(function_name(name_ref));
     }
     if name_ref != token.text {
-        return Action::Replace(Kind::Token(Token {
-            text: name_ref,
-            ..token
-        }));
+        return strip_application(token, name_ref);
     }
     join_letters(tree, id, context).unwrap_or(Action::Keep)
+}
+
+/// The token without the function application that ends its text, which
+/// `name` is the text before; the token itself when there is none.
+fn strip_application(token: Token, name: TextRef) -> Action {
+    if name == token.text {
+        Action::Keep
+    } else {
+        Action::Replace(Kind::Token(Token {
+            text: name,
+            ..token
+        }))
+    }
 }
 
 /// Whether an upright name without function application is a function

@@ -20,14 +20,27 @@ impl Lowering<'_> {
         let At { id, element, .. } = at;
         let text = self.token_text(id);
         let text = self.drop_characters(text, "control-characters", |c, _| is_control(c));
-        // Invisible operators carry meaning only as operators; inside an
-        // identifier or a number they are noise. Function application at
-        // the end of an identifier stays, because it tells that the
-        // identifier is a function name.
-        let text = if matches!(element.name, Name::Mi | Name::Mn) {
-            let keep_application = element.name == Name::Mi;
+        // Invisible operators carry meaning only as operators: a token of
+        // their own, such as an `mo` holding function application, is one.
+        // Inside the text of any other token, among other characters,
+        // they are noise. Function application at the end of an
+        // identifier or an operator stays, because it tells that the
+        // text is a function name.
+        let has_other = self
+            .texts()
+            .get(text)
+            .chars()
+            .any(|c| !is_invisible_operator(c));
+        let (drops, keeps_application) = match element.name {
+            Name::Mi => (true, true),
+            Name::Mn | Name::Mtext | Name::Ms => (true, false),
+            Name::Mo => (has_other, true),
+            _ => (false, false),
+        };
+        let text = if drops {
             self.drop_characters(text, "invisible-operators", |c, last| {
-                is_invisible_operator(c) && !(keep_application && last && c == FUNCTION_APPLICATION)
+                is_invisible_operator(c)
+                    && !(keeps_application && last && c == FUNCTION_APPLICATION)
             })
         } else {
             text
