@@ -384,9 +384,10 @@ impl<'a, F: Format> Writer<'a, F> {
             self.pending_space = false;
         }
         F::token(self, token, text);
-        if side == Form::Prefix && matches!(self.last, Last::Char(_)) {
+        if side == Form::Prefix && matches!(self.last, Last::Char(character) if character != '<') {
             // No space follows an opening delimiter. A control word
-            // still separates itself from a letter after it.
+            // still separates itself from a letter after it, and `<`
+            // from a character that would make it a tag.
             self.last = Last::GroupStart;
         }
     }
