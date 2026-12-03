@@ -258,8 +258,8 @@ cannot see, such as reshaping code or adding tests, needs none.
 For example, `changes/double-bars.added.md`:
 
 ```markdown
-Double vertical bars `‖…‖` are written as a pair of fences, so a norm
-comes out as `\left\Vert x \right\Vert`.
+Double vertical bars `‖…‖` pair as a fence, so a norm comes out as
+`\|x\|`.
 ```
 
 `cargo xtask check` confirms that each fragment is named correctly and
