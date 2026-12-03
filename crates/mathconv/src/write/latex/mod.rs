@@ -290,6 +290,44 @@ impl Format for Latex {
     }
 }
 
+/// The most accents that a letter of a token takes.
+const MAX_LETTER_ACCENTS: usize = 3;
+
+/// The Latin letter that the character is made of when it is that letter
+/// with up to [`MAX_LETTER_ACCENTS`] accents that have commands.
+fn accent_base(character: char) -> Option<char> {
+    let mut base = character;
+    for _ in 0..MAX_LETTER_ACCENTS {
+        let (next, mark) = tables::decompose(base)?;
+        under_over::mark_command(mark)?;
+        base = next;
+        if base.is_ascii_alphabetic() {
+            return Some(base);
+        }
+    }
+    None
+}
+
+/// Writes a letter for which [`accent_base`] has a base: the accent
+/// applied last outermost, over the letter.
+fn accented_letter(w: &mut Writer<'_, Latex>, character: char) {
+    match tables::decompose(character) {
+        Some((base, mark)) if under_over::mark_command(mark).is_some() => {
+            if let Some(command) = under_over::mark_command(mark) {
+                w.command(command);
+            }
+            w.open_group();
+            if base.is_ascii_alphabetic() {
+                w.char(base);
+            } else {
+                accented_letter(w, base);
+            }
+            w.close_group();
+        }
+        _ => w.char(character),
+    }
+}
+
 /// Writes the characters of a token in math mode, each as its command
 /// or character; a character with no math-mode symbol goes in `\text`.
 fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<usize>) {
@@ -316,6 +354,17 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
             continue;
         }
         let spelling = spelling(character, token.class);
+        // A letter that Unicode composes from a Latin letter and accents
+        // is the accent command over the letter, as it is alone.
+        if matches!(spelling, Spelling::Unmapped) && accent_base(character).is_some() {
+            if in_text {
+                w.close_group();
+                in_text = false;
+            }
+            accented_letter(w, character);
+            w.ledger.written(token.text, offset);
+            continue;
+        }
         let textual = matches!(spelling, Spelling::Text(_) | Spelling::Unmapped);
         if in_text != textual && !matches!(spelling, Spelling::Omitted) {
             if textual {

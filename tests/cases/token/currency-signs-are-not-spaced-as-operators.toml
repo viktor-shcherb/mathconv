@@ -1,0 +1,4 @@
+input = '<math><mi>x</mi><mo>=</mo><mo>€</mo><mn>5</mn><mo>+</mo><mo>£</mo><mn>3</mn></math>'
+expected = 'x = €5 + £3'
+tags = ["token"]
+origin = "hand-written"

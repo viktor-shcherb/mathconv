@@ -127,6 +127,10 @@ in text mode: `\text{"}` and `` \text{\`{}} ``.
 For a character with no LaTeX command, the writer takes the first of
 these that applies:
 
+0. A Latin letter that Unicode composes from a base letter and up to
+   three accents inside a token of several characters is the accent
+   command over the letter, as it is in a token of its own:
+   `<mi>rêt</mi>` is `\mathrm{r\hat{e}t}`.
 1. A symbol or punctuation mark that both KaTeX and MathJax accept in
    math mode is written as the character itself.
 2. A relation followed by the combining long solidus (U+0338) is `\not`
@@ -152,6 +156,7 @@ left out and recorded, because KaTeX cannot read it.
 |------------------------------------------------|---------------|
 | `<mi>字</mi>`                                  | `\text{字}`   |
 | `<mo>⫿</mo>`                                   | `⫿`           |
+| `<mi mathvariant="normal">rêt</mi>`            | `\mathrm{r\hat{e}t}` |
 | `<mi>a</mi><mo>≪&#x338;</mo><mi>b</mi>`        | `a \not\ll b` |
 | `<mo>&#x338;</mo>`                             | `\not{}`      |
 | `<mtext>a‼b</mtext>`                           | `\text{a$‼$b}` |
@@ -210,6 +215,9 @@ Some characters are written the way authors usually type them:
   style the whole text would have had;
 - the minus sign, and the en dash, figure dash and non-breaking hyphen
   of a token, are `-`; the dash of a text stays a dash;
+- the code points that the mathematical alphanumeric blocks leave
+  unassigned, because the styled letter is encoded elsewhere, are the
+  letter in its style: U+1D455 is `h`, U+1D49D is `\mathcal{B}`;
 - the black-letter R and I, U+211C and U+2111, are the real and the
   imaginary part, `\Re` and `\Im`; the letters R and I in the fraktur
   style are `\mathfrak{R}` and `\mathfrak{I}`;

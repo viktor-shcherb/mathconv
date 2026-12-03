@@ -176,6 +176,12 @@ fn over_command(accent: Accent, narrow: bool) -> &'static str {
     }
 }
 
+/// The command that sets the combining mark over a letter, as `\acute`
+/// does for U+0301.
+pub(super) fn mark_command(mark: char) -> Option<&'static str> {
+    under_over::accent_of_mark(mark).map(|accent| over_command(accent, true))
+}
+
 /// The command of an accent below a base. Only an accent that can be set
 /// below a base reaches it.
 fn under_command(accent: Accent) -> &'static str {

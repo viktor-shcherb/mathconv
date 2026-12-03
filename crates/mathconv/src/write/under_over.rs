@@ -115,6 +115,11 @@ pub fn accent<F: Format>(
     (!below || accent.below_base()).then_some(accent)
 }
 
+/// The accent that a combining mark draws over a base.
+pub fn accent_of_mark(mark: char) -> Option<Accent> {
+    Accent::of(mark)
+}
+
 /// An accent over one letter of text that Unicode has a character for.
 #[derive(Clone, Copy)]
 pub struct Composed {

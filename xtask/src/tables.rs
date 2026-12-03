@@ -729,6 +729,37 @@ fn math_only(table: &BTreeMap<char, String>) -> Result<Vec<char>, Error> {
     Ok(rejected)
 }
 
+/// The code points that the mathematical alphanumeric blocks leave
+/// unassigned, because the styled letter is encoded elsewhere (ℎ, ℬ,
+/// ℭ, ℂ). Producers write the reserved code point for it; each is read
+/// as the letter and style it stands for.
+const RESERVED_LETTERS: [(u32, char, &str); 24] = [
+    (0x1D455, 'h', "italic"),
+    (0x1D49D, 'B', "script"),
+    (0x1D4A0, 'E', "script"),
+    (0x1D4A1, 'F', "script"),
+    (0x1D4A3, 'H', "script"),
+    (0x1D4A4, 'I', "script"),
+    (0x1D4A7, 'L', "script"),
+    (0x1D4A8, 'M', "script"),
+    (0x1D4AD, 'R', "script"),
+    (0x1D4BA, 'e', "script"),
+    (0x1D4BC, 'g', "script"),
+    (0x1D4C4, 'o', "script"),
+    (0x1D506, 'C', "fraktur"),
+    (0x1D50B, 'H', "fraktur"),
+    (0x1D50C, 'I', "fraktur"),
+    (0x1D515, 'R', "fraktur"),
+    (0x1D51D, 'Z', "fraktur"),
+    (0x1D53A, 'C', "double-struck"),
+    (0x1D53F, 'H', "double-struck"),
+    (0x1D545, 'N', "double-struck"),
+    (0x1D547, 'P', "double-struck"),
+    (0x1D548, 'Q', "double-struck"),
+    (0x1D549, 'R', "double-struck"),
+    (0x1D551, 'Z', "double-struck"),
+];
+
 /// Styled letters that are symbols: the real part and the imaginary part.
 const SYMBOL_LETTERS: [char; 2] = ['\u{211c}', '\u{2111}'];
 
@@ -776,7 +807,16 @@ fn letters(document: &Document) -> Result<String, Error> {
     // The black-letter R and I are the symbols for the real and the
     // imaginary part, `\Re` and `\Im`, which authors type, and not
     // letters of the fraktur style.
-    for (encoded, (plain, variant)) in styled
+    // The reserved code points are read as the letters they stand for,
+    // but are not written back: the plain letters have their own.
+    let mut read = styled.clone();
+    for (code, plain, variant) in RESERVED_LETTERS {
+        let variant = VARIANTS.iter().find(|known| **known == variant).copied();
+        if let (Some(encoded), Some(variant)) = (char::from_u32(code), variant) {
+            read.insert(encoded, (plain, variant));
+        }
+    }
+    for (encoded, (plain, variant)) in read
         .iter()
         .filter(|(encoded, _)| !SYMBOL_LETTERS.contains(encoded))
     {
