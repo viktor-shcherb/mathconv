@@ -222,6 +222,10 @@ impl OperatorProperties {
         Self(self.0 | other.0)
     }
 
+    pub const fn contains(self, property: Self) -> bool {
+        self.0 & property.0 == property.0
+    }
+
     pub fn set(&mut self, property: Self, on: bool) {
         if on {
             self.0 |= property.0;

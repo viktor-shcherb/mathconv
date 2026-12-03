@@ -107,6 +107,29 @@ impl Tree {
             && self.children(id).all(|child| self.is_empty(child))
     }
 
+    /// Whether a node is tall: it holds, at any depth, a fraction, a
+    /// root, a table, an under or over construct, or a large operator.
+    /// A fence around tall content grows with it.
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "the fence writer decides \\left and \\right by it"
+        )
+    )]
+    pub fn is_tall(&self, id: NodeId) -> bool {
+        self.subtree(id).any(|node| match self.kind(node) {
+            Kind::Fraction { .. } | Kind::Root | Kind::Table { .. } | Kind::UnderOver(_) => true,
+            Kind::Token(Token {
+                class: Class::Operator(operator),
+                ..
+            }) => operator
+                .properties
+                .contains(OperatorProperties::LARGE_OPERATOR),
+            _ => false,
+        })
+    }
+
     /// The columns of a table layout.
     pub fn columns(&self, layout: u32) -> &[Column] {
         self.layout(layout)
@@ -271,6 +294,21 @@ mod tests {
         assert_eq!(tree.children(row).collect::<Vec<_>>(), [inner, last]);
         assert_eq!(tree.children(last).count(), 0);
         assert_eq!(tree.children(99).count(), 0);
+    }
+
+    #[test]
+    fn tall_nodes_hold_fractions_roots_tables_under_overs_or_large_operators() {
+        let mut tree = Tree::default();
+        let row = tree.open(Kind::Row);
+        let plain = tree.leaf(Kind::Row);
+        let inner = tree.open(Kind::Row);
+        tree.leaf(Kind::Root);
+        tree.close(inner);
+        tree.close(row);
+        assert!(!tree.is_tall(plain));
+        assert!(tree.is_tall(inner));
+        assert!(tree.is_tall(row));
+        assert!(!tree.is_tall(99));
     }
 
     #[test]
