@@ -252,9 +252,22 @@ Lowering also settles what MathML leaves to defaults:
   after the node. Both record `child-count`.
 - **Combining marks.** A token ending in a combining accent, such as
   `x` followed by U+0302, becomes an `UnderOver` with the accent above.
-- **Tables.** A table whose column alignments alternate right and left,
-  or which has `displaystyle="true"`, has the role *equations*; any
-  other table is a *matrix*.
+- **Accents.** An item set above a base is an accent when the `accent`
+  attribute of `mover` or `munderover` says `true`. Without the
+  attribute, it is an accent when it is an operator whose dictionary
+  entry has the accent property, as `^` and `¯` have. `accentunder`
+  decides the same for the item below.
+- **Fraction lines.** A `linethickness` of zero, in any unit, gives a
+  fraction without a line; any other value gives a normal line.
+  `bevelled` is dropped: a bevelled fraction is a fraction.
+- **Space characters.** An `mo` or `mtext` holding only space
+  characters becomes a `Space` of their total width: U+2009 thin space
+  is 3 eighteenths of an em, U+2003 em space is 18.
+- **Tables.** A table has the role *equations* when it has
+  `displaystyle="true"`, or when it has at least two columns and its
+  columns alternate right and left: the first, third and every odd
+  column aligned right, the others left. Any other table is a
+  *matrix*.
 - **Dropped settings.** Colours, sizes, `lspace` and `rspace`, `mpadded`
   dimensions, `scriptlevel`, `displaystyle` (once tables have their
   role), line breaks and table row labels are dropped.
@@ -278,22 +291,27 @@ workspace; the two arrays then swap roles for the next rule. A rule:
 - records every token character it removes, so that tests can account
   for all input characters.
 
-Examples of rules:
+The rules run in this order:
 
-- **Flatten rows.** A row inside a row is replaced by its children. A
-  row with one child, in a place where any node may stand, is replaced
-  by that child.
-- **Drop invisible operators.** Tokens holding only invisible operators
-  are removed.
-- **Recognise function names.** An identifier that spells a known
-  function name, such as `sin`, becomes a function name. So does a run
-  of one-letter identifiers spelling such a name when function
-  application follows it.
-- **Pair fences.** In a row, a fence operator that opens and a later
-  one that closes become a `Fence` around the nodes between them.
-  Vertical bars, which open and close with the same character, pair by
-  position: a bar after an operator or at the start of a row opens, any
-  other bar closes.
+1. **Flatten rows.** A row inside a row is replaced by its children. A
+   row with one child, in a place where any node may stand, is replaced
+   by that child.
+2. **Recognise function names.** An identifier that spells a known
+   function name, such as `sin`, becomes a function name. So does a
+   run of one-letter identifiers spelling a known function name when
+   function application (U+2061) follows it, and any other upright
+   identifier of several letters that function application follows,
+   such as `sgn`.
+3. **Drop invisible operators.** Tokens holding only invisible
+   operators are removed. This runs after function names are
+   recognised, because recognition reads function application.
+4. **Pair fences.** In a row, a fence operator that opens and a later
+   one that closes become a `Fence` around the nodes between them.
+   Vertical bars open and close with the same character, so they pair
+   by position, left to right: a bar at the start of a row or after an
+   operator opens; any other bar closes the nearest open bar. A bar
+   that closes nothing, or that opens and is never closed, stays a lone
+   bar.
 
 ## The writers
 

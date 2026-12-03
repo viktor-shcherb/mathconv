@@ -194,8 +194,13 @@ writes as a command, the one command mathconv uses for it, such as
 ### Function names
 
 A **function name** is a name written upright before its argument, such
-as `sin` in `sin x`. LaTeX defines commands for the common ones, such
-as `\sin` and `\log`.
+as `sin` in `sin x`. The **known function names** are those that both
+KaTeX and MathJax define as operator commands:
+
+`arccos`, `arcsin`, `arctan`, `arg`, `cos`, `cosh`, `cot`, `coth`,
+`csc`, `deg`, `det`, `dim`, `exp`, `gcd`, `hom`, `inf`, `ker`, `lim`,
+`liminf`, `limsup`, `ln`, `log`, `max`, `min`, `Pr`, `sec`, `sin`,
+`sinh`, `sup`, `tan`, `tanh`.
 
 ## Display and inline formulas
 

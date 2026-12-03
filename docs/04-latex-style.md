@@ -3,132 +3,127 @@
 **The output reads like LaTeX a careful person would write by hand.**
 A form that people commonly write is chosen over a form that is only
 more uniform, as long as one input always gives one output. When two
-rules seem to conflict, this principle decides.
+rules seem to conflict, this principle decides; where rules overlap,
+the rule says which one applies.
 
 The LaTeX writer turns every math tree into LaTeX by the rules below.
 Each rule decides one question; together they make the output
-canonical.
+canonical. Every rule has an example. Inputs are MathML with the
+surrounding `<math>` element left out, and outputs are the body
+without delimiters, except where the rule is about them.
 
-Every rule has an example. Inputs are MathML with the surrounding
-`<math>` element left out, except where the rule is about that
-element. Outputs are the body, without delimiters, except where the
-rule is about delimiters.
-
-| Code | Group                 | Decides |
-|------|-----------------------|---------|
-| C    | Characters            | the command for each character |
-| S    | Spacing               | spaces in the LaTeX source and spacing commands |
-| G    | Groups and scripts    | braces, and the order of scripts |
-| L    | Letters and names     | letter styles, identifiers and function names |
-| F    | Fractions and roots   | `\frac`, `\binom`, `\sqrt` |
-| U    | Under and over        | limits, accents, braces and arrows set below or above |
-| B    | Brackets              | fences, `\left` and `\right`, vertical bars |
-| T    | Text                  | `\text` and its contents |
-| M    | Matrices and tables   | environments, cells and rows |
-| E    | Enclosures            | boxes, strikes and lines around content |
-| P    | Phantoms and other content | phantoms and unknown content |
-| D    | Delimiters            | `$…$` and `\(…\)` around the body |
+| Code | Group                      | Decides |
+|------|----------------------------|---------|
+| C    | Characters                 | the command for each character |
+| S    | Spacing                    | spaces in the LaTeX source, and spacing commands |
+| G    | Groups and scripts         | braces, and the order of scripts |
+| L    | Letters and names          | letter styles, identifiers and function names |
+| F    | Fractions and roots        | `\frac`, `\binom`, `\genfrac`, `\sqrt` |
+| U    | Under and over             | limits, accents, braces and arrows set below or above |
+| B    | Brackets                   | fences, `\left` and `\right`, vertical bars |
+| T    | Text                       | `\text` and its contents |
+| M    | Matrices and tables        | environments, cells and rows |
+| E    | Enclosures                 | boxes, strikes and lines around content |
+| P    | Phantoms and other content | phantoms, unknown content |
+| D    | Delimiters                 | the markers around the body |
 
 ## Characters
 
 ### C1. Each character has one command
 
-A character that LaTeX writes as a command is always written with the
-same command, the one in the symbol table. Aliases never appear.
-Where several names exist, the table holds the full name.
+A character that LaTeX writes as a command is always written with its
+command in the symbol table. Aliases never appear; where several names
+exist, the table holds the full name.
 
-| Input                | Output        |
-|----------------------|---------------|
-| `<mo>≤</mo>`         | `\leq`        |
-| `<mo>≠</mo>`         | `\neq`        |
-| `<mo>→</mo>`         | `\rightarrow` |
-| `<mo>…</mo>`         | `\ldots`      |
-| `<mo>⋯</mo>`         | `\cdots`      |
-| `<mi>ϕ</mi>`         | `\phi`        |
-| `<mi>φ</mi>`         | `\varphi`     |
+| Input        | Output        |
+|--------------|---------------|
+| `<mo>≤</mo>` | `\leq`        |
+| `<mo>→</mo>` | `\rightarrow` |
+| `<mo>…</mo>` | `\ldots`      |
+| `<mi>φ</mi>` | `\varphi`     |
+| `<mi>ϕ</mi>` | `\phi`        |
 
 ### C2. Characters that need no command are written as themselves
 
 Latin letters, digits and the ASCII symbols that LaTeX treats as
 ordinary are written directly.
 
-| Input                                          | Output  |
-|------------------------------------------------|---------|
-| `<mi>x</mi><mo>+</mo><mn>1</mn>`               | `x + 1` |
-| `<mo>(</mo><mi>a</mi><mo>)</mo>`               | `(a)`   |
+| Input                            | Output  |
+|----------------------------------|---------|
+| `<mi>x</mi><mo>+</mo><mn>1</mn>` | `x + 1` |
+| `<mo>(</mo><mi>a</mi><mo>)</mo>` | `(a)`   |
 
-### C3. Reserved characters are escaped
+### C3. Reserved characters are escaped or replaced
 
-The characters `#`, `$`, `%`, `&`, `_`, `{` and `}` are written with a
-backslash before them. The backslash itself is `\backslash`.
+`#`, `$`, `%`, `&`, `_`, `{` and `}` are written with a backslash
+before them. The backslash is `\backslash`, `^` is `\hat{}` and `~` is
+`\sim`. `<`, `>` and `|` are written as themselves, subject to rules C5
+and B4.
 
-| Input              | Output       |
-|--------------------|--------------|
-| `<mo>%</mo>`       | `\%`         |
-| `<mo>{</mo>`       | `\{`         |
-| `<mo>\</mo>`       | `\backslash` |
+| Input        | Output       |
+|--------------|--------------|
+| `<mo>%</mo>` | `\%`         |
+| `<mo>\</mo>` | `\backslash` |
+| `<mo>~</mo>` | `\sim`       |
 
 ### C4. A character with no command is written as text
 
 A character with no LaTeX command in math mode is written inside
-`\text{}`. The result records the fallback `unmapped-character`.
+`\text{}`, and the fallback `unmapped-character` is recorded.
 
-| Input          | Output      |
-|----------------|-------------|
-| `<mi>字</mi>`  | `\text{字}` |
+| Input         | Output      |
+|---------------|-------------|
+| `<mi>字</mi>` | `\text{字}` |
 
-### C5. `<` never touches a letter
+### C5. `<` never starts a raw tag
 
-Whenever `<` would be directly followed by a letter, `/`, `!` or `?`,
-a space is written between them. The output then never contains a
-sequence that looks like a markup tag.
+When `<` would be directly followed by a letter, `/`, `!` or `?`, a
+space is written between them. This rule applies after the spacing
+rules, so it also separates `<` inside a script, where operators get no
+spaces.
 
-| Input                                           | Output   |
-|-------------------------------------------------|----------|
-| `<mrow><mo>&lt;</mo><mi>b</mi></mrow>`          | `< b`    |
+| Input                                                                   | Output     |
+|-------------------------------------------------------------------------|------------|
+| `<msub><mi>x</mi><mrow><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow></msub>` | `x_{a< b}` |
 
 ### C6. Primes are apostrophes
 
-A prime character (′, ″, ‴) in a superscript, or directly after a
-base, is written as apostrophes, one per prime. `\prime` never
-appears.
+A prime (′, ″, ‴) in a superscript, or directly after a base, is
+written as apostrophes, one per prime.
 
-| Input                                     | Output |
-|-------------------------------------------|--------|
-| `<msup><mi>f</mi><mo>′</mo></msup>`       | `f'`   |
-| `<msup><mi>f</mi><mo>″</mo></msup>`       | `f''`  |
-| `<mi>f</mi><mo>′</mo>`                    | `f'`   |
+| Input                               | Output |
+|-------------------------------------|--------|
+| `<msup><mi>f</mi><mo>″</mo></msup>` | `f''`  |
+| `<mi>f</mi><mo>′</mo>`              | `f'`   |
 
-### C7. Thousands separators in numbers are braced
+### C7. Separators inside numbers
 
-A comma inside a number is written `{,}`, which keeps LaTeX from
-adding space after it. A space inside a number is written `\,`.
+A comma inside a number is written `{,}`, which keeps LaTeX from adding
+space after it. A space inside a number is written `\,`.
 
-| Input                  | Output       |
-|------------------------|--------------|
-| `<mn>1,000</mn>`       | `1{,}000`    |
-| `<mn>1 000</mn>`       | `1\,000`     |
-| `<mn>3.14</mn>`        | `3.14`       |
+| Input            | Output    |
+|------------------|-----------|
+| `<mn>1,000</mn>` | `1{,}000` |
+| `<mn>1 000</mn>` | `1\,000`  |
 
 ## Spacing
 
 ### S1. A space separates a name from a following letter or digit
 
-A control word that is directly followed by a letter or a digit gets
-one space after it. So does a function name written with
-`\operatorname`. In every other position they get none.
+A control word directly followed by a letter or a digit gets one space
+after it, and so does `\operatorname{…}`. In every other position they
+get none.
 
-| Input                                                     | Output                  |
-|-----------------------------------------------------------|-------------------------|
-| `<mi>α</mi><mi>x</mi>`                                    | `\alpha x`              |
-| `<mi>α</mi><mn>2</mn>`                                    | `\alpha 2`              |
-| `<msup><mi>α</mi><mn>2</mn></msup>`                       | `\alpha^2`              |
-| `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                 | `\operatorname{sgn} x`  |
+| Input                                     | Output                 |
+|-------------------------------------------|------------------------|
+| `<mi>α</mi><mi>x</mi>`                    | `\alpha x`             |
+| `<msup><mi>α</mi><mn>2</mn></msup>`       | `\alpha^2`             |
+| `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>` | `\operatorname{sgn} x` |
 
 ### S2. Operators are spaced as the operator dictionary spaces them
 
 An operator gets one space on each side where the operator dictionary
-gives it space in its form. In practice:
+gives it space in its form:
 
 - relations and binary operators in infix form get a space on both
   sides: `a = b`, `a + b`;
@@ -137,59 +132,39 @@ gives it space in its form. In practice:
 - brackets get none: `(a)`;
 - inside a script, a limit or a root index, operators written as one
   character get no spaces, and operators written as commands keep
-  them: `x^{n+1}`, `\sum_{i=1}^n`, `\lim_{x \rightarrow 0}`.
+  them: `x^{n+1}`, `\lim_{x \rightarrow 0}`.
 
-| Input                                                           | Output     |
-|-----------------------------------------------------------------|------------|
-| `<mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi>`            | `a + b = c` |
-| `<mo>-</mo><mi>x</mi>`                                          | `-x`       |
-| `<mi>f</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>`  | `f(x, y)`  |
-| `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>` | `x^{n+1}` |
-
-Explicit `lspace` and `rspace` attributes do not change this.
+| Input                                                                | Output      |
+|----------------------------------------------------------------------|-------------|
+| `<mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi>`                 | `a + b = c` |
+| `<mi>f</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>`       | `f(x, y)`   |
+| `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>` | `x^{n+1}`   |
 
 ### S3. No space at the edge of a group
 
-A space is written only between two items. The output never has a
-space after `{`, before `}`, at its start or at its end. There is
-never more than one space in a row outside text.
+A space is written only between two items: never after `{`, before
+`}`, at the start or at the end of the output. Outside text there is
+never more than one space in a row.
 
-| Input                                                          | Output       |
-|----------------------------------------------------------------|--------------|
-| `<msup><mi>x</mi><mrow><mo>-</mo><mn>1</mn></mrow></msup>`     | `x^{-1}`     |
+| Input                                                      | Output   |
+|------------------------------------------------------------|----------|
+| `<msup><mi>x</mi><mrow><mo>-</mo><mn>1</mn></mrow></msup>` | `x^{-1}` |
 
 ### S4. Space uses the nearest named command
 
-A space is written as the named spacing command whose width is
-closest to it. A space narrower than one eighteenth of an em in either
-direction is not written.
-
-| Command   | Width in eighteenths of an em |
-|-----------|-------------------------------|
-| `\!`      | −3                            |
-| `\,`      | 3                             |
-| `\:`      | 4                             |
-| `\;`      | 5                             |
-| `\quad`   | 18                            |
-| `\qquad`  | 36                            |
-
-A space wider than `\qquad` is written as `\qquad` followed by the
+A `Space` is written as the spacing command whose width is closest to
+it. A space narrower than one eighteenth of an em in either direction
+is not written. A space wider than `\qquad` is `\qquad` followed by the
 rest, by the same rule.
 
-| Input                          | Output   |
-|--------------------------------|----------|
-| `<mspace width="0.2em"/>`      | `\,`     |
-| `<mspace width="1em"/>`        | `\quad`  |
-| `<mo>&#x2009;</mo>`            | `\,`     |
+| Command                        | `\!` | `\,` | `\:` | `\;` | `\quad` | `\qquad` |
+|--------------------------------|------|------|------|------|---------|----------|
+| Width in eighteenths of an em  | −3   | 3    | 4    | 5    | 18      | 36       |
 
-### S5. Line breaks are not written
-
-A line break is dropped. Breaking lines is left to whatever shows the
-formula.
-
-| Input                                                               | Output  |
-|---------------------------------------------------------------------|---------|
-| `<mi>a</mi><mspace linebreak="newline"/><mi>b</mi>`                 | `ab`    |
+| Input                   | Output  |
+|-------------------------|---------|
+| `<mspace width="1em"/>` | `\quad` |
+| `<mo>&#x2009;</mo>`     | `\,`    |
 
 ## Groups and scripts
 
@@ -197,207 +172,180 @@ formula.
 
 A subscript or superscript that is exactly one Latin letter or one
 digit is written without braces. Every other script is braced,
-including a single command or a number of several digits.
+including a single command and a number of several digits.
 
-| Input                                                          | Output         |
-|----------------------------------------------------------------|----------------|
-| `<msup><mi>x</mi><mn>2</mn></msup>`                            | `x^2`          |
-| `<msub><mi>a</mi><mi>i</mi></msub>`                            | `a_i`          |
-| `<msup><mi>x</mi><mn>10</mn></msup>`                           | `x^{10}`       |
-| `<msup><mi>x</mi><mi>α</mi></msup>`                            | `x^{\alpha}`   |
-| `<msup><mi>e</mi><mrow><mo>-</mo><mi>x</mi></mrow></msup>`     | `e^{-x}`       |
+| Input                                | Output       |
+|--------------------------------------|--------------|
+| `<msub><mi>a</mi><mi>i</mi></msub>`  | `a_i`        |
+| `<msup><mi>x</mi><mn>10</mn></msup>` | `x^{10}`     |
+| `<msup><mi>x</mi><mi>α</mi></msup>`  | `x^{\alpha}` |
 
 ### G2. Command arguments are always braced
 
-Arguments of commands such as `\frac`, `\sqrt` and `\binom` are always
-in braces, even when they are one character.
-
-| Input                                                     | Output         |
-|-----------------------------------------------------------|----------------|
-| `<mfrac><mn>1</mn><mn>2</mn></mfrac>`                     | `\frac{1}{2}`  |
-| `<msqrt><mi>x</mi></msqrt>`                               | `\sqrt{x}`     |
+| Input                                 | Output        |
+|---------------------------------------|---------------|
+| `<mfrac><mn>1</mn><mn>2</mn></mfrac>` | `\frac{1}{2}` |
 
 ### G3. The subscript comes before the superscript
 
-| Input                                                     | Output         |
-|-----------------------------------------------------------|----------------|
-| `<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>`       | `x_1^2`        |
+| Input                                               | Output  |
+|-----------------------------------------------------|---------|
+| `<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>` | `x_1^2` |
 
 ### G4. A base is braced unless it is one token or a fence
 
-The base of a script is written as it is when it is a single token or
-a `Fence`. Any other base is put in braces.
-
-| Input                                                                      | Output              |
-|----------------------------------------------------------------------------|---------------------|
-| `<msup><mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow><mn>2</mn></msup>`       | `(a)^2`             |
-| `<msup><mfrac><mi>a</mi><mi>b</mi></mfrac><mn>2</mn></msup>`               | `{\frac{a}{b}}^2`   |
-| `<msup><mrow><mi>a</mi><mi>b</mi></mrow><mn>2</mn></msup>`                 | `{ab}^2`            |
+| Input                                                                | Output            |
+|----------------------------------------------------------------------|-------------------|
+| `<msup><mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow><mn>2</mn></msup>` | `(a)^2`           |
+| `<msup><mfrac><mi>a</mi><mi>b</mi></mfrac><mn>2</mn></msup>`         | `{\frac{a}{b}}^2` |
 
 ### G5. An empty script is left out
 
-A script position holding nothing is not written. An empty required
+A script position holding nothing is not written. An empty command
 argument is written `{}`.
 
-| Input                                                     | Output       |
-|-----------------------------------------------------------|--------------|
-| `<msubsup><mi>x</mi><mrow/><mn>2</mn></msubsup>`          | `x^2`        |
-| `<mfrac><mi>a</mi><mrow/></mfrac>`                        | `\frac{a}{}` |
+| Input                                            | Output       |
+|--------------------------------------------------|--------------|
+| `<msubsup><mi>x</mi><mrow/><mn>2</mn></msubsup>` | `x^2`        |
+| `<mfrac><mi>a</mi><mrow/></mfrac>`               | `\frac{a}{}` |
 
 ### G6. Scripts on the left use an empty base
 
-Left scripts from `mmultiscripts` are written on an empty group in
-front of the base.
-
-| Input                                                                                     | Output              |
-|-------------------------------------------------------------------------------------------|---------------------|
-| `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>`             | `{}_6^{14}C`        |
+| Input                                                                          | Output       |
+|--------------------------------------------------------------------------------|--------------|
+| `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `{}_6^{14}C` |
 
 ## Letters and names
 
 ### L1. Variants map to fixed commands
 
-| Variant                | Command          | Example output     |
-|------------------------|------------------|--------------------|
-| italic (one letter)    | none             | `x`                |
-| normal                 | `\mathrm`        | `\mathrm{d}`       |
-| bold                   | `\mathbf`        | `\mathbf{x}`       |
-| bold-italic            | `\boldsymbol`    | `\boldsymbol{x}`   |
-| italic (several letters) | `\mathit`      | `\mathit{ab}`      |
-| double-struck          | `\mathbb`        | `\mathbb{R}`       |
-| script, bold-script    | `\mathcal`       | `\mathcal{L}`      |
-| fraktur, bold-fraktur  | `\mathfrak`      | `\mathfrak{g}`     |
-| sans-serif (all kinds) | `\mathsf`        | `\mathsf{A}`       |
-| monospace              | `\mathtt`        | `\mathtt{x}`       |
+| Variant                 | Command       | Example          |
+|-------------------------|---------------|------------------|
+| italic, one letter      | none          | `x`              |
+| italic, several letters | `\mathit`     | `\mathit{ab}`    |
+| normal                  | `\mathrm`     | `\mathrm{d}`     |
+| bold                    | `\mathbf`     | `\mathbf{x}`     |
+| bold-italic             | `\boldsymbol` | `\boldsymbol{x}` |
+| double-struck           | `\mathbb`     | `\mathbb{R}`     |
+| script, bold-script     | `\mathcal`    | `\mathcal{L}`    |
+| fraktur, bold-fraktur   | `\mathfrak`   | `\mathfrak{g}`   |
+| sans-serif, all kinds   | `\mathsf`     | `\mathsf{A}`     |
+| monospace               | `\mathtt`     | `\mathtt{x}`     |
 
-A bold Greek letter is written `\boldsymbol{\alpha}`. A digit or a
-symbol in normal variant is written without a command.
+A bold Greek letter is `\boldsymbol{\alpha}`. A digit or a symbol in
+the normal variant gets no command.
 
 ### L2. One command per token
 
-A variant command wraps exactly one token. Neighbouring tokens with
-the same variant each get their own command.
+A variant command wraps exactly one token; neighbouring tokens with
+the same variant each get their own.
 
-| Input                                                          | Output                    |
-|----------------------------------------------------------------|---------------------------|
-| `<mi mathvariant="bold">AB</mi>`                               | `\mathbf{AB}`             |
-| `<mi mathvariant="bold">A</mi><mi mathvariant="bold">B</mi>`   | `\mathbf{A}\mathbf{B}`    |
+| Input                                                        | Output                 |
+|--------------------------------------------------------------|------------------------|
+| `<mi mathvariant="bold">AB</mi>`                             | `\mathbf{AB}`          |
+| `<mi mathvariant="bold">A</mi><mi mathvariant="bold">B</mi>` | `\mathbf{A}\mathbf{B}` |
 
-### L3. Styled Unicode letters are written as variants
+### L3. Function names use their command, or `\operatorname`
 
-A letter with a built-in style is written as the plain letter in the
-variant command.
+A known function name is written as its control word. Any other
+function name is written `\operatorname{…}`.
 
-| Input           | Output        |
-|-----------------|---------------|
-| `<mi>𝐱</mi>`    | `\mathbf{x}`  |
-| `<mi>ℝ</mi>`    | `\mathbb{R}`  |
+| Input                                                       | Output                 |
+|-------------------------------------------------------------|------------------------|
+| `<mi>sin</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\sin x`               |
+| `<mi>l</mi><mi>o</mi><mi>g</mi><mo>&#x2061;</mo><mi>x</mi>` | `\log x`               |
+| `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\operatorname{sgn} x` |
 
-### L4. Function names use their command, or `\operatorname`
+### L4. Other upright identifiers of several letters use `\mathrm`
 
-A function name that LaTeX defines as a command (`\sin`, `\log`,
-`\lim`, `\max`, `\det` and the others both KaTeX and MathJax know) is
-written with that command. Any other function name is written with
-`\operatorname`.
+An upright identifier of several letters that is not a function name
+is written `\mathrm{…}`.
 
-| Input                                                     | Output                  |
-|-----------------------------------------------------------|-------------------------|
-| `<mi>sin</mi><mo>&#x2061;</mo><mi>x</mi>`                 | `\sin x`                |
-| `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                 | `\operatorname{sgn} x`  |
-
-### L5. Other multi-letter identifiers are upright names
-
-An identifier of several letters that is not a function name is
-written with `\mathrm`.
-
-| Input               | Output           |
-|---------------------|------------------|
-| `<mi>area</mi>`     | `\mathrm{area}`  |
+| Input           | Output          |
+|-----------------|-----------------|
+| `<mi>area</mi>` | `\mathrm{area}` |
 
 ## Fractions and roots
 
-### F1. Fractions use `\frac`
+### F1. A fraction with a line is `\frac`
 
-Every fraction with a line is written `\frac`, whatever its style or
-the `bevelled` attribute.
+| Input                                 | Output        |
+|---------------------------------------|---------------|
+| `<mfrac><mn>1</mn><mn>2</mn></mfrac>` | `\frac{1}{2}` |
 
-| Input                                                 | Output         |
-|-------------------------------------------------------|----------------|
-| `<mfrac bevelled="true"><mn>1</mn><mn>2</mn></mfrac>` | `\frac{1}{2}`  |
+### F2. A fraction without a line is `\binom` or `\genfrac`
 
-### F2. Fractions without a line
-
-A fraction without a line, alone inside round parentheses, is written
-`\binom`. Any other fraction without a line is written with
+A fraction without a line that is alone inside round parentheses is
+written `\binom`. The parentheses belong to `\binom`, so rule B1 does
+not apply to them. Any other fraction without a line is written
 `\genfrac`.
 
-| Input                                                                                          | Output                         |
-|------------------------------------------------------------------------------------------------|--------------------------------|
-| `<mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow>`        | `\binom{n}{k}`                 |
-| `<mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac>`                                         | `\genfrac{}{}{0pt}{}{n}{k}`    |
+| Input                                                                       | Output                      |
+|-----------------------------------------------------------------------------|-----------------------------|
+| `<mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo>` | `\binom{n}{k}`              |
+| `<mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac>`                     | `\genfrac{}{}{0pt}{}{n}{k}` |
 
-### F3. Roots
+### F3. Roots use `\sqrt`
 
-| Input                                       | Output          |
-|---------------------------------------------|-----------------|
-| `<msqrt><mi>x</mi></msqrt>`                 | `\sqrt{x}`      |
-| `<mroot><mi>x</mi><mn>3</mn></mroot>`       | `\sqrt[3]{x}`   |
+| Input                                 | Output        |
+|---------------------------------------|---------------|
+| `<msqrt><mi>x</mi></msqrt>`           | `\sqrt{x}`    |
+| `<mroot><mi>x</mi><mn>3</mn></mroot>` | `\sqrt[3]{x}` |
 
 ## Under and over
 
-### U1. Large operators and limits
+### U1. Limits are scripts
 
-Limits of a large operator, or of a function name such as `lim`, are
-written as subscript and superscript. When MathML turns movable limits
-off, `\limits` follows the operator.
+The items below and above a large operator or a function name are
+written as its subscript and superscript. When movable limits is off,
+`\limits` follows the operator.
 
-| Input                                                                                      | Output                        |
-|--------------------------------------------------------------------------------------------|-------------------------------|
-| `<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>` | `\sum_{i=1}^n`                |
-| `<munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>`                              | `\sum\limits_i`               |
-| `<munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`                 | `\lim_{x \rightarrow 0}`      |
-| `<msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup>`                                        | `\int_0^1`                    |
+| Input                                                                                      | Output                   |
+|--------------------------------------------------------------------------------------------|--------------------------|
+| `<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>` | `\sum_{i=1}^n`           |
+| `<munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>`                              | `\sum\limits_i`          |
+| `<munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`                 | `\lim_{x \rightarrow 0}` |
 
-### U2. Accents
+### U2. Accents use the narrow or the wide command
 
-An accent above or below one character uses the narrow accent command.
-Above anything wider it uses the wide command.
+An accent over a token of one character uses the narrow command for its
+character, such as `\hat`, `\tilde`, `\bar`, `\vec`, `\dot` or `\ddot`.
+Over anything wider, `^`, `~`, `¯` and `→` use `\widehat`,
+`\widetilde`, `\overline` and `\overrightarrow`, and every other accent
+keeps its narrow command. A line below is `\underline`; any other
+accent below follows rule U4.
 
-| Accent | One character | Wider            |
-|--------|---------------|------------------|
-| ^      | `\hat`        | `\widehat`       |
-| ~      | `\tilde`      | `\widetilde`     |
-| ¯ ‾    | `\bar`        | `\overline`      |
-| →      | `\vec`        | `\overrightarrow`|
-| ˙ ¨    | `\dot`, `\ddot` | `\dot`, `\ddot` |
-| _ (below) | `\underline` | `\underline`   |
-
-| Input                                                               | Output            |
-|---------------------------------------------------------------------|-------------------|
-| `<mover accent="true"><mi>x</mi><mo>^</mo></mover>`                 | `\hat{x}`         |
+| Input                                                                      | Output         |
+|----------------------------------------------------------------------------|----------------|
+| `<mover accent="true"><mi>x</mi><mo>^</mo></mover>`                        | `\hat{x}`      |
 | `<mover accent="true"><mrow><mi>a</mi><mi>b</mi></mrow><mo>^</mo></mover>` | `\widehat{ab}` |
+| `<mover accent="true"><mi>v</mi><mo>→</mo></mover>`                        | `\vec{v}`      |
 
-### U3. Braces and arrows over and under
+### U3. Horizontal braces and labelled arrows have their own commands
 
-Horizontal braces and stretchy arrows use their own commands. A brace
-with a label is written as a script on the brace command. An arrow
-with text above or below uses `\xrightarrow` or `\xleftarrow`.
+A horizontal brace below or above a base is `\underbrace` or
+`\overbrace`, accent or not, and a label set beyond the brace is
+written as its script. A stretchy `→` or `←` with an item above it is
+`\xrightarrow` or `\xleftarrow` with that item as the argument; an item
+below goes in square brackets before it.
 
-| Input                                                                                      | Output                         |
-|--------------------------------------------------------------------------------------------|--------------------------------|
-| `<munder><mrow><mi>a</mi><mi>b</mi></mrow><mo>⏟</mo></munder>`                              | `\underbrace{ab}`              |
-| `<munder><munder><mrow><mi>a</mi><mi>b</mi></mrow><mo>⏟</mo></munder><mi>n</mi></munder>`  | `\underbrace{ab}_n`            |
-| `<mover><mo>→</mo><mi>f</mi></mover>`                                                      | `\xrightarrow{f}`              |
+So an arrow is `\rightarrow` as a symbol (C1), `\vec` or
+`\overrightarrow` as an accent (U2), and `\xrightarrow` when it carries
+a label.
 
-### U4. Anything else set below or above
+| Input                                                                                     | Output              |
+|-------------------------------------------------------------------------------------------|---------------------|
+| `<munder><munder><mrow><mi>a</mi><mi>b</mi></mrow><mo>⏟</mo></munder><mi>n</mi></munder>` | `\underbrace{ab}_n` |
+| `<mover><mo>→</mo><mi>f</mi></mover>`                                                     | `\xrightarrow{f}`   |
 
-Any other content below or above a base uses `\underset` and
-`\overset`. With both, `\underset` is outside.
+### U4. Anything else set below or above uses `\underset` and `\overset`
 
-| Input                                                                     | Output                            |
-|---------------------------------------------------------------------------|-----------------------------------|
-| `<mover><mi>x</mi><mo>*</mo></mover>`                                     | `\overset{*}{x}`                  |
-| `<munderover><mi>X</mi><mi>a</mi><mi>b</mi></munderover>`                 | `\underset{a}{\overset{b}{X}}`    |
+With both, `\underset` is outside.
+
+| Input                                                     | Output                         |
+|-----------------------------------------------------------|--------------------------------|
+| `<mover><mi>x</mi><mo>*</mo></mover>`                     | `\overset{*}{x}`               |
+| `<munderover><mi>X</mi><mi>a</mi><mi>b</mi></munderover>` | `\underset{a}{\overset{b}{X}}` |
 
 ## Brackets
 
@@ -405,39 +353,38 @@ Any other content below or above a base uses `\underset` and
 
 A stretchy fence is written with `\left` and `\right` when its content
 contains a fraction, a root, a table, an under or over construct, or a
-large operator. Otherwise its delimiters are written plainly. A fence
-that is not stretchy is always written plainly.
+large operator. Any other fence is written plainly. A fence that
+belongs to `\binom` (F2) or to a matrix environment (M1) is part of
+that command.
 
-| Input                                                                                          | Output                          |
-|------------------------------------------------------------------------------------------------|---------------------------------|
-| `<mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo>`                                           | `(a + b)`                       |
-| `<mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>)</mo>`                                      | `\left(\frac{a}{b}\right)`      |
+| Input                                                     | Output                     |
+|-----------------------------------------------------------|----------------------------|
+| `<mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo>`      | `(a + b)`                  |
+| `<mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>)</mo>` | `\left(\frac{a}{b}\right)` |
 
-### B2. A missing side is written as a dot
+### B2. A missing side is a dot
 
-When `\left` and `\right` are used and one side has no delimiter, that
-side is written `\left.` or `\right.`. Without `\left` and `\right`,
-the missing side is not written.
+With `\left` and `\right`, a side without a delimiter is written
+`\left.` or `\right.`. Without them, it is not written.
 
-| Input                                                                                          | Output                          |
-|------------------------------------------------------------------------------------------------|---------------------------------|
-| `<mfenced open="{" close=""><mfrac><mi>a</mi><mi>b</mi></mfrac></mfenced>`                     | `\left\{\frac{a}{b}\right.`     |
+| Input                                                                      | Output                      |
+|----------------------------------------------------------------------------|-----------------------------|
+| `<mfenced open="{" close=""><mfrac><mi>a</mi><mi>b</mi></mfrac></mfenced>` | `\left\{\frac{a}{b}\right.` |
 
-### B3. Delimiter commands
+### B3. Delimiters are written by the character rules
 
-- `(` and `)` are written `(` and `)`.
-- `[` and `]` are written `[` and `]`.
-- `{` and `}` are written `\{` and `\}`.
-- `⟨` and `⟩` are written `\langle` and `\rangle`.
-- `⌊` and `⌋` are written `\lfloor` and `\rfloor`.
-- `⌈` and `⌉` are written `\lceil` and `\rceil`.
-- The vertical bar U+007C is written `|`.
-- The double vertical bar `‖` is written `\|`.
+Each delimiter is written by rules C1 to C3; the double bar `‖` is
+`\|`.
 
-### B4. A lone vertical bar between items is `\mid`
+| Input                            | Output             |
+|----------------------------------|--------------------|
+| `<mo>{</mo><mi>a</mi><mo>}</mo>` | `\{a\}`            |
+| `<mo>⟨</mo><mi>a</mi><mo>⟩</mo>` | `\langle a\rangle` |
 
-A vertical bar that has no partner and stands in infix form, as in set
-notation, is written `\mid`.
+### B4. A lone bar between items is `\mid`
+
+A vertical bar that the rewrite stage left without a partner is
+written `\mid` in infix form and `|` otherwise.
 
 ```
 input:  <mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo>
@@ -451,60 +398,62 @@ output: \{x \mid x > 0\}
 Text is written in `\text{}`. Bold, italic, sans-serif and monospace
 text use `\textbf`, `\textit`, `\textsf` and `\texttt`.
 
-| Input                                         | Output          |
-|-----------------------------------------------|-----------------|
-| `<mtext>if</mtext>`                           | `\text{if}`     |
-| `<mtext mathvariant="bold">Note</mtext>`      | `\textbf{Note}` |
+| Input                                    | Output          |
+|------------------------------------------|-----------------|
+| `<mtext>if</mtext>`                      | `\text{if}`     |
+| `<mtext mathvariant="bold">Note</mtext>` | `\textbf{Note}` |
 
 ### T2. Whitespace in text follows MathML
 
-Whitespace at the start and end of a token is removed and runs of
-whitespace inside it become one space, as MathML specifies. A
-no-break space (U+00A0) is kept and written as an ordinary space.
+Whitespace at the start and end of a token is removed, and runs of
+whitespace inside it become one space. A no-break space (U+00A0) is
+kept and written as an ordinary space.
 
-| Input                                     | Output           |
-|-------------------------------------------|------------------|
-| `<mtext>  for   all </mtext>`             | `\text{for all}` |
-| `<mtext>&#xA0;if&#xA0;</mtext>`           | `\text{ if }`    |
+| Input                           | Output           |
+|---------------------------------|------------------|
+| `<mtext>  for   all </mtext>`   | `\text{for all}` |
+| `<mtext>&#xA0;if&#xA0;</mtext>` | `\text{ if }`    |
 
 ### T3. Special characters in text
 
-Inside text, `#`, `$`, `%`, `&`, `_`, `{` and `}` get a backslash.
+Inside text, `#`, `$`, `%`, `&`, `_`, `{` and `}` get a backslash, and
 `\`, `~`, `^`, `<` and `>` are written `\textbackslash`,
 `\textasciitilde`, `\textasciicircum`, `\textless` and `\textgreater`.
 
-| Input                       | Output                   |
-|-----------------------------|--------------------------|
-| `<mtext>50% off</mtext>`    | `\text{50\% off}`        |
-| `<mtext>&lt;b&gt;</mtext>`  | `\text{\textless b\textgreater}` |
+| Input                      | Output                           |
+|----------------------------|----------------------------------|
+| `<mtext>50% off</mtext>`   | `\text{50\% off}`                |
+| `<mtext>&lt;b&gt;</mtext>` | `\text{\textless b\textgreater}` |
 
 ### T4. String literals keep their quotes
 
 An `ms` is written as text with its quotes, which are `"` unless the
 `lquote` and `rquote` attributes say otherwise.
 
-| Input              | Output           |
-|--------------------|------------------|
-| `<ms>abc</ms>`     | `\text{"abc"}`   |
+| Input          | Output         |
+|----------------|----------------|
+| `<ms>abc</ms>` | `\text{"abc"}` |
 
 ## Matrices and tables
 
 ### M1. The environment follows from role, fences and alignment
 
-| Table                                                    | Environment |
-|----------------------------------------------------------|-------------|
-| equations, columns aligned right, left, right and so on  | `aligned`   |
-| equations, one centred column                            | `gathered`  |
-| matrix, alone inside `(` `)`                             | `pmatrix`   |
-| matrix, alone inside `[` `]`                             | `bmatrix`   |
-| matrix, alone inside `{` `}`                             | `Bmatrix`   |
-| matrix, alone inside single vertical bars                | `vmatrix`   |
-| matrix, alone inside double vertical bars `‖`            | `Vmatrix`   |
-| matrix, after a lone `{`, two columns aligned left       | `cases`     |
-| matrix, every column centred, no lines                   | `matrix`    |
-| anything else                                            | `array`     |
+The first entry that fits decides:
 
-The first row that fits decides.
+1. `cases`: a table of at most two columns and no lines, directly after
+   a `{` that has no closing partner: a lone `{` token, or the opening
+   side of a fence whose closing side is empty. The `{` belongs to
+   `cases` and is not written.
+2. `aligned`: a table of equations whose columns alternate right and
+   left.
+3. `gathered`: a table of equations with one centred column.
+4. `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix` or `Vmatrix`: a matrix
+   with every column centred and no lines, alone inside a fence of
+   `(` `)`, `[` `]`, `{` `}`, single bars or double bars. The fence
+   belongs to the environment and is not written.
+5. `matrix`: a matrix with every column centred and no lines.
+6. `array`: any other table. A fence around it is written by the
+   bracket rules.
 
 ```
 input:  <mo>(</mo>
@@ -516,12 +465,29 @@ input:  <mo>(</mo>
 output: \begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix}
 ```
 
+```
+input:  <mo>{</mo>
+        <mtable columnalign="left left">
+          <mtr><mtd><mi>x</mi></mtd><mtd><mi>x</mi><mo>≥</mo><mn>0</mn></mtd></mtr>
+          <mtr><mtd><mo>-</mo><mi>x</mi></mtd><mtd><mi>x</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr>
+        </mtable>
+output: \begin{cases}x & x \geq 0 \\ -x & x < 0\end{cases}
+```
+
+```
+input:  <mtable columnalign="right left">
+          <mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mtr>
+          <mtr><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mtr>
+        </mtable>
+output: \begin{aligned}a & = b \\ c & = d\end{aligned}
+```
+
 ### M2. Cells and rows are separated by ` & ` and ` \\ `
 
-Cells are separated by a space, `&` and a space. Rows are separated by
-a space, `\\` and a space. There is no `\\` after the last row and no
-space next to `\begin{…}` or `\end{…}`. An empty cell is written as
-nothing, and the two spaces around it become one.
+Cells are separated by a space, `&` and a space; rows by a space, `\\`
+and a space. There is no `\\` after the last row and no space next to
+`\begin{…}` or `\end{…}`. An empty cell is written as nothing, and the
+spaces around it become one.
 
 ```
 input:  <mtable>
@@ -538,106 +504,70 @@ between columns that have a line between them. A line between rows is
 `\hline` after the row separator.
 
 ```
-input:  <mtable columnalign="left right" columnlines="solid">
-          <mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>
+input:  <mo>[</mo>
+        <mtable columnlines="solid">
+          <mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr>
+          <mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr>
         </mtable>
-output: \begin{array}{l|r}a & b\end{array}
+        <mo>]</mo>
+output: \left[\begin{array}{c|c}1 & 0 \\ 0 & 1\end{array}\right]
 ```
 
 ## Enclosures
 
 ### E1. Notations map to fixed commands
 
-| Notation                         | Command        |
-|----------------------------------|----------------|
-| `box`, `roundedbox`              | `\boxed`       |
-| `updiagonalstrike`               | `\cancel`      |
-| `downdiagonalstrike`             | `\bcancel`     |
-| both diagonal strikes            | `\xcancel`     |
-| `top`                            | `\overline`    |
-| `bottom`                         | `\underline`   |
-| `radical`                        | `\sqrt`        |
+`box` and `roundedbox` are `\boxed`; `updiagonalstrike`,
+`downdiagonalstrike` and both together are `\cancel`, `\bcancel` and
+`\xcancel`; `top` and `bottom` are `\overline` and `\underline`; and
+`radical` is `\sqrt`. Several notations nest in this order, the first
+outermost. Any other notation is not written: the content is written
+alone, and the fallback `unsupported-notation` is recorded.
 
-Any other notation is not written; the content is written alone and
-the fallback `unsupported-notation` is recorded. Several notations
-nest in the order of the table, with the first row outermost.
-
-| Input                                                       | Output           |
-|-------------------------------------------------------------|------------------|
-| `<menclose notation="box"><mi>x</mi></menclose>`            | `\boxed{x}`      |
-| `<menclose notation="circle"><mi>x</mi></menclose>`         | `x`              |
+| Input                                                             | Output               |
+|-------------------------------------------------------------------|----------------------|
+| `<menclose notation="box"><mi>x</mi></menclose>`                  | `\boxed{x}`          |
+| `<menclose notation="box updiagonalstrike"><mi>x</mi></menclose>` | `\boxed{\cancel{x}}` |
+| `<menclose notation="circle"><mi>x</mi></menclose>`               | `x`                  |
 
 ## Phantoms and other content
 
-### P1. Phantoms map to fixed commands
+### P1. A phantom is `\phantom`
 
-| Phantom                                       | Command      |
-|-----------------------------------------------|--------------|
-| hidden, all dimensions kept                   | `\phantom`   |
-| hidden, only width kept                       | `\hphantom`  |
-| hidden, only height and depth kept            | `\vphantom`  |
-| shown, height and depth not kept              | `\smash`     |
-| shown, all dimensions kept                    | no command   |
+Hidden content that keeps all its dimensions, as `mphantom` gives, is
+`\phantom{…}`. Of the combinations that no current reader produces,
+hidden content keeping only its width is `\hphantom`, hidden content
+keeping only its height and depth is `\vphantom`, shown content without
+height and depth is `\smash`, and any other combination takes the
+nearest of these.
 
-Any other combination uses the row of this table that differs in the
-fewest dimensions, taking the first such row.
+| Input                             | Output        |
+|-----------------------------------|---------------|
+| `<mphantom><mi>x</mi></mphantom>` | `\phantom{x}` |
 
-| Input                                         | Output          |
-|-----------------------------------------------|-----------------|
-| `<mphantom><mi>x</mi></mphantom>`             | `\phantom{x}`   |
+### P2. Unknown content is written like a row
 
-### P2. Verbatim LaTeX is written back unchanged
+The loose text of an `Unknown` node was lowered to one token per
+character, so it follows the rules for tokens.
 
-A `Verbatim` node in the `latex` notation is written as its head
-followed by each argument in its recorded brackets. The arguments
-themselves follow these rules. The head counts as a control word for
-rule S1. An environment is written `\begin{name}`, the arguments, the
-body and `\end{name}`.
+| Input                                        | Output |
+|----------------------------------------------|--------|
+| `<apply><plus/><ci>a</ci><ci>b</ci></apply>` | `ab`   |
 
-```
-tree:   Verbatim, command, head \foo, one argument in braces holding
-        the identifier x
-output: \foo{x}
-```
-
-A `Verbatim` node in another notation is written as its head inside
-`\text{}`, followed by each argument in braces.
-
-### P3. Unknown content is written like a row
-
-An `Unknown` node is written like a row of its children. Its loose text
-was lowered to one token per character, so it is written by the rules
-for tokens.
-
-| Input                                                          | Output   |
-|----------------------------------------------------------------|----------|
-| `<apply><plus/><ci>a</ci><ci>b</ci></apply>`                   | `ab`     |
+A `Verbatim` node, which no current reader produces, is written as its
+head followed by its arguments in their recorded brackets.
 
 ## Delimiters
 
-### D1. Delimiters follow the option
+### D1. Delimiters touch the body, and an empty formula stays empty
 
-The option `delimiters` has three values:
+The option `delimiters` chooses the markers, as described in
+[Using mathconv](02-using-mathconv.md#formats-and-options). No space
+separates a marker from the body. A formula with an empty body has
+empty output, whatever the option, so no empty `$$` appears.
 
-| Value    | Inline formula | Display formula |
-|----------|----------------|-----------------|
-| `none`   | body alone     | body alone      |
-| `dollar` | `$…$`          | `$$…$$`         |
-| `paren`  | `\(…\)`        | `\[…\]`         |
-
-There is no space between a delimiter and the body. The default is
-`none`.
-
-| Input                                        | `dollar`  | `paren`  |
-|----------------------------------------------|-----------|----------|
-| `<math><mi>x</mi></math>`                    | `$x$`     | `\(x\)`  |
-| `<math display="block"><mi>x</mi></math>`    | `$$x$$`   | `\[x\]`  |
-
-### D2. An empty formula has empty output
-
-A formula with no content gives an empty body. With delimiters, it
-still gets its delimiters.
-
-| Input            | Output |
-|------------------|--------|
-| `<math></math>`  | (empty) |
+| Input                                     | `dollar` | `paren` |
+|-------------------------------------------|----------|---------|
+| `<math><mi>x</mi></math>`                 | `$x$`    | `\(x\)` |
+| `<math display="block"><mi>x</mi></math>` | `$$x$$`  | `\[x\]` |
+| `<math></math>`                           | (empty)  | (empty) |
