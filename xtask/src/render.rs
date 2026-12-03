@@ -214,8 +214,143 @@ struct Item {
     reference: Option<String>,
 }
 
+/// Strings that leave state behind when a renderer keeps it between
+/// requests, each followed by strings that depend on that state. The
+/// answer to a request must not depend on the requests before it.
+const POLLUTERS: &[&str] = &[
+    r"\def\|{x}\|",
+    r"\gdef\shared{y}\shared",
+    r"\newcommand{\defined}{y}\defined",
+    r"\let\brace=\{ \left\brace x \right\}",
+    r"\DeclareMathOperator*{\R}{R}a\R b",
+    r"\newenvironment{boxed}{[}{]}\begin{boxed}x\end{boxed}",
+    r"\require{cancel}\cancel{x}",
+    r"\require{braket}\bra{a}",
+    r"a\label{one}\tag{1} b",
+    r"x_a_b",
+    r"\left( x",
+    r"\begin{aligned} a &= b",
+];
+
+/// Strings whose answer a polluter could change.
+const PROBES: &[&str] = &[
+    r"\left\| x \right\|",
+    r"\shared",
+    r"\defined",
+    r"\brace",
+    r"\R",
+    r"\begin{boxed}x\end{boxed}",
+    r"\bra{a}",
+    r"\label{one}",
+    r"x_a",
+    r"\left( x \right)",
+    r"\begin{aligned} a &= b \end{aligned}",
+];
+
+/// The requests of the isolation check: every string alone, and each
+/// probe compared with a string that differs from it by a spelling.
+fn isolation_requests() -> Vec<Value> {
+    let mut requests = Vec::new();
+    for tex in POLLUTERS.iter().chain(PROBES) {
+        requests.push(json!({ "tex": tex, "display": false }));
+        requests.push(json!({ "tex": tex, "display": true }));
+    }
+    for probe in PROBES {
+        for polluter in POLLUTERS {
+            requests.push(json!({ "look": [probe, polluter], "display": false }));
+        }
+    }
+    requests
+}
+
+/// Fails unless the answers to the same requests are identical in
+/// every order, in every split of the requests into batches and among
+/// processes. Strings that define macros, labels and tags, and strings
+/// that fail to parse, stand before and after the strings they could
+/// change.
+pub fn isolation() -> Result<(), Error> {
+    let requests = isolation_requests();
+    let expected = ask(&requests)?;
+    let mut failures = Vec::new();
+    // The first answers are not trusted: strings that nothing defined
+    // are rejected, and a delimiter that a string redefined elsewhere
+    // is still accepted here.
+    for (request, answer) in requests.iter().zip(&expected) {
+        let rejected = |renderer: &str| !answer[renderer].is_null();
+        match request["tex"].as_str() {
+            Some(r"\defined" | r"\shared") if !(rejected("katex") && rejected("mathjax")) => {
+                failures.push(format!("{request} is accepted although nothing defines it"));
+            }
+            Some(r"\left\| x \right\|") if rejected("katex") || rejected("mathjax") => {
+                failures.push(format!("{request} is rejected: {answer}"));
+            }
+            _ => {}
+        }
+    }
+    let mut compare = |name: &str, answers: Vec<Value>, order: &[usize]| {
+        for (answer, &index) in answers.iter().zip(order) {
+            if answer != &expected[index] {
+                failures.push(format!(
+                    "{name}: {}\n  alone first: {}\n  here:        {answer}",
+                    requests[index], expected[index]
+                ));
+            }
+        }
+    };
+    // Reversed, so that each string follows the strings it preceded.
+    let reversed: Vec<usize> = (0..requests.len()).rev().collect();
+    let asked: Vec<Value> = reversed.iter().map(|&i| requests[i].clone()).collect();
+    compare("reversed order", ask(&asked)?, &reversed);
+    // Interleaved halves, in two processes at once, and in one process
+    // that receives uneven batches.
+    let halves: [Vec<usize>; 2] = [
+        (0..requests.len()).step_by(2).collect(),
+        (1..requests.len()).step_by(2).collect(),
+    ];
+    let answers = std::thread::scope(|scope| {
+        let handles: Vec<_> = halves
+            .iter()
+            .map(|half| {
+                let asked: Vec<Value> = half.iter().map(|&i| requests[i].clone()).collect();
+                scope.spawn(move || ask(&asked).map_err(|error| error.to_string()))
+            })
+            .collect();
+        handles
+            .into_iter()
+            .map(|handle| handle.join().map_err(|_| "a render check panicked")?)
+            .collect::<Result<Vec<_>, String>>()
+    })?;
+    for (half, answers) in halves.iter().zip(answers) {
+        compare("two processes", answers, half);
+    }
+    let mut renderer = Renderer::start()?;
+    let mut answers = Vec::new();
+    let mut rest = &requests[..];
+    for size in [1, 5, 2, 40, rest.len()] {
+        let (batch, tail) = rest.split_at(size.min(rest.len()));
+        answers.extend(renderer.ask(batch)?);
+        rest = tail;
+    }
+    compare(
+        "uneven batches",
+        answers,
+        &(0..requests.len()).collect::<Vec<_>>(),
+    );
+    renderer.finish()?;
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "the render check answers depend on other requests:\n{}",
+            failures.join("\n")
+        )
+        .into())
+    }
+}
+
 /// Runs the render check over the test cases and the style document.
 pub fn check() -> Result<(), Error> {
+    isolation()?;
     let mut items = case_items()?;
     items.extend(document_items()?);
     let mut requests = Vec::new();

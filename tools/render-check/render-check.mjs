@@ -80,13 +80,31 @@ const MathJax = await init({
   svg: { fontCache: "none", linebreaks: { inline: false } },
 });
 const document = MathJax.startup.document;
-const texInput = document.inputJax[0];
 const serializer = new SerializedMmlVisitor();
+
+// The TeX input jax holds everything a string can change: macros,
+// environments and delimiters defined with `\newcommand`, `\def`,
+// `\let` or `\DeclareMathOperator`, packages added with `\require`,
+// labels, tags and the state a parse error leaves behind. Each string
+// therefore gets a new jax with the configured options, and no answer
+// depends on the strings before it.
+const configured = document.inputJax[0];
+const TeX = configured.constructor;
+function isolate() {
+  const jax = new TeX({
+    packages: [...configured.options.packages],
+    formatError: configured.options.formatError,
+  });
+  jax.setAdaptor(MathJax.startup.adaptor);
+  jax.setMmlFactory(document.mmlFactory);
+  jax.initialize();
+  document.inputJax[0] = jax;
+}
 
 // Converts with MathJax; the first use of an autoloaded extension needs
 // an asynchronous load, which handleRetriesFor waits for.
 async function mathjaxTree(tex, display) {
-  texInput.reset();
+  isolate();
   return handleRetriesFor(() =>
     document.convert(tex, { display, end: STATE.CONVERT }),
   );
@@ -94,7 +112,7 @@ async function mathjaxTree(tex, display) {
 
 // The drawing MathJax makes of the string: what it draws and where.
 async function draw(tex, display) {
-  texInput.reset();
+  isolate();
   const container = await handleRetriesFor(() =>
     document.convert(tex, { display, end: STATE.TYPESET }),
   );
