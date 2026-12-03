@@ -15,6 +15,31 @@ pub use node::{
 
 use node::Node;
 
+/// What may stand at a position among the children of a node, which
+/// decides what is left when the node there is removed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Slot {
+    /// An item of a row or of unknown content: removing it leaves
+    /// nothing.
+    Item,
+    /// A delimiter of a fence: removing it leaves an empty delimiter.
+    Delimiter,
+    /// Any other position: removing the node leaves an empty row.
+    Fixed,
+}
+
+impl Kind {
+    /// The slot of child `index` of a node of this kind; `last` says
+    /// whether it is the last child.
+    pub fn slot(self, index: usize, last: bool) -> Slot {
+        match self {
+            Kind::Row | Kind::Unknown => Slot::Item,
+            Kind::Fence { .. } if index == 0 || last => Slot::Delimiter,
+            _ => Slot::Fixed,
+        }
+    }
+}
+
 /// Column specifications and row lines of one table, as ranges of the
 /// side arrays of the tree.
 #[derive(Clone, Copy, Debug, Default)]
@@ -39,6 +64,20 @@ impl Tree {
         self.layouts.clear();
         self.columns.clear();
         self.row_lines.clear();
+    }
+
+    /// Grows the arrays to at least the capacities of `other`'s. Rewriting
+    /// swaps two trees, so either may receive the next lowered formula;
+    /// keeping their capacities equal lets a reused workspace stop
+    /// allocating once it fits the largest formula.
+    pub fn reserve_like(&mut self, other: &Tree) {
+        fn grow<T>(items: &mut Vec<T>, capacity: usize) {
+            items.reserve(capacity.saturating_sub(items.len()));
+        }
+        grow(&mut self.nodes, other.nodes.capacity());
+        grow(&mut self.layouts, other.layouts.capacity());
+        grow(&mut self.columns, other.columns.capacity());
+        grow(&mut self.row_lines, other.row_lines.capacity());
     }
 
     /// The root node, when the tree is not empty.
@@ -117,13 +156,11 @@ impl Tree {
         count(self.layouts.len() - 1)
     }
 
-    /// Opens a node equal to node `id` of `from`, with its side data;
+    /// Opens a node of `kind`, whose side data lies in `from`;
     /// [`Tree::close`] ends it. Rules use it to copy what they keep.
-    pub fn open_copy(&mut self, from: &Tree, id: NodeId) -> NodeId {
-        let Some(node) = from.node(id) else {
-            return self.open(Kind::Row);
-        };
-        let node = match node.kind() {
+    pub fn open_from(&mut self, from: &Tree, kind: Kind) -> NodeId {
+        let node = Node::encode(kind);
+        let node = match kind {
             Kind::Table { layout, .. } => {
                 let layout = self.add_layout(from.columns(layout), from.row_lines(layout));
                 node.with_layout(layout)
@@ -131,6 +168,11 @@ impl Tree {
             _ => node,
         };
         self.push(node)
+    }
+
+    /// The indices of all nodes, in pre-order.
+    pub fn ids(&self) -> std::ops::Range<NodeId> {
+        0..self.next_id()
     }
 
     fn push(&mut self, mut node: Node) -> NodeId {
@@ -231,7 +273,7 @@ mod tests {
             layout,
         });
         let mut to = Tree::default();
-        let copy = to.open_copy(&from, table);
+        let copy = to.open_from(&from, from.kind(table));
         to.close(copy);
         let Kind::Table { layout, .. } = to.kind(copy) else {
             panic!("the copy is a table");
