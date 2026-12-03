@@ -18,7 +18,7 @@ pub(super) fn table(w: &mut Writer<'_, Text>, id: NodeId, role: TableRole, layou
 /// matrix or a table whose columns are all centred is a matrix; any
 /// other table is written by the usual rules inside the fence.
 pub(super) fn fenced(w: &mut Writer<'_, Text>, id: NodeId, cases: bool) -> bool {
-    let Kind::Table { role, layout } = w.tree.kind(id) else {
+    let Kind::Table { role, layout, .. } = w.tree.kind(id) else {
         return false;
     };
     let centred = w
@@ -37,9 +37,9 @@ pub(super) fn fenced(w: &mut Writer<'_, Text>, id: NodeId, cases: bool) -> bool 
     fits
 }
 
-/// Writes the cells of a table row by row. With `commas` the cells of a
-/// row are separated by commas, and with `brackets` the table is in
-/// square brackets.
+/// Writes the cells of a table row by row, each row followed by its
+/// label. With `commas` the cells of a row are separated by commas, and
+/// with `brackets` the table is in square brackets.
 fn write(w: &mut Writer<'_, Text>, id: NodeId, layout: u32, commas: bool, brackets: bool) {
     let width = w.tree.columns(layout).len();
     if width == 0 {
@@ -48,16 +48,24 @@ fn write(w: &mut Writer<'_, Text>, id: NodeId, layout: u32, commas: bool, bracke
     if brackets {
         w.char('[');
     }
-    for (index, cell) in w.tree.children(id).enumerate() {
+    for (index, row) in w.tree.rows(id).enumerate() {
         if index > 0 {
-            if index % width == 0 {
-                w.char(';');
-            } else if commas {
-                w.char(',');
-            }
+            w.char(';');
             w.ask_space();
         }
-        w.node(cell);
+        for (column, cell) in row.cells.enumerate() {
+            if column > 0 {
+                if commas {
+                    w.char(',');
+                }
+                w.ask_space();
+            }
+            w.node(cell);
+        }
+        if let Some(label) = row.label {
+            w.ask_space();
+            w.node(label);
+        }
     }
     if brackets {
         w.cancel_space();

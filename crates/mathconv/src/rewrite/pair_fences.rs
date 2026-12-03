@@ -140,10 +140,15 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
             }
             Action::Keep
         }
-        Kind::Table { role, layout } => match mark(context.marks, id) {
+        Kind::Table {
+            role,
+            layout,
+            labelled,
+        } => match mark(context.marks, id) {
             Mark::Fenced if role == TableRole::Equations => Action::Replace(Kind::Table {
                 role: TableRole::Matrix,
                 layout,
+                labelled,
             }),
             Mark::Surrounded(close) => Action::EncloseClosing {
                 node: Kind::Fence {
@@ -572,6 +577,7 @@ fn is_left_lines(tree: &Tree, id: NodeId) -> bool {
         Kind::Table {
             role: TableRole::Equations,
             layout,
+            ..
         } if matches!(tree.columns(layout), [column] if column.align == Align::Left)
     )
 }

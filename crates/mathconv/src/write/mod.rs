@@ -188,7 +188,7 @@ impl<'a, F: Format> Writer<'a, F> {
             Kind::UnderOver(under_over) => F::under_over(self, id, under_over),
             Kind::Root => F::root(self, id),
             Kind::Fence { stretchy } => F::fence(self, id, stretchy),
-            Kind::Table { role, layout } => F::table(self, id, role, layout),
+            Kind::Table { role, layout, .. } => F::table(self, id, role, layout),
             Kind::Enclosure { notations, names } => F::enclosure(self, id, notations, names),
             Kind::Phantom { shown, kept } => F::phantom(self, id, shown, kept),
         }

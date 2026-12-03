@@ -87,7 +87,7 @@ pub(super) fn table(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layo
 /// environment that includes the fence, and returns whether it did. The
 /// fence is written around any other table.
 pub(super) fn fenced(w: &mut Writer<'_, Latex>, id: NodeId, surround: Surround) -> bool {
-    let Kind::Table { role, layout } = w.tree.kind(id) else {
+    let Kind::Table { role, layout, .. } = w.tree.kind(id) else {
         return false;
     };
     let environment = environment(
@@ -138,31 +138,33 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
     let ahead = environment == Environment::Aligned
         && columns.first().is_some_and(|c| c.align == Align::Left)
         && width == 1;
-    for (index, cell) in w.tree.children(id).enumerate() {
-        if ahead {
-            if index > 0 {
-                w.ask_space();
-                w.command("\\\\");
-            }
+    for (index, row) in w.tree.rows(id).enumerate() {
+        if index > 0 {
             w.ask_space();
-            w.char('&');
-            w.ask_space();
-        } else if index > 0 {
-            w.ask_space();
-            if index % width == 0 {
-                w.command("\\\\");
+            w.command("\\\\");
+            if !ahead {
                 w.row_start();
-                match row_lines.get(index / width - 1) {
+                match row_lines.get(index - 1) {
                     Some(Line::Solid) => w.command("\\hline"),
                     Some(Line::Dashed) => w.command("\\hdashline"),
                     _ => {}
                 }
-            } else {
+            }
+        }
+        if ahead {
+            w.ask_space();
+            w.char('&');
+        }
+        for (column, cell) in row.cells.enumerate() {
+            if column > 0 {
+                w.ask_space();
                 w.char('&');
             }
-            w.ask_space();
+            if index > 0 || column > 0 || ahead {
+                w.ask_space();
+            }
+            w.node(cell);
         }
-        w.node(cell);
     }
     w.cancel_space();
     w.out.push_str("\\end");

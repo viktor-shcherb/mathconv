@@ -49,7 +49,12 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
 
 /// What replaces node `id` of kind `kind`, when it is a table of one line.
 fn replacement(tree: &Tree, id: NodeId, kind: Kind) -> Option<Action> {
-    let Kind::Table { role, layout } = kind else {
+    let Kind::Table {
+        role,
+        layout,
+        labelled: false,
+    } = kind
+    else {
         return None;
     };
     let width = tree.columns(layout).len();

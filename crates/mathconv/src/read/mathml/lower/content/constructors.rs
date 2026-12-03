@@ -83,6 +83,7 @@ impl Lowering<'_> {
             let table = this.tree.open(Kind::Table {
                 role: TableRole::Matrix,
                 layout,
+                labelled: false,
             });
             while let Some(item) = items.next(this) {
                 let cell = this.open_row(Kind::Row, Slot::Row);
@@ -125,6 +126,7 @@ impl Lowering<'_> {
             let table = this.tree.open(Kind::Table {
                 role: TableRole::Matrix,
                 layout,
+                labelled: false,
             });
             if single {
                 this.matrix_row(at.id, columns, depth);
@@ -200,6 +202,7 @@ impl Lowering<'_> {
             let table = this.tree.open(Kind::Table {
                 role: TableRole::Matrix,
                 layout,
+                labelled: false,
             });
             let mut cursor = this.operands_of(at.id);
             while let Some(row) = cursor.next(this) {

@@ -295,6 +295,7 @@ impl Lowering<'_> {
             self.tree.open(Kind::Table {
                 role: shape.role,
                 layout,
+                labelled: false,
             })
         });
 

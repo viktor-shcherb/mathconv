@@ -203,6 +203,22 @@ impl Tree {
             .unwrap_or(&[])
     }
 
+    /// The rows of a `Table` node `id`; none for any other node, and for a
+    /// table without columns.
+    pub fn rows(&self, id: NodeId) -> Rows<'_> {
+        let (width, labelled) = match self.kind(id) {
+            Kind::Table {
+                layout, labelled, ..
+            } => (self.columns(layout).len(), labelled),
+            _ => (0, false),
+        };
+        Rows {
+            children: self.children(id),
+            width,
+            labelled,
+        }
+    }
+
     /// The lines after each row of a table layout but the last.
     pub fn row_lines(&self, layout: u32) -> &[Line] {
         self.layout(layout)
@@ -469,6 +485,50 @@ impl Iterator for Children<'_> {
     }
 }
 
+/// One row of a table: its label, when the table is labelled, and its
+/// cells.
+#[derive(Clone)]
+pub struct TableRow<'a> {
+    pub label: Option<NodeId>,
+    pub cells: Children<'a>,
+}
+
+/// The rows of a table; see [`Tree::rows`].
+#[derive(Clone)]
+pub struct Rows<'a> {
+    children: Children<'a>,
+    width: usize,
+    labelled: bool,
+}
+
+impl<'a> Iterator for Rows<'a> {
+    type Item = TableRow<'a>;
+
+    fn next(&mut self) -> Option<TableRow<'a>> {
+        if self.width == 0 {
+            return None;
+        }
+        let label = if self.labelled {
+            Some(self.children.next()?)
+        } else {
+            None
+        };
+        let start = self.children.next;
+        let cells = self.children.by_ref().take(self.width).count();
+        if cells == 0 && label.is_none() {
+            return None;
+        }
+        Some(TableRow {
+            label,
+            cells: Children {
+                tree: self.children.tree,
+                next: start,
+                end: self.children.next,
+            },
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -532,6 +592,7 @@ mod tests {
         let table = from.leaf(Kind::Table {
             role: TableRole::Matrix,
             layout,
+            labelled: false,
         });
         let mut to = Tree::default();
         let copy = to.open_from(&from, from.kind(table));

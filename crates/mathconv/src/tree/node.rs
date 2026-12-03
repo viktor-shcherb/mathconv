@@ -143,9 +143,14 @@ pub enum Kind {
     Root,
     /// Children: opening `Token`, content `Row`, closing `Token`.
     Fence { stretchy: bool },
-    /// Children: the cells, row by row, each a `Row`. `layout` indexes
-    /// the table layouts of the tree.
-    Table { role: TableRole, layout: u32 },
+    /// Children: the rows one after another, each its label when the
+    /// table is `labelled`, then its cells; a label and a cell are each a
+    /// `Row`. `layout` indexes the table layouts of the tree.
+    Table {
+        role: TableRole,
+        layout: u32,
+        labelled: bool,
+    },
     /// Children: content. `names` is the text that lists the notations, as
     /// the source wrote it, which names the ones a writer cannot draw.
     Enclosure {
@@ -648,8 +653,15 @@ impl Node {
             ),
             Kind::Root => (ROOT, 0, 0),
             Kind::Fence { stretchy } => (Packer::new(FENCE).flag(stretchy).0, 0, 0),
-            Kind::Table { role, layout } => (
-                Packer::new(TABLE).flag(role == TableRole::Equations).0,
+            Kind::Table {
+                role,
+                layout,
+                labelled,
+            } => (
+                Packer::new(TABLE)
+                    .flag(role == TableRole::Equations)
+                    .flag(labelled)
+                    .0,
                 layout,
                 0,
             ),
@@ -741,6 +753,7 @@ impl Node {
                     TableRole::Matrix
                 },
                 layout: self.a,
+                labelled: fields.flag(),
             },
             ENCLOSURE => Kind::Enclosure {
                 notations: Notations(fields.take(18)),
@@ -831,6 +844,7 @@ mod tests {
             Kind::Table {
                 role: TableRole::Equations,
                 layout: 12,
+                labelled: true,
             },
             Kind::Enclosure {
                 notations: Notations(0b10_1000_0000_0000_0001),
