@@ -349,7 +349,8 @@ fn function_name(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
 }
 
 /// Writes node `id` as an optional argument in square brackets, inside
-/// a script. A `]` inside it would end it early, so such an argument
+/// a script. A `]` inside it would end it early, and a group at its start
+/// followed by a script is not read as one argument, so such an argument
 /// is put in braces.
 fn square_argument(w: &mut Writer<'_, Latex>, id: NodeId) {
     w.open_delimiter('[');
@@ -357,7 +358,7 @@ fn square_argument(w: &mut Writer<'_, Latex>, id: NodeId) {
     w.in_script(|w| w.node(id));
     if w.out
         .get(start..)
-        .is_some_and(|written| written.contains(']'))
+        .is_some_and(|written| written.contains(']') || written.starts_with('{'))
     {
         w.out.insert(start, '{');
         w.close_group();

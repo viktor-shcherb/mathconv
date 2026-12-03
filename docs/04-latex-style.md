@@ -590,8 +590,9 @@ B1 does not apply to them. Any other fraction without a line is written
 
 A root with an index writes the index in square brackets. Operators
 written as one character get no spaces in the index (S2). An empty
-index is not written. An index that contains `]` is put in braces, so
-that the `]` does not end the optional argument.
+index is not written. An index that contains `]`, or that starts with a
+group, is put in braces: the `]` would end the optional argument, and a
+group followed by a script is not read as one argument.
 
 | Input                                                                  | Output          |
 |------------------------------------------------------------------------|-----------------|
@@ -600,6 +601,7 @@ that the `]` does not end the optional argument.
 | `<mroot><mi>x</mi><mn>3</mn></mroot>`                                  | `\sqrt[3]{x}`   |
 | `<mroot><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mroot>` | `\sqrt[n+1]{x}` |
 | `<mroot><mi>x</mi><mo>]</mo></mroot>`                                  | `\sqrt[{]}]{x}` |
+| `<mroot><mi>x</mi><msup><mspace width="1em"/><mn>2</mn></msup></mroot>` | `\sqrt[{{\quad}^2}]{x}` |
 
 ## Under and over
 
