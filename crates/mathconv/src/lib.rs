@@ -222,8 +222,10 @@ impl Converter {
             ledger,
         } = workspace;
         let Source::MathMl(source_options) = self.source;
-        let wants_carried_tex =
-            source_options.prefer_carried_tex && matches!(self.target, Target::Latex(_));
+        let wants_carried_tex = match self.target {
+            Target::Latex(options) if source_options.prefer_carried_tex => Some(options.delimiters),
+            _ => None,
+        };
         let Some(parsed) = read::mathml::parse(input, document, scratch, wants_carried_tex) else {
             return fail(workspace, FallbackCode::NoMath);
         };

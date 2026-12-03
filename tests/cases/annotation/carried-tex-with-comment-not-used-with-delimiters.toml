@@ -1,0 +1,5 @@
+input = '<math alttext="a % b"><mi>x</mi></math>'
+expected = '\(x\)'
+options = { prefer_carried_tex = true, delimiters = "paren" }
+tags = ["annotation", "display"]
+origin = "hand-written"

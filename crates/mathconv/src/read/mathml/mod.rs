@@ -9,8 +9,8 @@ mod parse;
 pub use lower::lower;
 pub use parse::Document;
 
-use crate::TakenFrom;
 use crate::tree::{TextRef, Texts};
+use crate::{Delimiters, TakenFrom};
 use names::Attr;
 
 /// Whether a character is a control character that never reaches the
@@ -29,13 +29,13 @@ pub struct Parsed {
 }
 
 /// Parses the input into `document`. Returns `None` when the input has
-/// no `math` element. Looks for carried TeX only when `carried_tex` is
-/// true.
+/// no `math` element. Looks for carried TeX only when `carried_tex` names
+/// the delimiters it will be written between.
 pub fn parse(
     input: &str,
     document: &mut Document,
     scratch: &mut String,
-    carried_tex: bool,
+    carried_tex: Option<Delimiters>,
 ) -> Option<Parsed> {
     parse::parse(input, document, scratch);
     let root = document.root().and_then(|root| document.element(root))?;
@@ -47,8 +47,7 @@ pub fn parse(
     };
     let display = is(Attr::Display, "block") || is(Attr::Mode, "display");
     let carried_tex = carried_tex
-        .then(|| annotation::carried_tex(document, input, scratch))
-        .flatten();
+        .and_then(|delimiters| annotation::carried_tex(document, input, scratch, delimiters));
     Some(Parsed {
         display,
         carried_tex,

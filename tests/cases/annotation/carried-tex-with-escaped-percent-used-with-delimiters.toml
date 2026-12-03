@@ -1,0 +1,6 @@
+input = '<math alttext="5\%\\"><mi>x</mi></math>'
+expected = '$5\%\\$'
+options = { prefer_carried_tex = true, delimiters = "dollar" }
+taken_from = "alttext"
+tags = ["annotation", "display"]
+origin = "hand-written"
