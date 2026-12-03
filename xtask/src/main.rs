@@ -1,6 +1,7 @@
 //! Project commands, run as `cargo xtask <command>`.
 
 mod check;
+mod download;
 mod tables;
 
 use std::path::{Path, PathBuf};
