@@ -6,6 +6,10 @@
 
 <!-- The test cases added or changed, or why the change needs none, as for a change that only reshapes code. -->
 
+## Change fragment
+
+<!-- The file added under `changes/`, or why users of the library would not notice the change. -->
+
 ## Checks run
 
 <!-- For example: `cargo xtask check` passes. -->

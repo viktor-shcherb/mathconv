@@ -60,6 +60,9 @@ mathconv/
 ├── pyproject.toml             Python package metadata and build settings
 ├── README.md
 ├── CONTRIBUTING.md            how to report problems and contribute changes
+├── RELEASING.md               how maintainers cut and publish a release
+├── CHANGELOG.md               the release notes of every released version
+├── changes/                   change fragments: the release notes of the next version
 ├── LICENSE                    MIT licence of mathconv
 ├── NOTICE                     W3C Software Notice for data derived from unicode.xml
 ├── docs/                      these documents
@@ -125,6 +128,7 @@ The commands in `xtask/` are:
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas |
 | `gate`   | compares the instruction counts of the tree with those of its base commit, as the [benchmark gate](07-testing.md#the-benchmark-gate) |
 | `eval`   | converts a corpus, reports the results and writes the README coverage table; with `--check`, fails if the table is out of date |
+| `release` | cuts a release on `dev`, as [Releasing](../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
 
 ## Generated tables
@@ -179,7 +183,8 @@ and a source distribution for the others.
 The version is set once, in `[workspace.package]` of the root
 `Cargo.toml`. The engine crate and the binding crate inherit it, and
 maturin gives it to the Python package, which writes the Rust
-pre-release `0.1.0-dev0` as `0.1.0.dev0`. `LICENSE` and `NOTICE` go
+pre-release `0.1.0-dev0` as `0.1.0.dev0` and `0.1.0-a1` as `0.1.0a1`.
+`cargo xtask release` is the only thing that changes it. `LICENSE` and `NOTICE` go
 into every wheel and into the source distribution.
 
 `cargo xtask check` builds the wheel with **uv**, installs it alone in a
@@ -187,6 +192,9 @@ throwaway environment, and runs the Python tests against it, so the
 tests exercise the package as users install it. It also compares the
 type stubs with the compiled module. The `wheels` workflow builds the
 wheels of every platform and the source distribution on each push to
-`main`, installs each wheel on its own platform and runs the same tests.
-For a tag that starts with `v`, it then uploads the files to PyPI
-through trusted publishing, which needs no stored token.
+`dev` or `main` and on each pull request, installs each wheel on its own
+platform and runs the same tests. For a tag that starts with `v`, it
+first verifies the tag against the tree, and after the tests it uploads
+the files to PyPI through trusted publishing, which needs no stored
+token, and creates the GitHub Release. [Releasing](../RELEASING.md)
+describes the release steps.

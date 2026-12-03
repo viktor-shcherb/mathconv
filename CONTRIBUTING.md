@@ -88,18 +88,24 @@ uv run --no-project --with target/wheel/mathconv-*.whl python
 
 ## Make a change
 
-1. Create a branch from the latest `main`, named after what it does,
-   such as `pair-double-bars`:
+1. Create a branch from the latest `dev`, named after what it does,
+   such as `pair-double-bars`. The branch `dev` collects every change;
+   `main` holds the latest release. Add the repository as a second
+   remote once, then branch from it:
 
    ```sh
-   git switch -c pair-double-bars
+   git remote add upstream https://github.com/viktor-shcherb/mathconv.git
+   git fetch upstream
+   git switch -c pair-double-bars upstream/dev
    ```
 
 2. Keep the change focused on one thing. A pull request that does one
    thing is quicker to review, and a problem you notice on the way is
    easier to discuss as an issue of its own.
 3. Add or update test cases for every behaviour you change.
-4. Run the checks before you open the pull request:
+4. If users of the library notice the change, add a
+   [change fragment](#add-a-change-fragment).
+5. Run the checks before you open the pull request:
 
    ```sh
    cargo xtask check
@@ -112,22 +118,26 @@ uv run --no-project --with target/wheel/mathconv-*.whl python
    cargo test --test cases -- fraction/
    ```
 
+6. Open the pull request against `dev`.
+
 ### The checks
 
 The checks are the same on your machine and in continuous integration,
-which runs them on every pull request and on every commit of `main`.
+which runs them on every pull request and on every commit of `dev` and
+`main`.
 
-| Check          | What it does |
-|----------------|--------------|
-| Format         | `cargo fmt --check` for Rust, and the Python formatter for the package and its tests |
-| Lints          | Clippy with every warning an error, under the strict lint set in the workspace manifest; the Python linter and type checker likewise |
-| Tests          | unit tests, the test case runner, the allocation check and the Python tests |
-| Tables         | the generated tables match a fresh run of the generator |
-| Coverage       | the coverage table in the README matches a fresh evaluation of the pinned corpus; a change that alters coverage regenerates it with `cargo xtask eval` |
-| Render check   | KaTeX and MathJax accept every LaTeX output of the test cases |
-| Wheel          | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
-| Fuzz           | each fuzz target runs for two minutes without a finding |
-| Benchmark gate | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate); formulas whose output changes are reported |
+| Check            | What it does |
+|------------------|------------|
+| Format           | `cargo fmt --check` for Rust, and the Python formatter for the package and its tests |
+| Lints            | Clippy with every warning an error, under the strict lint set in the workspace manifest; the Python linter and type checker likewise |
+| Tests            | unit tests, the test case runner, the allocation check and the Python tests |
+| Change fragments | every file in `changes/` has a valid name and some text |
+| Tables           | the generated tables match a fresh run of the generator |
+| Coverage         | the coverage table in the README matches a fresh evaluation of the pinned corpus; a change that alters coverage regenerates it with `cargo xtask eval` |
+| Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
+| Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
+| Fuzz             | each fuzz target runs for two minutes without a finding |
+| Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate); formulas whose output changes are reported |
 
 The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
 `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,
@@ -205,7 +215,7 @@ message.
 ## Commits and pull requests
 
 Each commit is one logical step and passes the checks on its own, so
-that every commit of `main` builds and can be tested. A commit message
+that every commit of `dev` builds and can be tested. A commit message
 has:
 
 - a subject: an imperative sentence of at most 72 characters, without a
@@ -218,13 +228,40 @@ The pull request description says what changed and why, which test
 cases were added or changed, and which checks you ran. The pull
 request template has a place for each.
 
-The history of `main` is kept linear, which makes it easy to read and
+The history of `dev` is kept linear, which makes it easy to read and
 to search with `git bisect`. Maintainers merge a pull request by
-rebasing it onto `main`, or by squashing it into one commit when its
+rebasing it onto `dev`, or by squashing it into one commit when its
 steps read better together, so you do not need to update your branch
-for every change that lands before yours.
+for every change that lands before yours. `main` moves only when a
+maintainer publishes a release, as [Releasing](RELEASING.md) describes.
 
 ## Recipes
+
+### Add a change fragment
+
+The release notes of each version are assembled from small files in
+`changes/`, one per change, so that contributors working in parallel
+never edit the same file. Add a fragment when users of the library
+would notice the change: a new conversion, different output, a fixed
+error, a faster conversion, a removed feature. A change that users
+cannot see, such as reshaping code or adding tests, needs none.
+
+1. Create `changes/<slug>.<category>.md`. The slug is a few lowercase
+   words joined by hyphens that name the change. The category is
+   `added`, `changed`, `fixed`, `performance` or `removed`.
+2. Write one or two plain sentences for people who use the library, not
+   for people who work on the code. Say what is different for them.
+
+For example, `changes/double-bars.added.md`:
+
+```markdown
+Double vertical bars `‖…‖` are written as a pair of fences, so a norm
+comes out as `\left\Vert x \right\Vert`.
+```
+
+`cargo xtask check` confirms that each fragment is named correctly and
+is not empty. A maintainer moves the fragments into `CHANGELOG.md` when
+a release is cut.
 
 ### Add a test case
 

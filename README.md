@@ -23,6 +23,10 @@ as a prebuilt package:
 pip install mathconv
 ```
 
+Releases that are not final yet, such as `0.1.0a1`, install only with
+`pip install --pre mathconv`. The [changelog](CHANGELOG.md) lists what
+each version changes.
+
 mathconv supports Python 3.10 and later. Prebuilt packages exist for
 Linux, macOS and Windows; the platforms are listed in
 [Using mathconv](docs/02-using-mathconv.md#python-versions-and-platforms).

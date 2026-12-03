@@ -1,0 +1,184 @@
+# Releasing mathconv
+
+This guide is for maintainers. It describes how versions are numbered,
+how a release is cut and published, and what to do when a release goes
+wrong.
+
+## Branches
+
+- `dev` receives every change. Maintainers push to it directly, and
+  contributors open pull requests against it.
+- `main` always points at the latest release. It moves only by
+  fast-forwarding to a release commit on `dev`, so its history is a
+  linear prefix of the history of `dev`.
+
+`main` is the default branch on GitHub, so the README that visitors see,
+with its coverage table, describes the version that `pip install mathconv`
+gives them.
+
+## Versions
+
+mathconv uses [semantic versioning](https://semver.org/) with the
+pre-release forms that Python accepts:
+
+| Version  | Meaning |
+|----------|---------|
+| `0.1.0a1`  | first alpha of 0.1.0; then `0.1.0a2`, and so on |
+| `0.1.0b1`  | first beta |
+| `0.1.0rc1` | first release candidate |
+| `0.1.0`    | the release |
+
+pip installs a pre-release only when asked to (`pip install --pre
+mathconv`) or when a version is named exactly.
+
+Between releases `dev` carries the version of the next release with the
+suffix `.dev0`, such as `0.1.0a2.dev0`. A development version is never
+published.
+
+The version is defined once, in `[workspace.package]` of the root
+`Cargo.toml`, where it is written the way Cargo requires: `0.1.0-a1`
+for `0.1.0a1` and `0.1.0-a2.dev0` for `0.1.0a2.dev0`. The commands below
+take and print the Python form, which is also the form of the Git tag
+(`v0.1.0a1`). maturin converts the Cargo form to the Python form when it
+builds the package.
+
+## What a release publishes
+
+Pushing the tag `v<version>` starts the `wheels` workflow, which runs
+these jobs in this order:
+
+1. `verify` checks that the tag names the version in the tagged tree,
+   that the tagged commit is on `main`, and that `CHANGELOG.md` has a
+   section for the version. It extracts that section as the release
+   notes.
+2. `sdist` and `wheels` build the source distribution and the wheels of
+   every platform.
+3. `test` and `test-musllinux` install each wheel on its platform and
+   run the Python tests.
+4. `publish` uploads the source distribution and the wheels to
+   [PyPI](https://pypi.org/project/mathconv/) through trusted
+   publishing. It runs in the `pypi` environment of the repository.
+5. `github-release` creates the GitHub Release for the tag. Its body is
+   the changelog section of the version, and the source distribution
+   and the wheels are attached to it. A version with `a`, `b` or `rc` is
+   marked as a pre-release.
+
+Ordinary pushes and pull requests build and test the wheels but publish
+nothing.
+
+## Cut a release
+
+You need push rights on the repository, and the tools of
+[Contributing](CONTRIBUTING.md#set-up-the-development-environment).
+
+1. Bring `dev` up to date and stop other pushes to it until the release
+   is published:
+
+   ```sh
+   git switch dev
+   git pull --ff-only origin dev
+   ```
+
+2. Read the fragments in `changes/` and make sure they describe what
+   users get. Edit a fragment that is unclear; add one for a change that
+   has none.
+
+3. Cut the release, for example `0.1.0a1`:
+
+   ```sh
+   cargo xtask release 0.1.0a1
+   ```
+
+   The command checks that the tree is clean and on `dev`, that the
+   version comes after the last release, and that `changes/` holds at
+   least one fragment; runs `cargo xtask check`; sets the version in
+   `Cargo.toml` and `Cargo.lock`; writes the fragments, grouped by
+   category and dated today, as a new section at the top of
+   `CHANGELOG.md`; deletes the fragments; writes the section to
+   `target/release-notes.md`; and commits everything as `Release
+   0.1.0a1`. It prints the commands of the next steps and runs none of
+   them.
+
+4. Review the commit: `git show`. Read the new `CHANGELOG.md` section
+   as a user would.
+
+5. Publish. The commands are printed with the real commit hash:
+
+   ```sh
+   git push origin dev
+   git push origin <release-commit>:main
+   git tag -a v0.1.0a1 -m "mathconv 0.1.0a1" <release-commit>
+   git push origin v0.1.0a1
+   ```
+
+   Push the tag last: it starts the publication, and its commit has to
+   be on `main` already.
+
+6. Watch the `wheels` workflow of the tag until `github-release`
+   finishes. Then check that `pip install --pre mathconv==0.1.0a1` works
+   in a fresh environment.
+
+7. Start the next version. Name the version the next release will have,
+   for example `0.1.0a2`, or `0.1.0` after the last pre-release:
+
+   ```sh
+   cargo xtask release --next 0.1.0a2
+   git push origin dev
+   ```
+
+   `dev` then carries `0.1.0a2.dev0`.
+
+The first release of a repository also needs the one-time setup under
+[Set up publishing](#set-up-publishing).
+
+## When a release fails
+
+PyPI never accepts a version number again once any file of it has been
+uploaded, even if the release is deleted. What to do depends on how far
+the tag workflow got.
+
+**A job failed before `publish`.** Nothing is published. If the cause is
+the infrastructure, re-run the failed jobs. If the cause is in the
+code, fix it on `dev`, then move the release forward without a new
+version number:
+
+```sh
+git push origin dev
+git push origin <fix-commit>:main
+git push --delete origin v0.1.0a1
+git tag -d v0.1.0a1
+git tag -a v0.1.0a1 -m "mathconv 0.1.0a1" <fix-commit>
+git push origin v0.1.0a1
+```
+
+**`publish` failed half-way.** Some files are on PyPI and some are not.
+Re-run the `publish` job: it uploads the files that are missing and
+skips the ones that exist, which are the same files as before. If a file
+that is already on PyPI is wrong, treat the version as published, as
+below.
+
+**`github-release` failed.** PyPI has the version. Re-run the job. If
+the tag workflow cannot be re-run, create the release by hand from the
+tag with the notes in the `CHANGELOG.md` section and the files from the
+workflow run's artifacts.
+
+**The published version is broken.** Do not try to reuse the number.
+[Yank](https://pypi.org/help/#yanked) the version on PyPI, so installers
+skip it unless it is named exactly, fix the problem on `dev`, and cut
+the next version, such as `0.1.0a2` after `0.1.0a1`, or `0.1.1` after
+`0.1.0`. Mark the GitHub Release of the broken version as a pre-release
+and say in its description which version replaces it.
+
+## Set up publishing
+
+These steps are done once, on GitHub and PyPI:
+
+- On PyPI, register a trusted publisher for the project `mathconv`
+  with owner `viktor-shcherb`, repository `mathconv`, workflow
+  `wheels.yml` and environment `pypi`. Until the first upload creates
+  the project, this is a pending publisher.
+- On GitHub, create the environment `pypi` in the repository settings
+  if it does not exist; the first run of the workflow creates it
+  otherwise. Adding yourself as a required reviewer gives every
+  publication a final confirmation.
+- Keep `main` as the default branch of the repository.
