@@ -865,17 +865,19 @@ A release states the speed of the commit it releases. `cargo xtask
 release` downloads the artifact of that commit's `throughput` job and
 commits it as `bench/throughput.json`; the GitHub Release carries the
 same file, and the release notes end with a paragraph of its figures.
+
 The README states two figures for **typical formulas**, those of
 `tokens-small.txt`, `scripts.txt` and `rows.txt`: the real formulas of
 up to 60 elements, of which real documents are almost entirely made.
-Their rate is all their formulas divided by the time that the median
-rate of each file gives it, MathML to LaTeX, through
-`Converter.convert_batch`, which is how bulk conversion runs, and
-through the Rust core beside it. The release notes add the rates over
-the whole set, whose large and stress formulas take most of its time. The sentence sits between the marker
-comments `<!-- speed:start -->` and `<!-- speed:end -->` and is never
-edited by hand. `cargo xtask throughput --readme` writes it from the
-committed file, and `cargo xtask check` fails when the two differ.
+The figures are MathML to LaTeX, through `Converter.convert_batch`,
+which is how bulk conversion runs, and through the Rust core; each is
+all the typical formulas divided by the time that the median rate of
+each file gives them. The release notes add the rates over the whole
+set, whose few large and stress formulas take most of its time. The
+README sentence sits between the marker comments `<!-- speed:start -->`
+and `<!-- speed:end -->` and is never edited by hand: `cargo xtask
+throughput --readme` writes it from the committed file, and `cargo
+xtask check` fails when the two differ.
 
 ### The allocation check
 
