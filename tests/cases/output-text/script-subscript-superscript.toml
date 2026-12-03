@@ -1,0 +1,5 @@
+input = '<math><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup></math>'
+expected = 'a_i^2'
+target = "text"
+tags = ["script", "output:text"]
+origin = "hand-written"

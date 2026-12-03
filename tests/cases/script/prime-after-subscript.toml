@@ -1,0 +1,4 @@
+input = '<math><msubsup><mi>f</mi><mi>n</mi><mo>′</mo></msubsup></math>'
+expected = '''f_n''''
+tags = ["script"]
+origin = "hand-written"

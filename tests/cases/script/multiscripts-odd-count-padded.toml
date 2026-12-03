@@ -1,0 +1,5 @@
+input = '<math><mmultiscripts><mi>x</mi><mi>a</mi></mmultiscripts></math>'
+expected = 'x_a'
+fallbacks = ["child-count"]
+tags = ["script", "fallback:child-count"]
+origin = "hand-written"

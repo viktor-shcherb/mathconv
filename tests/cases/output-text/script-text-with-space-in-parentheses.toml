@@ -1,0 +1,5 @@
+input = '<math><msub><mi>x</mi><mtext>a b</mtext></msub></math>'
+expected = 'x_(a b)'
+target = "text"
+tags = ["script", "output:text"]
+origin = "hand-written"

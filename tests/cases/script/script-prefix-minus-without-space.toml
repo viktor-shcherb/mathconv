@@ -1,0 +1,4 @@
+input = '<math><msup><mi>x</mi><mrow><mo>-</mo><mn>1</mn></mrow></msup></math>'
+expected = 'x^{-1}'
+tags = ["script"]
+origin = "hand-written"

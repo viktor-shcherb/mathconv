@@ -9,7 +9,7 @@ mod style;
 mod table;
 mod under_over;
 
-use super::{Format, Writer};
+use super::{Format, Writer, prime_count};
 use crate::Recorded;
 use crate::ledger::Ledger;
 use crate::tables;
@@ -126,7 +126,14 @@ fn styled_chars(w: &mut Writer<'_, Text>, text: TextRef, characters: &str, varia
             Variant::Normal | Variant::Italic => None,
             variant => tables::styled_letter(character, variant),
         };
-        text_char(w, styled.unwrap_or(character));
+        match prime_count(character) {
+            0 => text_char(w, styled.unwrap_or(character)),
+            primes => {
+                for _ in 0..primes {
+                    w.char('\'');
+                }
+            }
+        }
         w.ledger.written(text, offset);
     }
 }

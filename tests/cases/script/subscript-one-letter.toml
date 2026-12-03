@@ -1,0 +1,4 @@
+input = '<math><msub><mi>a</mi><mi>i</mi></msub></math>'
+expected = 'a_i'
+tags = ["script"]
+origin = "hand-written"

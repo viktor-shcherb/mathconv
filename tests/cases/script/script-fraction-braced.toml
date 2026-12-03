@@ -1,0 +1,4 @@
+input = '<math><msub><mi>x</mi><mfrac><mn>1</mn><mn>2</mn></mfrac></msub></math>'
+expected = 'x_{\frac{1}{2}}'
+tags = ["script"]
+origin = "hand-written"

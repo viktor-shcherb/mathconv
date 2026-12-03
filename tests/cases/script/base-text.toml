@@ -1,0 +1,4 @@
+input = '<math><msub><mtext>max</mtext><mi>x</mi></msub></math>'
+expected = '\text{max}_x'
+tags = ["script"]
+origin = "hand-written"

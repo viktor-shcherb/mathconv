@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><mprescripts/><mi>b</mi></math>'
+expected = 'ab'
+fallbacks = ["unknown-element"]
+tags = ["script", "fallback:unknown-element"]
+origin = "hand-written"

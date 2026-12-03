@@ -1,0 +1,4 @@
+input = '<math><mmultiscripts><mi>x</mi><none/><mi>a</mi><mi>b</mi><none/></mmultiscripts></math>'
+expected = 'x^a{}_b'
+tags = ["script"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '<math><msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup></math>'
+expected = 'x^(n+1)'
+target = "text"
+tags = ["script", "output:text"]
+origin = "hand-written"

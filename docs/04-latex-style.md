@@ -91,12 +91,15 @@ spaces.
 ### C6. Primes are apostrophes
 
 A prime (′, ″, ‴) in a superscript, or directly after a base, is
-written as apostrophes, one per prime.
+written as apostrophes, one per prime. A superscript made only of
+primes has no `^`, and follows the subscript. A superscript with other
+content keeps its braces.
 
-| Input                               | Output |
-|-------------------------------------|--------|
-| `<msup><mi>f</mi><mo>″</mo></msup>` | `f''`  |
-| `<mi>f</mi><mo>′</mo>`              | `f'`   |
+| Input                                                      | Output   |
+|------------------------------------------------------------|----------|
+| `<msup><mi>f</mi><mo>″</mo></msup>`                        | `f''`    |
+| `<mi>f</mi><mo>′</mo>`                                     | `f'`     |
+| `<msubsup><mi>f</mi><mi>n</mi><mo>′</mo></msubsup>`        | `f_n'`   |
 
 ### C7. Separators inside numbers
 
@@ -195,12 +198,16 @@ including a single command and a number of several digits.
 |-----------------------------------------------------|---------|
 | `<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>` | `x_1^2` |
 
-### G4. A base is braced unless it is one token or a fence
+### G4. A base is braced unless it is one token, one text or a fence
+
+Any other base, such as a row, a fraction or another script, is braced.
 
 | Input                                                                | Output            |
 |----------------------------------------------------------------------|-------------------|
 | `<msup><mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow><mn>2</mn></msup>` | `(a)^2`           |
 | `<msup><mfrac><mi>a</mi><mi>b</mi></mfrac><mn>2</mn></msup>`         | `{\frac{a}{b}}^2` |
+| `<msup><msub><mi>x</mi><mi>i</mi></msub><mn>2</mn></msup>`           | `{x_i}^2`         |
+| `<msub><mtext>max</mtext><mi>x</mi></msub>`                          | `\text{max}_x`    |
 
 ### G5. An empty script is left out
 
@@ -214,9 +221,33 @@ argument is written `{}`.
 
 ### G6. Scripts on the left use an empty base
 
+Each pair of left scripts follows an empty group, and the base follows
+the scripts.
+
 | Input                                                                          | Output       |
 |--------------------------------------------------------------------------------|--------------|
 | `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `{}_6^{14}C` |
+
+### G7. An empty base is an empty group
+
+A script whose base is empty is written after `{}`, so that it does not
+attach to the item before it.
+
+| Input                                                 | Output          |
+|-------------------------------------------------------|-----------------|
+| `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`            | `90{}^{\circ}`  |
+
+### G8. Several pairs of scripts on one side
+
+Pairs on the right are written in order, each after the first one
+written following an empty group. Left pairs are each written after an
+empty group. A pair whose scripts are both empty is left out.
+
+| Input                                                                                                    | Output          |
+|----------------------------------------------------------------------------------------------------------|-----------------|
+| `<mmultiscripts><mi>T</mi><mi>a</mi><mi>b</mi><mi>c</mi><mi>d</mi></mmultiscripts>`                      | `T_a^b{}_c^d`   |
+| `<mmultiscripts><mi>x</mi><none/><mi>a</mi><mi>b</mi><none/></mmultiscripts>`                            | `x^a{}_b`       |
+| `<mmultiscripts><mi>X</mi><mi>a</mi><mi>b</mi><mprescripts/><mi>c</mi><mi>d</mi></mmultiscripts>`        | `{}_c^dX_a^b`   |
 
 ## Letters and names
 

@@ -73,15 +73,19 @@ Unicode has one, and as the plain letter otherwise.
 
 A subscript is written after `_` and a superscript after `^`, the
 subscript first. A compound script or a compound base is put in
-parentheses. Primes are apostrophes, as in LaTeX rule
-[C6](04-latex-style.md#c6-primes-are-apostrophes). Left scripts are
-written before the base, followed by a space.
+parentheses; a text of one word counts as simple. Primes are
+apostrophes, as in LaTeX rule
+[C6](04-latex-style.md#c6-primes-are-apostrophes). An empty base is not
+written. Left scripts are written before the base, after and followed
+by a space.
 
 | Input                                                                          | Output    |
 |--------------------------------------------------------------------------------|-----------|
 | `<msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup>`                            | `a_i^2`   |
 | `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>`           | `x^(n+1)` |
 | `<msup><mrow><mi>a</mi><mi>b</mi></mrow><mn>2</mn></msup>`                     | `(ab)^2`  |
+| `<msub><mi>x</mi><mtext>max</mtext></msub>`                                    | `x_max`   |
+| `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`                                      | `90^∘`    |
 | `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `_6^14 C` |
 
 ## Fractions and roots

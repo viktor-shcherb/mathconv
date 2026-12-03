@@ -1,0 +1,5 @@
+input = '<math><mmultiscripts><mprescripts/><mi>a</mi><mi>b</mi></mmultiscripts></math>'
+expected = '{}_a^b{}'
+fallbacks = ["child-count"]
+tags = ["script", "fallback:child-count"]
+origin = "hand-written"

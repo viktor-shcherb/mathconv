@@ -1,0 +1,4 @@
+input = '<math><msup><mi>f</mi><mo>″</mo></msup></math>'
+expected = '''f'''''
+tags = ["script"]
+origin = "hand-written"

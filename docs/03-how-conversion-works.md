@@ -241,7 +241,6 @@ into its parent, by a fixed table:
 The reader converts every element of this table except the following,
 which it lowers as an `Unknown` with the code `unknown-element`:
 
-- scripts: `msub`, `msup`, `msubsup`, `mmultiscripts`;
 - under and over: `munder`, `mover`, `munderover`;
 - fences: `mfenced`;
 - tables: `mtable`, `mtr`, `mlabeledtr`, `mtd`;
@@ -292,6 +291,15 @@ Lowering also settles what MathML leaves to defaults:
   attribute, it is an accent when it is an operator whose dictionary
   entry has the accent property, as `^` and `¯` have. `accentunder`
   decides the same for the item below.
+- **Scripts.** `msub`, `msup` and `msubsup` become a `Script` with one
+  right pair; the script the element lacks is an empty row. In
+  `mmultiscripts`, the pairs before `mprescripts` are right pairs and
+  those after it left pairs, and `none` is an empty row. A script
+  position with no child, such as the second script of an odd count, is
+  an empty row, and a base-less `mmultiscripts` has an empty base; a
+  second `mprescripts` is left out. Each records `child-count`. A
+  `none` outside `mmultiscripts` is an empty row, and an `mprescripts`
+  outside it is unknown content.
 - **Fraction lines.** A `linethickness` of zero, in any unit, gives a
   fraction without a line; any other value gives a normal line.
   `bevelled` is dropped: a bevelled fraction is a fraction.

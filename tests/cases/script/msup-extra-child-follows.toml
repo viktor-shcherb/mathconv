@@ -1,0 +1,5 @@
+input = '<math><msup><mi>x</mi><mn>2</mn><mi>y</mi></msup></math>'
+expected = 'x^2y'
+fallbacks = ["child-count"]
+tags = ["script", "fallback:child-count"]
+origin = "hand-written"

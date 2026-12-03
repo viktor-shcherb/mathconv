@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><none/><mi>b</mi></math>'
+expected = 'ab'
+tags = ["script"]
+origin = "hand-written"

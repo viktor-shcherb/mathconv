@@ -1,0 +1,4 @@
+input = '<math><msub><mi>x</mi><mrow><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow></msub></math>'
+expected = 'x_{a< b}'
+tags = ["script"]
+origin = "hand-written"

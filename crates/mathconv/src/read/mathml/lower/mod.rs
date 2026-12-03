@@ -310,22 +310,34 @@ impl Lowering<'_> {
     /// Missing operands are empty rows. Operands beyond `count` follow the
     /// node in a row of their own, and either case records `child-count`.
     fn operands(&mut self, at: At, kind: Kind, count: usize) {
+        self.operands_with_empty(at, kind, count, count);
+    }
+
+    /// Like [`Self::operands`], with an empty row at child index `empty`
+    /// that takes no operand, as the missing script of `msub` is.
+    fn operands_with_empty(&mut self, at: At, kind: Kind, count: usize, empty: usize) {
+        let expected = count - usize::from(empty < count);
         let document = self.document;
         let found = document
             .children(at.id)
             .filter(|&child| self.is_operand(child))
             .count();
-        if found != count {
+        if found != expected {
             self.fallbacks.push(Recorded {
                 code: FallbackCode::ChildCount,
                 detail: at.element.local_name,
             });
         }
-        let wrapper = (found > count).then(|| self.tree.open(Kind::Row));
+        let wrapper = (found > expected).then(|| self.tree.open(Kind::Row));
         let node = self.tree.open(kind);
         let mut children = document.children(at.id);
-        for _ in 0..count {
-            match self.next_operand(&mut children) {
+        for index in 0..count {
+            let child = if index == empty {
+                None
+            } else {
+                self.next_operand(&mut children)
+            };
+            match child {
                 Some(child) => self.operand(child, at.depth + 1),
                 None => {
                     self.tree.leaf(Kind::Row);
@@ -473,7 +485,7 @@ impl RowItems {
 
 /// Elements that never reach the output where they stand: annotations
 /// outside the `semantics` element that chooses among them.
-fn is_dropped(name: Name) -> bool {
+pub(super) fn is_dropped(name: Name) -> bool {
     matches!(name, Name::Annotation | Name::AnnotationXml)
 }
 

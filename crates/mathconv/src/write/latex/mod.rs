@@ -274,6 +274,11 @@ fn spelling(character: char, class: Class) -> Spelling {
         ('\\', _) => Spelling::Command("\\backslash"),
         ('^', _) => Spelling::Command("\\hat{}"),
         ('~', _) => Spelling::Command("\\sim"),
+        // A prime is written as apostrophes, one for each prime.
+        ('\u{2032}', _) => Spelling::Command("'"),
+        ('\u{2033}', _) => Spelling::Command("''"),
+        ('\u{2034}', _) => Spelling::Command("'''"),
+        ('\u{2057}', _) => Spelling::Command("''''"),
         ('"', _) => Spelling::Text("\""),
         // The grave accent command takes an argument; the empty group is
         // one.

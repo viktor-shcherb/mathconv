@@ -1,0 +1,4 @@
+input = '<math><mmultiscripts><mi>T</mi><none/><none/><mi>c</mi><mi>d</mi></mmultiscripts></math>'
+expected = 'T_c^d'
+tags = ["script"]
+origin = "hand-written"

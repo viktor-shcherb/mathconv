@@ -1,0 +1,4 @@
+input = '<math><msup><mi>x</mi><mi>α</mi></msup></math>'
+expected = 'x^{\alpha}'
+tags = ["script"]
+origin = "hand-written"

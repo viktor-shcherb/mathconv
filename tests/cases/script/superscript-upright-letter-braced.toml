@@ -1,0 +1,4 @@
+input = '<math><msup><mi>x</mi><mi mathvariant="normal">T</mi></msup></math>'
+expected = 'x^{\mathrm{T}}'
+tags = ["script"]
+origin = "hand-written"

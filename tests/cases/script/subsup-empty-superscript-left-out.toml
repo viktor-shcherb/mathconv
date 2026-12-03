@@ -1,0 +1,4 @@
+input = '<math><msubsup><mi>x</mi><mi>n</mi><mrow/></msubsup></math>'
+expected = 'x_n'
+tags = ["script"]
+origin = "hand-written"

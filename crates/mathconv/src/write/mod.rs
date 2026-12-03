@@ -148,6 +148,36 @@ impl<'a, F: Format> Writer<'a, F> {
         (before, items.next())
     }
 
+    /// Whether node `id` holds nothing to write: an empty row, or a token
+    /// or text without characters.
+    pub fn is_blank(&self, id: NodeId) -> bool {
+        match self.tree.kind(id) {
+            Kind::Row => self.tree.children(id).next().is_none(),
+            Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => {
+                self.texts.get(text).is_empty()
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether node `id` is a prime token, or a row of prime tokens: a
+    /// script that is written as apostrophes.
+    pub fn is_primes(&self, id: NodeId) -> bool {
+        let is_prime = |id| match self.tree.kind(id) {
+            Kind::Token(Token { text, .. }) => {
+                let text = self.texts.get(text);
+                !text.is_empty() && text.chars().all(|c| prime_count(c) > 0)
+            }
+            _ => false,
+        };
+        match self.tree.kind(id) {
+            Kind::Row => {
+                self.tree.children(id).next().is_some() && self.tree.children(id).all(is_prime)
+            }
+            _ => is_prime(id),
+        }
+    }
+
     /// Writes a token between the spaces the operator dictionary gives an
     /// operator. Inside a script, an operator keeps its spaces only when
     /// the format says so.
@@ -176,6 +206,14 @@ impl<'a, F: Format> Writer<'a, F> {
         let outer = std::mem::replace(&mut self.in_script, true);
         write(self);
         self.in_script = outer;
+    }
+
+    /// Takes back the space asked for and not yet written, returning
+    /// whether there was one. A script that attaches to its base takes
+    /// the space the base's operator asked for, and asks for it again
+    /// after the script.
+    pub fn take_space(&mut self) -> bool {
+        std::mem::take(&mut self.pending_space)
     }
 
     /// Asks for a space before the next item.
@@ -246,6 +284,7 @@ impl<'a, F: Format> Writer<'a, F> {
     }
 
     pub fn open_group(&mut self) {
+        self.separate('{');
         self.out.push('{');
         self.pending_space = false;
         self.last = Last::GroupStart;
@@ -269,6 +308,18 @@ impl<'a, F: Format> Writer<'a, F> {
         self.pending_space = false;
         self.out.push(delimiter);
         self.last = Last::Char(delimiter);
+    }
+}
+
+/// The number of apostrophes that write a prime character, or 0 for any
+/// other character.
+pub fn prime_count(character: char) -> usize {
+    match character {
+        '\u{2032}' => 1,
+        '\u{2033}' => 2,
+        '\u{2034}' => 3,
+        '\u{2057}' => 4,
+        _ => 0,
     }
 }
 
