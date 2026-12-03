@@ -421,7 +421,9 @@ than a release build, does not cause false alarms.
   syntax and the characters that the converter treats specially, such as
   invisible operators, combining marks and control characters.
 - `structured` builds MathML from a grammar of every element the reader
-  knows, with attributes of plausible and implausible values, entity
+  knows, content markup included with its operators, qualifiers,
+  constructors, numbers with separators, long products and applications
+  nested past the depth limit, with attributes of plausible and implausible values, entity
   references, namespace prefixes, comments and other markup, annotations
   of many encodings, tables of up to 150 rows and columns, rows of
   thousands of items, nesting up to and past the depth limit, and long

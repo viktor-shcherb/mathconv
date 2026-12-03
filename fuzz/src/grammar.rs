@@ -148,9 +148,15 @@ const ATTRIBUTES: &[&str] = &[
     "symmetric",
     "voffset",
     "width",
+    "type",
+    "base",
+    "closure",
+    "cd",
+    "definitionURL",
     // Names the reader does not keep.
     "class",
     "id",
+    "href",
     "style",
     "xmlns",
     "xmlns:mml",
@@ -160,6 +166,56 @@ const ATTRIBUTES: &[&str] = &[
     "DISPLAY",
     "MathVariant",
     "",
+];
+
+/// Empty content elements that name operators and constants, and
+/// `csymbol` names, some of which take qualifiers or bound variables.
+const CONTENT_OPERATORS: &[&str] = &[
+    "plus", "minus", "times", "divide", "power", "root", "exp", "ln", "log", "sin",
+    "abs", "factorial", "eq", "lt", "geq", "and", "or", "not", "implies", "in",
+    "union", "setdiff", "sum", "product", "int", "diff", "partialdiff", "limit",
+    "forall", "exists", "max", "gcd", "compose", "inverse", "transpose", "selector",
+    "conjugate", "quotient", "rem", "floor", "tendsto", "pi", "infinity",
+    "exponentiale", "naturalnumbers", "true", "plus-or-minus", "foo",
+];
+
+/// Names of `csymbol` content: operators of the table, symbols of
+/// systems-biology models and of TeX conversions, and unknown names.
+const CONTENT_SYMBOLS: &[&str] = &[
+    "plus", "subscript", "superscript", "time", "delay", "fragments",
+    "formulae-sequence", "differential-d", "delimited-[]", "absent",
+    "conditional-set", "binomial", "x", "RCH", "",
+];
+
+/// Content elements that hold arguments, with their usual number.
+const CONTENT_CONTAINERS: &[(&str, usize)] = &[
+    ("set", 2),
+    ("list", 3),
+    ("vector", 2),
+    ("interval", 2),
+    ("lambda", 2),
+    ("piecewise", 2),
+    ("piece", 2),
+    ("otherwise", 1),
+    ("matrix", 2),
+    ("matrixrow", 2),
+    ("cerror", 2),
+    ("fn", 1),
+    ("bind", 3),
+    ("reln", 3),
+    ("declare", 1),
+];
+
+/// Qualifiers of content markup.
+const QUALIFIERS: &[&str] = &[
+    "bvar",
+    "lowlimit",
+    "uplimit",
+    "degree",
+    "logbase",
+    "condition",
+    "domainofapplication",
+    "momentabout",
 ];
 
 /// Attribute values, plausible and not.
@@ -257,6 +313,23 @@ const VALUES: &[&str] = &[
     "application/x-tex",
     "TeX",
     "MathML-Presentation",
+    "integer",
+    "real",
+    "e-notation",
+    "rational",
+    "complex-cartesian",
+    "complex-polar",
+    "constant",
+    "16",
+    "open",
+    "closed",
+    "open-closed",
+    "closed-open",
+    "arith1",
+    "ambiguous",
+    "http://www.sbml.org/sbml/symbols/time",
+    "http://www.sbml.org/sbml/symbols/delay",
+    "#",
 ];
 
 /// Encodings of annotations.
@@ -717,6 +790,11 @@ impl Generator<'_, '_> {
             }
             "maction" => &["actiontype", "selection"],
             "annotation" | "annotation-xml" => &["encoding"],
+            "cn" => &["type", "base"],
+            "ci" => &["type", "mathvariant"],
+            "csymbol" => &["cd", "definitionURL", "encoding"],
+            "interval" => &["closure"],
+            "share" => &["href"],
             _ => &["class", "id", "style", "mathbackground", "dir"],
         };
         self.pick(names)
@@ -757,6 +835,7 @@ impl Generator<'_, '_> {
             24 => self.long_text(),
             25 => self.marks(),
             26 => self.foreign(depth),
+            27..=30 => self.content(depth),
             _ => self.container(depth),
         }
     }
@@ -800,6 +879,99 @@ impl Generator<'_, '_> {
             self.node(depth + 1);
         }
         self.close(name);
+    }
+
+    /// Content markup: an `apply` of an operator, a `csymbol` or another
+    /// expression to arguments and qualifiers, a token, or a constructor;
+    /// sometimes with too few or too many arguments, and sometimes a
+    /// long product or deep nesting of applications.
+    fn content(&mut self, depth: usize) {
+        if depth > MAX_DEPTH || self.full() {
+            return self.content_token();
+        }
+        match self.below(12) {
+            0..=2 => self.content_token(),
+            3 => {
+                let (name, arity) = self.pick(CONTENT_CONTAINERS);
+                self.open(name, true);
+                for _ in 0..arity + self.below(2) {
+                    self.content(depth + 1);
+                }
+                self.close(name);
+            }
+            4 => {
+                let name = self.pick(QUALIFIERS);
+                self.open(name, true);
+                self.content(depth + 1);
+                self.close(name);
+            }
+            5 => {
+                // A long product, or applications nested past the
+                // depth limit.
+                let n = self.count(50, 2_000);
+                if self.once_in(2) {
+                    self.out.push_str("<apply><times/>");
+                    self.push_repeated("<ci>k</ci>", n);
+                    self.out.push_str("</apply>");
+                } else {
+                    self.push_repeated("<apply><minus/><ci>x</ci>", n);
+                    if !self.once_in(4) {
+                        self.push_repeated("</apply>", n);
+                    }
+                }
+            }
+            6 => self.node(depth + 1),
+            _ => {
+                self.open("apply", true);
+                match self.below(6) {
+                    0 => {
+                        let symbol = self.pick(CONTENT_SYMBOLS);
+                        self.open("csymbol", true);
+                        self.out.push_str(symbol);
+                        self.close("csymbol");
+                    }
+                    1 => self.content(depth + 1),
+                    _ => {
+                        let operator = self.pick(CONTENT_OPERATORS);
+                        self.out.push('<');
+                        self.out.push_str(operator);
+                        self.out.push_str("/>");
+                    }
+                }
+                for _ in 0..self.below(5) {
+                    if self.once_in(4) {
+                        let name = self.pick(QUALIFIERS);
+                        self.open(name, true);
+                        self.content(depth + 1);
+                        self.close(name);
+                    } else {
+                        self.content(depth + 1);
+                    }
+                }
+                self.close("apply");
+            }
+        }
+    }
+
+    /// A `ci`, `cn`, `csymbol`, `sep` or `share`, with text, numbers with
+    /// separators, or presentation markup inside.
+    fn content_token(&mut self) {
+        let name = self.pick(&["ci", "cn", "cn", "csymbol", "cs"]);
+        self.open(name, true);
+        match self.below(6) {
+            0 => self.token(),
+            1 => {
+                self.text();
+                self.out.push_str("<sep/>");
+                self.text();
+            }
+            _ => self.text(),
+        }
+        self.close(name);
+        if self.once_in(20) {
+            let stray = self.pick(&["<sep/>", "<share href=\"#a\"/>", "<pi/>"]);
+            self.out.push_str(stray);
+        }
     }
 
     /// A table of a few rows, or of many; ragged, with labels, and
