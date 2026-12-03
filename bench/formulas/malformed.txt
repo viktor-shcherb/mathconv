@@ -1,0 +1,87 @@
+<math><mrow><mi>x</mi>
+<math><mrow><mi>x</mi><mo>+</mo><mn>1</
+<math><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow><
+<math><mrow><mi>x<mo>+<mn>1
+<math><mrow><mi>x<mo>+<mn>1</mrow></math>
+<math><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math>
+<MATH display=block><MROW><MI>x</MI><MO>+</MO><MN>1</MN></MROW></MATH>
+<math><mrow><mi>&amp x</mi><mo>< +</mo><mn>1</mn></mrow></math>
+<math><mrow><mi>x</mi><mo>&nosuch;&#xFFFFFFFFF;&#;&+</mo><mn>1</mn></mrow></math>
+<math><!-- c --><mrow><!-- c --><![CDATA[<x>]]><?pi x?><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math>
+before <math><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math> <b>after</b> <i>
+<math><mrow><mi class="unitx</mi><mo>+</mo><mn>1</mn></mrow></math>
+<math><msup><mi>a</mi><mn>2</mn>
+<math><msup><mi>a</mi><mn>2</mn></msup><mo>=</mo><msqrt>
+<math><msup><mi>a</mi><mn>2</mn></msup><mo>=</mo><msqrt><mi>b</mi></msqr
+<math><msup><mi>a<mn>2<mo>=<msqrt><mi>b
+<math><msup><mi>a<mn>2</msup><mo>=<msqrt><mi>b</msqrt></math>
+<math><msup><mi>a</mi><mn>2</msup></mn><mo>=</mo><msqrt><mi>b</mi></msqrt></math>
+<MATH display=block><MSUP><MI>a</MI><MN>2</MN></MSUP><MO>=</MO><MSQRT><MI>b</MI></MSQRT></MATH>
+<math><msup><mi>&amp a</mi><mn>2</mn></msup><mo>< =</mo><msqrt><mi>&amp b</mi></msqrt></math>
+<math><msup><mi>a</mi><mn>2</mn></msup><mo>&nosuch;&#xFFFFFFFFF;&#;&=</mo><msqrt><mi>b</mi></msqrt></math>
+<math><!-- c --><msup><mi>a</mi><mn>2</mn></msup><mo>=</mo><msqrt><mi>b</mi></msqrt></math>
+before <math><msup><mi>a</mi><mn>2</mn></msup><mo>=</mo><msqrt><mi>b</mi></msqrt></math> <b>after</b> <i>
+<math display="block<msup><mi>a</mi><mn>2</mn></msup><mo>=</mo><msqrt><mi>b</mi></msqrt></math>
+<math><mfrac><mrow><mi>a</mi><mo
+<math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow>
+<math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mi>c</mi></mfra
+<math><mfrac><mrow><mi>a<mo>+<mi>b<mi>c
+<math><mfrac><mrow><mi>a<mo>+<mi>b</mrow><mi>c</mfrac></math>
+<math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mrow></mi><mi>c</mi></mfrac></math>
+<MATH display=block><MFRAC><MROW><MI>a</MI><MO>+</MO><MI>b</MI></MROW><MI>c</MI></MFRAC></MATH>
+<math><mfrac><mrow><mi>&amp a</mi><mo>< +</mo><mi>&amp b</mi></mrow><mi>&amp c</mi></mfrac></math>
+<math><mfrac><mrow><mi>a</mi><mo>&nosuch;&#xFFFFFFFFF;&#;&+</mo><mi>b</mi></mrow><mi>c</mi></mfrac></math>
+<math><!-- c --><mfrac><mrow><!-- c --><![CDATA[<x>]]><?pi x?><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mi>c</mi></mfrac></math>
+before <math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mi>c</mi></mfrac></math> <b>after</b> <i>
+<math><mfrac><mrow><mi class="unita</mi><mo>+</mo><mi>b</mi></mrow><mi>c</mi></mfrac></math>
+<math><mrow><mo>(</mo><mi>x</m
+<math><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><
+<math><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow
+<math><mrow><mo>(<mi>x<mo>,<mi>y<mo>)
+<math><mrow><mo>(<mi>x<mo>,<mi>y<mo>)</mrow></math>
+<math><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></math>
+<MATH display=block><MROW><MO>(</MO><MI>x</MI><MO>,</MO><MI>y</MI><MO>)</MO></MROW></MATH>
+<math><mrow><mo>< (</mo><mi>&amp x</mi><mo>,</mo><mi>&amp y</mi><mo>)</mo></mrow></math>
+<math><mrow><mo>&nosuch;&#xFFFFFFFFF;&#;&(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></math>
+<math><!-- c --><mrow><!-- c --><![CDATA[<x>]]><?pi x?><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></math>
+before <math><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></math> <b>after</b> <i>
+<math display="block<mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></math>
+<math><msub><mi>x</mi><mrow><mi
+<math><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</
+<math><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub
+<math><msub><mi>x<mrow><mi>i<mo>+<mn>1
+<math><msub><mi>x<mrow><mi>i<mo>+<mn>1</mrow></msub></math>
+<math><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></math>
+<MATH display=block><MSUB><MI>x</MI><MROW><MI>i</MI><MO>+</MO><MN>1</MN></MROW></MSUB></MATH>
+<math><msub><mi>&amp x</mi><mrow><mi>&amp i</mi><mo>< +</mo><mn>1</mn></mrow></msub></math>
+<math><msub><mi>x</mi><mrow><mi>i</mi><mo>&nosuch;&#xFFFFFFFFF;&#;&+</mo><mn>1</mn></mrow></msub></math>
+<math><!-- c --><msub><mi>x</mi><mrow><!-- c --><![CDATA[<x>]]><?pi x?><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></math>
+before <math><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></math> <b>after</b> <i>
+<math><msub><mi class="unitx</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></math>
+<math><mtable><mtr><mtd><mn>1</mn
+<math><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></m
+<math><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtabl
+<math><mtable><mtr><mtd><mn>1<mtd><mn>2
+<math><mtable><mtr><mtd><mn>1</mtd><mtd><mn>2</mtd></mtr></mtable></math>
+<math><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></math>
+<MATH display=block><MTABLE><MTR><MTD><MN>1</MN></MTD><MTD><MN>2</MN></MTD></MTR></MTABLE></MATH>
+<math><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></math>
+<math><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></math>
+<math><!-- c --><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></math>
+before <math><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></math> <b>after</b> <i>
+<math display="block<mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></math>
+<math><mrow><math><mi>x</mi></math></mrow></math>
+<math><mfrac><mi>a</mi></mfrac></math>
+<math><mfrac><mi>a</mi><mi>b</mi><mi>c</mi></mfrac></math>
+<math><msup></msup></math>
+<math><foo><mi>x</mi><bar/></foo><mi>y</mi></math>
+<math><apply><plus/><ci>x</ci><cn>1</cn></apply></math>
+<math><mglyph src="g.png"/><mglyph alt="q"/></math>
+<math>
+ 
+<mi>x</mi><mo>+</mo><mn>1</mn>
+<math display="block" display="inline" xml:lang=en a:b:c=1><mi mathvariant=bold mathvariant="italic">x</mi></math>
+<math><semantics><merror><mtext>bad</mtext></merror></semantics></math>
+<math><semantics><mi>x</mi><annotation encoding="application/x-tex">\frac{a</annotation></semantics></math>
+<mml:math><m:mrow><mml:mi>x</mml:mi></mrow></mml:math>
+<math>﻿<mi>x</mi><mo>​⁢</mo></math>

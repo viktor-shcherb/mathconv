@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/mathconv", "xtask"]
+members = ["bench", "crates/mathconv", "xtask"]
 
 [workspace.package]
 edition = "2024"

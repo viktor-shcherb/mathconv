@@ -1,0 +1,1200 @@
+<mml:math id="M45" display="inline"><mml:mi>K</mml:mi></mml:math>
+<mml:math id="M17" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M626" display="inline"><mml:mi>S</mml:mi></mml:math>
+<mml:math id="M140" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M204" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M327" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M208" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M55" display="inline"><mml:mi mathvariant="bold-italic">n</mml:mi></mml:math>
+<mml:math id="M21" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M169" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M67" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M77" display="inline"><mml:mo lspace="0mm">-</mml:mo></mml:math>
+<mml:math id="M351" display="inline"><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:math>
+<mml:math id="M144" display="inline"><mml:mi>K</mml:mi></mml:math>
+<mml:math id="M717" display="inline"><mml:mi mathvariant="italic">&#x3BB;</mml:mi></mml:math>
+<mml:math id="M50" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M78" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M542" display="inline"><mml:mo>&#x2264;</mml:mo></mml:math>
+<mml:math id="M130" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M203" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M189" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M130" display="inline"><mml:mi mathvariant="bold-italic">g</mml:mi></mml:math>
+<mml:math id="M63" display="inline"><mml:mi>p</mml:mi></mml:math>
+<mml:math id="M160" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M116" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M90" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M68" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M16" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M55" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M268" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M238" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M59" display="inline"><mml:mi>C</mml:mi></mml:math>
+<mml:math id="M81" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M214" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M224" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M60" display="inline"><mml:mi>b</mml:mi></mml:math>
+<mml:math id="M173" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M8" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M127" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M45" display="inline"><mml:mi>Z</mml:mi></mml:math>
+<mml:math id="M210" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M224" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M1" display="inline"><mml:mi mathvariant="normal">&#x3A9;</mml:mi></mml:math>
+<mml:math id="M14" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M171" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M233" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M243" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M279" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M373" display="inline"><mml:mi>i</mml:mi></mml:math>
+<mml:math id="M146" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M109" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M128" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M154" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M21" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M106" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M401" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M165" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M79" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M10" display="inline"><mml:mi mathvariant="bold-italic">y</mml:mi></mml:math>
+<mml:math id="M239" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M4" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M75" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M30" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M192" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M37" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M227" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M154" display="inline"><mml:mi>c</mml:mi></mml:math>
+<mml:math id="M344" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M622" display="inline"><mml:mn mathvariant="normal">3</mml:mn></mml:math>
+<mml:math id="M114" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M130" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M244" display="inline"><mml:mi>I</mml:mi></mml:math>
+<mml:math id="M82" display="inline"><mml:mi>M</mml:mi></mml:math>
+<mml:math id="M65" display="inline"><mml:mi>p</mml:mi></mml:math>
+<mml:math id="M76" display="inline"><mml:mi>c</mml:mi></mml:math>
+<mml:math id="M58" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M242" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M187" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M104" display="inline"><mml:mo lspace="0mm">&#x2248;</mml:mo></mml:math>
+<mml:math id="M27" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M93" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M62" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M807" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M265" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M451" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M85" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M75" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M24" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M181" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M167" display="inline"><mml:mi>k</mml:mi></mml:math>
+<mml:math id="M160" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M73" display="inline"><mml:mo>/</mml:mo></mml:math>
+<mml:math id="M194" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M129" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M476" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M642" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M34" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M254" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M917" display="inline"><mml:mi>i</mml:mi></mml:math>
+<mml:math id="M21" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M189" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M349" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M284" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M324" display="inline"><mml:mi>k</mml:mi></mml:math>
+<mml:math id="M342" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M52" display="inline"><mml:mi>i</mml:mi></mml:math>
+<mml:math id="M299" display="inline"><mml:mi>S</mml:mi></mml:math>
+<mml:math id="M303" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M83" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M161" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M330" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M44" display="inline"><mml:mi mathvariant="normal">&#x393;</mml:mi></mml:math>
+<mml:math id="M235" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M126" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M46" display="inline"><mml:mi mathvariant="italic">&#x3B4;</mml:mi></mml:math>
+<mml:math id="M6" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M211" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M79" display="inline"><mml:mo>/</mml:mo></mml:math>
+<mml:math id="M270" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M694" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M82" display="inline"><mml:mi mathvariant="bold">E</mml:mi></mml:math>
+<mml:math id="M416" display="inline"><mml:mo>&#x223C;</mml:mo></mml:math>
+<mml:math id="M100" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M337" display="inline"><mml:mi mathvariant="normal">&#x3A9;</mml:mi></mml:math>
+<mml:math id="M20" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M53" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M119" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M365" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M868" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M433" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M628" display="inline"><mml:mi>S</mml:mi></mml:math>
+<mml:math id="M283" display="inline"><mml:mi>n</mml:mi></mml:math>
+<mml:math id="M216" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M122" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M106" display="inline"><mml:mi mathvariant="script">T</mml:mi></mml:math>
+<mml:math id="M284" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M648" display="inline"><mml:mn mathvariant="normal">30</mml:mn></mml:math>
+<mml:math id="M278" display="inline"><mml:mi>k</mml:mi></mml:math>
+<mml:math id="M159" display="inline"><mml:mo>&#x2217;</mml:mo></mml:math>
+<mml:math id="M240" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M51" display="inline"><mml:mi>S</mml:mi></mml:math>
+<mml:math id="M291" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M112" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M322" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M174" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M7" display="inline"><mml:mi>a</mml:mi></mml:math>
+<mml:math id="M156" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M153" display="inline"><mml:mi>W</mml:mi></mml:math>
+<mml:math id="M236" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M259" display="inline"><mml:mi>a</mml:mi></mml:math>
+<mml:math id="M269" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M704" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M811" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M123" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M49" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M176" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M678" display="inline"><mml:mo>/</mml:mo></mml:math>
+<mml:math id="M1005" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M302" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M77" display="inline"><mml:mi mathvariant="bold-italic">g</mml:mi></mml:math>
+<mml:math id="M139" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M87" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M225" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M196" display="inline"><mml:mo>/</mml:mo></mml:math>
+<mml:math id="M33" display="inline"><mml:mi>M</mml:mi></mml:math>
+<mml:math id="M175" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M17" display="inline"><mml:mi>l</mml:mi></mml:math>
+<mml:math id="M13" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M122" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M15" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M106" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M235" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M107" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M23" display="inline"><mml:mi mathvariant="normal">&#x3A9;</mml:mi></mml:math>
+<mml:math id="M126" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M621" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M154" display="inline"><mml:mi>M</mml:mi></mml:math>
+<mml:math id="M475" display="inline"><mml:mi mathvariant="italic">&#x3BB;</mml:mi></mml:math>
+<mml:math id="M552" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M641" display="inline"><mml:mi>p</mml:mi></mml:math>
+<mml:math id="M487" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M7" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M366" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M24" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M237" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M568" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M172" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M333" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M108" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M162" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M105" display="inline"><mml:mi>E</mml:mi></mml:math>
+<mml:math id="M132" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M447" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M87" display="inline"><mml:mi mathvariant="bold">f</mml:mi></mml:math>
+<mml:math id="M174" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M18" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M193" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M299" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M43" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M123" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M197" display="inline"><mml:mi>N</mml:mi></mml:math>
+<mml:math id="M290" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M89" display="inline"><mml:mi mathvariant="bold">f</mml:mi></mml:math>
+<mml:math id="M96" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M90" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M72" display="inline"><mml:mi>p</mml:mi></mml:math>
+<mml:math id="M86" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M592" display="inline"><mml:mi mathvariant="bold-italic">b</mml:mi></mml:math>
+<mml:math id="M81" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M323" display="inline"><mml:mo>/</mml:mo></mml:math>
+<mml:math id="M173" display="inline"><mml:mi>k</mml:mi></mml:math>
+<mml:math id="M479" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M439" display="inline"><mml:mi mathvariant="italic">&#x3B6;</mml:mi></mml:math>
+<mml:math id="M173" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M138" display="inline"><mml:mi>E</mml:mi></mml:math>
+<mml:math id="M14" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M59" display="inline"><mml:mi mathvariant="italic">&#x3C1;</mml:mi></mml:math>
+<mml:math id="M156" display="inline"><mml:mo lspace="0mm">+</mml:mo></mml:math>
+<mml:math id="M176" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M114" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M111" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M64" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M485" display="inline"><mml:mi>R</mml:mi></mml:math>
+<mml:math id="M316" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M123" display="inline"><mml:mi mathvariant="bold">F</mml:mi></mml:math>
+<mml:math id="M113" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M641" display="inline"><mml:mn mathvariant="normal">330</mml:mn></mml:math>
+<mml:math id="M22" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M2" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M107" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M13" display="inline"><mml:mi>H</mml:mi></mml:math>
+<mml:math id="M58" display="inline"><mml:mi mathvariant="italic">&#x3B7;</mml:mi></mml:math>
+<mml:math id="M53" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M28" display="inline"><mml:mo lspace="0mm">-</mml:mo></mml:math>
+<mml:math id="M276" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M24" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M189" display="inline"><mml:mi>n</mml:mi></mml:math>
+<mml:math id="M177" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M95" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M446" display="inline"><mml:mo>&#x223C;</mml:mo></mml:math>
+<mml:math id="M175" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M341" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M152" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M114" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M163" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M107" display="inline"><mml:mi mathvariant="italic">&#x3B7;</mml:mi></mml:math>
+<mml:math id="M133" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M296" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M166" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M451" display="inline"><mml:mi mathvariant="italic">&#x3B6;</mml:mi></mml:math>
+<mml:math id="M100" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M49" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M213" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M345" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M145" display="inline"><mml:mi mathvariant="bold">I</mml:mi></mml:math>
+<mml:math id="M87" display="inline"><mml:mo lspace="0mm">&lt;</mml:mo></mml:math>
+<mml:math id="M57" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M361" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M218" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M5" display="inline"><mml:mi>b</mml:mi></mml:math>
+<mml:math id="M146" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M104" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M208" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M585" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M13" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M283" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M185" display="inline"><mml:mo>&#x223C;</mml:mo></mml:math>
+<mml:math id="M15" display="inline"><mml:mo lspace="0mm">&#x223C;</mml:mo></mml:math>
+<mml:math id="M392" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M295" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M6" display="inline"><mml:mi>E</mml:mi></mml:math>
+<mml:math id="M207" display="inline"><mml:mi>X</mml:mi></mml:math>
+<mml:math id="M339" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M89" display="inline"><mml:mi>f</mml:mi></mml:math>
+<mml:math id="M2" display="inline"><mml:mo>&#x2192;</mml:mo></mml:math>
+<mml:math id="M60" display="inline"><mml:mi>i</mml:mi></mml:math>
+<mml:math id="M245" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M147" display="inline"><mml:mo>&#x2191;</mml:mo></mml:math>
+<mml:math id="M43" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M204" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M126" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M71" display="inline"><mml:mi>b</mml:mi></mml:math>
+<mml:math id="M199" display="inline"><mml:mi>E</mml:mi></mml:math>
+<mml:math id="M245" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M183" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M85" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M446" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M138" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M73" display="inline"><mml:mi>b</mml:mi></mml:math>
+<mml:math id="M284" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M204" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M221" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M436" display="inline"><mml:mo lspace="0mm">&lt;</mml:mo></mml:math>
+<mml:math id="M29" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M988" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M152" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M63" display="inline"><mml:mi>H</mml:mi></mml:math>
+<mml:math id="M294" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M741" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M163" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M258" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M151" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M306" display="inline"><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:math>
+<mml:math id="M157" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M172" display="inline"><mml:mi>R</mml:mi></mml:math>
+<mml:math id="M56" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M143" display="inline"><mml:mi>c</mml:mi></mml:math>
+<mml:math id="M82" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M132" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M72" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M276" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M545" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M253" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M71" display="inline"><mml:mi>p</mml:mi></mml:math>
+<mml:math id="M75" display="inline"><mml:mo>/</mml:mo></mml:math>
+<mml:math id="M62" display="inline"><mml:mi>A</mml:mi></mml:math>
+<mml:math id="M144" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M22" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M115" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M17" display="inline"><mml:mi>L</mml:mi></mml:math>
+<mml:math id="M7" display="inline"><mml:mi>E</mml:mi></mml:math>
+<mml:math id="M197" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M123" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M89" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M149" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M72" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M181" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M20" display="inline"><mml:mo>/</mml:mo></mml:math>
+<mml:math id="M80" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M141" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M67" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M70" display="inline"><mml:mo>:</mml:mo></mml:math>
+<mml:math id="M340" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M274" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M125" display="inline"><mml:mi>D</mml:mi></mml:math>
+<mml:math id="M37" display="inline"><mml:mi>R</mml:mi></mml:math>
+<mml:math id="M314" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M188" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M28" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M1016" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M322" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M129" display="inline"><mml:mi>l</mml:mi></mml:math>
+<mml:math id="M100" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M71" display="inline"><mml:mi>K</mml:mi></mml:math>
+<mml:math id="M151" display="inline"><mml:mi>a</mml:mi></mml:math>
+<mml:math id="M43" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M47" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M111" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M77" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M70" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M127" display="inline"><mml:mi mathvariant="bold-italic">b</mml:mi></mml:math>
+<mml:math id="M155" display="inline"><mml:mi>Y</mml:mi></mml:math>
+<mml:math id="M363" display="inline"><mml:mi>i</mml:mi></mml:math>
+<mml:math id="M55" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M186" display="inline"><mml:mi>N</mml:mi></mml:math>
+<mml:math id="M140" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M124" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M17" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M338" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M90" display="inline"><mml:mi mathvariant="bold">F</mml:mi></mml:math>
+<mml:math id="M62" display="inline"><mml:mi>b</mml:mi></mml:math>
+<mml:math id="M50" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M49" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M343" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M53" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M120" display="inline"><mml:mi mathvariant="script">T</mml:mi></mml:math>
+<mml:math id="M84" display="inline"><mml:mo>/</mml:mo></mml:math>
+<mml:math id="M71" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M158" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M65" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M177" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M97" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M231" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M505" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M170" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M11" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M86" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M193" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M64" display="inline"><mml:mi>k</mml:mi></mml:math>
+<mml:math id="M88" display="inline"><mml:mi>A</mml:mi></mml:math>
+<mml:math id="M26" display="inline"><mml:mi>X</mml:mi></mml:math>
+<mml:math id="M544" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M664" display="inline"><mml:mn mathvariant="normal">30</mml:mn></mml:math>
+<mml:math id="M187" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M2" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M42" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M176" display="inline"><mml:mi>n</mml:mi></mml:math>
+<mml:math id="M976" display="inline"><mml:mi mathvariant="italic">&#x3B6;</mml:mi></mml:math>
+<mml:math id="M630" display="inline"><mml:mi>p</mml:mi></mml:math>
+<mml:math id="M656" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M42" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M225" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M205" display="inline"><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:math>
+<mml:math id="M199" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M199" display="inline"><mml:mi>M</mml:mi></mml:math>
+<mml:math id="M101" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M251" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M37" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M117" display="inline"><mml:mi>c</mml:mi></mml:math>
+<mml:math id="M288" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M27" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M236" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M332" display="inline"><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:math>
+<mml:math id="M83" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M93" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M284" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M20" display="inline"><mml:mo lspace="0mm">&lt;</mml:mo></mml:math>
+<mml:math id="M14" display="inline"><mml:mn mathvariant="normal">30</mml:mn></mml:math>
+<mml:math id="M30" display="inline"><mml:mi>M</mml:mi></mml:math>
+<mml:math id="M60" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M224" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M242" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M334" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M47" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M11" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M98" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M336" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M375" display="inline"><mml:mi>i</mml:mi></mml:math>
+<mml:math id="M83" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M86" display="inline"><mml:mi>r</mml:mi></mml:math>
+<mml:math id="M170" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M306" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M189" display="inline"><mml:mi>S</mml:mi></mml:math>
+<mml:math id="M92" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M322" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M298" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M589" display="inline"><mml:mi mathvariant="bold-italic">b</mml:mi></mml:math>
+<mml:math id="M15" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M263" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M66" display="inline"><mml:mi>d</mml:mi></mml:math>
+<mml:math id="M240" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M58" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M130" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M42" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M150" display="inline"><mml:mi mathvariant="bold">T</mml:mi></mml:math>
+<mml:math id="M141" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M260" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M288" display="inline"><mml:mo>:</mml:mo></mml:math>
+<mml:math id="M318" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M39" display="inline"><mml:mo>=</mml:mo></mml:math>
+<mml:math id="M26" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M206" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M23" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M221" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M161" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M579" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M30" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M234" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M9" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M169" display="inline"><mml:mi>H</mml:mi></mml:math>
+<mml:math id="M261" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M437" display="inline"><mml:mi>i</mml:mi></mml:math>
+<mml:math id="M172" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M533" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M186" display="inline"><mml:mi>A</mml:mi></mml:math>
+<mml:math id="M251" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M29" display="inline"><mml:mi>X</mml:mi></mml:math>
+<mml:math id="M587" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M250" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M27" display="inline"><mml:mi>v</mml:mi></mml:math>
+<mml:math id="M206" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M23" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M198" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M47" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M140" display="inline"><mml:mi>J</mml:mi></mml:math>
+<mml:math id="M8" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M217" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M10" display="inline"><mml:mn mathvariant="normal">80</mml:mn></mml:math>
+<mml:math id="M109" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M131" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M196" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M180" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M312" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M262" display="inline"><mml:mi>c</mml:mi></mml:math>
+<mml:math id="M254" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M185" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M234" display="inline"><mml:mi>x</mml:mi></mml:math>
+<mml:math id="M514" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M9" display="inline"><mml:mi mathvariant="bold-italic">x</mml:mi></mml:math>
+<mml:math id="M307" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M51" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M124" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M22" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M129" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M215" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M84" display="inline"><mml:mi>E</mml:mi></mml:math>
+<mml:math id="M227" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M496" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M192" display="inline"><mml:mi>N</mml:mi></mml:math>
+<mml:math id="M89" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M129" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M1" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M26" display="inline"><mml:mi>N</mml:mi></mml:math>
+<mml:math id="M227" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M180" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M126" display="inline"><mml:mi>D</mml:mi></mml:math>
+<mml:math id="M168" display="inline"><mml:mi>E</mml:mi></mml:math>
+<mml:math id="M575" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M39" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M72" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M66" display="inline"><mml:mo>|</mml:mo></mml:math>
+<mml:math id="M508" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M239" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M275" display="inline"><mml:mo>&#x223C;</mml:mo></mml:math>
+<mml:math id="M188" display="inline"><mml:mi>b</mml:mi></mml:math>
+<mml:math id="M137" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M93" display="inline"><mml:mn mathvariant="normal">3</mml:mn></mml:math>
+<mml:math id="M233" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M304" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M191" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M557" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M256" display="inline"><mml:mi>E</mml:mi></mml:math>
+<mml:math id="M118" display="inline"><mml:mi>N</mml:mi></mml:math>
+<mml:math id="M136" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M298" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M66" display="inline"><mml:mi>i</mml:mi></mml:math>
+<mml:math id="M284" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M223" display="inline"><mml:mi mathvariant="italic">&#x3B1;</mml:mi></mml:math>
+<mml:math id="M219" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M277" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M205" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M11" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M195" display="inline"><mml:mi>z</mml:mi></mml:math>
+<mml:math id="M115" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M662" display="inline"><mml:mn mathvariant="normal">250</mml:mn></mml:math>
+<mml:math id="M149" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M663" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M274" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M534" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M2" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M76" display="inline"><mml:mi mathvariant="italic">&#x3BC;</mml:mi></mml:math>
+<mml:math id="M627" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M340" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M77" display="inline"><mml:mi>k</mml:mi></mml:math>
+<mml:math id="M392" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M205" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M98" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M129" display="inline"><mml:mi>f</mml:mi></mml:math>
+<mml:math id="M658" display="inline"><mml:mn mathvariant="normal">330</mml:mn></mml:math>
+<mml:math id="M211" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M61" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M303" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M259" display="inline"><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:math>
+<mml:math id="M42" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M150" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M58" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M503" display="inline"><mml:mo>&lt;</mml:mo></mml:math>
+<mml:math id="M117" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M274" display="inline"><mml:mo lspace="0mm">&#x223C;</mml:mo></mml:math>
+<mml:math id="M141" display="inline"><mml:mo lspace="0mm">-</mml:mo></mml:math>
+<mml:math id="M96" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M3" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M206" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M324" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M197" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M160" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M220" display="inline"><mml:mo>+</mml:mo></mml:math>
+<mml:math id="M444" display="inline"><mml:mi>R</mml:mi></mml:math>
+<mml:math id="M59" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M319" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M225" display="inline"><mml:mi>d</mml:mi></mml:math>
+<mml:math id="M61" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M202" display="inline"><mml:mo>:</mml:mo></mml:math>
+<mml:math id="M2" display="inline"><mml:mo lspace="0mm">&lt;</mml:mo></mml:math>
+<mml:math id="M157" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M643" display="inline"><mml:mn mathvariant="normal">80</mml:mn></mml:math>
+<mml:math id="M703" display="inline"><mml:mi>y</mml:mi></mml:math>
+<mml:math id="M123" display="inline"><mml:mi>Q</mml:mi></mml:math>
+<mml:math id="M24" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M295" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M95" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M126" display="inline"><mml:mi>S</mml:mi></mml:math>
+<mml:math id="M251" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M236" display="inline"><mml:mo>&#x2217;</mml:mo></mml:math>
+<mml:math id="M304" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M1" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M352" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M64" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M194" display="inline"><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:math>
+<mml:math id="M161" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M117" display="inline"><mml:mi>e</mml:mi></mml:math>
+<mml:math id="M22" display="inline"><mml:mo>&#xD7;</mml:mo></mml:math>
+<mml:math id="M23" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M223" display="inline"><mml:mo>&gt;</mml:mo></mml:math>
+<mml:math id="M647" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M540" display="inline"><mml:mo>&#xB1;</mml:mo></mml:math>
+<mml:math id="M60" display="inline"><mml:mi>T</mml:mi></mml:math>
+<mml:math id="M240" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M181" display="inline"><mml:mi mathvariant="italic">&#x3B2;</mml:mi></mml:math>
+<mml:math id="M174" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M78" display="inline"><mml:mi>d</mml:mi></mml:math>
+<mml:math id="M67" display="inline"><mml:mi>p</mml:mi></mml:math>
+<mml:math id="M282" display="inline"><mml:mo lspace="0mm">&gt;</mml:mo></mml:math>
+<mml:math id="M66" display="inline"><mml:mo>-</mml:mo></mml:math>
+<mml:math id="M61" display="inline"><mml:mi>P</mml:mi></mml:math>
+<mml:math id="M255" display="inline"><mml:mi mathvariant="italic">&#x3B8;</mml:mi></mml:math>
+<mml:math id="M142" display="inline"><mml:mi>t</mml:mi></mml:math>
+<mml:math id="M63" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M456" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">atm</mml:mi></mml:mrow></mml:math>
+<mml:math id="M249" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M207" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M91" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M104" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M145" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M126" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M119" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M18" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M60" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M177" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M346" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M54" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M127" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M225" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M572" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M730" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M39" display="inline"><mml:mrow class="chem"><mml:mi class="Radical" mathvariant="normal">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M49" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M209" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M366" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M129" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M512" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M82" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M751" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">K</mml:mi></mml:mrow></mml:math>
+<mml:math id="M155" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">d</mml:mi></mml:mrow></mml:math>
+<mml:math id="M396" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal" class="Radical">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M53" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M155" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M285" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M118" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppb</mml:mi></mml:mrow></mml:math>
+<mml:math id="M115" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M523" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppb</mml:mi></mml:mrow></mml:math>
+<mml:math id="M218" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M787" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">HONO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M65" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M169" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M221" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M200" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M146" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M17" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M228" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">mm</mml:mi></mml:mrow></mml:math>
+<mml:math id="M943" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M66" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M302" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M7" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M115" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M320" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M131" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M187" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppbv</mml:mi></mml:mrow></mml:math>
+<mml:math id="M33" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M80" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M117" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M50" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M24" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M282" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M208" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">mm</mml:mi></mml:mrow></mml:math>
+<mml:math id="M6" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M198" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">mm</mml:mi></mml:mrow></mml:math>
+<mml:math id="M226" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M254" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">HONO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M261" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M217" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">d</mml:mi></mml:mrow></mml:math>
+<mml:math id="M298" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M47" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M72" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M167" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M207" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M138" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M171" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M153" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M98" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M587" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M86" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M122" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">d</mml:mi></mml:mrow></mml:math>
+<mml:math id="M190" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M133" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppb</mml:mi></mml:mrow></mml:math>
+<mml:math id="M153" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppb</mml:mi></mml:mrow></mml:math>
+<mml:math id="M228" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">K</mml:mi></mml:mrow></mml:math>
+<mml:math id="M91" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M382" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M3" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M198" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">K</mml:mi></mml:mrow></mml:math>
+<mml:math id="M123" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">d</mml:mi></mml:mrow></mml:math>
+<mml:math id="M64" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">mm</mml:mi></mml:mrow></mml:math>
+<mml:math id="M121" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppb</mml:mi></mml:mrow></mml:math>
+<mml:math id="M93" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M28" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">HONO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M264" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppbv</mml:mi></mml:mrow></mml:math>
+<mml:math id="M178" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppt</mml:mi></mml:mrow></mml:math>
+<mml:math id="M139" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M370" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M260" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">HONO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M364" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M191" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M391" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M609" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">HONO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M60" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">hPa</mml:mi></mml:mrow></mml:math>
+<mml:math id="M505" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M112" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M96" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">g</mml:mi></mml:mrow></mml:math>
+<mml:math id="M163" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M72" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M226" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M92" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M266" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M245" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M306" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">mm</mml:mi></mml:mrow></mml:math>
+<mml:math id="M556" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M221" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">K</mml:mi></mml:mrow></mml:math>
+<mml:math id="M251" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppbv</mml:mi></mml:mrow></mml:math>
+<mml:math id="M132" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M304" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppt</mml:mi></mml:mrow></mml:math>
+<mml:math id="M304" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M167" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M629" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M164" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M219" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">Mo</mml:mi></mml:mrow></mml:math>
+<mml:math id="M32" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">K</mml:mi></mml:mrow></mml:math>
+<mml:math id="M47" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M366" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M291" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M51" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M130" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M202" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">Cl</mml:mi></mml:mrow></mml:math>
+<mml:math id="M225" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M496" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M981" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">HONO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M261" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Ma</mml:mi></mml:mrow></mml:math>
+<mml:math id="M116" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M16" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M576" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M62" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M216" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M423" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi></mml:mrow></mml:math>
+<mml:math id="M259" display="inline"><mml:mrow class="chem"><mml:mi class="Radical" mathvariant="normal">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M599" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M258" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Ma</mml:mi></mml:mrow></mml:math>
+<mml:math id="M57" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M92" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M124" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M373" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M163" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">d</mml:mi></mml:mrow></mml:math>
+<mml:math id="M262" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M908" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M128" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M137" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M284" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M376" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M64" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M342" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M289" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">hPa</mml:mi></mml:mrow></mml:math>
+<mml:math id="M77" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M387" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M275" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M848" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M286" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M39" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">d</mml:mi></mml:mrow></mml:math>
+<mml:math id="M205" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M126" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">HONO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M122" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M188" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">mm</mml:mi></mml:mrow></mml:math>
+<mml:math id="M222" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M246" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">mL</mml:mi></mml:mrow></mml:math>
+<mml:math id="M151" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M104" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M393" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M37" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M33" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M118" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M74" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M199" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M384" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M177" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M81" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M256" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Ma</mml:mi></mml:mrow></mml:math>
+<mml:math id="M272" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M35" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">d</mml:mi></mml:mrow></mml:math>
+<mml:math id="M226" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M170" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M120" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M111" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M214" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M187" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">mm</mml:mi></mml:mrow></mml:math>
+<mml:math id="M87" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M81" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M541" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M139" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppb</mml:mi></mml:mrow></mml:math>
+<mml:math id="M62" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M35" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M383" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:math>
+<mml:math id="M191" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">min</mml:mi></mml:mrow></mml:math>
+<mml:math id="M262" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal" class="Radical">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M36" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M96" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M104" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M31" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M383" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:math>
+<mml:math id="M155" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">K</mml:mi></mml:mrow></mml:math>
+<mml:math id="M131" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">ppb</mml:mi></mml:mrow></mml:math>
+<mml:math id="M312" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">d</mml:mi></mml:mrow></mml:math>
+<mml:math id="M54" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">NO</mml:mi></mml:mrow></mml:math>
+<mml:math id="M258" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal" class="Radical">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M495" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M232" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">47</mml:mn></mml:mrow></mml:math>
+<mml:math id="M711" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M82" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">500</mml:mn></mml:mrow></mml:math>
+<mml:math id="M468" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">34.7</mml:mn></mml:mrow></mml:math>
+<mml:math id="M882" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">6</mml:mn></mml:mrow></mml:math>
+<mml:math id="M89" display="inline"><mml:mrow><mml:mo>+</mml:mo><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M40" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3BB;</mml:mi><mml:mi>E</mml:mi></mml:mrow></mml:math>
+<mml:math id="M567" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.7</mml:mn></mml:mrow></mml:math>
+<mml:math id="M333" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M62" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">20</mml:mn></mml:mrow></mml:math>
+<mml:math id="M188" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.959</mml:mn></mml:mrow></mml:math>
+<mml:math id="M52" display="inline"><mml:mrow><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M182" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi></mml:mrow></mml:math>
+<mml:math id="M500" display="inline"><mml:mrow><mml:mn mathvariant="normal">1</mml:mn><mml:mi mathvariant="italic">&#x3C3;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M336" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M300" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">40</mml:mn></mml:mrow></mml:math>
+<mml:math id="M127" display="inline"><mml:mrow><mml:mo>.</mml:mo><mml:mo>&#x2217;</mml:mo></mml:mrow></mml:math>
+<mml:math id="M87" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi></mml:mrow></mml:math>
+<mml:math id="M794" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">46</mml:mn></mml:mrow></mml:math>
+<mml:math id="M181" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">10</mml:mn></mml:mrow></mml:math>
+<mml:math id="M233" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">2.2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M112" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">27.4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M208" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M301" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M710" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M110" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">4470</mml:mn></mml:mrow></mml:math>
+<mml:math id="M254" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">150</mml:mn></mml:mrow></mml:math>
+<mml:math id="M359" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">50</mml:mn></mml:mrow></mml:math>
+<mml:math id="M87" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M124" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">4470</mml:mn></mml:mrow></mml:math>
+<mml:math id="M62" display="inline"><mml:mrow><mml:mo>&#x2265;</mml:mo><mml:mn mathvariant="normal">2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M47" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">135</mml:mn></mml:mrow></mml:math>
+<mml:math id="M231" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi></mml:mrow></mml:math>
+<mml:math id="M253" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">130</mml:mn></mml:mrow></mml:math>
+<mml:math id="M51" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M887" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M173" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mi>Q</mml:mi></mml:mrow></mml:math>
+<mml:math id="M97" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M384" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M21" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">100</mml:mn></mml:mrow></mml:math>
+<mml:math id="M556" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">150</mml:mn></mml:mrow></mml:math>
+<mml:math id="M198" display="inline"><mml:mrow><mml:mo>&#x2265;</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M188" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">1000</mml:mn></mml:mrow></mml:math>
+<mml:math id="M216" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M48" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">OH</mml:mi><mml:mi mathvariant="normal" class="Radical">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M570" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">25.8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M311" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">300</mml:mn></mml:mrow></mml:math>
+<mml:math id="M80" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M183" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.699</mml:mn></mml:mrow></mml:math>
+<mml:math id="M957" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">2.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M73" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M210" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.0992</mml:mn></mml:mrow></mml:math>
+<mml:math id="M159" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">8.8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M210" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M227" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">2.95</mml:mn></mml:mrow></mml:math>
+<mml:math id="M562" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">140.0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M530" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">140.0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M39" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M555" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">74.7</mml:mn></mml:mrow></mml:math>
+<mml:math id="M8" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">1.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M88" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M132" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1.2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M100" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M290" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">245</mml:mn></mml:mrow></mml:math>
+<mml:math id="M191" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1.06</mml:mn></mml:mrow></mml:math>
+<mml:math id="M376" display="inline"><mml:mrow><mml:mo>+</mml:mo><mml:mn mathvariant="normal">25</mml:mn></mml:mrow></mml:math>
+<mml:math id="M37" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">1.0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M249" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">20</mml:mn></mml:mrow></mml:math>
+<mml:math id="M422" display="inline"><mml:mrow class="chem"><mml:mo>-</mml:mo><mml:mi mathvariant="normal">OH</mml:mi></mml:mrow></mml:math>
+<mml:math id="M866" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">50</mml:mn></mml:mrow></mml:math>
+<mml:math id="M11" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M250" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">50</mml:mn></mml:mrow></mml:math>
+<mml:math id="M474" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M194" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mi>g</mml:mi></mml:mrow></mml:math>
+<mml:math id="M201" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi></mml:mrow></mml:math>
+<mml:math id="M41" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">1.0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M13" display="inline"><mml:mrow><mml:mo>&#x2264;</mml:mo><mml:mn mathvariant="normal">0.05</mml:mn></mml:mrow></mml:math>
+<mml:math id="M281" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">20</mml:mn></mml:mrow></mml:math>
+<mml:math id="M188" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1.30</mml:mn></mml:mrow></mml:math>
+<mml:math id="M222" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M133" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">11</mml:mn></mml:mrow></mml:math>
+<mml:math id="M306" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">15</mml:mn></mml:mrow></mml:math>
+<mml:math id="M121" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi></mml:mrow></mml:math>
+<mml:math id="M19" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M80" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M52" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">OH</mml:mi><mml:mi class="Radical" mathvariant="normal">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M215" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M298" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">2400</mml:mn></mml:mrow></mml:math>
+<mml:math id="M151" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M40" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M639" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">OH</mml:mi><mml:mi mathvariant="normal" class="Radical">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M115" display="inline"><mml:mrow><mml:mi>n</mml:mi><mml:mo>=</mml:mo></mml:mrow></mml:math>
+<mml:math id="M75" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1.2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M5" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">32.6</mml:mn></mml:mrow></mml:math>
+<mml:math id="M70" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M61" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M153" display="inline"><mml:mrow><mml:mi>P</mml:mi><mml:mo>-</mml:mo></mml:mrow></mml:math>
+<mml:math id="M187" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1.50</mml:mn></mml:mrow></mml:math>
+<mml:math id="M218" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1.1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M123" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M161" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M167" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">100</mml:mn></mml:mrow></mml:math>
+<mml:math id="M244" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M20" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M2" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">OH</mml:mi><mml:mi mathvariant="normal" class="Radical">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M7" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">OH</mml:mi><mml:mi mathvariant="normal" class="Radical">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M88" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M155" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mi>E</mml:mi></mml:mrow></mml:math>
+<mml:math id="M37" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">20</mml:mn></mml:mrow></mml:math>
+<mml:math id="M84" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M68" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M156" display="inline"><mml:mrow><mml:mi>P</mml:mi><mml:mo>+</mml:mo></mml:mrow></mml:math>
+<mml:math id="M148" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mtext>AIC</mml:mtext></mml:mrow></mml:math>
+<mml:math id="M102" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M256" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">1.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M64" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">0.05</mml:mn></mml:mrow></mml:math>
+<mml:math id="M94" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M78" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M39" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">30</mml:mn></mml:mrow></mml:math>
+<mml:math id="M420" display="inline"><mml:mrow class="chem"><mml:mo>-</mml:mo><mml:mi mathvariant="normal">OH</mml:mi></mml:mrow></mml:math>
+<mml:math id="M31" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">420</mml:mn></mml:mrow></mml:math>
+<mml:math id="M73" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">15</mml:mn></mml:mrow></mml:math>
+<mml:math id="M70" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.68</mml:mn></mml:mrow></mml:math>
+<mml:math id="M96" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi></mml:mrow></mml:math>
+<mml:math id="M82" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">3000</mml:mn></mml:mrow></mml:math>
+<mml:math id="M2" display="inline"><mml:mrow><mml:mo>+</mml:mo><mml:mo>+</mml:mo></mml:mrow></mml:math>
+<mml:math id="M85" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M42" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mi>t</mml:mi></mml:mrow></mml:math>
+<mml:math id="M546" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M485" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M541" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">91.1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M91" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M13" display="inline"><mml:mrow><mml:mi>C</mml:mi><mml:mn mathvariant="normal">1320</mml:mn></mml:mrow></mml:math>
+<mml:math id="M77" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M221" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">12</mml:mn></mml:mrow></mml:math>
+<mml:math id="M35" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M190" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1.45</mml:mn></mml:mrow></mml:math>
+<mml:math id="M577" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">58.4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M7" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">33.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M1" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M241" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB5;</mml:mi><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:math>
+<mml:math id="M251" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">70</mml:mn></mml:mrow></mml:math>
+<mml:math id="M229" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M42" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M109" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">1.0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M34" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M182" display="inline"><mml:mrow><mml:mi>P</mml:mi><mml:mo>-</mml:mo></mml:mrow></mml:math>
+<mml:math id="M48" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M147" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mi>E</mml:mi></mml:mrow></mml:math>
+<mml:math id="M216" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi></mml:mrow></mml:math>
+<mml:math id="M379" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">30</mml:mn></mml:mrow></mml:math>
+<mml:math id="M210" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mi>T</mml:mi></mml:mrow></mml:math>
+<mml:math id="M818" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">170</mml:mn></mml:mrow></mml:math>
+<mml:math id="M47" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">6</mml:mn></mml:mrow></mml:math>
+<mml:math id="M56" display="inline"><mml:mrow><mml:mo>+</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M55" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M89" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">70</mml:mn></mml:mrow></mml:math>
+<mml:math id="M42" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mi>T</mml:mi></mml:mrow></mml:math>
+<mml:math id="M154" display="inline"><mml:mrow><mml:mi>P</mml:mi><mml:mo>+</mml:mo></mml:mrow></mml:math>
+<mml:math id="M4" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.0005</mml:mn></mml:mrow></mml:math>
+<mml:math id="M615" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">OH</mml:mi><mml:mi class="Radical" mathvariant="normal">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M59" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">23</mml:mn></mml:mrow></mml:math>
+<mml:math id="M296" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M772" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">OH</mml:mi><mml:mi mathvariant="normal" class="Radical">&#x26AB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M573" display="inline"><mml:mrow><mml:mn mathvariant="normal">250</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">120</mml:mn></mml:mrow></mml:math>
+<mml:math id="M60" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M535" display="inline"><mml:mrow><mml:mn mathvariant="normal">19</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M6" display="inline"><mml:mrow><mml:mi>Q</mml:mi><mml:mo>:</mml:mo><mml:mi>P</mml:mi></mml:mrow></mml:math>
+<mml:math id="M588" display="inline"><mml:mrow><mml:mn mathvariant="normal">250</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">130</mml:mn></mml:mrow></mml:math>
+<mml:math id="M575" display="inline"><mml:mrow><mml:mn mathvariant="normal">26</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">15</mml:mn></mml:mrow></mml:math>
+<mml:math id="M118" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M180" display="inline"><mml:mrow><mml:mtext>cv</mml:mtext><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">0.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M532" display="inline"><mml:mrow><mml:mn mathvariant="normal">19</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M21" display="inline"><mml:mrow><mml:mn mathvariant="normal">1</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M119" display="inline"><mml:mrow><mml:mi>N</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mi>M</mml:mi></mml:mrow></mml:math>
+<mml:math id="M266" display="inline"><mml:mrow><mml:mi>T</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M144" display="inline"><mml:mrow><mml:mn mathvariant="normal">10.0</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">6.2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M86" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Pa</mml:mi><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M580" display="inline"><mml:mrow><mml:mn mathvariant="normal">340</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">170</mml:mn></mml:mrow></mml:math>
+<mml:math id="M280" display="inline"><mml:mrow><mml:mi>T</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M9" display="inline"><mml:mrow><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mi>g</mml:mi></mml:mrow></mml:math>
+<mml:math id="M97" display="inline"><mml:mrow><mml:mi>Q</mml:mi><mml:mo>/</mml:mo><mml:mi>P</mml:mi></mml:mrow></mml:math>
+<mml:math id="M186" display="inline"><mml:mrow><mml:mtext>sd</mml:mtext><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0.0673</mml:mn></mml:mrow></mml:math>
+<mml:math id="M48" display="inline"><mml:mrow><mml:mi>n</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">843</mml:mn></mml:mrow></mml:math>
+<mml:math id="M27" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">M</mml:mi><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mi mathvariant="normal">NaOH</mml:mi></mml:mrow></mml:math>
+<mml:math id="M589" display="inline"><mml:mrow><mml:mn mathvariant="normal">2</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M12" display="inline"><mml:mrow><mml:mn mathvariant="normal">0</mml:mn><mml:mo>&#x2264;</mml:mo><mml:mi>P</mml:mi></mml:mrow></mml:math>
+<mml:math id="M582" display="inline"><mml:mrow><mml:mn mathvariant="normal">53</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">50</mml:mn></mml:mrow></mml:math>
+<mml:math id="M109" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">3250</mml:mn></mml:mrow></mml:math>
+<mml:math id="M147" display="inline"><mml:mrow><mml:mn mathvariant="normal">561</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">281</mml:mn></mml:mrow></mml:math>
+<mml:math id="M321" display="inline"><mml:mrow><mml:mn mathvariant="normal">34.4</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">2.1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M73" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M102" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M373" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">0.3</mml:mn><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M148" display="inline"><mml:mrow><mml:mi>r</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0.83</mml:mn></mml:mrow></mml:math>
+<mml:math id="M263" display="inline"><mml:mrow><mml:mn mathvariant="normal">3.0</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">1.3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M176" display="inline"><mml:mrow><mml:mn mathvariant="normal">5</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M91" display="inline"><mml:mrow><mml:mn mathvariant="normal">51</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">61</mml:mn></mml:mrow></mml:math>
+<mml:math id="M79" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">3300</mml:mn></mml:mrow></mml:math>
+<mml:math id="M134" display="inline"><mml:mrow><mml:mi>z</mml:mi><mml:mo>&#x2248;</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M88" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">1</mml:mn><mml:mi mathvariant="italic">&#x3C3;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M143" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Pa</mml:mi><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M547" display="inline"><mml:mrow><mml:mn mathvariant="normal">5</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M586" display="inline"><mml:mrow><mml:mn mathvariant="normal">10</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">7</mml:mn></mml:mrow></mml:math>
+<mml:math id="M103" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Pa</mml:mi><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M57" display="inline"><mml:mrow><mml:mn mathvariant="normal">4.4</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M151" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M163" display="inline"><mml:mrow><mml:mn mathvariant="normal">7.8</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">5.4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M210" display="inline"><mml:mrow><mml:mn mathvariant="normal">1</mml:mn><mml:mo>/</mml:mo><mml:mn mathvariant="normal">4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M207" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M191" display="inline"><mml:mrow><mml:mtext>sd</mml:mtext><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0.083</mml:mn></mml:mrow></mml:math>
+<mml:math id="M181" display="inline"><mml:mrow><mml:mn mathvariant="normal">4.05</mml:mn><mml:mo>/</mml:mo><mml:mn mathvariant="normal">1.34</mml:mn></mml:mrow></mml:math>
+<mml:math id="M47" display="inline"><mml:mrow><mml:mi>n</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">2424</mml:mn></mml:mrow></mml:math>
+<mml:math id="M202" display="inline"><mml:mrow><mml:mi>T</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">9</mml:mn></mml:mrow></mml:math>
+<mml:math id="M570" display="inline"><mml:mrow><mml:mn mathvariant="normal">14</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M593" display="inline"><mml:mrow><mml:mn mathvariant="normal">6</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M926" display="inline"><mml:mrow><mml:mi>m</mml:mi><mml:mo>/</mml:mo><mml:mi>Q</mml:mi></mml:mrow></mml:math>
+<mml:math id="M98" display="inline"><mml:mrow><mml:mn mathvariant="normal">2.283</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.018</mml:mn></mml:mrow></mml:math>
+<mml:math id="M262" display="inline"><mml:mrow><mml:mo>&#x2329;</mml:mo><mml:mtext>Xfootprint</mml:mtext><mml:mo>&#x232A;</mml:mo></mml:mrow></mml:math>
+<mml:math id="M590" display="inline"><mml:mrow><mml:mn mathvariant="normal">9</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M594" display="inline"><mml:mrow><mml:mn mathvariant="normal">11</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M147" display="inline"><mml:mrow><mml:mn mathvariant="normal">12.1</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">8.8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M129" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M162" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M117" display="inline"><mml:mrow><mml:mn mathvariant="normal">8</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M188" display="inline"><mml:mrow><mml:mn mathvariant="normal">50.38</mml:mn><mml:mo>/</mml:mo><mml:mn mathvariant="normal">20.99</mml:mn></mml:mrow></mml:math>
+<mml:math id="M70" display="inline"><mml:mrow><mml:mn mathvariant="normal">4.6</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">150</mml:mn></mml:mrow></mml:math>
+<mml:math id="M78" display="inline"><mml:mrow><mml:mi>l</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M476" display="inline"><mml:mrow><mml:mn mathvariant="normal">428</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">64.58</mml:mn></mml:mrow></mml:math>
+<mml:math id="M100" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">3300</mml:mn></mml:mrow></mml:math>
+<mml:math id="M124" display="inline"><mml:mrow><mml:mi>P</mml:mi><mml:mo>+</mml:mo><mml:mi mathvariant="normal">&#x394;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M234" display="inline"><mml:mrow><mml:mi>p</mml:mi><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">0.05</mml:mn></mml:mrow></mml:math>
+<mml:math id="M48" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>+</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M189" display="inline"><mml:mrow><mml:mn mathvariant="normal">131.60</mml:mn><mml:mo>/</mml:mo><mml:mn mathvariant="normal">39.16</mml:mn></mml:mrow></mml:math>
+<mml:math id="M184" display="inline"><mml:mrow><mml:mn mathvariant="normal">9.68</mml:mn><mml:mo>/</mml:mo><mml:mn mathvariant="normal">2.93</mml:mn></mml:mrow></mml:math>
+<mml:math id="M605" display="inline"><mml:mrow><mml:mn mathvariant="normal">2</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M742" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>:</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M597" display="inline"><mml:mrow><mml:mn mathvariant="normal">5</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M108" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Pa</mml:mi><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M113" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M578" display="inline"><mml:mrow><mml:mn mathvariant="normal">3</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M295" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>/</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M266" display="inline"><mml:mrow><mml:mtext>sensitivity</mml:mtext><mml:mo>=</mml:mo><mml:mn mathvariant="normal">9.3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M936" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>:</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M204" display="inline"><mml:mrow><mml:mi>T</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">9</mml:mn></mml:mrow></mml:math>
+<mml:math id="M129" display="inline"><mml:mrow><mml:mtext>VPD</mml:mtext><mml:mo>|</mml:mo><mml:mtext>SM</mml:mtext></mml:mrow></mml:math>
+<mml:math id="M544" display="inline"><mml:mrow><mml:mn mathvariant="normal">12</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">9</mml:mn></mml:mrow></mml:math>
+<mml:math id="M325" display="inline"><mml:mrow><mml:mi>T</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mi>T</mml:mi></mml:mrow></mml:math>
+<mml:math id="M427" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>:</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M397" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>:</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M189" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M317" display="inline"><mml:mrow><mml:mn mathvariant="normal">0.75</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.07</mml:mn></mml:mrow></mml:math>
+<mml:math id="M76" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M193" display="inline"><mml:mrow><mml:mn mathvariant="normal">1119.36</mml:mn><mml:mo>/</mml:mo><mml:mn mathvariant="normal">433.86</mml:mn></mml:mrow></mml:math>
+<mml:math id="M190" display="inline"><mml:mrow><mml:mn mathvariant="normal">12.8</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">9.9</mml:mn></mml:mrow></mml:math>
+<mml:math id="M253" display="inline"><mml:mrow><mml:mtext>Time</mml:mtext><mml:mo>=</mml:mo><mml:mn mathvariant="normal">4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M319" display="inline"><mml:mrow><mml:mi>T</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mi>T</mml:mi></mml:mrow></mml:math>
+<mml:math id="M584" display="inline"><mml:mrow><mml:mn mathvariant="normal">260</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">130</mml:mn></mml:mrow></mml:math>
+<mml:math id="M147" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>/</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M278" display="inline"><mml:mrow><mml:mi>m</mml:mi><mml:mo>/</mml:mo><mml:mi>Q</mml:mi></mml:mrow></mml:math>
+<mml:math id="M779" display="inline"><mml:mrow><mml:mi>m</mml:mi><mml:mo>/</mml:mo><mml:mi>Q</mml:mi></mml:mrow></mml:math>
+<mml:math id="M4" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mo>-</mml:mo><mml:mn mathvariant="normal">0.2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M6" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M534" display="inline"><mml:mrow><mml:mn mathvariant="normal">340</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">170</mml:mn></mml:mrow></mml:math>
+<mml:math id="M56" display="inline"><mml:mrow><mml:mtext>length</mml:mtext><mml:mo>=</mml:mo><mml:mn mathvariant="normal">18</mml:mn></mml:mrow></mml:math>
+<mml:math id="M311" display="inline"><mml:mrow><mml:mn mathvariant="normal">9.74</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.15</mml:mn></mml:mrow></mml:math>
+<mml:math id="M699" display="inline"><mml:mrow><mml:mn mathvariant="normal">0</mml:mn><mml:mo>,</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M395" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>:</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M574" display="inline"><mml:mrow><mml:mn mathvariant="normal">11</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M91" display="inline"><mml:mrow><mml:mi>p</mml:mi><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">0.05</mml:mn></mml:mrow></mml:math>
+<mml:math id="M315" display="inline"><mml:mrow><mml:mn mathvariant="normal">83</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">10</mml:mn></mml:mrow></mml:math>
+<mml:math id="M239" display="inline"><mml:mrow><mml:mi>T</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M175" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M58" display="inline"><mml:mrow><mml:mtext>diameter</mml:mtext><mml:mo>=</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M67" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M154" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>/</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M85" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M180" display="inline"><mml:mrow class="unit"><mml:mo>(</mml:mo><mml:mi mathvariant="normal">MPa</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math>
+<mml:math id="M90" display="inline"><mml:mrow><mml:mn mathvariant="normal">51</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">51</mml:mn></mml:mrow></mml:math>
+<mml:math id="M105" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">3300</mml:mn></mml:mrow></mml:math>
+<mml:math id="M69" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M135" display="inline"><mml:mrow><mml:mi>z</mml:mi><mml:mo>&#x2248;</mml:mo><mml:mn mathvariant="normal">3</mml:mn></mml:mrow></mml:math>
+<mml:math id="M596" display="inline"><mml:mrow><mml:mn mathvariant="normal">340</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">170</mml:mn></mml:mrow></mml:math>
+<mml:math id="M68" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">3300</mml:mn></mml:mrow></mml:math>
+<mml:math id="M121" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M134" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Pa</mml:mi><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M22" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M68" display="inline"><mml:mrow><mml:mi>p</mml:mi><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">0.001</mml:mn></mml:mrow></mml:math>
+<mml:math id="M480" display="inline"><mml:mrow><mml:mn mathvariant="normal">640</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">90.11</mml:mn></mml:mrow></mml:math>
+<mml:math id="M145" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M125" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M539" display="inline"><mml:mrow><mml:mn mathvariant="normal">7</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M140" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M162" display="inline"><mml:mrow><mml:mn mathvariant="normal">2</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M252" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M888" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">O</mml:mi><mml:mo>:</mml:mo><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:math>
+<mml:math id="M142" display="inline"><mml:mrow><mml:mn mathvariant="normal">7</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">7</mml:mn></mml:mrow></mml:math>
+<mml:math id="M577" display="inline"><mml:mrow><mml:mn mathvariant="normal">240</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">120</mml:mn></mml:mrow></mml:math>
+<mml:math id="M72" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M1" display="inline"><mml:mrow><mml:mn mathvariant="normal">1</mml:mn><mml:mo>:</mml:mo><mml:mn mathvariant="normal">5000</mml:mn></mml:mrow></mml:math>
+<mml:math id="M183" display="inline"><mml:mrow><mml:mn mathvariant="normal">10.15</mml:mn><mml:mo>/</mml:mo><mml:mn mathvariant="normal">2.52</mml:mn></mml:mrow></mml:math>
+<mml:math id="M211" display="inline"><mml:mrow class="unit"><mml:mi mathvariant="normal">Pa</mml:mi><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mi mathvariant="normal">s</mml:mi></mml:mrow></mml:math>
+<mml:math id="M563" display="inline"><mml:mrow><mml:mn mathvariant="normal">34</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">31</mml:mn></mml:mrow></mml:math>
+<mml:math id="M95" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">2800</mml:mn></mml:mrow></mml:math>
+<mml:math id="M87" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">1</mml:mn><mml:mi mathvariant="italic">&#x3C3;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M240" display="inline"><mml:mrow><mml:mn mathvariant="normal">25</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">24.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M51" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3BB;</mml:mi><mml:mo>=</mml:mo><mml:mi>D</mml:mi></mml:mrow></mml:math>
+<mml:math id="M566" display="inline"><mml:mrow><mml:mn mathvariant="normal">21</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M88" display="inline"><mml:mrow><mml:mi>T</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mi>T</mml:mi></mml:mrow></mml:math>
+<mml:math id="M179" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M561" display="inline"><mml:mrow><mml:mn mathvariant="normal">260</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">130</mml:mn></mml:mrow></mml:math>
+<mml:math id="M83" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">3200</mml:mn></mml:mrow></mml:math>
+<mml:math id="M258" display="inline"><mml:mrow class="chem"><mml:mi mathvariant="normal">TA</mml:mi><mml:mo>:</mml:mo><mml:mi mathvariant="normal">DIC</mml:mi></mml:mrow></mml:math>
+<mml:math id="M339" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3B1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M196" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<mml:math id="M46" display="inline"><mml:mrow><mml:mi>n</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">618</mml:mn></mml:mrow></mml:math>
+<mml:math id="M143" display="inline"><mml:mrow><mml:mi>r</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0.94</mml:mn></mml:mrow></mml:math>
+<mml:math id="M116" display="inline"><mml:mrow><mml:mo>&#x2248;</mml:mo><mml:mo>-</mml:mo><mml:mn mathvariant="normal">1.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M278" display="inline"><mml:mrow><mml:mn mathvariant="normal">5</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M42" display="inline"><mml:mrow><mml:mi>n</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">2807</mml:mn></mml:mrow></mml:math>
+<mml:math id="M53" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">2006</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">16</mml:mn></mml:mrow></mml:math>
+<mml:math id="M106" display="inline"><mml:mrow><mml:mo>&#x2248;</mml:mo><mml:mn mathvariant="normal">0.5</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mi mathvariant="italic">%</mml:mi></mml:mrow></mml:math>
+<mml:math id="M89" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M698" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">1.4</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.1</mml:mn></mml:mrow></mml:math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle p}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>p</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle p}</annotation></semantics></math>
+<mml:math id="M20" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">1890</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">20</mml:mn></mml:mrow></mml:math>
+<mml:math id="M78" display="inline"><mml:mrow><mml:mi>P</mml:mi><mml:mo>(</mml:mo><mml:mi>z</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math>
+<mml:math id="M227" display="inline"><mml:mrow><mml:mi mathvariant="italic">&#x3B8;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">30</mml:mn><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M699" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">1</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mi mathvariant="italic">%</mml:mi></mml:mrow></mml:math>
+<mml:math id="M57" display="inline"><mml:mrow><mml:mo>+</mml:mo><mml:mn mathvariant="normal">0.5</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mi mathvariant="italic">%</mml:mi></mml:mrow></mml:math>
+<mml:math id="M176" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M131" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">11</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mn mathvariant="normal">200</mml:mn></mml:mrow></mml:math>
+<mml:math id="M196" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn></mml:mrow></mml:math>
+<mml:math id="M110" display="inline"><mml:mrow><mml:mi mathvariant="normal">&#x394;</mml:mi><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">1</mml:mn></mml:mrow></mml:math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle U}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>U</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle U}</annotation></semantics></math>
+<mml:math id="M6" display="inline"><mml:mrow><mml:mi mathvariant="bold-italic">f</mml:mi><mml:mo>=</mml:mo><mml:mi mathvariant="italic">&#x3C1;</mml:mi><mml:mi mathvariant="bold-italic">g</mml:mi></mml:mrow></mml:math>
+<mml:math id="M56" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">2</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mi mathvariant="italic">%</mml:mi></mml:mrow></mml:math>
+<mml:math id="M647" display="inline"><mml:mrow class="unit"><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">50</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mi mathvariant="normal">ns</mml:mi></mml:mrow></mml:math>
+<mml:math id="M691" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">14</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mi mathvariant="italic">%</mml:mi></mml:mrow></mml:math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle R}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>R</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle R}</annotation></semantics></math>
+<mml:math id="M19" display="inline"><mml:mrow><mml:mn mathvariant="normal">1.9</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">2.5</mml:mn><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M69" display="inline"><mml:mrow><mml:mo>&#x2248;</mml:mo><mml:mn mathvariant="normal">0.3</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mi mathvariant="italic">%</mml:mi></mml:mrow></mml:math>
+<mml:math id="M180" display="inline"><mml:mrow><mml:mi>log&#x2061;</mml:mi><mml:mo>(</mml:mo><mml:mi>k</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math>
+<mml:math id="M700" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">15</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mi mathvariant="italic">%</mml:mi></mml:mrow></mml:math>
+<mml:math id="M197" display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mi>i</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0.25</mml:mn></mml:mrow></mml:math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle m}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>m</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle m}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle n}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>n</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle n}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle T}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>T</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle T}</annotation></semantics></math>
+<mml:math id="M84" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">23</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mn mathvariant="normal">000</mml:mn></mml:mrow></mml:math>
+<mml:math id="M68" display="inline"><mml:mrow><mml:mi>P</mml:mi><mml:mo>(</mml:mo><mml:mi>z</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math>
+<mml:math id="M55" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">8.15</mml:mn><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.02</mml:mn></mml:mrow></mml:math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle S}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>S</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle S}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle h}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>h</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle h}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle N}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>N</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle N}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle A}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>A</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle A}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle F}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>F</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle F}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle i}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>i</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle i}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle V}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>V</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle V}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle f}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>f</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle f}</annotation></semantics></math>
+<math xmlns=http://www.w3.org/1998/Math/MathML alttext="{\displaystyle B}"><semantics><mrow class=MJX-TeXAtom-ORD><mstyle displaystyle=true scriptlevel=0><mi>B</mi></mstyle></mrow><annotation encoding=application/x-tex>{\displaystyle B}</annotation></semantics></math>
+<mml:math id="M95" display="inline"><mml:mrow><mml:mo>[</mml:mo><mml:mn mathvariant="normal">0</mml:mn><mml:mo>,</mml:mo><mml:mi>Y</mml:mi><mml:mo>]</mml:mo></mml:mrow></mml:math>
+<mml:math id="M74" display="inline"><mml:mrow><mml:mn mathvariant="normal">1</mml:mn><mml:mo>&#x2264;</mml:mo><mml:mtext>AI</mml:mtext><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">1.5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M221" display="inline"><mml:mrow><mml:mn mathvariant="normal">200</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">200</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">200</mml:mn></mml:mrow></mml:math>
+<mml:math id="M268" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">7</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mrow class="unit"><mml:mi mathvariant="normal">km</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M218" display="inline"><mml:mrow><mml:mn mathvariant="normal">0.5</mml:mn><mml:mo>&gt;</mml:mo><mml:mi>x</mml:mi><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">0.9</mml:mn></mml:mrow></mml:math>
+<mml:math id="M239" display="inline"><mml:mrow><mml:mi>y</mml:mi><mml:mn mathvariant="normal">1</mml:mn><mml:mo>&lt;</mml:mo><mml:mi>y</mml:mi><mml:mn mathvariant="normal">2</mml:mn></mml:mrow></mml:math>
+<mml:math id="M119" display="inline"><mml:mrow><mml:mi>N</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">8</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">8</mml:mn></mml:mrow></mml:math>
+<mml:math id="M83" display="inline"><mml:mrow><mml:mi>N</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mi>M</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mi>L</mml:mi></mml:mrow></mml:math>
+<mml:math id="M214" display="inline"><mml:mrow><mml:mn mathvariant="normal">200</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">200</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">200</mml:mn></mml:mrow></mml:math>
+<mml:math id="M166" display="inline"><mml:mrow><mml:mn mathvariant="normal">50</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">50</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">50</mml:mn></mml:mrow></mml:math>
+<mml:math id="M222" display="inline"><mml:mrow><mml:mn mathvariant="normal">800</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">800</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">800</mml:mn></mml:mrow></mml:math>
+<mml:math id="M84" display="inline"><mml:mrow><mml:mo>&#x2248;</mml:mo><mml:mn mathvariant="normal">104</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mrow class="unit"><mml:mi mathvariant="normal">L</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M79" display="inline"><mml:mrow><mml:mo>&gt;</mml:mo><mml:mn mathvariant="normal">70</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M225" display="inline"><mml:mrow><mml:mn mathvariant="normal">1</mml:mn><mml:mo>:</mml:mo><mml:mn mathvariant="normal">6</mml:mn><mml:mo>:</mml:mo><mml:mn mathvariant="normal">50</mml:mn></mml:mrow></mml:math>
+<mml:math id="M48" display="inline"><mml:mrow><mml:mo>[</mml:mo><mml:mn mathvariant="normal">0</mml:mn><mml:mo>,</mml:mo><mml:mi>Y</mml:mi><mml:mo>]</mml:mo></mml:mrow></mml:math>
+<mml:math id="M81" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">5</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mrow class="unit"><mml:mi mathvariant="normal">L</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M109" display="inline"><mml:mrow><mml:mn mathvariant="normal">0.25</mml:mn><mml:mi mathvariant="italic">&#xB0;</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">0.25</mml:mn><mml:mi mathvariant="italic">&#xB0;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M226" display="inline"><mml:mrow><mml:mn mathvariant="normal">800</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">800</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">800</mml:mn></mml:mrow></mml:math>
+<mml:math id="M114" display="inline"><mml:mrow><mml:mn mathvariant="normal">2</mml:mn><mml:mi>N</mml:mi><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">2</mml:mn><mml:mi>M</mml:mi></mml:mrow></mml:math>
+<mml:math id="M75" display="inline"><mml:mrow><mml:mn mathvariant="normal">1.5</mml:mn><mml:mo>&#x2264;</mml:mo><mml:mtext>AI</mml:mtext><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">4</mml:mn></mml:mrow></mml:math>
+<mml:math id="M215" display="inline"><mml:mrow><mml:mi mathvariant="normal">d</mml:mi><mml:mi mathvariant="italic">&#x3B8;</mml:mi><mml:mo>/</mml:mo><mml:mi mathvariant="normal">d</mml:mi><mml:mi>z</mml:mi></mml:mrow></mml:math>
+<mml:math id="M85" display="inline"><mml:mrow><mml:mo>&lt;</mml:mo><mml:mn mathvariant="normal">2</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mrow class="unit"><mml:mi mathvariant="normal">L</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M217" display="inline"><mml:mrow><mml:mn mathvariant="normal">1</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">1</mml:mn><mml:mo>&#xD7;</mml:mo><mml:mn mathvariant="normal">100</mml:mn></mml:mrow></mml:math>
+<mml:math id="M32" display="inline"><mml:mrow><mml:mn mathvariant="normal">0</mml:mn><mml:mo>&#x2264;</mml:mo><mml:mi mathvariant="italic">&#x3B8;</mml:mi><mml:mo>&#x2264;</mml:mo><mml:mi>n</mml:mi></mml:mrow></mml:math>
+<mml:math id="M316" display="inline"><mml:mrow><mml:mo>&#x223C;</mml:mo><mml:mn mathvariant="normal">180</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mrow class="unit"><mml:mi mathvariant="normal">m</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M82" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M4" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">5</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M72" display="inline"><mml:mrow><mml:mi>d</mml:mi><mml:mo>(</mml:mo><mml:mi>x</mml:mi><mml:mo>,</mml:mo><mml:mi>y</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math>
+<mml:math id="M60" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">4.7</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M87" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M48" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.2</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M52" display="inline"><mml:mrow><mml:mi>d</mml:mi><mml:mo>(</mml:mo><mml:mi>x</mml:mi><mml:mo>,</mml:mo><mml:mi>y</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math>
+<mml:math id="M76" display="inline"><mml:mrow><mml:mi>I</mml:mi><mml:mi>t</mml:mi><mml:mi>e</mml:mi><mml:mi>r</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">5</mml:mn></mml:mrow></mml:math>
+<mml:math id="M113" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">5</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M50" display="inline"><mml:mrow><mml:mi>k</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">2</mml:mn><mml:mi mathvariant="italic">&#x3C0;</mml:mi><mml:mo>/</mml:mo><mml:mi mathvariant="italic">&#x3BB;</mml:mi></mml:mrow></mml:math>
+<mml:math id="M111" display="inline"><mml:mrow><mml:mo>-</mml:mo><mml:mn mathvariant="normal">5</mml:mn><mml:mspace linebreak="nobreak" width="0.125em"/><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M58" display="inline"><mml:mrow><mml:mo>&#xB1;</mml:mo><mml:mn mathvariant="normal">0.02</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mrow class="unit"><mml:mi mathvariant="normal">&#xB0;</mml:mi><mml:mi mathvariant="normal">C</mml:mi></mml:mrow></mml:mrow></mml:math>
+<mml:math id="M93" display="inline"><mml:mrow><mml:mi>t</mml:mi><mml:mo>=</mml:mo><mml:mn mathvariant="normal">0</mml:mn><mml:mspace width="0.125em" linebreak="nobreak"/><mml:mrow class="unit"><mml:mi mathvariant="normal">h</mml:mi></mml:mrow></mml:mrow></mml:math>
