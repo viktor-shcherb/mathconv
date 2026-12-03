@@ -209,9 +209,11 @@ Some characters are written the way authors usually type them:
 - characters that producers write for another spelling are that spelling:
   the increment sign U+2206 is `\Delta`, U+2254 and U+2255 are `:=` and
   `=:`, the Greek question mark U+037E is the semicolon (with its
-  spacing), the fraction slash U+2044 is `/`, the right single
-  quotation mark U+2019 is the apostrophe, the low asterisk U+204E is
-  `*`, and U+2262 is `\not\equiv`;
+  spacing), the fraction slash U+2044 is `/`, the low asterisk U+204E is
+  `*`, and U+2262 is `\not\equiv`. A right single quotation mark in a
+  token is a prime (rule C6), and space characters at the ends of a
+  token that holds more are left out: `<mo>&#x200A;=&#x200A;</mo>` is
+  `=`;
 - a letter that Unicode composes from a Latin letter and accents, in an
   identifier of one letter, is the accent command over the letter, in
   the letter's style: `Ĥ` is `\hat{H}`; a letter with a mark that has no

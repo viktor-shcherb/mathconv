@@ -102,10 +102,8 @@ U+2013 -
 # operator: 12 of 13 author strings have \ast where 351 of 366 of the
 # Wikipedia-derived ones and 532 of 659 of the publisher ones for U+2217
 # have `*`, and one character is one spelling. U+2044, the fraction
-# slash, and U+2019, the right single quotation mark that producers
-# write for a prime, have no author TeX in the corpus; they stand for
-# `/` and the prime. U+2262 is the negated relation that `\not` writes
-# before U+2261 (rule C4), U+2259 is the equals sign with a hat, and
+# slash, has no author TeX in the corpus; it stands for `/`. U+2262 is
+# the negated relation that `\not` writes before U+2261 (rule C4), U+2259 is the equals sign with a hat, and
 # U+25B2, U+25E6 and U+02DC are the black triangle, the ring and the
 # small tilde.
 U+2206 \Delta
@@ -113,7 +111,6 @@ U+2254 :=
 U+2255 =:
 U+037E ;
 U+2044 /
-U+2019 '
 U+204E *
 U+2262 \not\equiv
 U+2259 \widehat{=}

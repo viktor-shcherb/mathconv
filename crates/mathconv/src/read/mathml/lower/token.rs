@@ -65,6 +65,14 @@ impl Lowering<'_> {
         } else {
             text
         };
+        // A token that holds more than space characters is not padded
+        // with them, and a right single quotation mark in it is a prime.
+        let text = if matches!(element.name, Name::Mi | Name::Mn | Name::Mo) {
+            let text = self.trim_space_characters(text);
+            self.primed(text)
+        } else {
+            text
+        };
         // Text keeps one space at each end, which separates it from the
         // items beside it; any other token has none.
         let keeps_edges = matches!(element.name, Name::Mtext | Name::Ms);
@@ -102,6 +110,48 @@ impl Lowering<'_> {
         } else {
             self.styled_runs(at, text, variant);
         }
+    }
+
+    /// Token text without the space characters at its ends, unless it
+    /// holds nothing else.
+    fn trim_space_characters(&mut self, text: TextRef) -> TextRef {
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        let full = texts.get(text);
+        let is_space = |c: char| c != ' ' && space_width(c.encode_utf8(&mut [0; 4])).is_some();
+        let trimmed = full.trim_matches(is_space);
+        if trimmed.len() == full.len() || trimmed.is_empty() {
+            return text;
+        }
+        let start = full.len() - full.trim_start_matches(is_space).len();
+        let end = start + trimmed.len();
+        for (offset, character) in full.char_indices() {
+            if offset < start || offset >= end {
+                self.ledger.left_out("space-characters", character);
+            }
+        }
+        text.slice(start, end)
+    }
+
+    /// Token text with each right single quotation mark, which producers
+    /// write for a prime, replaced by the prime.
+    fn primed(&mut self, text: TextRef) -> TextRef {
+        if !self.texts().get(text).contains('\u{2019}') {
+            return text;
+        }
+        let start = self.scratch.len();
+        let mut position = text.start();
+        while let Some(character) = self.char_at(text, position) {
+            position += character.len_utf8();
+            self.scratch.push(if character == '\u{2019}' {
+                '\u{2032}'
+            } else {
+                character
+            });
+        }
+        TextRef::scratch(start, self.scratch.len())
     }
 
     /// Identifier text of one letter that Unicode composes from a base
