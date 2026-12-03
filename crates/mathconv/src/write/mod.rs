@@ -228,6 +228,20 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
+    /// The item that node `id` stands for: itself, or the only item of a
+    /// row, such as the one a function name and its application leave.
+    pub fn sole(&self, id: NodeId) -> NodeId {
+        let mut id = id;
+        while self.tree.kind(id) == Kind::Row {
+            let mut children = self.tree.children(id);
+            match (children.next(), children.next()) {
+                (Some(only), None) => id = only,
+                _ => break,
+            }
+        }
+        id
+    }
+
     /// Whether node `id` is a prime token, or a row of prime tokens: a
     /// script that is written as apostrophes.
     pub fn is_primes(&self, id: NodeId) -> bool {

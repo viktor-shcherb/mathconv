@@ -45,6 +45,7 @@ pub(super) fn script(w: &mut Writer<'_, Text>, id: NodeId, right_pairs: u32, lef
 /// word of text or a fence, and in parentheses otherwise. An empty base
 /// is not written.
 pub(super) fn base(w: &mut Writer<'_, Text>, id: NodeId) {
+    let id = w.sole(id);
     if w.is_blank(id) {
         return;
     }
@@ -150,7 +151,7 @@ fn is_simple(w: &Writer<'_, Text>, id: NodeId) -> bool {
     match w.tree.kind(id) {
         Kind::Token(_) | Kind::Fence { .. } => true,
         Kind::Text { text, .. } => !w.texts.get(text).contains(char::is_whitespace),
-        Kind::UnderOver(flags) => under_over::shape(w, id, flags) == Shape::Call,
+        Kind::UnderOver(_) => under_over::shape(w, id) == Shape::Call,
         _ => false,
     }
 }

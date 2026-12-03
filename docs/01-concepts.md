@@ -213,6 +213,15 @@ are the names that need that sign to count as function names:
 
 `deg`, `min`, `sec`.
 
+### Function names that take limits
+
+LaTeX sets the items below and above ten of the known function names
+as limits, the way it does for `\sum`: below and above the name in
+display style, and as scripts beside it otherwise:
+
+`det`, `gcd`, `inf`, `lim`, `liminf`, `limsup`, `max`, `min`, `Pr`,
+`sup`.
+
 ## Display and inline formulas
 
 An **inline formula** sits inside a line of text. A **display formula**

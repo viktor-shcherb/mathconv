@@ -235,15 +235,27 @@ fn function_names() -> Result<Vec<String>, Error> {
 /// The known function names that are also units, listed under the
 /// heading "Function names that are also units".
 fn unit_names() -> Result<Vec<String>, Error> {
-    let units = names_under("### Function names that are also units\n")?;
+    known_names_under("### Function names that are also units\n")
+}
+
+/// The known function names that take limits, listed under the heading
+/// "Function names that take limits".
+fn limit_names() -> Result<Vec<String>, Error> {
+    known_names_under("### Function names that take limits\n")
+}
+
+/// The names under `heading`, each of which must be a known function
+/// name.
+fn known_names_under(heading: &str) -> Result<Vec<String>, Error> {
+    let names = names_under(heading)?;
     let known = function_names()?;
-    if let Some(unknown) = units.iter().find(|name| !known.contains(name)) {
+    if let Some(unknown) = names.iter().find(|name| !known.contains(name)) {
         return Err(format!(
-            "{FUNCTION_NAMES_DOCUMENT}: the unit name {unknown} is not a known function name"
+            "{FUNCTION_NAMES_DOCUMENT}: {unknown} under {heading:?} is not a known function name"
         )
         .into());
     }
-    Ok(units)
+    Ok(names)
 }
 
 /// The names in backticks under `heading` of the concepts document.
@@ -289,6 +301,16 @@ fn functions() -> Result<String, Error> {
     units.dedup();
     let quoted: Vec<String> = units.iter().map(|name| format!("\"{name}\"")).collect();
     writeln!(out, "pub const UNITS: &[&str] = &[{}];", quoted.join(", "))?;
+    out.push_str("\n/// The known function names that take limits, sorted.\n");
+    let mut limits = limit_names()?;
+    limits.sort();
+    limits.dedup();
+    let quoted: Vec<String> = limits.iter().map(|name| format!("\"{name}\"")).collect();
+    writeln!(
+        out,
+        "#[rustfmt::skip]\npub const LIMITS: &[&str] = &[{}];",
+        quoted.join(", ")
+    )?;
     Ok(out)
 }
 

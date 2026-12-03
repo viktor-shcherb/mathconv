@@ -17,7 +17,7 @@ pub(super) fn under_over(w: &mut Writer<'_, Text>, id: NodeId, flags: UnderOver)
         .neighbours(id)
         .1
         .is_some_and(|next| script::starts_with_letter_or_digit(w, next));
-    match under_over::shape(w, id, flags) {
+    match under_over::shape(w, id) {
         Shape::Limits(_) => {
             script::base(w, items.base);
             script::scripts(w, items.below, items.above, followed);

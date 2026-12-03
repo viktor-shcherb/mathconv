@@ -107,7 +107,7 @@ fn is_simple(w: &Writer<'_, Text>, id: NodeId) -> bool {
             | Kind::Fraction {
                 line: FractionLine::None
             }
-    ) || matches!(w.tree.kind(id), Kind::UnderOver(flags) if shape(w, id, flags) == Shape::Call)
+    ) || matches!(w.tree.kind(id), Kind::UnderOver(_) if shape(w, id) == Shape::Call)
 }
 
 /// Writes the name of a construct and the parenthesis that opens its

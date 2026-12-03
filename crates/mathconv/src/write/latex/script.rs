@@ -140,6 +140,7 @@ fn pairs(
 /// empty base is an empty group, so that the scripts do not attach to the
 /// item before it.
 pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
+    let id = w.sole(id);
     if w.is_blank(id) {
         w.command("{}");
     } else if is_atom(w, id) {
@@ -157,7 +158,7 @@ pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
 fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
     match w.tree.kind(id) {
         Kind::Token(_) | Kind::Text { .. } | Kind::Fence { .. } => true,
-        Kind::UnderOver(flags) => under_over::shape(w, id, flags) == Shape::Call,
+        Kind::UnderOver(_) => under_over::shape(w, id) == Shape::Call,
         _ => false,
     }
 }

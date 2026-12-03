@@ -16,10 +16,10 @@ pub(super) fn under_over(w: &mut Writer<'_, Latex>, id: NodeId, flags: UnderOver
         .neighbours(id)
         .1
         .is_some_and(|next| script::starts_with_letter_or_digit(w, next));
-    match under_over::shape(w, id, flags) {
+    match under_over::shape(w, id) {
         Shape::Limits(limits) => {
             script::base(w, items.base);
-            if limits == Limits::Fixed && !(w.is_blank(items.below) && w.is_blank(items.above)) {
+            if limits == Limits::Explicit && !(w.is_blank(items.below) && w.is_blank(items.above)) {
                 let space = w.take_space();
                 w.command("\\limits");
                 if space {

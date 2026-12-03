@@ -1,0 +1,4 @@
+input = '<math><munder><mo movablelimits="true">∫</mo><mi>Ω</mi></munder></math>'
+expected = '\int\limits_{\Omega}'
+tags = ["under-over"]
+origin = "hand-written"

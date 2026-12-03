@@ -428,18 +428,26 @@ that the `]` does not end the optional argument.
 
 ### U1. Limits are scripts
 
-The items below and above a large operator or a function name are
-written as its subscript and superscript. When a large operator does
-not have movable limits, `\limits` follows it. A function name never
-gets `\limits`. Any other base takes its items by rule U4.
+Source markup writes limits as under and over items or as scripts, and
+a formula should read as a person types it. The items below and above
+an operator that LaTeX sets with limits in display style, such as `\sum`
+or `\bigcup`, and above a function name that takes limits (the names
+listed in [Concepts](01-concepts.md#function-names-that-take-limits)),
+are written as its subscript and superscript, whatever the markup says
+about movable limits, and `\limits` is never written for them. An
+integral is set with its limits beside it, so under and over items of
+an operator such as `\int` or `\oint` keep `\limits`, and subscripts
+and superscripts do not. Any other base takes its items by rule U4.
 
 | Input                                                                                      | Output                   |
 |--------------------------------------------------------------------------------------------|--------------------------|
 | `<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>` | `\sum_{i=1}^n`           |
-| `<munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>`                              | `\sum\limits_i`          |
+| `<munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>`                              | `\sum_i`                 |
 | `<munder><mo>∫</mo><mi>Ω</mi></munder>`                                                    | `\int\limits_{\Omega}`   |
+| `<msub><mo>∫</mo><mi>Ω</mi></msub>`                                                        | `\int_{\Omega}`          |
 | `<munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`                 | `\lim_{x \rightarrow 0}` |
 | `<munder><mo movablelimits="false">lim</mo><mi>x</mi></munder>`                            | `\lim_x`                 |
+| `<munder><mi>sin</mi><mi>x</mi></munder>`                                                  | `\underset{x}{\sin}`     |
 
 ### U2. Accents use the narrow or the wide command
 

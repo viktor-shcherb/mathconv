@@ -1,0 +1,4 @@
+input = '<math><msub><mrow><mi>lim</mi><mo>&#x2061;</mo></mrow><mi>x</mi></msub></math>'
+expected = '\lim_x'
+tags = ["script"]
+origin = "hand-written"

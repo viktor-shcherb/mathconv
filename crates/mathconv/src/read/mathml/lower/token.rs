@@ -107,7 +107,6 @@ impl Lowering<'_> {
         let node = self.tree.open(Kind::UnderOver(UnderOver {
             accent_below: below,
             accent_above: !below,
-            movable_limits: false,
         }));
         self.marked(at, text.slice(0, split), variant);
         let mark = text.slice(split, split + last.len_utf8());

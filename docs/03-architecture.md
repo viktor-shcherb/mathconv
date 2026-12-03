@@ -77,7 +77,7 @@ means "nothing here": a missing superscript, a missing root index.
 | `Row`       |                                             | any number of nodes   |
 | `Fraction`  | line: normal or none                        | numerator, denominator |
 | `Script`    | number of right pairs, number of left pairs | base, then each right pair (subscript, superscript), then each left pair |
-| `UnderOver` | accent below, accent above, movable limits  | base, below, above    |
+| `UnderOver` | accent below, accent above                  | base, below, above    |
 | `Root`      |                                             | radicand, index       |
 | `Fence`     | stretchy                                    | opening `Token`, content `Row`, closing `Token` |
 | `Table`     | role, column alignments, lines              | the cells, row by row |
@@ -297,9 +297,6 @@ Lowering also resolves what MathML leaves to defaults:
   attribute, it is an accent when it is an operator whose dictionary
   entry has the accent property, as `^`, `¯` and `→` have. `accentunder`
   decides the same for the item below.
-- **Limits.** The limits of a base move to script positions when its
-  operator has movable limits, by the dictionary or the
-  `movablelimits` attribute.
 - **Space as an item.** A space set below or above a base only widens
   it; it becomes an empty row.
 - **Scripts.** `msub`, `msup` and `msubsup` become a `Script` with one

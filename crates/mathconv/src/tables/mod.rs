@@ -29,6 +29,12 @@ pub fn function_command(name: &str) -> Option<&'static str> {
         .map(|(_, command)| *command)
 }
 
+/// Whether LaTeX sets the items below and above a known function name
+/// as limits, as it does for `lim`.
+pub fn takes_limits(name: &str) -> bool {
+    functions::LIMITS.binary_search(&name).is_ok()
+}
+
 /// Whether a known function name is also a common unit or abbreviation.
 pub fn is_unit_name(name: &str) -> bool {
     functions::UNITS.binary_search(&name).is_ok()
@@ -212,5 +218,7 @@ mod tests {
         assert_eq!(function_command("sgn"), None);
         assert!(is_unit_name("min"));
         assert!(!is_unit_name("sin"));
+        assert!(takes_limits("lim"));
+        assert!(!takes_limits("sin"));
     }
 }

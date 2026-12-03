@@ -1,0 +1,4 @@
+input = '<math><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup></math>'
+expected = '\int_0^t'
+tags = ["under-over"]
+origin = "hand-written"

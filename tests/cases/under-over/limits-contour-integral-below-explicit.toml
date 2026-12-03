@@ -1,0 +1,4 @@
+input = '<math><munder><mo>∮</mo><mi>C</mi></munder></math>'
+expected = '\oint\limits_C'
+tags = ["under-over"]
+origin = "hand-written"

@@ -4,7 +4,8 @@
 //! `under_over` function.
 
 use super::{Format, Writer};
-use crate::tree::{Class, Kind, NodeId, OperatorProperties, Token, UnderOver};
+use crate::tables;
+use crate::tree::{Class, Form, Kind, NodeId, OperatorProperties, Token};
 
 /// The base, the item below and the item above of an `UnderOver` node.
 #[derive(Clone, Copy)]
@@ -20,23 +21,10 @@ pub struct Items {
 pub fn items<F: Format>(w: &Writer<'_, F>, id: NodeId) -> Option<Items> {
     let mut children = w.tree.children(id);
     Some(Items {
-        base: sole(w, children.next()?),
-        below: sole(w, children.next()?),
-        above: sole(w, children.next()?),
+        base: w.sole(children.next()?),
+        below: w.sole(children.next()?),
+        above: w.sole(children.next()?),
     })
-}
-
-/// The item that node `id` stands for: itself, or the only item of a row.
-fn sole<F: Format>(w: &Writer<'_, F>, id: NodeId) -> NodeId {
-    let mut id = id;
-    while w.tree.kind(id) == Kind::Row {
-        let mut children = w.tree.children(id);
-        match (children.next(), children.next()) {
-            (Some(only), None) => id = only,
-            _ => break,
-        }
-    }
-    id
 }
 
 /// The accents that LaTeX has a command for, by the mark that draws
@@ -151,28 +139,36 @@ pub fn is_narrow<F: Format>(w: &Writer<'_, F>, id: NodeId) -> bool {
 /// How the items of a base that takes limits are written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Limits {
-    /// The limits move to script positions in an inline formula.
-    Movable,
-    /// The limits stay below and above in every formula.
-    Fixed,
+    /// As plain scripts: LaTeX sets them as limits by default in
+    /// display style.
+    Plain,
+    /// As scripts after `\limits`: LaTeX sets them beside the base by
+    /// default, and the source set them below and above.
+    Explicit,
 }
 
-/// How the base takes what is set below and above it as limits: a
-/// function name or an operator with movable limits does, and a large
-/// operator does when `movable` is off. Any other base does not.
-pub fn limits<F: Format>(w: &Writer<'_, F>, base: NodeId, movable: bool) -> Option<Limits> {
-    let Kind::Token(Token { class, .. }) = w.tree.kind(base) else {
+/// How the base takes what is set below and above it as limits, by the
+/// operator dictionary and the known function names, and whatever the
+/// formula says about movable limits. An operator with movable limits,
+/// as a sum has, and a function name that takes limits, as `lim` does,
+/// take them plain. A large operator without movable limits, as an
+/// integral is, takes them explicitly. Any other base does not.
+pub fn limits<F: Format>(w: &Writer<'_, F>, base: NodeId) -> Option<Limits> {
+    let Kind::Token(Token { class, text, .. }) = w.tree.kind(base) else {
         return None;
     };
+    let text = w.texts.get(text);
     match class {
-        Class::FunctionName => Some(Limits::Movable),
-        Class::Operator(_) if movable => Some(Limits::Movable),
-        Class::Operator(operator)
-            if operator
-                .properties
-                .contains(OperatorProperties::LARGE_OPERATOR) =>
-        {
-            Some(Limits::Fixed)
+        Class::FunctionName => tables::takes_limits(text).then_some(Limits::Plain),
+        Class::Operator(_) => {
+            let properties = tables::operator(text, Form::Prefix)?.properties;
+            if properties.contains(OperatorProperties::MOVABLE_LIMITS) {
+                Some(Limits::Plain)
+            } else {
+                properties
+                    .contains(OperatorProperties::LARGE_OPERATOR)
+                    .then_some(Limits::Explicit)
+            }
         }
         _ => None,
     }
@@ -192,11 +188,11 @@ pub enum Shape {
 }
 
 /// The shape of `UnderOver` node `id`.
-pub fn shape<F: Format>(w: &Writer<'_, F>, id: NodeId, flags: UnderOver) -> Shape {
+pub fn shape<F: Format>(w: &Writer<'_, F>, id: NodeId) -> Shape {
     let Some(items) = items(w, id) else {
         return Shape::Call;
     };
-    if let Some(limits) = limits(w, items.base, flags.movable_limits) {
+    if let Some(limits) = limits(w, items.base) {
         return Shape::Limits(limits);
     }
     let (below, above) = (!w.is_blank(items.below), !w.is_blank(items.above));

@@ -38,3 +38,7 @@ pub const FUNCTIONS: &[(&str, &str)] = &[
 
 /// The known function names that are also common units, sorted.
 pub const UNITS: &[&str] = &["deg", "min", "sec"];
+
+/// The known function names that take limits, sorted.
+#[rustfmt::skip]
+pub const LIMITS: &[&str] = &["Pr", "det", "gcd", "inf", "lim", "liminf", "limsup", "max", "min", "sup"];

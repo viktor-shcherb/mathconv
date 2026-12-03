@@ -1,0 +1,4 @@
+input = '<math><munder><mi>sin</mi><mi>x</mi></munder></math>'
+expected = '\underset{x}{\sin}'
+tags = ["under-over"]
+origin = "hand-written"

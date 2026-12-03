@@ -13,7 +13,6 @@ impl Lowering<'_> {
         let flags = Kind::UnderOver(UnderOver {
             accent_below: false,
             accent_above: false,
-            movable_limits: false,
         });
         let node = match at.element.name {
             Name::Munder => self.operands_with_empty(at, flags, 3, 2),
@@ -38,12 +37,11 @@ impl Lowering<'_> {
     /// item is an accent when the `accent` attribute of `mover` or
     /// `munderover` (`accentunder` of `munder` or `munderover` for the
     /// item below) says so, and otherwise when it is an operator with the
-    /// accent property. The limits of a base move when its operator has
-    /// movable limits.
+    /// accent property.
     fn under_over_flags(&self, at: At, node: NodeId) -> Kind {
         let name = at.element.name;
         let mut children = self.tree.children(node);
-        let base = children.next();
+        children.next();
         let below = children.next();
         let above = children.next();
         let accent = |item: Option<NodeId>, attribute: Attr, applies: bool| {
@@ -69,7 +67,6 @@ impl Lowering<'_> {
                 Attr::Accent,
                 matches!(name, Name::Mover | Name::Munderover),
             ),
-            movable_limits: self.has_property(base, OperatorProperties::MOVABLE_LIMITS),
         })
     }
 

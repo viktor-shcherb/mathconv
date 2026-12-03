@@ -390,7 +390,6 @@ mod tests {
             let node = tree.open(Kind::UnderOver(UnderOver {
                 accent_below: false,
                 accent_above,
-                movable_limits: false,
             }));
             tree.leaf(Kind::Row);
             tree.leaf(Kind::Row);

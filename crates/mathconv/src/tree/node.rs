@@ -332,8 +332,6 @@ pub struct UnderOver {
     pub accent_below: bool,
     /// Whether the item above is an accent.
     pub accent_above: bool,
-    /// Whether the items move to script positions in an inline formula.
-    pub movable_limits: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -623,7 +621,6 @@ impl Node {
                 Packer::new(UNDER_OVER)
                     .flag(under_over.accent_below)
                     .flag(under_over.accent_above)
-                    .flag(under_over.movable_limits)
                     .0,
                 0,
                 0,
@@ -711,7 +708,6 @@ impl Node {
             UNDER_OVER => Kind::UnderOver(UnderOver {
                 accent_below: fields.flag(),
                 accent_above: fields.flag(),
-                movable_limits: fields.flag(),
             }),
             ROOT => Kind::Root,
             FENCE => Kind::Fence {
@@ -808,7 +804,6 @@ mod tests {
             Kind::UnderOver(UnderOver {
                 accent_below: true,
                 accent_above: false,
-                movable_limits: true,
             }),
             Kind::Root,
             Kind::Fence { stretchy: true },
