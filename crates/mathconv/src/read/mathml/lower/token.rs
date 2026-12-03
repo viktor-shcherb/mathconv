@@ -96,9 +96,10 @@ impl Lowering<'_> {
             return;
         };
         let mut buffer = [0; 4];
-        let accent = tables::operator(last.encode_utf8(&mut buffer), Form::Postfix)
-            .is_some_and(|entry| entry.properties.contains(OperatorProperties::ACCENT));
-        if !(is_combining(last) && accent) {
+        let accent = is_combining(last)
+            && tables::operator(last.encode_utf8(&mut buffer), Form::Postfix)
+                .is_some_and(|entry| entry.properties.contains(OperatorProperties::ACCENT));
+        if !accent {
             self.styled_runs(at, text, variant);
             return;
         }
