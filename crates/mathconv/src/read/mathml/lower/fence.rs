@@ -1,6 +1,7 @@
 //! Fenced content: `mfenced`.
 
 use super::{At, Lowering, OperatorItem, RowItems, is_whitespace};
+use crate::read::mathml::is_control;
 use crate::read::mathml::names::Attr;
 use crate::tables;
 use crate::tree::{Class, Form, Kind, Operator, OperatorProperties, Slot, TextRef, Token, Variant};
@@ -39,8 +40,9 @@ impl Lowering<'_> {
         self.tree.close(fence);
     }
 
-    /// The value of an attribute without the whitespace around it, or
-    /// `default` when the element has none.
+    /// The value of an attribute without the whitespace around it and
+    /// without control characters, or `default` when the element has
+    /// none.
     fn fence_text(&mut self, at: At, name: Attr, default: &str) -> TextRef {
         let Some(value) = self.document.attribute_ref(at.element, name) else {
             let start = self.scratch.len();
@@ -50,7 +52,8 @@ impl Lowering<'_> {
         let full = self.texts().get(value);
         let start = full.len() - full.trim_start_matches(is_whitespace).len();
         let end = full.trim_end_matches(is_whitespace).len().max(start);
-        value.slice(start, end)
+        let trimmed = value.slice(start, end);
+        self.drop_characters(trimmed, "control-characters", |c, _| is_control(c))
     }
 
     /// Appends a delimiter of a fence: a stretchy fence operator, empty

@@ -317,7 +317,7 @@ impl Lowering<'_> {
 
     /// Leaves the characters that `drop` selects out of token text,
     /// recording them in the ledger under the name of the step.
-    fn drop_characters(
+    pub(super) fn drop_characters(
         &mut self,
         text: TextRef,
         step: &'static str,
