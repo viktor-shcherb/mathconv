@@ -1,0 +1,5 @@
+input = '<math><mi>&#xE7;</mi></math>'
+expected = '\text{ç}'
+fallbacks = ["unmapped-character"]
+tags = ["token", "fallback:unmapped-character"]
+origin = "hand-written"

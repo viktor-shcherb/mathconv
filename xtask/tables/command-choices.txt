@@ -121,6 +121,30 @@ U+25B2 \blacktriangle
 U+25E6 \circ
 U+02DC \tilde{}
 
+# The dotless j is the letter of \jmath, as the dotless i is of \imath.
+# Greek capitals that have the shape of a Latin capital are upright
+# letters, and the lowercase omicron an italic o. KaTeX defines \Alpha
+# and its kin but MathJax does not, so the upright Latin letter stands
+# for them; in the development corpus the author TeX of 26 formulas with
+# such a capital has \Alpha, \Beta or \Kappa, and of 3 with the Latin
+# letter. Cyrillic letters are left as text: their intent, a letter of a
+# word or a Latin letter, cannot be told from the markup.
+U+0237 \jmath
+U+0391 \mathrm{A}
+U+0392 \mathrm{B}
+U+0395 \mathrm{E}
+U+0396 \mathrm{Z}
+U+0397 \mathrm{H}
+U+0399 \mathrm{I}
+U+039A \mathrm{K}
+U+039C \mathrm{M}
+U+039D \mathrm{N}
+U+039F \mathrm{O}
+U+03A1 \mathrm{P}
+U+03A4 \mathrm{T}
+U+03A7 \mathrm{X}
+U+03BF o
+
 # A reversed esh loop is not eth.
 U+01AA none
 

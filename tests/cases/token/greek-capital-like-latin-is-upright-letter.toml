@@ -1,0 +1,4 @@
+input = '<math><mi>&#x391;</mi><mo>=</mo><mi>&#x3A4;</mi><mi>&#x3BF;</mi></math>'
+expected = '\mathrm{A} = \mathrm{T}o'
+tags = ["token"]
+origin = "hand-written"

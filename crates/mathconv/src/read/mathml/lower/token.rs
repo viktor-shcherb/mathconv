@@ -85,6 +85,8 @@ impl Lowering<'_> {
         }
         let text = if element.name == Name::Ms {
             self.quoted(at, text)
+        } else if element.name == Name::Mi {
+            self.decomposed(text)
         } else {
             text
         };
@@ -100,6 +102,39 @@ impl Lowering<'_> {
         } else {
             self.styled_runs(at, text, variant);
         }
+    }
+
+    /// Identifier text of one letter that Unicode composes from a base
+    /// letter and accents, such as `ĥ`, as the base letter followed by
+    /// the combining accents, which [`Lowering::marked`] sets over it.
+    /// Any other text stays as it is.
+    fn decomposed(&mut self, text: TextRef) -> TextRef {
+        let mut characters = self.texts().get(text).chars();
+        let (Some(letter), None) = (characters.next(), characters.next()) else {
+            return text;
+        };
+        let mut base = letter;
+        let mut marks = [None; MAX_ACCENTS];
+        let mut count = 0;
+        while let Some((next, mark)) = tables::decompose(base)
+            && is_accent(mark)
+            && let Some(slot) = marks.get_mut(count)
+        {
+            *slot = Some(mark);
+            base = next;
+            count += 1;
+        }
+        if count == 0 {
+            return text;
+        }
+        let start = self.scratch.len();
+        self.scratch.push(base);
+        // The accent applied last is the first one found and the
+        // outermost, so it comes last in the text.
+        for mark in marks.iter().take(count).rev().flatten() {
+            self.scratch.push(*mark);
+        }
+        TextRef::scratch(start, self.scratch.len())
     }
 
     /// The element that lowers `element` of node `id`: an `mtext` that

@@ -1,0 +1,4 @@
+input = '<math><mi>&#x1D8;</mi></math>'
+expected = '\acute{\ddot{u}}'
+tags = ["token"]
+origin = "hand-written"

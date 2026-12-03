@@ -1,0 +1,4 @@
+input = '<math><mover accent="true"><mi>&#x237;</mi><mo>^</mo></mover></math>'
+expected = '\hat{\jmath}'
+tags = ["token"]
+origin = "hand-written"

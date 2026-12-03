@@ -1,0 +1,4 @@
+input = '<math><mi>&#x124;</mi><mo>+</mo><mi>&#xF1;</mi></math>'
+expected = '\hat{H} + \tilde{n}'
+tags = ["token"]
+origin = "hand-written"

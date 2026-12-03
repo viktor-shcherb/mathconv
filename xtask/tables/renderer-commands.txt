@@ -260,6 +260,19 @@
 \maltese
 \mapsto
 \mathring{A}
+\mathrm{A}
+\mathrm{B}
+\mathrm{E}
+\mathrm{H}
+\mathrm{I}
+\mathrm{K}
+\mathrm{M}
+\mathrm{N}
+\mathrm{O}
+\mathrm{P}
+\mathrm{T}
+\mathrm{X}
+\mathrm{Z}
 \measuredangle
 \mho
 \mid
@@ -460,6 +473,7 @@
 \yen
 \zeta
 \|
+o
 {}^{\circ}
 |
 ¡

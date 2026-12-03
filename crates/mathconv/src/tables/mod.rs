@@ -121,6 +121,16 @@ pub fn compose(base: char, mark: char) -> Option<char> {
         .map(|(_, _, composed)| *composed)
 }
 
+/// The base character and combining mark of a character that Unicode
+/// composes from them, such as `e` and U+0301 for `é`.
+pub fn decompose(composed: char) -> Option<(char, char)> {
+    compositions::DECOMPOSITIONS
+        .binary_search_by(|(known, _, _)| known.cmp(&composed))
+        .ok()
+        .and_then(|i| compositions::DECOMPOSITIONS.get(i))
+        .map(|(_, base, mark)| (*base, *mark))
+}
+
 /// The plain letter and variant of a styled letter, such as `x` and bold
 /// for U+1D431.
 pub fn plain_letter(styled: char) -> Option<(char, Variant)> {
@@ -306,6 +316,9 @@ mod tests {
         assert!(sorted(symbols::IDENTIFIER_SYMBOLS, |(character, _)| {
             *character
         }));
+        assert!(sorted(compositions::DECOMPOSITIONS, |(composed, ..)| {
+            *composed
+        }));
         assert!(sorted(letters::STYLED, |(styled, ..)| *styled));
         assert!(sorted(letters::PLAIN, |(plain, variant, _)| (
             *plain, *variant
@@ -369,6 +382,8 @@ mod tests {
         assert!(!is_unit_name("sin"));
         assert_eq!(compose('e', '\u{301}'), Some('\u{e9}'));
         assert_eq!(compose('x', '\u{301}'), None);
+        assert_eq!(decompose('\u{e9}'), Some(('e', '\u{301}')));
+        assert_eq!(decompose('e'), None);
         assert!(takes_limits("lim"));
         assert!(!takes_limits("sin"));
     }

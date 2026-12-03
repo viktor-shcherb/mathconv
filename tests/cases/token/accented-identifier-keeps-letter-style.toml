@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="bold">&#xE9;</mi><msub><mi>&#x177;</mi><mi>i</mi></msub></math>'
+expected = '\acute{\mathbf{e}}\hat{y}_i'
+tags = ["token"]
+origin = "hand-written"

@@ -212,6 +212,14 @@ Some characters are written the way authors usually type them:
   spacing), the fraction slash U+2044 is `/`, the right single
   quotation mark U+2019 is the apostrophe, the low asterisk U+204E is
   `*`, and U+2262 is `\not\equiv`;
+- a letter that Unicode composes from a Latin letter and accents, in an
+  identifier of one letter, is the accent command over the letter, in
+  the letter's style: `Ĥ` is `\hat{H}`; a letter with a mark that has no
+  accent command, such as `ç`, is text (rule C4). The dotless j is
+  `\jmath`; a Greek capital with the shape of a Latin capital is that
+  letter in upright style, `Α` is `\mathrm{A}`, because MathJax has no
+  `\Alpha`, and the small omicron is `o`. Cyrillic letters are text, as
+  the markup does not say whether one stands for a Latin letter;
 - angle brackets from every Unicode block are `\langle` and `\rangle`;
 - a macron or overline character alone, such as `¯` or `‾`, and a
   combining accent alone, such as U+0303, are written as their accent
@@ -230,6 +238,8 @@ Some characters are written the way authors usually type them:
 | `<mo>〈</mo><mi>a</mi><mo>〉</mo>`              | `\langle a\rangle` |
 | `<mi>&#x303;</mi>`                             | `\tilde{}`          |
 | `<mi>&#x2206;</mi><mi>T</mi>`                  | `\Delta T`          |
+| `<mi>&#x124;</mi>`                             | `\hat{H}`           |
+| `<mi>&#x391;</mi>`                             | `\mathrm{A}`        |
 | `<mi>a</mi><mo>&#x2254;</mo><mi>b</mi>`        | `a := b`            |
 
 ## Spacing

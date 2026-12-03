@@ -1,0 +1,5 @@
+input = '<math><mi>&#x41A;</mi></math>'
+expected = '\text{К}'
+fallbacks = ["unmapped-character"]
+tags = ["token", "fallback:unmapped-character"]
+origin = "hand-written"

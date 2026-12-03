@@ -897,6 +897,26 @@ fn compositions(document: &Document) -> Result<String, Error> {
             char_literal(*composed)
         )?;
     }
+    out.push_str("];\n\n");
+    let mut reversed: Vec<(char, char, char)> = table
+        .iter()
+        .map(|((base, mark), composed)| (*composed, *base, *mark))
+        .collect();
+    reversed.sort_unstable();
+    out.push_str(
+        "/// Characters with their base letter and combining mark, by character.\n\
+         #[rustfmt::skip]\n\
+         pub(super) static DECOMPOSITIONS: &[(char, char, char)] = &[\n",
+    );
+    for (composed, base, mark) in reversed {
+        writeln!(
+            out,
+            "    ({}, {}, {}),",
+            char_literal(composed),
+            char_literal(base),
+            char_literal(mark)
+        )?;
+    }
     out.push_str("];\n");
     Ok(out)
 }
