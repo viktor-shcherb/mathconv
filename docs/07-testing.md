@@ -136,9 +136,19 @@ the markup beside it.
 
 ## Corpus evaluation
 
-Corpora are large and often under licences that forbid redistribution,
-so they stay outside the repository. A manifest in `eval/corpora/`
-gives each corpus's name, location, format and licence.
+The public corpus lives in the Hugging Face dataset
+[mathconv-corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus),
+not in the repository. Each row holds one MathML formula from an
+open-access article, with its source and licence. Only formulas whose
+source licence permits redistribution are published. To request the
+removal of a formula, open an issue with the
+[removal-request form](https://github.com/viktor-shcherb/mathconv/issues/new/choose);
+the rows are removed in the next revision of the dataset and are
+excluded from tests.
+
+Other corpora are large and often under licences that forbid
+redistribution, so they stay outside the repository too. A manifest in
+`eval/corpora/` gives each corpus's name, location, format and licence.
 
 ```sh
 cargo xtask eval eval/corpora/<name>.toml

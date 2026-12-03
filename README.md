@@ -92,6 +92,12 @@ defined in it or in the documents before it.
 8. [Contributing](docs/08-contributing.md): setting up, the rules for
    code, and how to take a task from start to landing.
 
+## Corpus
+
+The [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus)
+is a Hugging Face dataset of MathML formulas from open-access articles,
+each row with its source and licence.
+
 ## Licence
 
 mathconv is published under the [MIT licence](LICENSE). The notice for

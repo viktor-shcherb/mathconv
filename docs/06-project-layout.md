@@ -76,7 +76,8 @@ mathconv/
 │   └── formulas/              formula files whose conversion speed is measured
 ├── eval/
 │   └── corpora/               manifests of corpora: large collections of real formulas,
-│                              kept outside the repository
+│                              kept outside the repository, like the public
+│                              corpus in the Hugging Face dataset
 ├── fuzz/                      fuzzing targets, which feed the engine generated inputs
 ├── tools/
 │   └── render-check/          Node.js package that runs KaTeX and MathJax on the output
