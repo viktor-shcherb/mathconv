@@ -1,6 +1,6 @@
 [package]
 name = "mathconv"
-version = "0.1.0"
+version.workspace = true
 description = "Converts MathML formulas to LaTeX and plain text"
 edition.workspace = true
 license.workspace = true

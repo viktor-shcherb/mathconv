@@ -3,6 +3,7 @@ resolver = "3"
 members = ["bench", "crates/mathconv", "xtask"]
 
 [workspace.package]
+version = "0.1.0-dev0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/viktor-shcherb/mathconv"
