@@ -201,12 +201,24 @@ pub enum Form {
     Postfix,
 }
 
+/// Where an item stands among the items of its row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Position {
+    pub index: usize,
+    pub count: usize,
+}
+
+impl Position {
+    /// The only item of a row.
+    pub const ALONE: Self = Self { index: 0, count: 1 };
+}
+
 impl Form {
-    /// The form that the position of an operator among the `count` items
-    /// of a row gives it: the only item is infix, the first of several
-    /// prefix, the last postfix, any other infix.
-    pub fn at(index: usize, count: usize) -> Self {
-        match (index, count) {
+    /// The form that the place of an operator among the items of its row
+    /// gives it: the only item is infix, the first of several prefix, the
+    /// last postfix, any other infix.
+    pub fn at(place: Position) -> Self {
+        match (place.index, place.count) {
             (_, 1) => Form::Infix,
             (0, _) => Form::Prefix,
             (i, n) if i + 1 == n => Form::Postfix,

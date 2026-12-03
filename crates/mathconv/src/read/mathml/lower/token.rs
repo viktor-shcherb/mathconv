@@ -298,7 +298,7 @@ impl Lowering<'_> {
             Name::Mi => token(Class::Identifier, text, variant),
             Name::Mn => token(Class::Number, text, variant),
             Name::Mo => {
-                let operator = self.operator(at.element, text, at.form);
+                let operator = self.operator(at.element, text, Form::at(at.place));
                 token(Class::Operator(operator), text, variant)
             }
             _ => Kind::Text { text, variant },

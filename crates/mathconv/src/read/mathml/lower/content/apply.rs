@@ -62,7 +62,7 @@ impl Lowering<'_> {
                 _ => false,
             };
             if stray {
-                self.element(child, depth, crate::tree::Form::Infix, Slot::Item);
+                self.element(child, depth, crate::tree::Position::ALONE, Slot::Item);
             }
         }
     }

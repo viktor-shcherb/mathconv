@@ -21,8 +21,8 @@ pub const FUNCTION_APPLICATION: char = '\u{2061}';
 
 pub use node::{
     Align, Class, Column, Dimensions, Form, FractionLine, Kind, Layer, Line, MAX_SPACE, NodeId,
-    Notations, Operator, OperatorProperties, TableRole, TextRef, Texts, Token, UnderOver, Variant,
-    append_text,
+    Notations, Operator, OperatorProperties, Position, TableRole, TextRef, Texts, Token, UnderOver,
+    Variant, append_text,
 };
 
 use crate::tables;
@@ -271,7 +271,7 @@ impl Tree {
                 && let Class::Operator(operator) = token.class
                 && !operator.form_fixed
             {
-                let form = Form::at(index, count);
+                let form = Form::at(Position { index, count });
                 if form != operator.form {
                     let operator = tables::operator_in_form(operator, texts.get(token.text), form);
                     self.replace(

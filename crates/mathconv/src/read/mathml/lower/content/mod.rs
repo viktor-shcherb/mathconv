@@ -132,11 +132,11 @@ impl Lowering<'_> {
         }
         if self.needs_parentheses(id, place) {
             self.fenced_by(slot, "(", ")", |this| {
-                this.element(id, depth, Form::Infix, Slot::Item);
+                this.element(id, depth, crate::tree::Position::ALONE, Slot::Item);
             });
         } else {
             self.trailing = place.trailing;
-            self.element(id, depth, Form::Infix, slot);
+            self.element(id, depth, crate::tree::Position::ALONE, slot);
             self.trailing = Trailing::Nothing;
         }
     }

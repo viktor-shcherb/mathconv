@@ -189,6 +189,12 @@ pub fn operator(text: &str, form: Form) -> Option<OperatorEntry> {
 /// operator gets no space in prefix or postfix form.
 const DEFAULT_OPERATOR_SPACE: u8 = 5;
 
+/// Whether the text is made of invisible operators only: function
+/// application, invisible times, invisible separator and invisible plus.
+pub fn is_invisible_operator(text: &str) -> bool {
+    !text.is_empty() && text.chars().all(|c| matches!(c, '\u{2061}'..='\u{2064}'))
+}
+
 /// Whether the dictionary lists the operator in exactly this form.
 pub fn lists(text: &str, form: Form) -> bool {
     let start = operators::OPERATORS.partition_point(|(known, ..)| *known < text);

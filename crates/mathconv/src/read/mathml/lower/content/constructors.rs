@@ -293,7 +293,7 @@ impl Lowering<'_> {
                     Some(Content::Bvar | Content::DomainOfApplication)
                 )
             {
-                self.element(child, depth, crate::tree::Form::Infix, Slot::Item);
+                self.element(child, depth, crate::tree::Position::ALONE, Slot::Item);
             }
         }
         self.close_content_row(row);

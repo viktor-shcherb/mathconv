@@ -27,7 +27,9 @@ use super::names::Name;
 use super::parse::{Document, Element, ItemData, Text, unknown_references};
 use crate::ledger::Ledger;
 use crate::tables;
-use crate::tree::{Class, Form, Kind, NodeId, Slot, TextRef, Texts, Token, Tree, Variant};
+use crate::tree::{
+    Class, Form, Kind, NodeId, Position, Slot, TextRef, Texts, Token, Tree, Variant,
+};
 use crate::{FallbackCode, Recorded};
 use fence::Separators;
 
@@ -58,7 +60,7 @@ pub fn lower(
         trailing: content::Trailing::Nothing,
     };
     match document.root() {
-        Some(root) => lowering.element(root, 0, Form::Infix, Slot::Row),
+        Some(root) => lowering.element(root, 0, Position::ALONE, Slot::Row),
         None => {
             lowering.tree.leaf(Kind::Row);
         }
@@ -79,8 +81,8 @@ struct At {
     element: Element,
     /// The nesting depth of the element.
     depth: u32,
-    /// The operator form its position in a row gives it.
-    form: Form,
+    /// Where it stands among the items of its row.
+    place: Position,
     /// The slot its node stands in.
     slot: Slot,
 }
@@ -140,9 +142,9 @@ impl Lowering<'_> {
         self.tree.leaf(kind)
     }
 
-    /// Lowers one element at nesting `depth` into `slot`. `form` is the
-    /// operator form its position in a row gives it.
-    fn element(&mut self, id: u32, depth: u32, form: Form, slot: Slot) {
+    /// Lowers one element at nesting `depth` into `slot`. `place` is where
+    /// it stands among the items of its row.
+    fn element(&mut self, id: u32, depth: u32, place: Position, slot: Slot) {
         let Some(element) = self.document.element(id) else {
             self.empty_row(slot);
             return;
@@ -155,13 +157,13 @@ impl Lowering<'_> {
             id,
             element,
             depth,
-            form,
+            place,
             slot,
         };
         match element.name {
             Name::Math | Name::Mrow => self.row_node(id, depth, slot),
             Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
-                Formula::Element(child) => self.element(child, depth + 1, form, slot),
+                Formula::Element(child) => self.element(child, depth + 1, place, slot),
                 Formula::ChildrenOf(annotation) => self.row_node(annotation, depth + 1, slot),
                 Formula::Nothing => self.empty_row(slot),
             },
@@ -280,7 +282,7 @@ impl Lowering<'_> {
                         self.separator(separators, &mut items);
                     }
                     let start = self.tree.next_id();
-                    self.element(child, depth + 1, items.form(), Slot::Item);
+                    self.element(child, depth + 1, items.place(), Slot::Item);
                     // The items of a row that joined this one are not
                     // operators of this row before it is settled.
                     let operator = if std::mem::take(&mut self.joined) {
@@ -322,27 +324,28 @@ impl Lowering<'_> {
                 self.ledger.left_out("control-characters", character);
                 continue;
             }
-            let (piece, class, variant) = if let Some((plain, variant)) =
-                tables::plain_letter(character)
-            {
-                let start = self.scratch.len();
-                self.scratch.push(plain);
-                let class = if plain.is_numeric() {
-                    Class::Number
+            let (piece, class, variant) =
+                if let Some((plain, variant)) = tables::plain_letter(character) {
+                    let start = self.scratch.len();
+                    self.scratch.push(plain);
+                    let class = if plain.is_numeric() {
+                        Class::Number
+                    } else {
+                        Class::Identifier
+                    };
+                    (TextRef::scratch(start, self.scratch.len()), class, variant)
+                } else if character.is_numeric() {
+                    (piece, Class::Number, Variant::Normal)
+                } else if character.is_alphabetic() {
+                    (piece, Class::Identifier, Variant::Italic)
                 } else {
-                    Class::Identifier
+                    let mut buffer = [0; 4];
+                    let operator = tables::dictionary_operator(
+                        character.encode_utf8(&mut buffer),
+                        Form::at(items.place()),
+                    );
+                    (piece, Class::Operator(operator), Variant::Normal)
                 };
-                (TextRef::scratch(start, self.scratch.len()), class, variant)
-            } else if character.is_numeric() {
-                (piece, Class::Number, Variant::Normal)
-            } else if character.is_alphabetic() {
-                (piece, Class::Identifier, Variant::Italic)
-            } else {
-                let mut buffer = [0; 4];
-                let operator =
-                    tables::dictionary_operator(character.encode_utf8(&mut buffer), items.form());
-                (piece, Class::Operator(operator), Variant::Normal)
-            };
             let id = self.leaf(Kind::Token(Token {
                 class,
                 text: piece,
@@ -386,7 +389,10 @@ impl Lowering<'_> {
     /// Gives the operators at the ends of a finished row their forms: the
     /// only item of a row is infix, and the last of several postfix.
     fn settle_forms(&mut self, items: &RowItems) {
-        let form = Form::at(items.count.saturating_sub(1), items.count);
+        let form = Form::at(Position {
+            index: items.count.saturating_sub(1),
+            count: items.count,
+        });
         let Some(item) = items.last else {
             return;
         };
@@ -490,7 +496,7 @@ impl Lowering<'_> {
                 self.settle_forms(&items);
                 self.close_row(row);
             }
-            _ => self.element(child, depth, Form::Infix, slot),
+            _ => self.element(child, depth, Position::ALONE, slot),
         }
     }
 
@@ -571,8 +577,11 @@ struct OperatorItem {
 
 impl RowItems {
     /// The form of the next item until the row is settled.
-    fn form(&self) -> Form {
-        Form::at(self.count, usize::MAX)
+    fn place(&self) -> Position {
+        Position {
+            index: self.count,
+            count: usize::MAX,
+        }
     }
 
     fn add(&mut self, operator: Option<OperatorItem>) {

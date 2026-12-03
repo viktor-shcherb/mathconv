@@ -2,6 +2,7 @@
 //! invisible times, invisible separator and invisible plus.
 
 use super::{Action, Context, Reach, Rule};
+use crate::tables;
 use crate::tree::{Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
@@ -27,6 +28,5 @@ fn is_invisible(kind: Kind, texts: Texts) -> bool {
     let Kind::Token(token) = kind else {
         return false;
     };
-    let text = texts.get(token.text);
-    !text.is_empty() && text.chars().all(|c| matches!(c, '\u{2061}'..='\u{2064}'))
+    tables::is_invisible_operator(texts.get(token.text))
 }
