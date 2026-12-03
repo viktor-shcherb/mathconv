@@ -107,7 +107,7 @@ mathconv/
 ├── bench/                     the benchmark crate
 │   ├── src/                   the driver that cargo xtask bench and gate run, and the formula loader
 │   ├── benches/               the divan benchmarks that cargo bench and CodSpeed run
-│   ├── python/                the pytest-codspeed benchmarks of the installed package
+│   ├── python/                the pytest-codspeed benchmarks and the throughput script of the installed package
 │   ├── tests/                 the allocation test and the manifest check
 │   └── formulas/              the benchmark set: formula files, manifest.toml, ATTRIBUTION.md
 ├── fuzz/                      the fuzz crate, a workspace of its own that cargo fuzz builds
@@ -122,7 +122,7 @@ mathconv/
 │       └── package-lock.json
 ├── xtask/                     project commands, run as cargo xtask <command>
 └── .github/
-    └── workflows/             continuous integration: checks, wheels, CodSpeed benchmarks, fuzzing and daily fuzzing
+    └── workflows/             continuous integration: checks, wheels and throughput, CodSpeed benchmarks, fuzzing and daily fuzzing
 ```
 
 Unit tests live in the Rust module they test. Each dependency of the
@@ -138,6 +138,7 @@ The commands in `xtask/` are:
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas, and names the command for the CodSpeed benchmarks |
 | `gate`   | compares instruction counts of the working tree with its base commit and with the last release; see the [benchmark gate](07-testing.md#the-benchmark-gate) |
+| `throughput` | measures the formulas converted per second by the Rust core and the installed wheel, as the [throughput job](07-testing.md#throughput) does |
 | `eval`   | converts the pinned evaluation sample of the corpus, measures fallbacks, renderer acceptance and agreement with reference TeX, and writes the README coverage table; with `--check`, fails if the table is out of date; with `--split`, evaluates the whole development or test split; with `--corpus`, evaluates a local file or directory; with `--report`, also writes an HTML report of the outputs that look different from their reference |
 | `release` | cuts a release on `dev`, as [Releasing](../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](07-testing.md#fuzzing) |

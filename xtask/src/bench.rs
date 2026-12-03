@@ -52,19 +52,19 @@ const DRIVER_COMMANDS_MARKER: &str = "\"digest\"";
 
 /// One benchmark file converted with one pair of formats.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-struct Cell {
-    file: String,
-    pair: String,
+pub struct Cell {
+    pub file: String,
+    pub pair: String,
 }
 
 /// The measurements of the driver for one cell.
 #[derive(Clone, Copy, Debug)]
-struct Measure {
-    formulas: u32,
-    value: f64,
+pub struct Measure {
+    pub formulas: u32,
+    pub value: f64,
 }
 
-type Measures = BTreeMap<Cell, Measure>;
+pub type Measures = BTreeMap<Cell, Measure>;
 
 /// `cargo xtask bench`: prints the speed of the current tree, and its
 /// instruction counts where Cachegrind is available.
@@ -85,6 +85,11 @@ pub fn report() -> Result<(), Error> {
          `cargo bench --package mathconv-bench`."
     );
     Ok(())
+}
+
+/// Builds the driver of the current tree in release mode.
+pub fn build_driver() -> Result<PathBuf, Error> {
+    build(&root(), &work_dir()?.join("current"))
 }
 
 /// `cargo xtask gate`: compares the current tree with the base commit
@@ -272,7 +277,7 @@ fn last_release(root: &Path) -> Result<Option<(String, String)>, Error> {
 }
 
 /// The abbreviated form of a commit hash.
-fn short(commit: &str) -> &str {
+pub fn short(commit: &str) -> &str {
     commit.get(..12).unwrap_or(commit)
 }
 
@@ -650,7 +655,7 @@ fn build(source: &Path, target_dir: &Path) -> Result<PathBuf, Error> {
 }
 
 /// The best time in seconds of one pass over each file with each pair.
-fn wall_clock(binary: &Path, formulas: &Path) -> Result<Measures, Error> {
+pub fn wall_clock(binary: &Path, formulas: &Path) -> Result<Measures, Error> {
     let text = output(Command::new(binary).arg("time").arg(formulas))?;
     let mut measures = Measures::new();
     for line in text.lines() {
@@ -802,7 +807,7 @@ fn instruction_summary(file: &str) -> Option<u64> {
 }
 
 /// Digits grouped in threes.
-fn grouped(number: f64) -> String {
+pub fn grouped(number: f64) -> String {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let digits = (number.round() as u64).to_string();
     let mut grouped = String::new();

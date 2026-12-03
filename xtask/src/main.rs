@@ -9,6 +9,7 @@ mod python;
 mod release;
 mod render;
 mod tables;
+mod throughput;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -40,6 +41,13 @@ commands:
   fuzz [--seconds <n>] [parse_and_convert | structured]
                    run the fuzz targets, each for n seconds (default 60);
                    fails on a finding and prints its reproducer
+  throughput [--runs <n>] [--python <interpreter>] [--runner <label>]
+             [--output <file>] [--summary <file>]
+                   measure the formulas converted per second by the Rust
+                   core and, with --python, by the wheel installed for that
+                   interpreter; writes a JSON file (default
+                   target/throughput.json) and appends a Markdown table to
+                   the summary file
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ";
 
@@ -56,6 +64,7 @@ fn main() -> ExitCode {
             ("gate", [flag, revision]) if flag == "--base" => bench::gate(Some(revision)),
             ("release", arguments) => release::run(arguments),
             ("fuzz", arguments) => fuzz::run(arguments),
+            ("throughput", arguments) => throughput::run(arguments),
             ("tables", []) => tables::run(false),
             ("tables", [flag]) if flag == "--check" => tables::run(true),
             _ => Err(USAGE.into()),

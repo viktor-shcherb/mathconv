@@ -1,0 +1,79 @@
+"""Throughput of the installed package on the benchmark set.
+
+`cargo xtask throughput` runs this script with the interpreter of an
+environment that holds the built wheel:
+
+    python bench/python/throughput.py <runs> <formulas-directory>
+
+For each file of the benchmark set, each target and each of the calls
+`mathconv.convert`, one formula per call, and `Converter.convert_batch`,
+the whole file in one call, it prints one line of JSON with the number of
+formulas and the time of one pass over the file in each run. Like the
+Rust driver, a run times the pass nine times, each time repeating it for
+at least 10 ms, and keeps the best; one pass before the runs warms up
+the converter.
+"""
+
+import json
+import sys
+import time
+from collections.abc import Callable
+from functools import partial
+from pathlib import Path
+
+import mathconv
+
+TARGETS = ["latex", "text"]
+# Timed repetitions per run, of which the best counts.
+REPETITIONS = 9
+# A repetition lasts at least this long, in seconds.
+REPETITION_TIME = 0.01
+
+
+def seconds_per_pass(convert_file: Callable[[], object]) -> float:
+    """The best time of one call of `convert_file` in one run."""
+    best = float("inf")
+    for _ in range(REPETITIONS):
+        passes = 0
+        start = time.perf_counter()
+        elapsed = 0.0
+        while elapsed < REPETITION_TIME:
+            convert_file()
+            passes += 1
+            elapsed = time.perf_counter() - start
+        best = min(best, elapsed / passes)
+    return best
+
+
+def convert_each(formulas: list[str], target: str) -> None:
+    """Converts the formulas one call at a time."""
+    for formula in formulas:
+        mathconv.convert(formula, "mathml", target)
+
+
+def main() -> None:
+    runs = int(sys.argv[1])
+    directory = Path(sys.argv[2])
+    for path in sorted(directory.glob("*.txt")):
+        formulas = path.read_text(encoding="utf-8").splitlines()
+        for target in TARGETS:
+            converter = mathconv.Converter("mathml", target)
+            calls: list[tuple[str, Callable[[], object]]] = [
+                ("convert", partial(convert_each, formulas, target)),
+                ("convert_batch", partial(converter.convert_batch, formulas)),
+            ]
+            for call, convert_file in calls:
+                convert_file()
+                seconds = [seconds_per_pass(convert_file) for _ in range(runs)]
+                line = {
+                    "call": call,
+                    "file": path.name,
+                    "pair": f"mathml-{target}",
+                    "formulas": len(formulas),
+                    "seconds": seconds,
+                }
+                print(json.dumps(line), flush=True)
+
+
+if __name__ == "__main__":
+    main()

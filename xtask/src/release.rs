@@ -335,7 +335,7 @@ fn notes_for(changelog: &str, version: Version) -> Option<String> {
 }
 
 /// Today's date in UTC as `YYYY-MM-DD`.
-fn today() -> String {
+pub fn today() -> String {
     let seconds = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs());

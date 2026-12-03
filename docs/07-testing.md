@@ -669,6 +669,25 @@ second on one core with a reused workspace, the best of several runs.
 Where Cachegrind runs, it also prints the instructions executed by one
 pass over each file. The whole command takes under a minute.
 
+Three measurements use the benchmark set, each for its own purpose:
+
+- **The benchmark gate** decides whether a change may land. It counts
+  the instructions of the formulas whose output a change leaves alone,
+  against the commit the change is based on and against the last
+  release, so that neither one slow commit nor many small ones go
+  unnoticed.
+- **CodSpeed** keeps the history of every commit of `dev` and `main`
+  and reports the change of each benchmark on a pull request, with flame
+  graphs. Its numbers come from a CPU simulation, so they show changes,
+  not the speed of a real machine.
+- **The throughput job** measures wall-clock speed on a GitHub-hosted
+  runner, through the Rust core and through the Python package. Its
+  figures are the ones the project publishes.
+
+Times measured on a laptop vary with its load by tens of percent from
+one run to the next; they serve to explore a change locally and are
+never stated as the speed of mathconv.
+
 ### The benchmark gate
 
 Time measurements on shared machines vary by several percent from run
@@ -807,6 +826,39 @@ which only repositories of organisations can use. In an organisation the
 `rust` job is copied with `runs-on: codspeed-macro-x64-ryzen-9950x-ubuntu-24-04`,
 `cargo codspeed build --measurement-mode walltime --package mathconv-bench`
 and `mode: walltime`.
+
+### Throughput
+
+The figures that the project publishes come from the `throughput` job
+of the `wheels` workflow, which runs on a GitHub-hosted `ubuntu-latest`
+runner on every pull request and every push. It runs
+
+```sh
+cargo xtask throughput --runs 5 --python <interpreter> --runner <label>
+```
+
+which builds the benchmark driver in release mode and, for each file of
+the benchmark set and each pair, measures three ways of converting: the
+Rust core, as `cargo xtask bench` does; `mathconv.convert` of the
+installed Linux wheel, one formula per call; and
+`Converter.convert_batch`, the whole file in one call. Each run of a
+measurement is the best of nine timed passes of at least 10 ms, and
+there are five runs. For each file and pair, and for the whole set, the
+result gives the formulas converted per second on one core: the median
+of the runs, the slowest run and the fastest. The rate of the whole set
+divides all its formulas by the total time of each run. The job writes
+the result to `throughput.json`, uploads it as the artifact
+`throughput`, and shows it as a table in the job summary. The file also
+names the commit, the day and the runner with its processor.
+
+The figures are wall-clock times on shared virtual machines, so they
+vary from run to run by a few percent and from runner to runner by more;
+the spread of the runs shows how much. They describe the speed a user
+can expect on a similar machine. To tell whether a change is faster,
+compare instruction counts with the gate or CodSpeed instead.
+
+Without `--python`, the command measures the Rust core only. Run on a
+laptop, it is a quick look at the speed of a change and nothing more.
 
 ### The allocation check
 
