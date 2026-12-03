@@ -157,10 +157,10 @@ fn trim(text: TextRef, texts: Texts) -> TextRef {
 }
 
 /// Carried TeX is usable when it is not empty and holds nothing that
-/// looks like a raw tag.
+/// looks like a raw tag and no control character.
 fn usable(text: TextRef, texts: Texts) -> bool {
     let body = texts.get(text);
-    !body.is_empty() && !crate::write::has_raw_tag(body)
+    !body.is_empty() && !crate::write::has_raw_tag(body) && !body.chars().any(super::is_control)
 }
 
 fn is_one_of(value: &str, names: &[&str]) -> bool {

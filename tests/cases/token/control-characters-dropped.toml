@@ -1,0 +1,4 @@
+input = '<math><mn>1&#x7F;2</mn><mo>&#x85;+</mo><mi>&#1;x</mi></math>'
+expected = '12 + x'
+tags = ["token"]
+origin = "hand-written"

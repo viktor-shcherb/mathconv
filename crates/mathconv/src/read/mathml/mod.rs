@@ -13,6 +13,13 @@ use crate::TakenFrom;
 use crate::tree::{TextRef, Texts};
 use names::Attr;
 
+/// Whether a character is a control character that never reaches the
+/// output: a C0 or C1 control other than the whitespace characters tab,
+/// line feed and carriage return, or the byte order mark U+FEFF.
+pub fn is_control(character: char) -> bool {
+    (character.is_control() && !matches!(character, '\t' | '\n' | '\r')) || character == '\u{feff}'
+}
+
 /// What parsing reports about the formula besides its MathML tree.
 pub struct Parsed {
     pub display: bool,

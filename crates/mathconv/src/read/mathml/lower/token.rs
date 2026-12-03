@@ -1,6 +1,7 @@
 //! Token elements: `mi`, `mn`, `mo` and `mtext`.
 
 use super::{At, Lowering, is_whitespace};
+use crate::read::mathml::is_control;
 use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::Element;
 use crate::tables;
@@ -18,6 +19,7 @@ impl Lowering<'_> {
     pub(super) fn token(&mut self, at: At) {
         let At { id, element, .. } = at;
         let text = self.token_text(id);
+        let text = self.drop_characters(text, "control-characters", is_control);
         if matches!(element.name, Name::Mo | Name::Mtext)
             && let Some(width) = space_width(self.texts().get(text))
         {
@@ -89,6 +91,30 @@ impl Lowering<'_> {
                 self.record_unknown_entities(piece);
             }
             append_text(self.scratch, self.input, piece.decoded);
+        }
+        TextRef::scratch(start, self.scratch.len())
+    }
+
+    /// Leaves the characters that `drop` selects out of token text,
+    /// recording them in the ledger under the name of the step.
+    fn drop_characters(
+        &mut self,
+        text: TextRef,
+        step: &'static str,
+        drop: impl Fn(char) -> bool,
+    ) -> TextRef {
+        if !self.texts().get(text).chars().any(&drop) {
+            return text;
+        }
+        let start = self.scratch.len();
+        let mut position = text.start();
+        while let Some(character) = self.char_at(text, position) {
+            position += character.len_utf8();
+            if drop(character) {
+                self.ledger.left_out(step, character);
+            } else {
+                self.scratch.push(character);
+            }
         }
         TextRef::scratch(start, self.scratch.len())
     }
