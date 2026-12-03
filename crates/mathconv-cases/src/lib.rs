@@ -48,6 +48,8 @@ pub struct Case {
     pub reference: Option<String>,
     /// Whether the target format is LaTeX.
     pub latex_target: bool,
+    /// The markers around the LaTeX output.
+    pub delimiters: Delimiters,
     converter: Converter,
 }
 
@@ -95,7 +97,7 @@ impl Case {
             .collect();
         let reference = string(&document, "reference")?.map(str::to_owned);
         let latex_target = string(&document, "target")?.unwrap_or("latex") == "latex";
-        let converter = converter(&document)?;
+        let (converter, delimiters) = converter(&document)?;
         Ok(Case {
             document,
             input,
@@ -106,6 +108,7 @@ impl Case {
             fallbacks,
             reference,
             latex_target,
+            delimiters,
             converter,
         })
     }
@@ -174,8 +177,8 @@ fn strings<'a>(case: &'a DocumentMut, field: &str) -> Result<Vec<&'a str>, Strin
         .collect()
 }
 
-/// The converter a case asks for.
-fn converter(case: &DocumentMut) -> Result<Converter, String> {
+/// The converter a case asks for, and the delimiters it asks for.
+fn converter(case: &DocumentMut) -> Result<(Converter, Delimiters), String> {
     let mut prefer_carried_tex = false;
     let mut delimiters = None;
     if let Some(options) = case.get("options") {
@@ -211,5 +214,6 @@ fn converter(case: &DocumentMut) -> Result<Converter, String> {
         ("text", Some(_)) => return Err("`delimiters` does not belong to the text target".into()),
         (other, _) => return Err(format!("unknown target format `{other}`")),
     };
-    Converter::new(source, target).map_err(|error| error.to_string())
+    let converter = Converter::new(source, target).map_err(|error| error.to_string())?;
+    Ok((converter, delimiters.unwrap_or_default()))
 }

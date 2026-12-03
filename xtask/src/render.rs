@@ -1,0 +1,249 @@
+//! The render check: KaTeX and MathJax accept every LaTeX output of the
+//! test cases and of the examples in the LaTeX style document, and each
+//! case with a `reference` matches it.
+//!
+//! The renderers run in `tools/render-check`, a Node.js program that
+//! answers JSON Lines requests; see its source for the protocol.
+
+use std::io::{BufRead, BufReader, Write};
+use std::path::Path;
+use std::process::{Command, Stdio};
+
+use mathconv::{Delimiters, Workspace};
+use mathconv_cases::{Case, case_paths};
+use serde_json::{Value, json};
+
+use crate::{Error, root};
+
+const STYLE_DOCUMENT: &str = "docs/04-latex-style.md";
+
+const MISSING_NODE: &str = "the render check needs Node.js, which was not found.\n\
+    Install the current long-term-support release from https://nodejs.org or with \
+    your package manager (for example `brew install node`), then run \
+    `npm ci --prefix tools/render-check`.";
+
+const MISSING_PACKAGES: &str = "the render check needs its packages, which are not installed.\n\
+    Run `npm ci --prefix tools/render-check`.";
+
+/// Sends the requests to one run of the render check and returns its
+/// answers in the same order.
+pub fn ask(requests: &[Value]) -> Result<Vec<Value>, Error> {
+    let directory = root().join("tools/render-check");
+    if Command::new("node")
+        .arg("--version")
+        .output()
+        .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
+    {
+        return Err(MISSING_NODE.into());
+    }
+    if !directory.join("node_modules").is_dir() {
+        return Err(MISSING_PACKAGES.into());
+    }
+    let mut child = Command::new("node")
+        .arg("render-check.mjs")
+        .current_dir(&directory)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    let mut stdin = child.stdin.take().ok_or("no standard input")?;
+    let lines: Vec<String> = requests.iter().map(Value::to_string).collect();
+    // A thread writes while this one reads, so that neither pipe fills.
+    let writer = std::thread::spawn(move || -> std::io::Result<()> {
+        for line in lines {
+            writeln!(stdin, "{line}")?;
+        }
+        Ok(())
+    });
+    let stdout = child.stdout.take().ok_or("no standard output")?;
+    let mut answers = Vec::with_capacity(requests.len());
+    for line in BufReader::new(stdout).lines() {
+        answers.push(serde_json::from_str::<Value>(&line?)?);
+    }
+    let status = child.wait()?;
+    writer.join().map_err(|_| "the writer thread panicked")??;
+    if !status.success() {
+        return Err(format!("the render check failed: {status}").into());
+    }
+    if answers.len() != requests.len() {
+        return Err(format!(
+            "the render check answered {} of {} requests",
+            answers.len(),
+            requests.len()
+        )
+        .into());
+    }
+    if let Some(failure) = answers.iter().find_map(|answer| answer["failure"].as_str()) {
+        return Err(format!("the render check failed: {failure}").into());
+    }
+    Ok(answers)
+}
+
+/// One LaTeX string to check, with where it came from.
+struct Item {
+    /// The case path or document line.
+    origin: String,
+    input: String,
+    output: String,
+    display: bool,
+    reference: Option<String>,
+}
+
+/// Runs the render check over the test cases and the style document.
+pub fn check() -> Result<(), Error> {
+    let mut items = case_items()?;
+    items.extend(document_items()?);
+    let mut requests = Vec::new();
+    for item in &items {
+        requests.push(json!({ "tex": item.output, "display": item.display }));
+        if let Some(reference) = &item.reference {
+            requests.push(json!({ "compare": [item.output, reference], "display": item.display }));
+        }
+    }
+    let mut answers = ask(&requests)?.into_iter();
+    let mut failures = 0;
+    for item in &items {
+        let accepted = answers.next().ok_or("missing answer")?;
+        for (renderer, message) in [
+            ("KaTeX", &accepted["katex"]),
+            ("MathJax", &accepted["mathjax"]),
+        ] {
+            if let Some(message) = message.as_str() {
+                failures += 1;
+                report(item, &format!("{renderer} rejects the output: {message}"));
+            }
+        }
+        if let Some(reference) = &item.reference {
+            let compared = answers.next().ok_or("missing answer")?;
+            if compared["same"] != true {
+                failures += 1;
+                let detail = compared["error"]
+                    .as_str()
+                    .map_or_else(String::new, |message| format!(": {message}"));
+                report(
+                    item,
+                    &format!("the output does not match the reference {reference}{detail}"),
+                );
+            }
+        }
+    }
+    if failures == 0 {
+        Ok(())
+    } else {
+        Err(format!("the render check found {failures} problems").into())
+    }
+}
+
+fn report(item: &Item, problem: &str) {
+    eprintln!(
+        "render: {}\n  {problem}\n  input:  {}\n  output: {}",
+        item.origin, item.input, item.output
+    );
+}
+
+/// The LaTeX outputs of the test cases that the converter wrote itself.
+/// Carried TeX is returned as its author wrote it and is not checked.
+fn case_items() -> Result<Vec<Item>, Error> {
+    let cases = root().join("tests/cases");
+    let mut items = Vec::new();
+    for path in case_paths(&cases)? {
+        if path.file_name().is_some_and(|name| name == "tags.toml") {
+            continue;
+        }
+        let origin = relative(&path);
+        let case = Case::read(&path).map_err(|error| format!("{origin}: {error}"))?;
+        if case.reference.is_some() && !case.latex_target {
+            return Err(format!("{origin}: `reference` needs the latex target").into());
+        }
+        let outcome = case.convert(&mut Workspace::new());
+        if !case.latex_target || outcome.taken_from != "markup" {
+            continue;
+        }
+        items.push(Item {
+            origin,
+            input: case.input.clone(),
+            output: without_delimiters(&outcome.output, case.delimiters, outcome.display),
+            display: outcome.display,
+            reference: case.reference.clone(),
+        });
+    }
+    Ok(items)
+}
+
+fn relative(path: &Path) -> String {
+    path.strip_prefix(root())
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
+}
+
+/// The body between the markers that the `delimiters` option writes.
+fn without_delimiters(output: &str, delimiters: Delimiters, display: bool) -> String {
+    let (open, close) = match (delimiters, display) {
+        (Delimiters::None, _) => return output.to_owned(),
+        (Delimiters::Dollar, false) => ("$", "$"),
+        (Delimiters::Dollar, true) => ("$$", "$$"),
+        (Delimiters::Paren, false) => ("\\(", "\\)"),
+        (Delimiters::Paren, true) => ("\\[", "\\]"),
+    };
+    output
+        .strip_prefix(open)
+        .and_then(|body| body.strip_suffix(close))
+        .unwrap_or(output)
+        .to_owned()
+}
+
+/// The outputs shown in the examples of the LaTeX style document: the
+/// cells of two-column tables headed Input and Output, and the lines
+/// that start with `output:` in code blocks.
+fn document_items() -> Result<Vec<Item>, Error> {
+    let text = std::fs::read_to_string(root().join(STYLE_DOCUMENT))?;
+    let mut items = Vec::new();
+    let mut in_examples = false;
+    let mut input = String::new();
+    let mut in_code = false;
+    for (index, line) in text.lines().enumerate() {
+        let origin = format!("{STYLE_DOCUMENT}:{}", index + 1);
+        if line.starts_with("```") {
+            in_code = !in_code;
+            continue;
+        }
+        if in_code {
+            if let Some(output) = line.strip_prefix("output: ") {
+                items.push(example(origin, &input, output));
+            } else if let Some(markup) = line.strip_prefix("input:  ") {
+                markup.clone_into(&mut input);
+            }
+            continue;
+        }
+        if !line.starts_with('|') {
+            in_examples = false;
+            continue;
+        }
+        let cells: Vec<&str> = line.trim_matches('|').split(" | ").map(str::trim).collect();
+        match cells[..] {
+            ["Input", "Output"] => in_examples = true,
+            [first, second] if in_examples => {
+                if let (Some(markup), Some(output)) = (code(first), code(second)) {
+                    items.push(example(origin, markup, output));
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(items)
+}
+
+fn example(origin: String, input: &str, output: &str) -> Item {
+    Item {
+        origin,
+        input: input.to_owned(),
+        output: output.to_owned(),
+        display: false,
+        reference: None,
+    }
+}
+
+/// The text of a cell that is one code span.
+fn code(cell: &str) -> Option<&str> {
+    cell.strip_prefix('`')?.strip_suffix('`')
+}

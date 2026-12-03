@@ -119,12 +119,23 @@ character left unmarked fails the check, which catches content that
 disappears silently.
 
 **Renderers accept.** The render check runs the LaTeX output through
-KaTeX and MathJax in Node.js, in batches. KaTeX runs with `throwOnError`
-set and strict mode `error`. MathJax runs its TeX input with its default
-packages plus `textmacros`, and any parse error fails the check. The
-renderer versions are pinned in `tools/render-check/package.json` and
-its lock file, and the settings sit beside them. Carried TeX is
+KaTeX and MathJax in Node.js, in batches, so that tens of thousands of
+formulas take seconds in one process. KaTeX runs with `throwOnError`
+set and strict mode `error`, which also rejects input that LaTeX itself
+only tolerates, such as a text accent in math mode. MathJax runs its TeX
+input with its default packages plus `textmacros`, without `noundefined`
+(which would show an undefined control sequence as red text instead of
+failing), and any parse error fails the check. The renderer versions are
+pinned in `tools/render-check/package.json` and its lock file, and the
+settings sit in `tools/render-check/render-check.mjs`. Carried TeX is
 returned as its author wrote it and is not checked.
+
+`cargo xtask render` runs the check on the LaTeX output of every test
+case that has a LaTeX target, with the delimiters left off, and on every
+output shown in the examples of [LaTeX style](04-latex-style.md). It
+prints each rejection with the input, the output and the renderer's
+message. The same check runs in `cargo xtask check`, which fails with
+installation instructions when Node.js or the packages are missing.
 
 **Reference match.** A **reference TeX** is LaTeX known to show the same
 formula: the `reference` field of a case, or the carried TeX of a

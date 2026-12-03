@@ -5,6 +5,7 @@ mod check;
 mod download;
 mod eval;
 mod python;
+mod render;
 mod tables;
 
 use std::path::{Path, PathBuf};
@@ -17,6 +18,7 @@ usage: cargo xtask <command>
 
 commands:
   check            run every check a change must pass
+  render           check the LaTeX outputs with KaTeX and MathJax
   bless <path>...  rewrite the `expected` fields of the given test cases
   eval [--check | --corpus <path>]
                    evaluate the pinned corpus and write the coverage table
@@ -33,6 +35,7 @@ fn main() -> ExitCode {
     let result = match arguments.split_first() {
         Some((command, rest)) => match (command.as_str(), rest) {
             ("check", []) => check::run(),
+            ("render", []) => render::check(),
             ("bless", paths) if !paths.is_empty() => bless(paths),
             ("eval", []) => eval::run(&eval::Mode::Update),
             ("eval", [flag]) if flag == "--check" => eval::run(&eval::Mode::Check),

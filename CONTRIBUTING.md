@@ -50,17 +50,20 @@ behaviour from later changes.
 ## Set up the development environment
 
 You need [Git](https://git-scm.com/), Rust, the current stable
-toolchain, installed with [rustup](https://rustup.rs/), and
+toolchain, installed with [rustup](https://rustup.rs/),
 [uv](https://docs.astral.sh/uv/), which builds the Python package and
 runs the Python tools in isolated environments, so nothing is installed
-into your system Python.
+into your system Python, and [Node.js](https://nodejs.org/), the current
+long-term-support release, which runs the render check. Install Node.js
+with your package manager, for example `brew install node`.
 
-Fork the repository on GitHub, then clone your fork and run every
-check:
+Fork the repository on GitHub, then clone your fork, install the render
+check's packages and run every check:
 
 ```sh
 git clone https://github.com/<your-user-name>/mathconv.git
 cd mathconv
+npm ci --prefix tools/render-check
 cargo xtask check
 ```
 

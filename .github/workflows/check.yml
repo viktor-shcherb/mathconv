@@ -13,6 +13,12 @@ jobs:
       - run: rustup toolchain install stable --profile default
       - uses: Swatinem/rust-cache@v2
       - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: tools/render-check/package-lock.json
+      - run: npm ci --prefix tools/render-check
       - run: cargo xtask check
 
   # Compares the instructions of the tree with those of its base commit.

@@ -81,7 +81,10 @@ mathconv/
 │   └── formulas/              the benchmark set: formula files, manifest.toml, ATTRIBUTION.md
 ├── fuzz/                      fuzzing targets, which feed the engine generated inputs
 ├── tools/
-│   └── render-check/          Node.js package that runs KaTeX and MathJax on the output
+│   └── render-check/          Node.js program that runs KaTeX and MathJax on LaTeX
+│       ├── render-check.mjs   reads JSON Lines requests, answers each on standard output
+│       ├── package.json       the pinned KaTeX and MathJax versions
+│       └── package-lock.json
 ├── xtask/                     project commands, run as cargo xtask <command>
 └── .github/
     └── workflows/             continuous integration: checks, wheels, daily fuzzing
@@ -96,6 +99,7 @@ The commands in `xtask/` are:
 | Command  | Does |
 |----------|------|
 | `check`  | runs every check listed in [Contributing](../CONTRIBUTING.md#the-checks) |
+| `render` | checks the LaTeX outputs of the test cases and of the style examples with KaTeX and MathJax |
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas |
 | `gate`   | compares the instruction counts of the tree with those of its base commit, as the [benchmark gate](07-testing.md#the-benchmark-gate) |

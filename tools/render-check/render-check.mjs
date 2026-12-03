@@ -11,8 +11,8 @@
 //       MathML once reduced to element names and text; "error" holds
 //       the message when a string is rejected.
 //   {"command": "\\leq"}
-//       {"katex": true, "mathjax": true}: whether each renderer defines
-//       the control sequence in math mode.
+//       {"katex": true, "mathjax": true}: whether each renderer accepts
+//       the control sequence alone as a formula in math mode.
 //   {"operator": "sin"}
 //       {"katex": true, "mathjax": true}: whether each renderer defines
 //       the control sequence as an operator that renders its name.
@@ -110,26 +110,39 @@ function compare([first, second], display) {
   }
 }
 
-const undefinedSequence = /^Undefined control sequence/;
-
-async function defines(command) {
-  const katexMessage = katexError(command, false);
-  const mathjaxMessage = await mathjaxError(command, false);
+// Whether each renderer accepts the control sequence alone as a formula,
+// which a command that needs an argument does not.
+async function accepts(command) {
   return {
-    katex: !undefinedSequence.test(katexMessage ?? ""),
-    mathjax: !undefinedSequence.test(mathjaxMessage ?? ""),
+    katex: katexError(command, false) === null,
+    mathjax: (await mathjaxError(command, false)) === null,
   };
 }
 
+// The text of MathML without tags, character references or white space.
+function textOf(mathml) {
+  return mathml
+    .replace(/<[^>]*>/g, "")
+    .replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) =>
+      String.fromCodePoint(parseInt(hex, 16)),
+    )
+    .replace(/\s/g, "");
+}
+
+// Whether the control sequence renders as the operator name, with or
+// without the function application sign, before its argument. Names of
+// several words, such as "lim inf", match without their spaces.
 async function operator(name) {
   const tex = `\\${name} x`;
+  const operatorText = (mathml) => textOf(mathml) === `${name}x` || textOf(mathml) === `${name}\u2061x`;
   let katexAccepts = false;
   try {
-    katexAccepts = reduced(tex, false).includes(`>${name}<`);
+    katexAccepts = operatorText(reduced(tex, false));
   } catch {}
   let mathjaxAccepts = false;
   try {
-    mathjaxAccepts = serializer.visitTree(await mathjaxTree(tex, false)).includes(`>${name}<`);
+    const tree = await mathjaxTree(tex, false);
+    mathjaxAccepts = operatorText(serializer.visitTree(tree));
   } catch {}
   return { katex: katexAccepts, mathjax: mathjaxAccepts };
 }
@@ -143,7 +156,7 @@ async function answer(request) {
     };
   }
   if ("compare" in request) return compare(request.compare, display);
-  if ("command" in request) return defines(request.command);
+  if ("command" in request) return accepts(request.command);
   if ("operator" in request) return operator(request.operator);
   if ("versions" in request) {
     return { katex: version("katex"), mathjax: version("@mathjax/src") };
