@@ -94,8 +94,8 @@ uv run --no-project --with target/wheel/mathconv-*.whl python
 
 1. Create a branch from the latest `dev`, named after what it does,
    such as `pair-double-bars`. The branch `dev` collects every change;
-   `main` holds the latest release. Add the repository as a second
-   remote once, then branch from it:
+   `main` holds the latest release. Add the main repository as the
+   `upstream` remote once, then branch from it:
 
    ```sh
    git remote add upstream https://github.com/viktor-shcherb/mathconv.git
@@ -252,8 +252,8 @@ cannot see, such as reshaping code or adding tests, needs none.
 1. Create `changes/<slug>.<category>.md`. The slug is a few lowercase
    words joined by hyphens that name the change. The category is
    `added`, `changed`, `fixed`, `performance` or `removed`.
-2. Write one or two plain sentences for people who use the library, not
-   for people who work on the code. Say what is different for them.
+2. Write one or two sentences, addressed to users of the library, that
+   say what is different for them.
 
 For example, `changes/double-bars.added.md`:
 
