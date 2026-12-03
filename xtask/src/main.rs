@@ -5,6 +5,7 @@ mod check;
 mod download;
 mod eval;
 mod python;
+mod release;
 mod render;
 mod tables;
 
@@ -45,6 +46,7 @@ fn main() -> ExitCode {
             ("bench", []) => bench::report(),
             ("gate", []) => bench::gate(None),
             ("gate", [flag, revision]) if flag == "--base" => bench::gate(Some(revision)),
+            ("release", arguments) => release::run(arguments),
             ("tables", []) => tables::run(false),
             ("tables", [flag]) if flag == "--check" => tables::run(true),
             _ => Err(USAGE.into()),
