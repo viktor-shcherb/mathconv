@@ -711,6 +711,76 @@ such, and only warns when the total grows by more than 5% or a file and
 pair by more than 25%; the authoritative gate is the one in continuous
 integration.
 
+### Continuous benchmarking
+
+The benchmark gate compares a change with its base commit and keeps no
+history. [CodSpeed](https://codspeed.io) keeps one result per commit of
+`dev` and `main`, compares each pull request with the latest result on
+the branch it targets, and links every benchmark to a flame graph. The
+`codspeed` workflow runs on every pull request and on every push to `dev`
+or `main`, in two jobs.
+
+The `rust` job runs `bench/benches/convert.rs`, a
+[divan](https://docs.rs/divan) benchmark through CodSpeed's
+compatible crate:
+
+| Benchmark | Measures |
+|-----------|----------|
+| `convert_file` | the whole file converted with a workspace that earlier conversions have grown, one benchmark for each file of the benchmark set and each pair: `convert_file::scripts/mathml-latex` |
+| `one_token` | the fixed cost of one call, on a formula of one element |
+| `typical_formula` | one call on a formula of five elements, the median of the set |
+| `typical_formula_fresh_workspace` | the same call with a new workspace, which grows its buffers |
+
+The files come from the loader that the driver uses, so a file added to
+`bench/formulas/` and listed in its manifest is benchmarked without any
+other change. The parse and lower stages are not public, so they are not
+measured on their own; the files that differ in structure locate a
+regression to a kind of input instead.
+
+The `python` job installs the built wheel and runs `bench/python/`
+with `pytest-codspeed`: `convert` on a formula of one element and on a
+typical one, and `Converter.convert_batch` and `result_batch` on the
+first 10 and the first 400 formulas of `scripts.txt`, each for both
+targets. These measure what a Python user calls, including the call and
+the creation of the returned strings and `Result` objects, so a change
+to the binding shows here and not in the Rust benchmarks.
+
+CodSpeed runs each benchmark once in its CPU simulation, which counts
+the instructions of the whole process, native code included, and the
+cache misses they cause, and converts them into a time. Like the gate's
+counts, the numbers are the same on every run of the same code, and
+they leave out system calls. The simulation needs Python 3.12 or later.
+A report on a pull request lists the benchmarks whose value changed, with
+the change in percent; the benchmark's page shows the flame graph of the
+base and of the pull request. A change in one `convert_file` benchmark
+shows which kind of input got slower, a change in `one_token` a cost
+added to every call, and a change only in the Python benchmarks a cost in
+the binding.
+
+The gate still decides whether a change may land: it compares only the
+formulas whose output is unchanged, and the report does not. Each job
+first builds and runs its benchmarks without CodSpeed, so a benchmark
+that fails stops the workflow. The upload step may fail without failing
+the job, because it depends on CodSpeed's service and its GitHub App.
+
+To run the same benchmarks locally, as ordinary timings:
+
+```sh
+cargo bench --package mathconv-bench
+pytest bench/python --codspeed
+```
+
+The second command runs in an environment with the built wheel and
+`pytest-codspeed`; on a machine without CodSpeed's simulation it
+measures wall-clock time.
+
+Times from the simulation are estimates, not measurements of a machine.
+Wall-clock numbers on dedicated hardware need CodSpeed's macro runners,
+which only repositories of organisations can use. In an organisation the
+`rust` job is copied with `runs-on: codspeed-macro-x64-ryzen-9950x-ubuntu-24-04`,
+`cargo codspeed build --measurement-mode walltime --package mathconv-bench`
+and `mode: walltime`.
+
 ### The allocation check
 
 The design rule that no memory is allocated per node or per character

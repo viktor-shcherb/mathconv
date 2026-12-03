@@ -149,6 +149,7 @@ which runs them on every pull request and on every commit of `dev` and
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | Fuzz             | `cargo xtask fuzz`: each fuzz target runs for a bounded time without a finding; continuous integration runs it for two minutes per target, and `cargo xtask check` leaves it out |
 | Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate); formulas whose output changes are reported |
+| Benchmarks       | the Python benchmarks of `bench/python` run once against the built wheel; the `codspeed` workflow also builds and runs the Rust benchmarks and uploads both to [CodSpeed](docs/07-testing.md#continuous-benchmarking) |
 
 The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
 `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,

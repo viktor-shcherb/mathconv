@@ -73,6 +73,10 @@ pub fn report() -> Result<(), Error> {
     } else {
         println!("\nCachegrind is not available here; instruction counts are not reported.");
     }
+    println!(
+        "\nThe CodSpeed benchmarks (whole files, single calls and cold starts) run with \
+         `cargo bench --package mathconv-bench`."
+    );
     Ok(())
 }
 

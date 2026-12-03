@@ -1,0 +1,78 @@
+name: codspeed
+
+# Measures the benchmarks of `bench/benches/` (Rust) and `bench/python/`
+# (the built wheel) with CodSpeed's CPU simulation and uploads the
+# results. CodSpeed compares a pull request with the latest run on the
+# branch the pull request targets, so pushes to `dev` and `main` provide
+# the baselines.
+#
+# Each job first builds and runs its benchmarks without CodSpeed, so a
+# benchmark that does not build or fails is an error of the job. The
+# upload step may fail without failing the job: it needs CodSpeed's
+# service and its GitHub App.
+#
+# Wall-clock measurement needs CodSpeed's dedicated runners, which are
+# not available to repositories of personal accounts. For a repository
+# owned by an organisation, add a job like `rust` with
+# `runs-on: codspeed-macro-x64-ryzen-9950x-ubuntu-24-04`, the build step
+# `cargo codspeed build --measurement-mode walltime --package mathconv-bench`
+# and `mode: walltime`; see docs/07-testing.md.
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Authenticates the upload with an OpenID Connect token. Runs from
+      # forks get no token and upload without one.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-codspeed --locked --version 6.1.0
+      - run: cargo codspeed build --package mathconv-bench
+      - name: Run the benchmarks once
+        run: cargo codspeed run --package mathconv-bench
+      - name: Measure and upload
+        uses: CodSpeedHQ/action@v5
+        continue-on-error: true
+        with:
+          mode: simulation
+          run: cargo codspeed run --package mathconv-bench
+
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - uses: astral-sh/setup-uv@v10.4.1
+      # CPU simulation needs Python 3.12 or later.
+      - run: uv venv --python 3.13 target/venv-bench
+      - name: Build and install the wheel
+        run: |
+          uv build --wheel --out-dir target/wheel
+          uv pip install --python target/venv-bench target/wheel/*.whl pytest==9.2.0 pytest-codspeed==5.0.4
+      - name: Run the benchmarks once
+        run: target/venv-bench/bin/python -I -m pytest --quiet bench/python
+      - name: Measure and upload
+        uses: CodSpeedHQ/action@v5
+        continue-on-error: true
+        with:
+          mode: simulation
+          run: target/venv-bench/bin/python -I -m pytest bench/python --codspeed
