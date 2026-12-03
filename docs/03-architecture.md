@@ -660,7 +660,8 @@ The rules run in this order:
    sign.
 
    The vertical bars `|` and `‖` open and close with the same
-   character, so the bars of one kind in a row are first paired by
+   character, and the divides sign `∣` (U+2223), which several producers
+   use for the bar of a ket, a bra or an absolute value, counts as `|`, so the bars of one kind in a row are first paired by
    counting. When the row holds an even number of them and pairing them
    in order, the first with the second, the third with the fourth,
    leaves every pair with content that is not empty, whose brackets
@@ -681,7 +682,10 @@ The rules run in this order:
    set `{x | x > 0}`, is in infix form, which the writers set apart as
    a bar between items. Any other lone bar is in postfix form after an
    item and in prefix form elsewhere, and the writers write it as a
-   plain bar.
+   plain bar. A lone divides sign between two items is in infix form
+   wherever it stands, since it is the relation there, as in `P(A ∣ B)`;
+   before an item with nothing to its left, or after one with nothing to
+   its right, it is a bar like any other.
 
 ## The writers
 

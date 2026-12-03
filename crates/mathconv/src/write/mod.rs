@@ -352,7 +352,12 @@ impl<'a, F: Format> Writer<'a, F> {
     /// fence does not have.
     pub fn delimiter_text(&self, id: NodeId) -> &'a str {
         match self.tree.kind(id) {
-            Kind::Token(token) => self.texts.get(token.text),
+            Kind::Token(token) => match self.texts.get(token.text) {
+                // A fence is delimited by a vertical bar whichever
+                // character the source used.
+                "\u{2223}" => "|",
+                text => text,
+            },
             _ => "",
         }
     }

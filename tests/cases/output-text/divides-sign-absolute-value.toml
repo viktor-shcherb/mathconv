@@ -1,0 +1,5 @@
+input = '<math><mo>∣</mo><mi>x</mi><mo>∣</mo></math>'
+expected = '∣x∣'
+target = "text"
+tags = ["output:text", "fence", "rule:pair-fences"]
+origin = "hand-written"

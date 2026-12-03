@@ -86,7 +86,8 @@ own command: `\cdots` is U+22EF and `\dots` is U+2026, and U+2300, which
 some generators write for `\varnothing`, is `\varnothing`. The role of a
 token can also decide: `\perp` is the relation and `\bot` the identifier
 for U+22A5, and an identifier holding the divides sign (U+2223) is the
-bar `|`, where the operator is `\mid`.
+bar `|`, where the operator is `\mid` between two items and the bar `|`
+where a delimiter stands (rules B4 and B6).
 
 | Input                            | Output    |
 |----------------------------------|-----------|
@@ -94,6 +95,7 @@ bar `|`, where the operator is `\mid`.
 | `<mi>⊥</mi>`                     | `\bot`    |
 | `<mi>a</mi><mi>∣</mi><mi>b</mi>` | `a|b`     |
 | `<mi>a</mi><mo>∣</mo><mi>b</mi>` | `a \mid b` |
+| `<mo>∣</mo><mi>k</mi><mo>⟩</mo>` | `|k\rangle`   |
 
 ### C2. Characters that need no command are written as themselves
 
@@ -751,6 +753,16 @@ input:  <mi>P</mi><mo>(</mo><mi>A</mi><mo>|</mo><mi>B</mi><mo>)</mo>
 output: P(A|B)
 ```
 
+The divides sign `∣` (U+2223) is the relation `\mid` between two items, as
+in `P(A \mid B)`, and a bar like `|` where a delimiter stands: at the
+start of a row or the end of one, and as the partner of another bar or
+of a bracket, as rule B6 describes.
+
+```
+input:  <mo>∣</mo><mi>k</mi><mo>⟩</mo>
+output: |k\rangle
+```
+
 ### B5. Mismatched brackets are written as they are
 
 A fence may have different brackets on its two sides, as a half-open
@@ -774,6 +786,10 @@ place: a bar after an item closes the bar before it, if there is one.
 input:  <mi>a</mi><mo>|</mo><mi>x</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>y</mi><mo>|</mo>
 output: a|x| + |y|
 ```
+
+The divides sign counts as a vertical bar here, so `∣x∣` is `|x|`, a
+tall one is `\left|…\right|`, and a bar of either character pairs with a
+bar of the other.
 
 ## Text
 

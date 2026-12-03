@@ -70,10 +70,7 @@ fn side(w: &mut Writer<'_, Latex>, delimiter: NodeId, side: Form) {
 }
 
 fn text<'a>(w: &Writer<'a, Latex>, delimiter: NodeId) -> &'a str {
-    match w.tree.kind(delimiter) {
-        Kind::Token(token) => w.texts.get(token.text),
-        _ => "",
-    }
+    w.delimiter_text(delimiter)
 }
 
 /// Whether `\left` and `\right` take the delimiter in both KaTeX and

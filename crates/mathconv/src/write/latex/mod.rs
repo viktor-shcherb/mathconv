@@ -98,6 +98,14 @@ impl Format for Latex {
             w.ask_space();
             return;
         }
+        let divides_bar = text == "\u{2223}"
+            && matches!(token.class, Class::Operator(operator) if operator.form != Form::Infix);
+        if divides_bar {
+            // Where a delimiter stands the divides sign is a plain bar.
+            w.char('|');
+            w.ledger.written(token.text, 0);
+            return;
+        }
         // The style command goes around the letters and digits only; a
         // bracket, a sign or a comma at the ends stands outside it.
         let Some((command, start, end)) = style_span(token.variant, text) else {

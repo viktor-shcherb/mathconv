@@ -1,0 +1,4 @@
+input = '<math><mo>⟨</mo><mi>a</mi><mo>∣</mo><mi>b</mi><mo>⟩</mo></math>'
+expected = '\langle a \mid b\rangle'
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

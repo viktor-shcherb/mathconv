@@ -62,6 +62,11 @@ enum Role {
     Either,
 }
 
+/// The divides sign, which several producers use as the vertical bar.
+/// Between two items it stays the relation `\mid`; where a delimiter
+/// stands it is a bar.
+const DIVIDES: &str = "\u{2223}";
+
 fn classify(text: &str) -> Option<(Family, Role)> {
     Some(match text {
         "(" => (Family::Round, Role::Open),
@@ -76,7 +81,7 @@ fn classify(text: &str) -> Option<(Family, Role)> {
         "\u{2309}" => (Family::Ceiling, Role::Close),
         "\u{230a}" => (Family::Floor, Role::Open),
         "\u{230b}" => (Family::Floor, Role::Close),
-        "|" => (Family::Bar, Role::Either),
+        "|" | DIVIDES => (Family::Bar, Role::Either),
         "\u{2016}" => (Family::DoubleBar, Role::Either),
         _ => return None,
     })
@@ -463,14 +468,21 @@ fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
             let before_item = children.peek().is_some_and(|&n| {
                 is_operand(tree, n, marks, texts) || is_opener(tree, n, marks, texts)
             });
-            let form = if after_operand && before_item && in_braces(tree, row, id, marks, texts) {
+            let between = after_operand && before_item;
+            let form = if between
+                && (is_divides(tree, id, texts) || in_braces(tree, row, id, marks, texts))
+            {
                 Form::Infix
             } else if after_operand {
                 Form::Postfix
             } else {
                 Form::Prefix
             };
-            if current_form(tree, id) != Some(form) {
+            // The dictionary lists the divides sign in infix form only,
+            // so it takes the spaces of a bar in any other form here.
+            if current_form(tree, id) != Some(form)
+                || (is_divides(tree, id, texts) && form != Form::Infix)
+            {
                 set(marks, id, Mark::Lone(form));
             }
         }
@@ -488,6 +500,10 @@ fn in_braces(tree: &Tree, row: NodeId, id: NodeId, marks: &[Mark], texts: Texts)
         }
         _ => mark(marks, row) == Mark::Braces,
     }
+}
+
+fn is_divides(tree: &Tree, id: NodeId, texts: Texts) -> bool {
+    matches!(tree.kind(id), Kind::Token(Token { text, .. }) if texts.get(text) == DIVIDES)
 }
 
 fn current_form(tree: &Tree, id: NodeId) -> Option<Form> {
@@ -533,10 +549,15 @@ fn stretchy(tree: &Tree, id: NodeId, opening: bool, texts: Texts) -> bool {
     };
     let side = if opening { Form::Prefix } else { Form::Postfix };
     let bar = matches!(classify(texts.get(text)), Some((Family::Bar, Role::Either)));
+    let entry = if texts.get(text) == DIVIDES {
+        "|"
+    } else {
+        texts.get(text)
+    };
     operator.properties.contains(OperatorProperties::STRETCHY)
         || (bar
-            && operator.form == Form::Infix
-            && tables::operator(texts.get(text), side)
+            && (operator.form == Form::Infix || texts.get(text) == DIVIDES)
+            && tables::operator(entry, side)
                 .is_some_and(|entry| entry.properties.contains(OperatorProperties::STRETCHY)))
 }
 
@@ -544,7 +565,8 @@ fn stretchy(tree: &Tree, id: NodeId, opening: bool, texts: Texts) -> bool {
 /// spaces are the dictionary's for the form, and the form stays whatever
 /// row the operator is moved to.
 fn operator_in(text: &str, form: Form, token: Token) -> Operator {
-    let (space_before, space_after) = tables::operator(text, form)
+    let entry = if text == DIVIDES { "|" } else { text };
+    let (space_before, space_after) = tables::operator(entry, form)
         .map_or((0, 0), |entry| (entry.space_before, entry.space_after));
     let properties = match token.class {
         Class::Operator(operator) => operator.properties,
