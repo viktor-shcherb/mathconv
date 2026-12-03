@@ -118,10 +118,15 @@ a comment naming the command that produces it.
 the commit of `xml-entities` it comes from and its SHA-256 checksum,
 and fails if the checksum differs. The file is not committed. Where it
 offers several commands for one character, a short committed list
-beside it in `xtask/` decides, and only commands that both KaTeX and
-MathJax accept, as listed in `xtask/tables/renderer-commands.txt`, are
-kept. The generated tables are committed, and a
-check confirms that running the generator again gives the same tables.
+beside it in `xtask/` decides. Only commands that both KaTeX and
+MathJax accept alone as a formula in math mode are kept. The generator
+finds them by asking the pinned renderers through the render check
+about every command that `unicode.xml` offers, and writes the answer to
+`xtask/tables/renderer-commands.txt`; it also confirms that each known
+function name in [Concepts](01-concepts.md#function-names) is an
+operator command in both renderers. The generated tables and the list
+are committed, and a check confirms that running the generator again
+gives the same files.
 
 ## Licence and notices
 
