@@ -535,7 +535,8 @@ fn stretchy(tree: &Tree, id: NodeId, opening: bool, texts: Texts) -> bool {
 }
 
 /// The operator of `token` in another form: its properties stay, its
-/// spaces are the dictionary's for the form.
+/// spaces are the dictionary's for the form, and the form stays whatever
+/// row the operator is moved to.
 fn operator_in(text: &str, form: Form, token: Token) -> Operator {
     let (space_before, space_after) = tables::operator(text, form)
         .map_or((0, 0), |entry| (entry.space_before, entry.space_after));
@@ -548,6 +549,6 @@ fn operator_in(text: &str, form: Form, token: Token) -> Operator {
         properties,
         space_before,
         space_after,
-        form_fixed: false,
+        form_fixed: true,
     }
 }

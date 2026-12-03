@@ -1,0 +1,4 @@
+input = '''<math><mfenced separators=""><mo>-</mo><mi>x</mi></mfenced></math>'''
+expected = '''(-x)'''
+tags = ["fence"]
+origin = "hand-written"

@@ -309,7 +309,6 @@ impl<'a> Walk<'a, '_> {
         let open_kind = self.from.kind(open);
         self.copy(open, open_kind);
         let content = self.out.open(Kind::Row);
-        let outer = std::mem::take(&mut self.spliced);
         while let Some(&(_, next)) = siblings.peek() {
             if next == close {
                 break;
@@ -318,10 +317,10 @@ impl<'a> Walk<'a, '_> {
             self.node(next, Slot::Item, siblings);
         }
         self.out.close(content);
-        if self.spliced {
-            self.settle_forms(content);
-        }
-        self.spliced = outer;
+        self.settle_forms(content);
+        // The fence is one item of the row that holds it, so the
+        // operators around it are settled again.
+        self.spliced = true;
         if siblings.next_if(|&(_, next)| next == close).is_some() {
             let close_kind = self.from.kind(close);
             self.copy(close, close_kind);

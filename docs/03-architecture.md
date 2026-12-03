@@ -451,7 +451,11 @@ The rules run in this order:
    pair. A closing bracket that cannot close the nearest open one, and
    an opening bracket that is never closed, stay as written, as does
    the reversed interval `]a, b[`. The fence stretches when both
-   brackets do.
+   brackets do. The content of a fence is a row of its own, so its
+   operators take the forms their positions in it give them, as in
+   lowering, and the operators around the fence are settled again, since
+   the fence is now one item of their row: in `a + (-x)` the `-` is a
+   sign.
 
    The vertical bars `|` and `‖` open and close with the same
    character, so the bars of one kind in a row are first paired by

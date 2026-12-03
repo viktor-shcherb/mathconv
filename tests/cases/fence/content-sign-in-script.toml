@@ -1,0 +1,4 @@
+input = '''<math><msup><mi>e</mi><mrow><mo>(</mo><mo>-</mo><mi>x</mi><mo>)</mo></mrow></msup></math>'''
+expected = '''e^{(-x)}'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

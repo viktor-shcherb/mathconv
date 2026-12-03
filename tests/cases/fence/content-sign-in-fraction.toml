@@ -1,0 +1,4 @@
+input = '''<math><mfrac><mrow><mo>(</mo><mo>-</mo><mi>x</mi><mo>)</mo></mrow><mi>y</mi></mfrac></math>'''
+expected = '''\frac{(-x)}{y}'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

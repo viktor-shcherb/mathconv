@@ -515,6 +515,7 @@ matrix environment (M1) is part of that command.
 | Input                                                     | Output                     |
 |-----------------------------------------------------------|----------------------------|
 | `<mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo>`      | `(a + b)`                  |
+| `<mo>(</mo><mo>-</mo><mi>x</mi><mo>)</mo>`                | `(-x)`                     |
 | `<mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>)</mo>` | `\left(\frac{a}{b}\right)` |
 
 ### B2. A missing side is a dot

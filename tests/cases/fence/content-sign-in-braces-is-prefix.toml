@@ -1,0 +1,4 @@
+input = '''<math><mo>{</mo><mo>-</mo><mi>x</mi><mo>}</mo></math>'''
+expected = '''\{-x\}'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"
