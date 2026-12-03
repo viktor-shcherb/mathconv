@@ -1,0 +1,1 @@
+Spacing, string literals, phantoms, enclosures such as boxes and strikes, `maction`, `mstyle`, `mpadded` and `merror` convert instead of being kept as text. A notation that LaTeX cannot draw is dropped and reported as a fallback.

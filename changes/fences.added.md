@@ -1,0 +1,1 @@
+Fences convert from `mfenced` and from brackets written as plain characters, including half-open intervals such as `[a, b)`. `\left` and `\right` appear only around content that is tall, such as a fraction, and a lone bar between items is written `\mid`.
