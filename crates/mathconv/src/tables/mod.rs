@@ -119,7 +119,11 @@ pub fn identifier_symbol(character: char) -> Option<&'static str> {
 /// Whether a renderer rejects the character of the symbol table inside
 /// `\text`, so that only math mode draws it.
 pub fn is_math_only(character: char) -> bool {
-    symbols::MATH_ONLY.binary_search(&character).is_ok()
+    // Text is mostly of characters below the first of them.
+    symbols::MATH_ONLY
+        .first()
+        .is_some_and(|first| character >= *first)
+        && symbols::MATH_ONLY.binary_search(&character).is_ok()
 }
 
 /// Whether no renderer can show the character, so that the output
@@ -131,11 +135,16 @@ pub fn is_omitted(character: char) -> bool {
 /// Whether the character changes nothing of what is drawn, so that
 /// lowering leaves it out of every token and text.
 pub fn is_dropped(character: char) -> bool {
-    // Every character that is dropped lies above the soft hyphen.
-    character >= '\u{ad}' && in_ranges(symbols::DROPPED, character)
+    in_ranges(symbols::DROPPED, character)
 }
 
+/// Whether the character lies in one of the sorted ranges. Most
+/// characters a formula holds lie below the first range, and the test
+/// ends there for them.
 fn in_ranges(ranges: &[(char, char)], character: char) -> bool {
+    if ranges.first().is_none_or(|(first, _)| character < *first) {
+        return false;
+    }
     let end = ranges.partition_point(|(first, _)| *first <= character);
     end.checked_sub(1)
         .and_then(|i| ranges.get(i))
