@@ -94,6 +94,33 @@ U+2011 -
 U+2012 -
 U+2013 -
 
+# Characters that stand for another spelling that authors type. Among
+# the 20 formulas of the development corpus with U+2254 that have author
+# TeX, all 20 have `:=`; the 12 with the increment sign U+2206 all have
+# \Delta; and 97 with U+037E, the Greek question mark that looks like a
+# semicolon, have `;`. U+204E, the low asterisk, is the asterisk
+# operator: 12 of 13 author strings have \ast where 351 of 366 of the
+# Wikipedia-derived ones and 532 of 659 of the publisher ones for U+2217
+# have `*`, and one character is one spelling. U+2044, the fraction
+# slash, and U+2019, the right single quotation mark that producers
+# write for a prime, have no author TeX in the corpus; they stand for
+# `/` and the prime. U+2262 is the negated relation that `\not` writes
+# before U+2261 (rule C4), U+2259 is the equals sign with a hat, and
+# U+25B2, U+25E6 and U+02DC are the black triangle, the ring and the
+# small tilde.
+U+2206 \Delta
+U+2254 :=
+U+2255 =:
+U+037E ;
+U+2044 /
+U+2019 '
+U+204E *
+U+2262 \not\equiv
+U+2259 \widehat{=}
+U+25B2 \blacktriangle
+U+25E6 \circ
+U+02DC \tilde{}
+
 # A reversed esh loop is not eth.
 U+01AA none
 

@@ -1,0 +1,4 @@
+input = '<math><mi>&#x2206;</mi><mi>T</mi></math>'
+expected = '\Delta T'
+tags = ["token"]
+origin = "hand-written"

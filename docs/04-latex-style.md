@@ -206,6 +206,12 @@ Some characters are written the way authors usually type them:
 - the asterisk operator is `*` and the division slash is `/`;
 - Å is a ring over A, and a medium black circle, used as a radical dot,
   is `\bullet`;
+- characters that producers write for another spelling are that spelling:
+  the increment sign U+2206 is `\Delta`, U+2254 and U+2255 are `:=` and
+  `=:`, the Greek question mark U+037E is the semicolon (with its
+  spacing), the fraction slash U+2044 is `/`, the right single
+  quotation mark U+2019 is the apostrophe, the low asterisk U+204E is
+  `*`, and U+2262 is `\not\equiv`;
 - angle brackets from every Unicode block are `\langle` and `\rangle`;
 - a macron or overline character alone, such as `¯` or `‾`, and a
   combining accent alone, such as U+0303, are written as their accent
@@ -223,6 +229,8 @@ Some characters are written the way authors usually type them:
 | `<mn>5</mn><mi>Å</mi>`                         | `5\mathring{A}`     |
 | `<mo>〈</mo><mi>a</mi><mo>〉</mo>`              | `\langle a\rangle` |
 | `<mi>&#x303;</mi>`                             | `\tilde{}`          |
+| `<mi>&#x2206;</mi><mi>T</mi>`                  | `\Delta T`          |
+| `<mi>a</mi><mo>&#x2254;</mo><mi>b</mi>`        | `a := b`            |
 
 ## Spacing
 

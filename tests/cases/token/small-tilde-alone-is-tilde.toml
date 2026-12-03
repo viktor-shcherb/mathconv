@@ -1,0 +1,4 @@
+input = '<math><mo>&#x2DC;</mo></math>'
+expected = '\tilde{}'
+tags = ["token"]
+origin = "hand-written"

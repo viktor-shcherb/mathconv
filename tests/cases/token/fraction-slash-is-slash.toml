@@ -1,0 +1,4 @@
+input = '<math><mi>m</mi><mo>&#x2044;</mo><mi>s</mi></math>'
+expected = 'm / s'
+tags = ["token"]
+origin = "hand-written"

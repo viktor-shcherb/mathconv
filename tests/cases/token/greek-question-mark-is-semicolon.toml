@@ -1,0 +1,4 @@
+input = '<math><mi>b</mi><mo>&#x37E;</mo><mi>z</mi></math>'
+expected = 'b; z'
+tags = ["token"]
+origin = "hand-written"

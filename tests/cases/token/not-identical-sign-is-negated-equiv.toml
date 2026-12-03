@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>&#x2262;</mo><mi>b</mi></math>'
+expected = 'a \not\equiv b'
+tags = ["token"]
+origin = "hand-written"

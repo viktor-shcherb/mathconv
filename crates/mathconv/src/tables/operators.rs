@@ -104,6 +104,7 @@ pub(super) static OPERATORS: &[(&str, Form, u8, u8, P)] = &[
     ("\u{311}", Form::Postfix, 0, 0, P::NONE),
     ("\u{331}", Form::Postfix, 0, 0, P::ACCENT),
     ("\u{332}", Form::Postfix, 0, 0, P::ACCENT),
+    ("\u{37e}", Form::Infix, 0, 3, P::SEPARATOR),
     ("\u{2015}", Form::Postfix, 0, 0, P::ACCENT),
     ("\u{2016}", Form::Prefix, 0, 0, P::STRETCHY.union(P::FENCE)),
     ("\u{2016}", Form::Postfix, 0, 0, P::STRETCHY.union(P::FENCE)),
