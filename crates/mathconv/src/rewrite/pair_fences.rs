@@ -8,13 +8,14 @@
 use super::{Action, Context, Reach, Rule};
 use crate::tables;
 use crate::tree::{
-    Align, Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TableRole, Texts, Token,
-    Tree,
+    Align, Class, Features, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TableRole,
+    Texts, Token, Tree,
 };
 
 pub const RULE: Rule = Rule {
     name: "pair-fences",
     reach: Reach::Row,
+    needs: Features::DELIMITER,
     changes,
     visit,
 };

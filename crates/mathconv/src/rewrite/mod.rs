@@ -13,7 +13,8 @@
 //! that the items it reads are those the rules before it left.
 //! One scan before the passes asks each rule whether it may change any
 //! node, and a pass runs only when one of its rules may. A tree that no
-//! rule changes is not copied.
+//! rule changes is not copied. The scan asks only the rules whose needed
+//! features the tree has, so a tree without any is not scanned.
 //!
 //! A rule does one job, may rely on the rules before it, gives the same
 //! tree when applied to its own output, and produces a valid tree.
@@ -29,8 +30,8 @@ pub use pair_fences::Mark;
 
 use crate::ledger::Ledger;
 use crate::tree::{
-    Children, Class, Form, Kind, MAX_TREE_DEPTH, NodeId, Operator, OperatorProperties, Slot,
-    TextRef, Texts,
+    Children, Class, Features, Form, Kind, MAX_TREE_DEPTH, NodeId, Operator, OperatorProperties,
+    Slot, TextRef, Texts,
 };
 use crate::tree::{Token, Tree, Variant};
 use std::ops::Range;
@@ -146,6 +147,9 @@ pub struct Rule {
     /// The rule's name, as in its file name and its test tag.
     pub name: &'static str,
     pub reach: Reach,
+    /// The features of which a tree must have at least one for the rule
+    /// to change it.
+    pub needs: Features,
     /// Whether the rule may change node `id` of kind `kind` or one of its
     /// children. It may answer yes when the rule then changes nothing,
     /// never no when it changes something.
@@ -236,13 +240,36 @@ fn span(start: usize, end: usize) -> u32 {
 }
 
 /// The rules of `rules` that may change the tree, one bit per rule in
-/// order.
+/// order. A rule whose needs the tree lacks is not asked. Builds with
+/// debug assertions, which the tests and the fuzz targets use, ask every
+/// rule as well and check that the answers agree.
 fn scan(tree: &Tree, rules: &[Rule], texts: Texts) -> u32 {
+    let features = tree.features();
+    let asked = rules
+        .iter()
+        .enumerate()
+        .filter(|(_, rule)| rule.needs.meets(features))
+        .fold(0, |bits, (bit, _)| bits | 1 << bit);
+    let changing = ask(tree, rules, asked, texts);
+    debug_assert_eq!(
+        changing,
+        ask(tree, rules, u32::MAX, texts),
+        "a rule may change a tree that lacks the features it needs"
+    );
+    changing
+}
+
+/// The rules among `asked`, one bit per rule of `rules` in order, that
+/// may change the tree.
+fn ask(tree: &Tree, rules: &[Rule], asked: u32, texts: Texts) -> u32 {
     let mut changing = 0;
+    if asked == 0 {
+        return changing;
+    }
     for id in 0..tree.next_id() {
         let kind = tree.kind(id);
         for (bit, rule) in rules.iter().enumerate() {
-            if changing & (1 << bit) == 0 && (rule.changes)(tree, id, kind, texts) {
+            if (changing | !asked) & (1 << bit) == 0 && (rule.changes)(tree, id, kind, texts) {
                 changing |= 1 << bit;
             }
         }
@@ -475,9 +502,9 @@ impl<'a> Walk<'a, '_> {
         let scripted = (closed && self.is_script(end)).then(|| self.from.kind(end));
         let script = scripted.map(|kind| {
             self.depth += 1;
-            self.out.open_from(self.from, kind)
+            self.out.open_from(self.from, kind, self.context.texts())
         });
-        let enclosing = self.out.open_from(self.from, node);
+        let enclosing = self.out.open_from(self.from, node, self.context.texts());
         self.depth += 1;
         if opened {
             self.copy(id, kind);
@@ -542,7 +569,7 @@ impl<'a> Walk<'a, '_> {
     /// Copies node `id` as `kind` and walks its children. Returns the
     /// copy.
     fn copy(&mut self, id: NodeId, kind: Kind) -> NodeId {
-        let copied = self.out.open_from(self.from, kind);
+        let copied = self.out.open_from(self.from, kind, self.context.texts());
         let outer = std::mem::take(&mut self.spliced);
         let mut children = Siblings::of(self.from, id);
         self.depth += 1;
@@ -723,6 +750,7 @@ mod tests {
         let rule = Rule {
             name: "drop-y",
             reach: Reach::Node,
+            needs: Features::NONE,
             changes: |_, _, _, _| true,
             visit: |tree, id, _, _| {
                 if named(tree, id, "y") || named(tree, id, "x") {
@@ -744,6 +772,7 @@ mod tests {
         let rule = Rule {
             name: "unwrap",
             reach: Reach::Node,
+            needs: Features::NONE,
             changes: |_, _, _, _| true,
             visit: |_, id, kind, _| match kind {
                 Kind::Row if id != 0 => Action::Unwrap,
@@ -771,6 +800,7 @@ mod tests {
         Rule {
             name: "enclose",
             reach: Reach::Row,
+            needs: Features::NONE,
             changes: |_, _, _, _| true,
             visit: |tree, id, _, _| {
                 if named(tree, id, "x") {
@@ -798,6 +828,7 @@ mod tests {
         let rule = Rule {
             name: "enclose",
             reach: Reach::Row,
+            needs: Features::NONE,
             changes: |_, _, _, _| true,
             visit: |tree, id, _, _| {
                 if named(tree, id, "x") {
@@ -821,6 +852,7 @@ mod tests {
         let rule = Rule {
             name: "join",
             reach: Reach::Row,
+            needs: Features::NONE,
             changes: |_, _, _, _| true,
             visit: |tree, id, _, context| {
                 let after = context.neighbours.after.clone();
@@ -857,6 +889,7 @@ mod tests {
         let rule = Rule {
             name: "unwrap",
             reach: Reach::Node,
+            needs: Features::NONE,
             changes: |_, _, _, _| true,
             visit: |_, id, kind, _| match kind {
                 Kind::Row if id != 0 => Action::Unwrap,
@@ -890,6 +923,7 @@ mod tests {
             Rule {
                 name: "replace",
                 reach: Reach::Node,
+                needs: Features::NONE,
                 changes: |_, _, _, _| true,
                 visit: |_, _, kind, _| match kind {
                     Kind::Script { .. } => Action::Replace(Kind::Row),
@@ -899,6 +933,7 @@ mod tests {
             Rule {
                 name: "unwrap",
                 reach: Reach::Node,
+                needs: Features::NONE,
                 changes: |_, _, _, _| true,
                 visit: |_, id, kind, _| match kind {
                     Kind::Row if id != 0 => Action::Unwrap,

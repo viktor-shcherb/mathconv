@@ -12,12 +12,15 @@
 use super::{Action, Context, Mark, Reach, Rule};
 use crate::tables;
 use crate::tree::{
-    Class, FUNCTION_APPLICATION, Kind, NodeId, TextRef, Texts, Token, Tree, Variant,
+    Class, FUNCTION_APPLICATION, Features, Kind, NodeId, TextRef, Texts, Token, Tree, Variant,
 };
 
 pub const RULE: Rule = Rule {
     name: "recognise-function-names",
     reach: Reach::Row,
+    needs: Features::UPRIGHT_LETTER
+        .union(Features::FUNCTION_WORD)
+        .union(Features::FUNCTION_APPLICATION),
     changes,
     visit,
 };

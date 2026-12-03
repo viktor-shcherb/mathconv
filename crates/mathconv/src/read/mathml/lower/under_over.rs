@@ -30,7 +30,7 @@ impl Lowering<'_> {
         };
         for item in scripts.into_iter().flatten() {
             match self.tree.kind(item) {
-                Kind::Space { .. } => self.tree.replace(item, Kind::Row),
+                Kind::Space { .. } => self.replace(item, Kind::Row),
                 Kind::Text { text, .. }
                 | Kind::Token(Token {
                     class: Class::Identifier,
@@ -41,7 +41,7 @@ impl Lowering<'_> {
             }
         }
         let kind = self.under_over_flags(at, node);
-        self.tree.replace(node, kind);
+        self.replace(node, kind);
     }
 
     /// Space at either end of a base that is a row of one operator only
@@ -82,7 +82,7 @@ impl Lowering<'_> {
         let end = self.tree.end(base);
         while id < end {
             if is_space(self.tree, id) && (id < first || id > last) {
-                self.tree.replace(id, Kind::Row);
+                self.replace(id, Kind::Row);
             }
             id = self.tree.end(id).max(id.saturating_add(1));
         }
@@ -99,7 +99,7 @@ impl Lowering<'_> {
         };
         let operator = tables::dictionary_operator(self.texts().get(text), Form::Postfix);
         if operator.properties.contains(OperatorProperties::ACCENT) {
-            self.tree.replace(
+            self.replace(
                 id,
                 Kind::Token(Token {
                     class: Class::Operator(operator),

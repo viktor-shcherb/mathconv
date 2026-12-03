@@ -141,17 +141,23 @@ impl Lowering<'_> {
     /// Appends a node without children, entering the characters of a
     /// token or text in the ledger.
     fn leaf(&mut self, kind: Kind) -> NodeId {
-        match kind {
-            Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => {
-                let texts = Texts {
-                    input: self.input,
-                    scratch: self.scratch,
-                };
-                self.ledger.enter(text, texts);
-            }
-            _ => {}
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        if let Kind::Token(Token { text, .. }) | Kind::Text { text, .. } = kind {
+            self.ledger.enter(text, texts);
         }
-        self.tree.leaf(kind)
+        self.tree.text_leaf(kind, texts)
+    }
+
+    /// Replaces the kind of node `id`, whose children stay.
+    fn replace(&mut self, id: NodeId, kind: Kind) {
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        self.tree.replace(id, kind, texts);
     }
 
     /// Lowers one element at nesting `depth` into `slot`. `position` is where
@@ -393,7 +399,7 @@ impl Lowering<'_> {
             .removed("joined-assignment-signs", token.text, texts);
         self.ledger.enter(joined, texts);
         let operator = tables::dictionary_operator(self.texts().get(joined), operator.form);
-        self.tree.replace(
+        self.replace(
             last.id,
             Kind::Token(Token {
                 class: Class::Operator(operator),
@@ -526,7 +532,7 @@ impl Lowering<'_> {
             Some(element) => self.operator(element, token.text, form),
             None => tables::dictionary_operator(self.texts().get(token.text), form),
         };
-        self.tree.replace(
+        self.replace(
             item.id,
             Kind::Token(Token {
                 class: Class::Operator(operator),

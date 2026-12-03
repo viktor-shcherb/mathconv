@@ -4,11 +4,12 @@
 
 use super::{Action, Context, Reach, Rule};
 use crate::tables;
-use crate::tree::{Class, Kind, NodeId, Texts, Tree};
+use crate::tree::{Class, Features, Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "drop-invisible-operators",
     reach: Reach::Node,
+    needs: Features::INVISIBLE,
     changes,
     visit,
 };

@@ -6,6 +6,7 @@
 //! index. Table layouts sit in side arrays and the table node holds the
 //! index of its layout.
 
+mod features;
 mod node;
 
 /// The deepest a math tree is: a node has at most this many ancestors.
@@ -19,6 +20,7 @@ pub const MAX_TREE_DEPTH: u32 = 1024;
 /// argument.
 pub const FUNCTION_APPLICATION: char = '\u{2061}';
 
+pub use features::Features;
 pub use node::{
     Align, Class, Column, Dimensions, Form, FractionLine, Kind, Layer, Line, MAX_SPACE, NodeId,
     Notations, Operator, OperatorProperties, Position, TableRole, TextRef, Texts, Token, UnderOver,
@@ -90,6 +92,7 @@ pub struct Tree {
     layouts: Vec<TableLayout>,
     columns: Vec<Column>,
     row_lines: Vec<Line>,
+    features: Features,
 }
 
 impl Tree {
@@ -98,6 +101,7 @@ impl Tree {
         self.layouts.clear();
         self.columns.clear();
         self.row_lines.clear();
+        self.features = Features::NONE;
     }
 
     /// Grows the arrays to at least the capacities of `other`'s. Rewriting
@@ -226,8 +230,14 @@ impl Tree {
             .unwrap_or(&[])
     }
 
+    /// The traits of the nodes stored in the tree; see [`Features`].
+    pub fn features(&self) -> Features {
+        self.features
+    }
+
     /// Appends a node whose children follow; [`Tree::close`] ends it.
     pub fn open(&mut self, kind: Kind) -> NodeId {
+        self.record(kind, None);
         self.push(Node::encode(kind))
     }
 
@@ -239,16 +249,34 @@ impl Tree {
         }
     }
 
-    /// Appends a node without children.
+    /// Appends a node without children. The text of a token is unknown
+    /// here, so it adds every feature that a text may give.
     pub fn leaf(&mut self, kind: Kind) -> NodeId {
-        let id = self.open(kind);
-        self.close(id);
-        id
+        self.record(kind, None);
+        self.push(Node::encode(kind))
+    }
+
+    /// Appends a node without children whose text, if it has any, lies
+    /// in `texts`.
+    pub fn text_leaf(&mut self, kind: Kind, texts: Texts) -> NodeId {
+        self.record(kind, Some(texts));
+        self.push(Node::encode(kind))
+    }
+
+    /// Adds the features of a node of `kind` about to be appended, whose
+    /// text lies in `texts` when they are given.
+    fn record(&mut self, kind: Kind, texts: Option<Texts>) {
+        let root = self.nodes.is_empty();
+        self.features = self.features.union(Features::of(kind, root, texts));
     }
 
     /// Replaces the kind of node `id`; its children stay, so the new
-    /// kind must take the same ones.
-    pub fn replace(&mut self, id: NodeId, kind: Kind) {
+    /// kind must take the same ones. The text of the new kind lies in
+    /// `texts`.
+    pub fn replace(&mut self, id: NodeId, kind: Kind, texts: Texts) {
+        self.features = self
+            .features
+            .union(Features::of(kind, id == 0, Some(texts)));
         if let Some(node) = usize::try_from(id).ok().and_then(|i| self.nodes.get_mut(i)) {
             let end = node.end;
             *node = Node::encode(kind);
@@ -365,6 +393,7 @@ impl Tree {
                             class: Class::Operator(operator),
                             ..token
                         }),
+                        texts,
                     );
                 }
             }
@@ -395,9 +424,10 @@ impl Tree {
         count(self.layouts.len() - 1)
     }
 
-    /// Opens a node of `kind`, whose side data lies in `from`;
-    /// [`Tree::close`] ends it. Rules use it to copy what they keep.
-    pub fn open_from(&mut self, from: &Tree, kind: Kind) -> NodeId {
+    /// Opens a node of `kind`, whose side data lies in `from` and whose
+    /// text lies in `texts`; [`Tree::close`] ends it. Rules use it to
+    /// copy what they keep.
+    pub fn open_from(&mut self, from: &Tree, kind: Kind, texts: Texts) -> NodeId {
         let node = Node::encode(kind);
         let node = match kind {
             Kind::Table { layout, .. } => {
@@ -409,6 +439,7 @@ impl Tree {
             }
             _ => node,
         };
+        self.record(kind, Some(texts));
         self.push(node)
     }
 
@@ -595,7 +626,11 @@ mod tests {
             labelled: false,
         });
         let mut to = Tree::default();
-        let copy = to.open_from(&from, from.kind(table));
+        let texts = Texts {
+            input: "",
+            scratch: "",
+        };
+        let copy = to.open_from(&from, from.kind(table), texts);
         to.close(copy);
         let Kind::Table { layout, .. } = to.kind(copy) else {
             panic!("the copy is a table");

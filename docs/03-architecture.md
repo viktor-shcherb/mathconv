@@ -683,8 +683,22 @@ of the node it visits, runs in a pass of its own, so that it reads the
 items as the rules before it left them. Before the passes, one scan
 over the tree asks each rule whether it may change any node; a pass
 runs only when one of its rules may, and a tree that no rule changes is
-not copied. After a pass, the scan asks the rules after it again. A
-rule:
+not copied. After a pass, the scan asks the rules after it again.
+
+Most formulas need no rule, so the scan asks only the rules that could
+apply. The tree records its **features** as nodes are stored: a table,
+a phantom, a row below the root, an upright one-letter identifier, a
+token that may spell a function name, function application, an
+invisible operator, and an operator that is a bracket or a bar. Each
+rule names the features without which it changes nothing, and the scan
+asks a rule only when the tree has one of them; a tree with none is not
+scanned at all. The tree records the features itself, so every reader
+supplies them, and a token stored without its text counts as having
+every feature that a text can give. Builds with debug assertions, which
+the tests and the fuzz targets use, also ask every rule and check that
+no rule left out would have changed the tree.
+
+A rule:
 
 - is stated in terms of the math tree only;
 - does one job, relying only on the rules before it;

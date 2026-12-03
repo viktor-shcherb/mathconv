@@ -4,11 +4,12 @@
 //! one equation at its relation sign.
 
 use super::{Action, Context, Mark, Reach, Rule};
-use crate::tree::{Class, Kind, NodeId, TableRole, Texts, Token, Tree};
+use crate::tree::{Class, Features, Kind, NodeId, TableRole, Texts, Token, Tree};
 
 pub const RULE: Rule = Rule {
     name: "unwrap-single-line-tables",
     reach: Reach::Row,
+    needs: Features::TABLE,
     changes,
     visit,
 };

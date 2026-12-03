@@ -4,11 +4,12 @@
 //! a fixed slot, stay.
 
 use super::{Action, Context, Reach, Rule};
-use crate::tree::{Kind, NodeId, Texts, Tree};
+use crate::tree::{Features, Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "flatten-rows",
     reach: Reach::Node,
+    needs: Features::INNER_ROW,
     changes,
     visit,
 };

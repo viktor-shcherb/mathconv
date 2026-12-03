@@ -314,11 +314,15 @@ a release is cut.
 2. Write the rule in its own file,
    `crates/mathconv/src/rewrite/<rule_name>.rs`, as a `Rule`: its
    reach, `Node` when it looks only at the node it visits and `Row`
-   when it reads the other items of a row; a check whether it may
-   change a node, which must not miss a node it changes; and a hook
-   that tells the walker, node by node, to keep, drop, replace, unwrap,
-   join or enclose. The walker groups the rules into passes by their
-   reach, so a `Node` rule next to other `Node` rules adds no pass.
+   when it reads the other items of a row; the features of the tree
+   of which a tree must have one for the rule to change it; a check
+   whether it may change a node, which must not miss a node it changes;
+   and a hook that tells the walker, node by node, to keep, drop,
+   replace, unwrap, join or enclose. The walker groups the rules into
+   passes by their reach, so a `Node` rule next to other `Node` rules
+   adds no pass. When no feature in `tree/features.rs` marks the trees
+   the rule changes, add one there; the tests fail when a rule would
+   change a tree that lacks its features.
 3. Add it to the list in `rewrite/mod.rs`, after every rule it relies
    on.
 4. When the rule changes the text of a node it keeps, mark the removed
