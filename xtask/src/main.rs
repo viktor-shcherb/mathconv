@@ -4,6 +4,7 @@ mod bench;
 mod check;
 mod download;
 mod eval;
+mod fuzz;
 mod python;
 mod release;
 mod render;
@@ -28,6 +29,9 @@ commands:
   bench            measure conversion speed on the benchmark formulas
   gate [--base <rev>]
                    fail if the tree runs more instructions than its base commit
+  fuzz [--seconds <n>] [parse_and_convert | structured]
+                   run the fuzz targets, each for n seconds (default 60);
+                   fails on a finding and prints its reproducer
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ";
 
@@ -47,6 +51,7 @@ fn main() -> ExitCode {
             ("gate", []) => bench::gate(None),
             ("gate", [flag, revision]) if flag == "--base" => bench::gate(Some(revision)),
             ("release", arguments) => release::run(arguments),
+            ("fuzz", arguments) => fuzz::run(arguments),
             ("tables", []) => tables::run(false),
             ("tables", [flag]) if flag == "--check" => tables::run(true),
             _ => Err(USAGE.into()),
