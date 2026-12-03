@@ -85,8 +85,10 @@ fn open_above(w: &mut Writer<'_, Latex>, items: Items, flagged: bool) {
     let command = if under_over::is_brace(w, item) {
         Some("\\overbrace")
     } else {
-        under_over::accent(w, item, flagged, false)
-            .map(|accent| over_command(accent, under_over::is_narrow(w, items.base)))
+        under_over::accent(w, item, flagged, false).map(|accent| {
+            let long = accent == Accent::Bar && under_over::is_long_line(w, item);
+            over_command(accent, under_over::is_narrow(w, items.base) && !long)
+        })
     };
     open(w, item, command, "\\overset");
 }

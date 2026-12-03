@@ -1,4 +1,4 @@
 input = '<math><mover><mi>x</mi><mo accent="true">―</mo></mover></math>'
-expected = '\bar{x}'
+expected = '\overline{x}'
 tags = ["under-over"]
 origin = "hand-written"

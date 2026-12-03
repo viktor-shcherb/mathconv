@@ -1,4 +1,4 @@
 input = '<math><mover><mi>x</mi><mo>‾</mo></mover><mover><mi>y</mi><mo>ˉ</mo></mover></math>'
-expected = '\bar{x}\bar{y}'
+expected = '\overline{x}\bar{y}'
 tags = ["under-over"]
 origin = "hand-written"

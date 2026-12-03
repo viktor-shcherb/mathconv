@@ -1,4 +1,4 @@
-input = '<math><mover accent="true"><mn>3</mn><mo>¯</mo></mover></math>'
+input = '<math><mover accent="true"><mn>3</mn><mo stretchy="false">¯</mo></mover></math>'
 expected = '\bar{3}'
 tags = ["under-over"]
 origin = "hand-written"

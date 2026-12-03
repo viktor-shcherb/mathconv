@@ -173,6 +173,25 @@ pub fn mark<F: Format>(w: &Writer<'_, F>, id: NodeId) -> Option<char> {
     characters.next().is_none().then_some(first)
 }
 
+/// Whether the line that item `id` draws is the long line of
+/// `\overline`, even over one character, and not the short line of
+/// `\bar`. The horizontal bar is long, the modifier macron short, and the
+/// macron and the overline character are long when the markup lets them
+/// stretch, as MathJax and KaTeX do for `\overline` and not for `\bar`.
+pub fn is_long_line<F: Format>(w: &Writer<'_, F>, id: NodeId) -> bool {
+    match mark(w, id) {
+        Some('\u{2015}') => true,
+        Some('\u{af}' | '\u{203e}') => matches!(
+            w.tree.kind(id),
+            Kind::Token(Token {
+                class: Class::Operator(operator),
+                ..
+            }) if operator.properties.contains(OperatorProperties::STRETCHY)
+        ),
+        _ => false,
+    }
+}
+
 /// Whether the content of node `id` is as narrow as one character, so
 /// that a narrow accent fits over it: nothing, one token of one
 /// character, or such content under an accent of its own.

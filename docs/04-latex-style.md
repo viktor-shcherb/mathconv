@@ -539,6 +539,12 @@ itself over such a token, uses the narrow command for its character,
 such as `\hat`, `\tilde`, `\bar`, `\vec`, `\dot` or `\ddot`. Over anything
 wider, `^`, `~`, `¯` and `→` use `\widehat`, `\widetilde`, `\overline`
 and `\overrightarrow`, and every other accent keeps its narrow command.
+The line is the exception: the macron `ˉ` and a macron or overline
+character that the markup sets not to stretch (`stretchy="false"`) keep
+`\bar` over one character, and a horizontal bar, or a macron or overline
+character that stretches, is `\overline` over any base. Generators
+write `\bar` and `\overline` with these characters and attributes, so
+each of them gives back the command the author typed.
 Over nothing, an accent is on an empty group. A line below, `_` or `¯`,
 is `\underline`, and an arrow below is `\underrightarrow`,
 `\underleftarrow` or `\underleftrightarrow`; any other accent below
@@ -552,7 +558,8 @@ below, the one below is outside.
 | `<mover accent="true"><mi>x</mi><mo>^</mo></mover>`                        | `\hat{x}`            |
 | `<mover accent="true"><mrow><mi>a</mi><mi>b</mi></mrow><mo>^</mo></mover>` | `\widehat{ab}`       |
 | `<mover accent="true"><mi>v</mi><mo>→</mo></mover>`                        | `\vec{v}`            |
-| `<mover><mi>x</mi><mo>¯</mo></mover>`                                      | `\bar{x}`            |
+| `<mover><mi>x</mi><mo stretchy="false">¯</mo></mover>`                     | `\bar{x}`            |
+| `<mover><mi>x</mi><mo>¯</mo></mover>`                                      | `\overline{x}`        |
 | `<mover accent="true"><mover accent="true"><mi>a</mi><mo>^</mo></mover><mo>^</mo></mover>` | `\hat{\hat{a}}` |
 | `<mover accent="true"><msub><mi>x</mi><mn>1</mn></msub><mo>˙</mo></mover>` | `\dot{x_1}`          |
 | `<munder accentunder="true"><mi>x</mi><mo>_</mo></munder>`                 | `\underline{x}`      |
