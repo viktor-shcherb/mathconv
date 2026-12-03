@@ -63,16 +63,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: astral-sh/setup-uv@v10.4.1
       # CPU simulation needs Python 3.12 or later.
-      - run: uv venv --clear --python 3.13 target/venv-bench
+      - run: uv venv --python 3.13 ${{ runner.temp }}/venv-bench
       - name: Build and install the wheel
         run: |
-          uv build --wheel --out-dir target/wheel
-          uv pip install --python target/venv-bench target/wheel/*.whl pytest==9.2.0 pytest-codspeed==5.0.4
+          uv build --wheel --out-dir ${{ runner.temp }}/wheel
+          uv pip install --python ${{ runner.temp }}/venv-bench ${{ runner.temp }}/wheel/*.whl pytest==9.2.0 pytest-codspeed==5.0.4
       - name: Run the benchmarks once
-        run: target/venv-bench/bin/python -I -m pytest --quiet bench/python
+        run: ${{ runner.temp }}/venv-bench/bin/python -I -m pytest --quiet bench/python
       - name: Measure and upload
         uses: CodSpeedHQ/action@v5
         continue-on-error: true
         with:
           mode: simulation
-          run: target/venv-bench/bin/python -I -m pytest bench/python --codspeed
+          run: ${{ runner.temp }}/venv-bench/bin/python -I -m pytest bench/python --codspeed
