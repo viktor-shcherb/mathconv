@@ -1,0 +1,4 @@
+input = '''<math><mi>a</mi><mo>‖</mo><mi>x</mi><mo>‖</mo><mi>b</mi></math>'''
+expected = '''a\|x\|b'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

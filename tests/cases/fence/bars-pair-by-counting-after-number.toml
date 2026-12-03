@@ -1,0 +1,4 @@
+input = '''<math><mn>2</mn><mo>|</mo><mi>D</mi><mi>E</mi><mo>|</mo><mo>=</mo><mo>|</mo><mi>A</mi><mi>B</mi><mo>|</mo></math>'''
+expected = '''2|DE| = |AB|'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

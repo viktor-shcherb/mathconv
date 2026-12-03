@@ -451,11 +451,22 @@ The rules run in this order:
    brackets do.
 
    The vertical bars `|` and `‖` open and close with the same
-   character. A bar opens at the start of a row or after an operator
-   other than a closing bracket. After anything else it closes the open
-   bar of its own kind, when the nearest open delimiter is one, and
-   otherwise stays a lone bar; a bar that opens and is never closed
-   stays a lone bar too. A lone bar takes the form implied by its
+   character, so the bars of one kind in a row are first paired by
+   counting. When the row holds an even number of them and pairing them
+   in order, the first with the second, the third with the fourth,
+   leaves every pair with content that is not empty, whose brackets
+   pair among themselves, and that neither starts nor ends with an
+   infix operator, the bars are paired that way, even where an opening
+   bar follows an operand, as in `a|x| + |y|`. An infix operator here
+   is one that the operator dictionary lists in no form that can start,
+   or end, an item: `-` can start one as a sign, `=` cannot, and `!`
+   can end one.
+
+   Bars that do not pair by counting follow their place. A bar opens at
+   the start of a row or after an operator other than a closing
+   bracket. After anything else it closes the open bar of its own kind,
+   when the nearest open delimiter is one, and otherwise stays a lone
+   bar; a bar that opens and is never closed stays a lone bar too. A lone bar takes the form implied by its
    position: infix between two items, postfix after an item at the end
    of a group, and prefix elsewhere. The writers set an infix bar apart
    from the items around it.

@@ -557,6 +557,20 @@ interval has. Unpaired brackets are written as ordinary characters.
 | `<mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo>`               | `[a, b)` |
 | `<mo>]</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>[</mo>`               | `]a, b[` |
 
+### B6. Bars pair by counting
+
+The bars of one kind in a row pair in order, the first with the second,
+the third with the fourth, when there is an even number of them and each
+pair has content that is not empty and neither starts nor ends with an
+infix operator. An opening bar may then follow an item, as in a product
+with an absolute value. Bars that do not pair that way follow their
+place: a bar after an item closes the bar before it, if there is one.
+
+```
+input:  <mi>a</mi><mo>|</mo><mi>x</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>y</mi><mo>|</mo>
+output: a|x| + |y|
+```
+
 ## Text
 
 ### T1. Text uses `\text`

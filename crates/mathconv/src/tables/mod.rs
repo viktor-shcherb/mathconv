@@ -119,6 +119,17 @@ pub fn operator(text: &str, form: Form) -> Option<OperatorEntry> {
 /// operator gets no space in prefix or postfix form.
 const DEFAULT_OPERATOR_SPACE: u8 = 5;
 
+/// Whether the dictionary lists the operator in exactly this form.
+pub fn lists(text: &str, form: Form) -> bool {
+    let start = operators::OPERATORS.partition_point(|(known, ..)| *known < text);
+    operators::OPERATORS
+        .get(start..)
+        .into_iter()
+        .flatten()
+        .take_while(|(known, ..)| *known == text)
+        .any(|(_, known_form, ..)| *known_form == form)
+}
+
 /// The operator dictionary entry for an operator in a form.
 pub fn dictionary_operator(text: &str, form: Form) -> Operator {
     let entry = operator(text, form);
@@ -193,6 +204,9 @@ mod tests {
             "an operator listed only in infix form takes its infix entry"
         );
         assert_eq!(operator("nosuchoperator", Form::Infix), None);
+        assert!(lists("+", Form::Prefix));
+        assert!(!lists("+", Form::Postfix));
+        assert!(!lists("nosuchoperator", Form::Infix));
         assert_eq!(function_command("sin"), Some("\\sin"));
         assert_eq!(function_command("Pr"), Some("\\Pr"));
         assert_eq!(function_command("sgn"), None);

@@ -1,0 +1,4 @@
+input = '''<math><mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>}</mo><mo>∪</mo><mo>{</mo><mi>y</mi><mo>|</mo><mi>y</mi><mo>}</mo></math>'''
+expected = '''\{x \mid x\} \cup \{y \mid y\}'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

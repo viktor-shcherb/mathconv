@@ -150,10 +150,12 @@ enum Previous {
 ///
 /// A delimiter of a kind that only opens or only closes pairs with the
 /// open delimiter on top of the stack when `closes` allows it; any other
-/// closing delimiter stays as written. A bar opens at the start of the
-/// row or after an operator, closes the bar on top of the stack when it
-/// follows an operand, and is otherwise lone. Open delimiters left on
-/// the stack at the end of the row stay as written.
+/// closing delimiter stays as written. The bars of a kind that pair by
+/// counting (see [`Counted`]) alternate between opening and closing.
+/// Any other bar opens at the start of the row or after an operator,
+/// closes the bar on top of the stack when it follows an operand, and
+/// is otherwise lone. Open delimiters left on the stack at the end of
+/// the row stay as written.
 fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
     let Context {
         input,
@@ -173,6 +175,7 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
     let mut top: NodeId = 0;
     let mut previous = Previous::Start;
     let mut bars = false;
+    let mut counted = Counted::default();
     for id in tree.children(row) {
         previous = match delimiter(tree, id, texts) {
             Some((_, Role::Open)) => {
@@ -189,7 +192,19 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
             }
             Some((bar, Role::Either)) => {
                 bars = true;
-                if previous != Previous::Operand {
+                if let Some(opens) = counted.opens(tree, row, bar, texts) {
+                    if opens {
+                        set(marks, id, Mark::Stacked(top));
+                        top = id;
+                        Previous::Operator
+                    } else {
+                        if top != 0 && family(top) == Some(bar) {
+                            top = pop(marks, top, id);
+                            set(marks, id, Mark::Closes);
+                        }
+                        Previous::Operand
+                    }
+                } else if previous != Previous::Operand {
                     set(marks, id, Mark::Stacked(top));
                     top = id;
                     Previous::Operator
@@ -220,6 +235,137 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
     }
     if bars {
         settle_bars(tree, row, context);
+    }
+}
+
+/// The bars of a row that pair by counting. A bar of one kind opens and
+/// closes with the same character, so a bar after an operand is either
+/// the end of a pair or an opening bar that follows an operand, as in
+/// `a|x|`. The bars of a kind pair by counting when the row has an even
+/// number of them and pairing them in order, the first with the second,
+/// the third with the fourth, leaves in every pair content that is not
+/// empty, whose brackets pair among themselves, and that neither starts
+/// nor ends with an infix operator: one the dictionary lists in no form
+/// that can start, or end, an item. Then each bar of the kind opens or
+/// closes by its place in the count, wherever it stands; any other bars
+/// follow the position rules.
+#[derive(Default)]
+struct Counted {
+    /// For the bar kind and the double bar kind: whether the row has
+    /// been examined, whether its bars pair by counting, and whether the
+    /// next one opens.
+    state: [(bool, bool, bool); 2],
+}
+
+/// The deepest nesting of brackets inside a pair of bars that is
+/// examined. A row with deeper nesting does not pair by counting.
+const MAX_NESTING: usize = 16;
+
+impl Counted {
+    /// Whether the next bar of kind `bar` opens a pair, or closes one;
+    /// none when the bars of that kind do not pair by counting.
+    fn opens(&mut self, tree: &Tree, row: NodeId, bar: Family, texts: Texts) -> Option<bool> {
+        let index = usize::from(bar == Family::DoubleBar);
+        let (examined, counts, opens) = self.state.get_mut(index)?;
+        if !*examined {
+            *examined = true;
+            *counts = pairs_in_order(tree, row, bar, texts);
+            *opens = true;
+        }
+        let result = (*counts).then_some(*opens);
+        *opens = !*opens;
+        result
+    }
+}
+
+/// Whether the bars of kind `bar` among the children of `row` pair by
+/// counting; see [`Counted`].
+fn pairs_in_order(tree: &Tree, row: NodeId, bar: Family, texts: Texts) -> bool {
+    let mut inside = false;
+    let mut pairs = 0_usize;
+    let mut content = Content::default();
+    for id in tree.children(row) {
+        match delimiter(tree, id, texts) {
+            Some((family, Role::Either)) if family == bar => {
+                if inside && !content.is_proper(tree, texts) {
+                    return false;
+                }
+                inside = !inside;
+                pairs += usize::from(!inside);
+                content = Content::default();
+            }
+            _ if inside && !content.add(tree, id, texts) => return false,
+            _ => {}
+        }
+    }
+    pairs > 0 && !inside
+}
+
+/// What stands between a pair of bars, as far as pairing by counting
+/// looks at it.
+#[derive(Default)]
+struct Content {
+    first: Option<NodeId>,
+    last: Option<NodeId>,
+    filled: bool,
+    open: usize,
+    families: [Option<Family>; MAX_NESTING],
+}
+
+impl Content {
+    /// Adds the next item. Returns false when its bracket cannot belong
+    /// to the pair: a closing bracket that closes nothing inside the
+    /// pair, or brackets nested too deeply to follow.
+    fn add(&mut self, tree: &Tree, id: NodeId, texts: Texts) -> bool {
+        self.first.get_or_insert(id);
+        self.last = Some(id);
+        self.filled |= !tree.is_empty(id);
+        match delimiter(tree, id, texts) {
+            Some((family, Role::Open)) => {
+                let Some(slot) = self.families.get_mut(self.open) else {
+                    return false;
+                };
+                *slot = Some(family);
+                self.open += 1;
+                true
+            }
+            Some((close, Role::Close)) => {
+                let Some(open) = self
+                    .open
+                    .checked_sub(1)
+                    .and_then(|below| self.families.get(below))
+                    .copied()
+                    .flatten()
+                else {
+                    return false;
+                };
+                self.open -= 1;
+                closes(open, close)
+            }
+            _ => true,
+        }
+    }
+
+    /// Whether the content is a proper one for a pair: not empty, with
+    /// its brackets closed, and without an infix operator at either end.
+    fn is_proper(&self, tree: &Tree, texts: Texts) -> bool {
+        let infix_at = |id: Option<NodeId>, form| {
+            id.is_some_and(|id| match tree.kind(id) {
+                Kind::Token(Token {
+                    class: Class::Operator(_),
+                    text,
+                    ..
+                }) => {
+                    let text = texts.get(text);
+                    !text.is_empty() && classify(text).is_none() && !tables::lists(text, form)
+                }
+                _ => false,
+            })
+        };
+        self.filled
+            && self.open == 0
+            && !infix_at(self.first, Form::Prefix)
+            && !infix_at(self.last, Form::Postfix)
     }
 }
 
