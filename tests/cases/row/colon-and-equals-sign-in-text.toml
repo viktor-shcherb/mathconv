@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><mo>:</mo><mo>=</mo><mi>b</mi></math>'
+target = 'text'
+expected = 'a := b'
+tags = ["row", "rule:join-assignment-signs", "output:text"]
+origin = "hand-written"

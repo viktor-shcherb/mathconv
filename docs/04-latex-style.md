@@ -283,6 +283,8 @@ gives it space in its form:
   operator, which would otherwise take the space its dictionary entry
   gives before it: `-\sum y`, `a = -\oint y`, but `a - \sum y` where the
   sign is binary;
+- a colon directly followed by an equals sign, or an equals sign by a
+  colon, is one relation, `:=` or `=:`, with space around the pair;
 - brackets get none: `(a)`;
 - inside a script, a limit or a root index, operators written as one
   character get no spaces, and operators written as commands keep
@@ -295,6 +297,7 @@ gives it space in its form:
 | `<mi>a</mi><mo>,</mo><mo>…</mo><mo>,</mo><mi>b</mi>`                 | `a, \dots, b` |
 | `<mi>x</mi><mo>=</mo><mn>1</mn><mo>.</mo>`                           | `x = 1.`    |
 | `<mn>3</mn><mo>.</mo><mn>14</mn>`                                    | `3.14`      |
+| `<mi>a</mi><mo>:</mo><mo>=</mo><mi>b</mi>`                           | `a := b`    |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mi>b</mi>`                           | `a = -b`    |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mo>∮</mo><mi>y</mi>`                 | `a = -\oint y` |
 | `<mo>(</mo><mi>a</mi><mo>)</mo><mo>-</mo><mi>b</mi>`                 | `(a) - b`   |

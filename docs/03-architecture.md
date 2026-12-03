@@ -694,7 +694,11 @@ The rules run in this order:
    their new position, as in lowering, unless a `form` attribute set it
    explicitly: `<mi>a</mi><mrow><mo>-</mo><mi>b</mi></mrow>` is `a - b`,
    as in the flat markup.
-4. **Recognise function names.** An upright identifier that spells a
+4. **Join assignment signs.** A colon directly followed by an equals
+   sign becomes one operator `:=`, and an equals sign directly followed
+   by a colon becomes `=:`. Producers write the two characters as
+   separate operators, which would be spaced as a colon and an equation.
+5. **Recognise function names.** An upright identifier that spells a
    known function name, such as `sin`, becomes a function name, except
    that a name that is also a unit, such as `min` in `5 min`, needs a
    sign of use: function application follows it, it is the base of a
@@ -712,10 +716,10 @@ The rules run in this order:
    `<mo>max⁡</mo>`, is treated as an identifier. An identifier that is
    not upright, such as one in the italic or bold variant, is never a
    function name.
-5. **Drop invisible operators.** Tokens holding only invisible
+6. **Drop invisible operators.** Tokens holding only invisible
    operators, and operators without text, are removed. This runs after function names are
    recognised, because recognition reads function application.
-6. **Pair fences.** In a row, an opening bracket operator and the
+7. **Pair fences.** In a row, an opening bracket operator and the
    closing one after it become a `Fence` around the nodes between them.
    The brackets are `(` `)`, `[` `]`, `{` `}`, `⟨` `⟩`, `⌈` `⌉` and
    `⌊` `⌋`. A closing bracket pairs with the nearest open one that it

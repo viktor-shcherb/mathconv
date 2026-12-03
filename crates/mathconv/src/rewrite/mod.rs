@@ -21,6 +21,7 @@
 mod drop_empty_phantoms;
 mod drop_invisible_operators;
 mod flatten_rows;
+mod join_assignment_signs;
 mod pair_fences;
 mod recognise_function_names;
 mod unwrap_single_line_tables;
@@ -161,6 +162,7 @@ const RULES: &[Rule] = &[
     unwrap_single_line_tables::RULE,
     drop_empty_phantoms::RULE,
     flatten_rows::RULE,
+    join_assignment_signs::RULE,
     recognise_function_names::RULE,
     drop_invisible_operators::RULE,
     pair_fences::RULE,
@@ -941,7 +943,7 @@ mod tests {
             lengths.push(pass.len());
             start += pass.len();
         }
-        assert_eq!(lengths, [1, 2, 1, 1, 1]);
+        assert_eq!(lengths, [1, 2, 1, 1, 1, 1]);
         assert!(RULES.len() <= 32, "one bit per rule");
     }
 
