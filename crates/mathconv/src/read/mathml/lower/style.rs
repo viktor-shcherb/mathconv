@@ -5,7 +5,7 @@
 use super::{At, Inherited, Lowering, RowItems, is_dropped};
 use crate::read::mathml::is_control;
 use crate::read::mathml::names::{Attr, Name};
-use crate::tree::{Dimensions, Kind, MAX_SPACE, Notations, TextRef, Variant};
+use crate::tree::{Dimensions, Kind, MAX_SPACE, Notations, Slot, TextRef, Variant};
 use crate::{FallbackCode, Recorded};
 
 /// The width of a forced line break, in eighteenths of an em: a quad.
@@ -17,13 +17,13 @@ impl Lowering<'_> {
     pub(super) fn style(&mut self, at: At) {
         match at.element.name {
             Name::Mstyle => self.mstyle(at),
-            Name::Mpadded => self.row_node(at.id, at.depth),
+            Name::Mpadded => self.row_node(at.id, at.depth, at.slot),
             Name::Merror => {
                 self.fallbacks.push(Recorded {
                     code: FallbackCode::ErrorElement,
                     detail: at.element.local_name,
                 });
-                self.row_node(at.id, at.depth);
+                self.row_node(at.id, at.depth, at.slot);
             }
             Name::Mglyph => self.glyph(at),
             Name::Mspace => self.space(at),
@@ -36,15 +36,13 @@ impl Lowering<'_> {
                         depth: true,
                     },
                 });
-                self.row_node(at.id, at.depth);
+                self.row_node(at.id, at.depth, Slot::Fixed);
                 self.tree.close(phantom);
             }
             Name::Menclose => self.enclosure(at),
             Name::Maction => match self.selected_child(at.id) {
-                Some(child) => self.element(child, at.depth + 1, at.form),
-                None => {
-                    self.tree.leaf(Kind::Row);
-                }
+                Some(child) => self.element(child, at.depth + 1, at.form, at.slot),
+                None => self.empty_row(at.slot),
             },
             _ => self.unknown(at, FallbackCode::UnknownElement),
         }
@@ -61,7 +59,7 @@ impl Lowering<'_> {
         self.inherited = Inherited {
             variant: variant.or(outer.variant),
         };
-        self.row_node(at.id, at.depth);
+        self.row_node(at.id, at.depth, at.slot);
         self.inherited = outer;
     }
 
@@ -113,7 +111,7 @@ impl Lowering<'_> {
             .filter_map(Notations::from_name)
             .fold(Notations::EMPTY, Notations::union);
         let enclosure = self.tree.open(Kind::Enclosure { notations, names });
-        self.row_node(at.id, at.depth);
+        self.row_node(at.id, at.depth, Slot::Fixed);
         self.tree.close(enclosure);
     }
 

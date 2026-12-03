@@ -25,10 +25,8 @@ impl Lowering<'_> {
             [items.next(), items.next()]
         };
         for item in scripts.into_iter().flatten() {
-            if let Some(single) = self.tree.flat_item(item)
-                && matches!(self.tree.kind(single), Kind::Space { .. })
-            {
-                self.tree.replace(single, Kind::Row);
+            if matches!(self.tree.kind(item), Kind::Space { .. }) {
+                self.tree.replace(item, Kind::Row);
             }
         }
         let kind = self.under_over_flags(at, node);
@@ -72,16 +70,14 @@ impl Lowering<'_> {
         })
     }
 
-    /// Whether node `id` is an operator with `property` once rows are
-    /// flattened.
+    /// Whether node `id` is an operator with `property`.
     fn has_property(&self, id: Option<NodeId>, property: OperatorProperties) -> bool {
-        id.and_then(|id| self.tree.flat_item(id))
-            .is_some_and(|item| match self.tree.kind(item) {
-                Kind::Token(token) => matches!(
-                    token.class,
-                    Class::Operator(operator) if operator.properties.contains(property)
-                ),
-                _ => false,
-            })
+        id.is_some_and(|item| match self.tree.kind(item) {
+            Kind::Token(token) => matches!(
+                token.class,
+                Class::Operator(operator) if operator.properties.contains(property)
+            ),
+            _ => false,
+        })
     }
 }

@@ -18,6 +18,7 @@ pub use node::{
     append_text,
 };
 
+use crate::tables;
 use node::Node;
 
 /// What may stand at a position among the children of a node, which
@@ -237,36 +238,6 @@ impl Tree {
         }
     }
 
-    /// The node that node `id` comes to once rows are flattened, when
-    /// that is a single node other than a row: `id` itself when it is
-    /// no row, and for a row, its only item once the rows inside it are
-    /// flattened.
-    pub fn flat_item(&self, id: NodeId) -> Option<NodeId> {
-        if !self.is_row(id) {
-            return Some(id);
-        }
-        let mut found = None;
-        for child in self.children(id) {
-            if self.is_row(child) {
-                if !self.is_empty_flat(child) {
-                    if found.is_some() {
-                        return None;
-                    }
-                    found = Some(self.flat_item(child)?);
-                }
-            } else if found.replace(child).is_some() {
-                return None;
-            }
-        }
-        found
-    }
-
-    /// Whether a row holds no node once the rows inside it are flattened.
-    fn is_empty_flat(&self, id: NodeId) -> bool {
-        self.children(id)
-            .all(|child| self.is_row(child) && self.is_empty_flat(child))
-    }
-
     /// Whether node `id` has exactly one child.
     pub fn has_one_child(&self, id: NodeId) -> bool {
         let mut children = self.children(id);
@@ -282,6 +253,36 @@ impl Tree {
         self.nodes.remove(index);
         for node in self.nodes.iter_mut().skip(index) {
             node.end = node.end.saturating_sub(1);
+        }
+    }
+
+    /// Gives the operators among the items of a row the forms their
+    /// positions give them. An operator whose form the markup states
+    /// keeps it.
+    pub fn settle_forms(&mut self, row: NodeId, texts: Texts) {
+        let count = self.children(row).count();
+        let mut index = 0_usize;
+        let mut id = row.saturating_add(1);
+        let end = self.end(row);
+        while id < end {
+            if let Kind::Token(token) = self.kind(id)
+                && let Class::Operator(operator) = token.class
+                && !operator.form_fixed
+            {
+                let form = Form::at(index, count);
+                if form != operator.form {
+                    let operator = tables::operator_in_form(operator, texts.get(token.text), form);
+                    self.replace(
+                        id,
+                        Kind::Token(Token {
+                            class: Class::Operator(operator),
+                            ..token
+                        }),
+                    );
+                }
+            }
+            index += 1;
+            id = self.end(id).max(id.saturating_add(1));
         }
     }
 

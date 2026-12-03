@@ -9,8 +9,8 @@
 
 use super::{At, Lowering, is_dropped, is_whitespace};
 use crate::read::mathml::names::{Attr, Name};
-use crate::read::mathml::parse::{Element, ItemData};
-use crate::tree::{Align, Column, Kind, Line, TableRole, Texts};
+use crate::read::mathml::parse::ItemData;
+use crate::tree::{Align, Column, Kind, Line, Slot, TableRole, Texts};
 
 /// One row of a table in the MathML tree: the sibling items from `next`
 /// up to the item index `end`. Reading a cell advances `next`.
@@ -46,7 +46,7 @@ impl Lowering<'_> {
                     depth: at.depth,
                     single: None,
                 };
-                self.build_table(at.element, rows);
+                self.build_table(at, rows);
             }
             Name::Mtr | Name::Mlabeledtr => {
                 let row = RowSource {
@@ -61,16 +61,19 @@ impl Lowering<'_> {
                     depth: at.depth,
                     single: Some(row),
                 };
-                self.build_table(at.element, rows);
+                self.build_table(at, rows);
             }
-            Name::Mtd => self.row_node(at.id, at.depth),
-            _ => {
-                self.tree.leaf(Kind::Row);
-            }
+            Name::Mtd => self.row_node(at.id, at.depth, at.slot),
+            _ => self.empty_row(at.slot),
         }
     }
 
-    fn build_table(&mut self, element: Element, rows: Rows) {
+    #[allow(
+        clippy::too_many_lines,
+        reason = "the two passes over the rows share their measurements"
+    )]
+    fn build_table(&mut self, at: At, rows: Rows) {
+        let element = at.element;
         // The first pass measures the grid: rows, columns, and how many
         // leading columns are empty in every row.
         let mut row_count = 0usize;
@@ -138,7 +141,7 @@ impl Lowering<'_> {
         };
         let kept = columns - dropped;
         let wanted = kept > 0 && row_count > 0;
-        let node = if wanted {
+        let node = wanted.then(|| {
             let layout = self.tree.add_layout(
                 list(column_align, Align::Center, align)
                     .zip(list(column_lines, Line::None, line))
@@ -152,9 +155,7 @@ impl Lowering<'_> {
                 list(row_lines, Line::None, line).take(row_count - 1),
             );
             self.tree.open(Kind::Table { role, layout })
-        } else {
-            self.tree.open(Kind::Row)
-        };
+        });
 
         let mut cursor = rows;
         while let Some(mut row) = self.next_row(&mut cursor) {
@@ -175,21 +176,24 @@ impl Lowering<'_> {
                 }
             }
         }
-        self.tree.close(node);
+        match node {
+            Some(node) => self.tree.close(node),
+            None => self.empty_row(at.slot),
+        }
     }
 
     /// Lowers a cell as a `Row`: the content of an `mtd`, or any other
     /// item standing where a cell belongs.
     fn cell(&mut self, id: u32, depth: u32) {
         let document = self.document;
-        let cell = self.tree.open(Kind::Row);
+        let cell = self.open_row(Kind::Row, Slot::Row);
         match document.element(id) {
             Some(element) if element.name == Name::Mtd => {
                 self.items(document.children(id), depth, None);
             }
             _ => self.items(std::iter::once(id), depth.saturating_sub(1), None),
         }
-        self.tree.close(cell);
+        self.close_row(cell);
     }
 
     /// The next row of a table. Between `mtr` and `mlabeledtr` rows, the

@@ -1,0 +1,4 @@
+input = '''<math><mo>[</mo><mrow><mtable displaystyle="true"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable></mrow><mo>]</mo></math>'''
+expected = '''\begin{bmatrix}1 & 0\end{bmatrix}'''
+tags = ["table", "rule:pair-fences", "rule:unwrap-single-line-tables"]
+origin = "hand-written"

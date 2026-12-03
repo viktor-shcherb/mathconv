@@ -20,7 +20,6 @@ mod unwrap_single_line_tables;
 pub use pair_fences::Mark;
 
 use crate::ledger::Ledger;
-use crate::tables;
 use crate::tree::{
     Children, Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TextRef, Texts,
 };
@@ -323,7 +322,7 @@ impl<'a> Walk<'a, '_> {
             self.node(next, Slot::Item, siblings);
         }
         self.out.close(content);
-        self.settle_forms(content);
+        self.out.settle_forms(content, self.context.texts());
         // The fence is one item of the row that holds it, so the
         // operators around it are settled again.
         self.spliced = true;
@@ -348,47 +347,10 @@ impl<'a> Walk<'a, '_> {
         }
         self.out.close(copied);
         if self.spliced && matches!(kind, Kind::Row | Kind::Unknown) {
-            self.settle_forms(copied);
+            self.out.settle_forms(copied, self.context.texts());
         }
         self.spliced = outer;
         copied
-    }
-
-    /// Gives the operators among the items of a row the forms their
-    /// positions give them: the only item is infix, the first of several
-    /// prefix, the last postfix, any other infix. An operator whose form
-    /// the markup states keeps it.
-    fn settle_forms(&mut self, row: NodeId) {
-        let end = self.out.end(row);
-        let mut count = 0_usize;
-        let mut id = row.saturating_add(1);
-        while id < end {
-            count += 1;
-            id = self.out.end(id).max(id.saturating_add(1));
-        }
-        let mut index = 0_usize;
-        let mut id = row.saturating_add(1);
-        while id < end {
-            if let Kind::Token(token) = self.out.kind(id)
-                && let Class::Operator(operator) = token.class
-                && !operator.form_fixed
-            {
-                let form = Form::at(index, count);
-                if form != operator.form {
-                    let text = self.context.texts().get(token.text);
-                    let operator = tables::operator_in_form(operator, text, form);
-                    self.out.replace(
-                        id,
-                        Kind::Token(Token {
-                            class: Class::Operator(operator),
-                            ..token
-                        }),
-                    );
-                }
-            }
-            index += 1;
-            id = self.out.end(id).max(id.saturating_add(1));
-        }
     }
 
     /// Marks the characters of node `id` and of the nodes inside it as
@@ -450,6 +412,7 @@ fn text_of(kind: Kind) -> Option<TextRef> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tables;
 
     fn token(text: TextRef) -> Kind {
         Kind::Token(Token {

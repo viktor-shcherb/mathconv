@@ -1,0 +1,1 @@
+A formula converts the same however its `mrow` elements nest: a row that holds one item once the empty rows inside it are left out, an accent or space under or over a base inside a row, and a table inside a row between brackets now convert as they do without the extra rows.

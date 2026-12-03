@@ -2,7 +2,7 @@
 
 use super::{At, Lowering};
 use crate::read::mathml::names::Name;
-use crate::tree::Kind;
+use crate::tree::{Kind, Slot};
 
 impl Lowering<'_> {
     /// Lowers an `msqrt` as a `Root` whose radicand is the row of its
@@ -14,7 +14,7 @@ impl Lowering<'_> {
             return;
         }
         let root = self.tree.open(Kind::Root);
-        self.row_node(at.id, at.depth);
+        self.row_node(at.id, at.depth, Slot::Fixed);
         self.tree.leaf(Kind::Row);
         self.tree.close(root);
     }

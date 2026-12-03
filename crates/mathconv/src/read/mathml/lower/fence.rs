@@ -3,7 +3,7 @@
 use super::{At, Lowering, OperatorItem, RowItems, is_whitespace};
 use crate::read::mathml::names::Attr;
 use crate::tables;
-use crate::tree::{Class, Form, Kind, Operator, OperatorProperties, TextRef, Token, Variant};
+use crate::tree::{Class, Form, Kind, Operator, OperatorProperties, Slot, TextRef, Token, Variant};
 
 /// The separator characters of an `mfenced` and where the next one is
 /// taken from.
@@ -27,14 +27,14 @@ impl Lowering<'_> {
         let separators = self.fence_text(at, Attr::Separators, ",");
         let fence = self.tree.open(Kind::Fence { stretchy: true });
         self.delimiter(open, Form::Prefix);
-        let content = self.tree.open(Kind::Row);
+        let content = self.open_row(Kind::Row, Slot::Row);
         let separators = Separators {
             text: separators,
             position: separators.start(),
             last: None,
         };
         self.row(at.id, at.depth, Some(separators));
-        self.tree.close(content);
+        self.close_row(content);
         self.delimiter(close, Form::Postfix);
         self.tree.close(fence);
     }

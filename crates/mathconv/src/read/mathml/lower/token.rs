@@ -6,8 +6,8 @@ use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::Element;
 use crate::tables;
 use crate::tree::{
-    Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, TextRef,
-    Texts, Token, UnderOver, Variant, append_text,
+    Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, Slot,
+    TextRef, Texts, Token, UnderOver, Variant, append_text,
 };
 
 /// The degree sign, which lowers as a script on an empty base.
@@ -108,7 +108,11 @@ impl Lowering<'_> {
             accent_below: below,
             accent_above: !below,
         }));
-        self.marked(at, text.slice(0, split), variant);
+        let base = At {
+            slot: Slot::Fixed,
+            ..at
+        };
+        self.marked(base, text.slice(0, split), variant);
         let mark = text.slice(split, split + last.len_utf8());
         let empty = |lowering: &mut Self| {
             lowering.tree.leaf(Kind::Row);
@@ -145,14 +149,18 @@ impl Lowering<'_> {
             return;
         }
         let variant = variant.unwrap_or_else(|| self.default_variant(at, text));
-        let row = self.tree.open(Kind::Row);
+        let row = self.open_row(Kind::Row, at.slot);
         for _ in 0..signs {
             self.degree_sign();
         }
         if rest.start() < rest.end() {
-            self.styled_runs(at, rest, Some(variant));
+            let item = At {
+                slot: Slot::Item,
+                ..at
+            };
+            self.styled_runs(item, rest, Some(variant));
         }
-        self.tree.close(row);
+        self.close_row(row);
     }
 
     /// Lowers a degree sign as the ring operator in the superscript of
@@ -201,7 +209,7 @@ impl Lowering<'_> {
             self.run(at, text, styled, variant);
             return;
         }
-        let row = self.tree.open(Kind::Row);
+        let row = self.open_row(Kind::Row, at.slot);
         let mut start = 0;
         while start < len {
             let end = run_end(self, start).max(start + 1);
@@ -209,7 +217,7 @@ impl Lowering<'_> {
             self.run(at, text.slice(start, end), styled, variant);
             start = end;
         }
-        self.tree.close(row);
+        self.close_row(row);
     }
 
     /// Lowers one run of token text: styled letters of the variant

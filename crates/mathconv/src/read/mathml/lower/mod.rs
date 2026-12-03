@@ -5,6 +5,11 @@
 //! one file per family. A family function lowers the element into one
 //! node of the math tree, or into the rows and unknown content of this
 //! module.
+//!
+//! Rows come out flat: a row that stands as an item of another row adds
+//! its items to that row, and a row of one item in a place where any node
+//! may stand is that item. The forms of the operators are then those the
+//! flattened markup gives them.
 
 mod fence;
 mod fraction;
@@ -21,7 +26,7 @@ use super::names::Name;
 use super::parse::{Document, Element, ItemData, Text, unknown_references};
 use crate::ledger::Ledger;
 use crate::tables;
-use crate::tree::{Class, Form, Kind, NodeId, TextRef, Texts, Token, Tree, Variant};
+use crate::tree::{Class, Form, Kind, NodeId, Slot, TextRef, Texts, Token, Tree, Variant};
 use crate::{FallbackCode, Recorded};
 use fence::Separators;
 
@@ -47,9 +52,11 @@ pub fn lower(
         ledger,
         unknown_depth: 0,
         inherited: Inherited::default(),
+        spliced: false,
+        joined: false,
     };
     match document.root() {
-        Some(root) => lowering.element(root, 0, Form::Infix),
+        Some(root) => lowering.element(root, 0, Form::Infix, Slot::Row),
         None => {
             lowering.tree.leaf(Kind::Row);
         }
@@ -72,6 +79,8 @@ struct At {
     depth: u32,
     /// The operator form its position in a row gives it.
     form: Form,
+    /// The slot its node stands in.
+    slot: Slot,
 }
 
 struct Lowering<'a> {
@@ -84,6 +93,21 @@ struct Lowering<'a> {
     /// The number of `Unknown` nodes open around the current element.
     unknown_depth: u32,
     inherited: Inherited,
+    /// Whether a row has added its items to the row being built.
+    spliced: bool,
+    /// Whether the element lowered last was a row that added its items
+    /// to the row around it.
+    joined: bool,
+}
+
+/// A row or unknown content being lowered: its node, or none when it is
+/// a row that adds its items to the row around it.
+#[derive(Clone, Copy)]
+struct OpenRow {
+    node: Option<NodeId>,
+    slot: Slot,
+    /// Whether rows were spliced into the row around this one.
+    outer_spliced: bool,
 }
 
 impl Lowering<'_> {
@@ -110,11 +134,11 @@ impl Lowering<'_> {
         self.tree.leaf(kind)
     }
 
-    /// Lowers one element at nesting `depth`. `form` is the operator form
-    /// its position in a row gives it.
-    fn element(&mut self, id: u32, depth: u32, form: Form) {
+    /// Lowers one element at nesting `depth` into `slot`. `form` is the
+    /// operator form its position in a row gives it.
+    fn element(&mut self, id: u32, depth: u32, form: Form, slot: Slot) {
         let Some(element) = self.document.element(id) else {
-            self.tree.leaf(Kind::Row);
+            self.empty_row(slot);
             return;
         };
         if depth > MAX_DEPTH {
@@ -126,19 +150,16 @@ impl Lowering<'_> {
             element,
             depth,
             form,
+            slot,
         };
         match element.name {
-            Name::Math | Name::Mrow => self.row_node(id, depth),
+            Name::Math | Name::Mrow => self.row_node(id, depth, slot),
             Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
-                Formula::Element(child) => self.element(child, depth + 1, form),
-                Formula::ChildrenOf(annotation) => self.row_node(annotation, depth + 1),
-                Formula::Nothing => {
-                    self.tree.leaf(Kind::Row);
-                }
+                Formula::Element(child) => self.element(child, depth + 1, form, slot),
+                Formula::ChildrenOf(annotation) => self.row_node(annotation, depth + 1, slot),
+                Formula::Nothing => self.empty_row(slot),
             },
-            Name::Annotation | Name::AnnotationXml => {
-                self.tree.leaf(Kind::Row);
-            }
+            Name::Annotation | Name::AnnotationXml => self.empty_row(slot),
             Name::Mi | Name::Mn | Name::Mo | Name::Mtext | Name::Ms => self.token(at),
             Name::Msub
             | Name::Msup
@@ -170,11 +191,61 @@ impl Lowering<'_> {
         }
     }
 
-    /// Lowers the items inside an element as a `Row` node.
-    fn row_node(&mut self, parent: u32, depth: u32) {
-        let row = self.tree.open(Kind::Row);
+    /// Lowers the items inside an element as a row in `slot`.
+    fn row_node(&mut self, parent: u32, depth: u32, slot: Slot) {
+        let row = self.open_row(Kind::Row, slot);
         self.row(parent, depth, None);
-        self.tree.close(row);
+        self.close_row(row);
+    }
+
+    /// Lowers an empty row in `slot`.
+    fn empty_row(&mut self, slot: Slot) {
+        let row = self.open_row(Kind::Row, slot);
+        self.close_row(row);
+    }
+
+    /// Starts a row-like node of `kind`, a `Row` or `Unknown`, in `slot`.
+    /// A row that is an item of another row gets no node: its items join
+    /// that row.
+    fn open_row(&mut self, kind: Kind, slot: Slot) -> OpenRow {
+        if kind == Kind::Row && slot == Slot::Item {
+            return OpenRow {
+                node: None,
+                slot,
+                outer_spliced: self.spliced,
+            };
+        }
+        OpenRow {
+            node: Some(self.tree.open(kind)),
+            slot,
+            outer_spliced: std::mem::take(&mut self.spliced),
+        }
+    }
+
+    /// Ends a row started with [`Self::open_row`]. The operators of a row
+    /// that other rows added their items to take the forms of their new
+    /// positions. A row of one item in a fixed slot is replaced by that
+    /// item, which then stands at the row's index; returns that index.
+    fn close_row(&mut self, row: OpenRow) -> Option<NodeId> {
+        let Some(node) = row.node else {
+            self.spliced = true;
+            self.joined = true;
+            return None;
+        };
+        self.joined = false;
+        self.tree.close(node);
+        if std::mem::replace(&mut self.spliced, row.outer_spliced) {
+            let texts = Texts {
+                input: self.input,
+                scratch: self.scratch,
+            };
+            self.tree.settle_forms(node, texts);
+        }
+        if row.slot == Slot::Fixed && self.tree.is_row(node) && self.tree.has_one_child(node) {
+            self.tree.unwrap(node);
+            return Some(node);
+        }
+        None
     }
 
     /// Lowers the items inside an element as the children of the node
@@ -203,10 +274,15 @@ impl Lowering<'_> {
                         self.separator(separators, &mut items);
                     }
                     let start = self.tree.next_id();
-                    self.element(child, depth + 1, items.form());
-                    let operator = self
-                        .operator_element(child)
-                        .and_then(|mo| self.operator_item(start, Some(mo)));
+                    self.element(child, depth + 1, items.form(), Slot::Item);
+                    // The items of a row that joined this one are not
+                    // operators of this row before it is settled.
+                    let operator = if std::mem::take(&mut self.joined) {
+                        None
+                    } else {
+                        self.operator_element(child)
+                            .and_then(|mo| self.operator_item(start, Some(mo)))
+                    };
                     items.add(operator);
                 }
                 Some(ItemData::Text(text)) => {
@@ -324,7 +400,7 @@ impl Lowering<'_> {
     /// one per operand of the element: a node of `kind` holding them.
     ///
     /// Missing operands are empty rows. Operands beyond `count` follow the
-    /// node in a row of their own, and either case records `child-count`.
+    /// node as items of a row, and either case records `child-count`.
     fn operands(&mut self, at: At, kind: Kind, count: usize) -> NodeId {
         self.operands_with_empty(at, kind, count, count)
     }
@@ -345,7 +421,7 @@ impl Lowering<'_> {
                 detail: at.element.local_name,
             });
         }
-        let wrapper = (found > expected).then(|| self.tree.open(Kind::Row));
+        let wrapper = (found > expected).then(|| self.open_row(Kind::Row, at.slot));
         let node = self.tree.open(kind);
         let mut children = document.children(at.id);
         for index in 0..count {
@@ -355,7 +431,7 @@ impl Lowering<'_> {
                 self.next_operand(&mut children)
             };
             match child {
-                Some(child) => self.operand(child, at.depth + 1),
+                Some(child) => self.operand(child, at.depth + 1, Slot::Fixed),
                 None => {
                     self.tree.leaf(Kind::Row);
                 }
@@ -363,12 +439,14 @@ impl Lowering<'_> {
         }
         self.tree.close(node);
         while let Some(child) = self.next_operand(&mut children) {
-            self.operand(child, at.depth + 1);
+            self.operand(child, at.depth + 1, Slot::Item);
+            self.joined = false;
         }
-        if let Some(wrapper) = wrapper {
-            self.tree.close(wrapper);
-        }
-        node
+        // Extra operands that hold nothing leave the node alone in the
+        // row, which it then replaces.
+        wrapper
+            .and_then(|wrapper| self.close_row(wrapper))
+            .unwrap_or(node)
     }
 
     fn next_operand(&self, children: &mut impl Iterator<Item = u32>) -> Option<u32> {
@@ -390,19 +468,19 @@ impl Lowering<'_> {
         }
     }
 
-    /// Lowers one operand of a layout element as one node. Loose text
-    /// becomes a row of tokens.
-    fn operand(&mut self, child: u32, depth: u32) {
+    /// Lowers one operand of a layout element as one node in `slot`.
+    /// Loose text becomes a row of tokens.
+    fn operand(&mut self, child: u32, depth: u32, slot: Slot) {
         match self.document.item(child) {
             Some(ItemData::Text(text)) => {
                 self.record_unknown_entities(text);
-                let row = self.tree.open(Kind::Row);
+                let row = self.open_row(Kind::Row, slot);
                 let mut items = RowItems::default();
                 self.char_tokens(text.decoded, &mut items);
                 self.settle_forms(&items);
-                self.tree.close(row);
+                self.close_row(row);
             }
-            _ => self.element(child, depth, Form::Infix),
+            _ => self.element(child, depth, Form::Infix, slot),
         }
     }
 
@@ -414,7 +492,7 @@ impl Lowering<'_> {
 
     /// Opens an `Unknown` node. Only the outermost `Unknown` of a nested
     /// group records a fallback.
-    fn open_unknown(&mut self, code: FallbackCode, element: Element) -> u32 {
+    fn open_unknown(&mut self, code: FallbackCode, element: Element) -> OpenRow {
         if self.unknown_depth == 0 {
             self.fallbacks.push(Recorded {
                 code,
@@ -422,12 +500,12 @@ impl Lowering<'_> {
             });
         }
         self.unknown_depth += 1;
-        self.tree.open(Kind::Unknown)
+        self.open_row(Kind::Unknown, Slot::Item)
     }
 
-    fn close_unknown(&mut self, unknown: u32) {
+    fn close_unknown(&mut self, unknown: OpenRow) {
         self.unknown_depth -= 1;
-        self.tree.close(unknown);
+        self.close_row(unknown);
     }
 
     /// Replaces an element nested too deep by one `Unknown` node holding

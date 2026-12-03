@@ -1,0 +1,4 @@
+input = '''<math><mfenced><mrow><mrow/><mtable displaystyle="true"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable></mrow></mfenced></math>'''
+expected = '''\begin{pmatrix}1 & 0\end{pmatrix}'''
+tags = ["table", "rule:unwrap-single-line-tables"]
+origin = "hand-written"

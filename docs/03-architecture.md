@@ -283,6 +283,12 @@ Lowering also resolves what MathML leaves to defaults:
   dictionary does not list gets the space of a relation, 5 eighteenths
   of an em on each side, in infix form and no space in prefix or
   postfix form.
+- **Flat rows.** Rows come out as the rule that flattens rows leaves
+  them: a row that is an item of another row adds its items to that
+  row, and a row in a fixed position that holds one node is that node.
+  The operators of the joined rows take the forms their positions give
+  them as that rule gives them, so a reader that lowers flat rows makes
+  the rule change nothing.
 - **Child counts.** A layout element with too few children gets empty
   rows in the missing positions; extra children are placed in a row
   after the node. Both record `child-count`. Whitespace and annotations

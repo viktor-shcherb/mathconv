@@ -4,7 +4,7 @@
 use super::{At, Lowering};
 use crate::FallbackCode;
 use crate::read::mathml::names::Name;
-use crate::tree::Kind;
+use crate::tree::{Kind, Slot};
 
 impl Lowering<'_> {
     /// Lowers a script element as a `Script` node. `none` is an empty
@@ -27,9 +27,7 @@ impl Lowering<'_> {
                 self.operands(at, right, 3);
             }
             Name::Mmultiscripts => self.multiscripts(at),
-            Name::None => {
-                self.tree.leaf(Kind::Row);
-            }
+            Name::None => self.empty_row(at.slot),
             _ => self.unknown(at, FallbackCode::UnknownElement),
         }
     }
@@ -67,7 +65,7 @@ impl Lowering<'_> {
             left_pairs: pairs(left),
         });
         match base {
-            Some(base) => self.operand(base, at.depth + 1),
+            Some(base) => self.operand(base, at.depth + 1, Slot::Fixed),
             None => {
                 self.tree.leaf(Kind::Row);
             }
@@ -79,7 +77,7 @@ impl Lowering<'_> {
         let mut seen_prescripts = false;
         while let Some(child) = self.next_operand(&mut rest) {
             if !is_prescripts(child) {
-                self.operand(child, at.depth + 1);
+                self.operand(child, at.depth + 1, Slot::Fixed);
             } else if !seen_prescripts {
                 // The right side ends; an odd script gets its pair.
                 seen_prescripts = true;
