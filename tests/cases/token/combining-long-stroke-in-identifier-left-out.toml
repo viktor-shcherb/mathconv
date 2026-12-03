@@ -1,0 +1,5 @@
+input = '<math><mi>g&#x336;</mi></math>'
+expected = '\mathrm{g}'
+fallbacks = ["unmapped-character"]
+tags = ["token", "fallback:unmapped-character"]
+origin = "hand-written"

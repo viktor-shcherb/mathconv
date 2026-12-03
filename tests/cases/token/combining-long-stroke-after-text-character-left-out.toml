@@ -1,0 +1,5 @@
+input = '<math><mi>&#x5B57;&#x336;</mi></math>'
+expected = '\text{字}'
+fallbacks = ["unmapped-character", "unmapped-character"]
+tags = ["token", "fallback:unmapped-character"]
+origin = "hand-written"

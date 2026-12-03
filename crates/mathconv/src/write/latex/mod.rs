@@ -71,7 +71,8 @@ enum Spelling {
     Text(&'static str),
     /// A character with no command, written in `\text{}`.
     Unmapped,
-    /// A character that no renderer can show, which is left out.
+    /// A character that is left out: one that no renderer can show, or a
+    /// combining mark that `\text` cannot hold there, by [`text_drops`].
     Omitted,
 }
 
@@ -350,7 +351,13 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
             w.ledger.written(token.text, offset);
             continue;
         }
-        let spelling = spelling(character, token.class);
+        let mut spelling = spelling(character, token.class);
+        // A character with no command that text leaves out is left out
+        // before the text opens.
+        let written = if in_text { w.out.as_str() } else { "" };
+        if matches!(spelling, Spelling::Unmapped) && text_drops(written, character) {
+            spelling = Spelling::Omitted;
+        }
         // A letter that Unicode composes from a Latin letter and accents
         // is the accent command over the letter, as it is alone.
         if matches!(spelling, Spelling::Unmapped) && accent_base(character).is_some() {
@@ -494,13 +501,34 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
 
 /// Whether text leaves out `character` when it follows `written`, the
 /// output so far: a character that no renderer can show, and a combining
-/// mark with no letter before it, which KaTeX cannot read.
+/// mark that KaTeX cannot read there. KaTeX reads a mark of the Combining
+/// Diacritical Marks block, U+0300 to U+036F, as an accent on the
+/// character before it, and knows only the marks of [`TEXT_ACCENTS`]; it
+/// fails on any other, and on every mark of the block after a space, a
+/// brace, a `$` or a control symbol such as `\%`, the only places in text
+/// output where `{`, `}`, `$`, `#`, `%`, `&` and `_` occur. Marks of the
+/// other combining blocks are characters of their own to KaTeX, and
+/// MathJax reads every mark.
 fn text_drops(written: &str, character: char) -> bool {
     match character {
-        '\u{300}'..='\u{36f}' | '\u{20d0}'..='\u{20ff}' => written.ends_with('{'),
+        '\u{300}'..='\u{36f}' => {
+            !TEXT_ACCENTS.contains(&character)
+                || written.chars().next_back().is_none_or(|before| {
+                    before.is_whitespace()
+                        || matches!(before, '{' | '}' | '$' | '#' | '%' | '&' | '_')
+                })
+        }
         _ => tables::is_omitted(character),
     }
 }
+
+/// The combining marks that KaTeX reads after a character of text: the
+/// marks of the LaTeX text accents `` \` ``, `\'`, `\^`, `\"`, `\~`, `\=`,
+/// `\.`, `\u`, `\v`, `\H`, `\r` and `\c`.
+const TEXT_ACCENTS: [char; 12] = [
+    '\u{300}', '\u{301}', '\u{302}', '\u{303}', '\u{304}', '\u{306}', '\u{307}', '\u{308}',
+    '\u{30a}', '\u{30b}', '\u{30c}', '\u{327}',
+];
 
 /// Records a character of text that is left out.
 fn record_omitted(w: &mut Writer<'_, Latex>, text: TextRef, offset: usize, character: char) {

@@ -1,0 +1,5 @@
+input = '<math><mtext>g&#x336;</mtext></math>'
+expected = 'g̶'
+target = "text"
+tags = ["output:text", "text"]
+origin = "hand-written"

@@ -1,6 +1,7 @@
 //! The render check: KaTeX and MathJax accept every LaTeX output of the
-//! test cases and of the examples in the LaTeX style document, and each
-//! case with a `reference` matches it.
+//! test cases, of the examples in the LaTeX style document and of every
+//! combining mark in the places text and tokens hold it, and each case
+//! with a `reference` matches it.
 //!
 //! The renderers run in `tools/render-check`, a Node.js program that
 //! answers JSON Lines requests; see its source for the protocol.
@@ -9,7 +10,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
-use mathconv::{Delimiters, Workspace};
+use mathconv::{Converter, Delimiters, Source, Target, Workspace};
 use mathconv_cases::{Case, case_paths};
 use serde_json::{Value, json};
 
@@ -348,11 +349,13 @@ pub fn isolation() -> Result<(), Error> {
     }
 }
 
-/// Runs the render check over the test cases and the style document.
+/// Runs the render check over the test cases, the style document and
+/// the combining marks.
 pub fn check() -> Result<(), Error> {
     isolation()?;
     let mut items = case_items()?;
     items.extend(document_items()?);
+    items.extend(mark_items()?);
     let mut requests = Vec::new();
     for item in &items {
         requests.push(json!({ "tex": item.output, "display": item.display }));
@@ -510,6 +513,53 @@ fn example(origin: String, input: &str, output: &str) -> Item {
         display: false,
         reference: None,
     }
+}
+
+/// The blocks of combining marks: the Combining Diacritical Marks with
+/// their Extended and Supplement blocks, the marks for symbols and the
+/// half marks.
+const MARK_BLOCKS: [(u32, u32); 5] = [
+    (0x300, 0x36f),
+    (0x1ab0, 0x1aff),
+    (0x1dc0, 0x1dff),
+    (0x20d0, 0x20ff),
+    (0xfe20, 0xfe2f),
+];
+
+/// Formulas with a place for a combining mark, written `{}`: in text
+/// after a letter, a space and an escaped character and at the start, in
+/// an identifier after a letter and after a character with no command,
+/// and alone in an operator.
+const MARK_PLACES: [&str; 7] = [
+    "<math><mtext>g{}</mtext></math>",
+    "<math><mtext>a {}b</mtext></math>",
+    "<math><mtext>%{}</mtext></math>",
+    "<math><mtext>{}b</mtext></math>",
+    "<math><mi>g{}</mi></math>",
+    "<math><mi>\u{5b57}{}</mi></math>",
+    "<math><mo>{}</mo></math>",
+];
+
+/// The LaTeX outputs of every code point of [`MARK_BLOCKS`] in each of
+/// [`MARK_PLACES`].
+fn mark_items() -> Result<Vec<Item>, Error> {
+    let converter = Converter::new(Source::default(), Target::default())?;
+    let mut workspace = Workspace::new();
+    let mut items = Vec::new();
+    for (first, last) in MARK_BLOCKS {
+        for code in first..=last {
+            for place in MARK_PLACES {
+                let input = place.replace("{}", &format!("&#x{code:X};"));
+                let output = converter.convert(&input, &mut workspace).output.to_owned();
+                items.push(example(
+                    format!("combining mark U+{code:04X}"),
+                    &input,
+                    &output,
+                ));
+            }
+        }
+    }
+    Ok(items)
 }
 
 /// The text of a cell that is one code span.

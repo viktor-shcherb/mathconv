@@ -112,7 +112,7 @@ an unrecoverable internal error.
 | Characters accounted for | every token character of the input reaches the output or was removed by a named step | cases, arbitrary input, fuzzing |
 | Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, arbitrary input, fuzzing |
 | Bounded time             | a conversion takes at most a fixed time plus a time in proportion to the length of the input | arbitrary input, fuzzing |
-| Renderers accept         | KaTeX and MathJax both accept the converted LaTeX, as described below | cases, corpus |
+| Renderers accept         | KaTeX and MathJax both accept the converted LaTeX, as described below | cases, combining marks, corpus |
 | Reference match          | the output looks like the reference TeX | cases with `reference`; corpus formulas with a `tex` field |
 
 **No second script.** A scan of the LaTeX output follows its braces and
@@ -171,10 +171,14 @@ unless every answer is the same everywhere and a string that nothing
 defines is rejected.
 
 `cargo xtask render` runs the check on the LaTeX output of every test
-case that has a LaTeX target, with the delimiters left off, and on every
-output shown in the examples of [LaTeX output style](04-latex-style.md). It
-prints each rejection with the input, the output and the renderer's
-message. The same check runs in `cargo xtask check`, which fails with
+case that has a LaTeX target, with the delimiters left off, on every
+output shown in the examples of [LaTeX output style](04-latex-style.md),
+and on generated formulas that place every code point of the combining
+mark blocks alone and after a letter, a space, an escaped character and
+a character with no command, in text and in tokens, because whether
+KaTeX reads a combining mark depends on the mark and on what comes
+before it. It prints each rejection with the input, the output and the
+renderer's message. The same check runs in `cargo xtask check`, which fails with
 installation instructions when Node.js or the packages are missing.
 
 **Reference match.** A **reference TeX** is LaTeX known to show the same

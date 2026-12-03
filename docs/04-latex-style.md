@@ -149,8 +149,20 @@ the reader leaves them out of every token and text, as the
 rule of their own: `<mi>a</mi><mo>&#x200B;</mo><mi>b</mi>` is `ab`.
 
 Inside `\text{}`, a symbol that only math mode draws, such as `‼`, goes
-between `$` marks, and a combining mark with no letter before it is
-left out and recorded, because KaTeX cannot read it.
+between `$` marks. A combining mark, a code point that Unicode draws
+over or under the character before it, is kept where both renderers
+read it. KaTeX reads a mark of the Combining Diacritical Marks block
+(U+0300 to U+036F) as an accent on the character before it, and knows
+only the twelve marks of the LaTeX text accents, such as U+0301 of `\'`
+and U+0327 of `\c`. Any other mark of that block, and a mark of it after
+a space, a brace or an escaped character such as `\%`, is left out and
+recorded with `unmapped-character`, and the character before it stays.
+No strike-through command works in text mode in both renderers (KaTeX
+has `\sout`, MathJax does not), so a letter struck through with U+0335
+or U+0336 loses its stroke. KaTeX shows the marks of the other
+combining blocks, such as U+20D7, as characters of their own, and they
+are kept. The rule is the same for a mark in text and for one in a
+token that goes into `\text{}`.
 
 | Input                                          | Output        |
 |------------------------------------------------|---------------|
@@ -160,6 +172,9 @@ left out and recorded, because KaTeX cannot read it.
 | `<mi>a</mi><mo>≪&#x338;</mo><mi>b</mi>`        | `a \not\ll b` |
 | `<mo>&#x338;</mo>`                             | `\not{}`      |
 | `<mtext>a‼b</mtext>`                           | `\text{a$‼$b}` |
+| `<mtext>g&#x301;</mtext>`                      | `\text{ǵ}`    |
+| `<mtext>g&#x336;</mtext>`                      | `\text{g}`    |
+| `<mi>&#x5B57;&#x336;</mi>`                     | `\text{字}`   |
 
 ### C5. `<` never starts a raw tag
 

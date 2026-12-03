@@ -1,0 +1,5 @@
+input = '<math><mtext>%&#x301;</mtext></math>'
+expected = '\text{\%}'
+fallbacks = ["unmapped-character"]
+tags = ["text", "fallback:unmapped-character"]
+origin = "hand-written"

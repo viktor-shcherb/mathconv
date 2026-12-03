@@ -135,7 +135,7 @@ The commands in `xtask/` are:
 | Command  | Description |
 |----------|------|
 | `check`  | runs every check listed in [Contributing](../CONTRIBUTING.md#the-checks) |
-| `render` | checks the LaTeX outputs of the test cases and of the style examples with KaTeX and MathJax |
+| `render` | checks the LaTeX outputs of the test cases, of the style examples and of every combining mark with KaTeX and MathJax |
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas, and names the command for the CodSpeed benchmarks |
 | `gate`   | compares instruction counts of the working tree with its base commit and with the last release; see the [benchmark gate](07-testing.md#the-benchmark-gate) |

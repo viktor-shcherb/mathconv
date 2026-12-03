@@ -1,0 +1,4 @@
+input = '<math><mtext>&#x20D7;b</mtext></math>'
+expected = '\text{⃗b}'
+tags = ["text"]
+origin = "hand-written"

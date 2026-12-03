@@ -1,0 +1,5 @@
+input = '<math><mtext>t&#x335;</mtext></math>'
+expected = '\text{t}'
+fallbacks = ["unmapped-character"]
+tags = ["text", "fallback:unmapped-character"]
+origin = "hand-written"
