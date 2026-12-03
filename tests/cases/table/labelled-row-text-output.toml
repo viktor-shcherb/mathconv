@@ -1,0 +1,6 @@
+input = '''<math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mtd></mlabeledtr></mtable></math>'''
+expected = 'E = mc^2 (1)'
+tags = ["table", "output:text"]
+origin = "hand-written"
+display = true
+target = "text"

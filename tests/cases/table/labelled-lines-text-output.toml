@@ -1,0 +1,6 @@
+input = '''<math display="block"><mtable><mlabeledtr><mtd><mtext>(2)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mlabeledtr><mlabeledtr><mtd><mtext>(3)</mtext></mtd><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mlabeledtr></mtable></math>'''
+expected = 'a = b (2); c = d (3)'
+tags = ["table", "output:text"]
+origin = "hand-written"
+display = true
+target = "text"

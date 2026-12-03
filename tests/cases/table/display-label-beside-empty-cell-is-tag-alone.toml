@@ -1,0 +1,5 @@
+input = '''<math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd/></mlabeledtr></mtable></math>'''
+expected = '\tag*{(1)}'
+tags = ["table"]
+origin = "hand-written"
+display = true

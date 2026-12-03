@@ -9,7 +9,7 @@
 
 use super::{At, Lowering, MAX_DEPTH, is_dropped, is_whitespace};
 use crate::read::mathml::names::{Attr, Name};
-use crate::read::mathml::parse::{Element, ItemData};
+use crate::read::mathml::parse::{Document, Element, ItemData};
 use crate::tables;
 use crate::tree::{Align, Column, Form, Kind, Line, Slot, TableRole, Texts};
 
@@ -45,8 +45,8 @@ pub struct ColumnFacts {
     side: Option<Align>,
     /// The cells that end their row and are a number in parentheses.
     numbers: u32,
-    /// Whether the column holds the numbers of the lines, which are
-    /// left out.
+    /// Whether the column holds the numbers of the lines, the labels of
+    /// the rows.
     label: bool,
 }
 
@@ -88,6 +88,8 @@ struct RowsSeen {
     holding: usize,
     /// Whether the first row that shows something has one.
     first_holds: bool,
+    /// Rows of `mlabeledtr` that have a label.
+    labelled: usize,
 }
 
 /// What the measures decide about a table.
@@ -264,6 +266,21 @@ impl Lowering<'_> {
                 .is_some_and(|value| value.trim().eq_ignore_ascii_case("true"))
         };
         let shape = self.shape(element, base, &rows_seen, display);
+        let label_column = self.columns.iter().skip(base).position(|c| c.label);
+        let labelled = self.labels && (rows_seen.labelled > 0 || label_column.is_some());
+        if labelled && !self.columns.iter().skip(base).any(|c| c.keep) {
+            // The labels stand beside an empty column.
+            self.set_keep(base, true);
+        }
+        // A labelled line of equations is one cell, the line, as a table
+        // of one line without a label is the line itself.
+        let one_line = labelled && shape.role == TableRole::Equations && rows_seen.count == 1;
+        if one_line {
+            let first = self.columns.iter().skip(base).position(|c| c.keep);
+            for (index, facts) in self.columns.iter_mut().skip(base).enumerate() {
+                facts.keep = Some(index) == first;
+            }
+        }
         let kept = self.columns.iter().skip(base).filter(|c| c.keep).count();
         let wanted = kept > 0 && rows_seen.count > 0;
         let texts = Texts {
@@ -295,14 +312,16 @@ impl Lowering<'_> {
             self.tree.open(Kind::Table {
                 role: shape.role,
                 layout,
-                labelled: false,
+                labelled,
             })
         });
 
         let mut cursor = rows;
         while let Some(mut row) = self.next_row(&mut cursor) {
-            if let Some(label) = self.take_label(&mut row) {
-                self.leave_out_label(label);
+            let numbers = self.row_label(&mut row, label_column, labelled && wanted);
+            if one_line {
+                self.line_cell(row, numbers);
+                continue;
             }
             let mut relation = None;
             for index in 0..if wanted { self.columns.len() - base } else { 0 } {
@@ -313,9 +332,6 @@ impl Lowering<'_> {
                     continue;
                 }
                 if !facts.is_some_and(|facts| facts.keep) {
-                    if let Some(cell) = cell.filter(|_| facts.is_some_and(|facts| facts.label)) {
-                        self.leave_out_label(cell);
-                    }
                     continue;
                 }
                 match (relation.take(), cell) {
@@ -334,6 +350,29 @@ impl Lowering<'_> {
         }
     }
 
+    /// Takes the label off a row, an `mlabeledtr` label or the cell of
+    /// the column of line numbers `label_column`, and lowers it as the
+    /// first child of the row when the table is `labelled`; otherwise
+    /// leaves it out. Returns the cell of the column of line numbers.
+    fn row_label(
+        &mut self,
+        row: &mut RowSource,
+        label_column: Option<usize>,
+        labelled: bool,
+    ) -> Option<u32> {
+        let own = self.take_label(row);
+        let numbers = label_column.and_then(|index| self.cell_at(*row, index));
+        match own.or(numbers) {
+            Some(label) if labelled => self.cell(label, row.depth),
+            None if labelled => {
+                self.tree.leaf(Kind::Row);
+            }
+            Some(label) => self.leave_out_label(label),
+            None => {}
+        }
+        numbers
+    }
+
     /// The first pass over the rows of a table: its row and column
     /// counts, and for each column what its cells show and how they are
     /// aligned. The facts of the columns are appended to `self.columns`.
@@ -350,7 +389,7 @@ impl Lowering<'_> {
         let mut cursor = rows;
         while let Some(mut row) = self.next_row(&mut cursor) {
             seen.count += 1;
-            self.take_label(&mut row);
+            seen.labelled += usize::from(self.take_label(&mut row).is_some());
             let texts = Texts {
                 input: self.input,
                 scratch: self.scratch,
@@ -447,9 +486,11 @@ impl Lowering<'_> {
             .rposition(|facts| facts.keep)
             .map(|index| base + index)
             .filter(|&index| {
-                self.columns
-                    .get(index)
-                    .is_some_and(|facts| facts.filled > 0 && facts.numbers == facts.filled)
+                seen.labelled == 0
+                    && self
+                        .columns
+                        .get(index)
+                        .is_some_and(|facts| facts.filled > 0 && facts.numbers == facts.filled)
             });
         if let Some(index) = numbers {
             self.set_keep(index, false);
@@ -597,7 +638,8 @@ impl Lowering<'_> {
                 paired && odd_filled && kept % 2 == 0
             };
         alternates |= stand;
-        let equations = display || alternates || lines;
+        // Rows that carry labels are numbered equations.
+        let equations = display || seen.labelled > 0 || alternates || lines;
         Shape {
             role: if equations {
                 TableRole::Equations
@@ -697,21 +739,29 @@ impl Lowering<'_> {
     fn merged_cell(&mut self, relation: u32, cell: Option<u32>, depth: u32) {
         let document = self.document;
         let row = self.open_row(Kind::Row, Slot::Row);
-        let items = |id: u32| {
-            let content = document
-                .element(id)
-                .is_some_and(|element| element.name == Name::Mtd);
-            document
-                .children(id)
-                .filter(move |_| content)
-                .chain(std::iter::once(id).filter(move |_| !content))
-        };
         self.items(
-            items(relation).chain(cell.into_iter().flat_map(items)),
+            cell_items(document, relation)
+                .chain(cell.into_iter().flat_map(|cell| cell_items(document, cell))),
             depth,
             None,
         );
         self.close_row(row);
+    }
+
+    /// Lowers the cells of `row` but the cell `label` as one `Row`: the
+    /// line that a labelled table of one row holds.
+    fn line_cell(&mut self, row: RowSource, label: Option<u32>) {
+        let document = self.document;
+        let line = self.open_row(Kind::Row, Slot::Row);
+        let cells = std::iter::successors(Some(row.next), |&id| Some(document.end(id).max(id + 1)))
+            .take_while(|&id| id < row.end)
+            .filter(|&id| Some(id) != label);
+        self.items(
+            cells.flat_map(|cell| cell_items(document, cell)),
+            row.depth,
+            None,
+        );
+        self.close_row(line);
     }
 
     /// The next row of a table. Between `mtr` and `mlabeledtr` rows, the
@@ -773,6 +823,14 @@ impl Lowering<'_> {
         Some(label)
     }
 
+    /// The cell of a row at the position `index`, if the row has one.
+    fn cell_at(&self, mut row: RowSource, index: usize) -> Option<u32> {
+        for _ in 0..index {
+            self.take_cell(&mut row)?;
+        }
+        self.take_cell(&mut row)
+    }
+
     /// The next cell of a row, skipping blank text and dropped elements.
     fn take_cell(&self, row: &mut RowSource) -> Option<u32> {
         while row.next < row.end {
@@ -795,8 +853,8 @@ impl Lowering<'_> {
         }
     }
 
-    /// Records the characters of the label of a row, which is not
-    /// written.
+    /// Records the characters of the label of a row, which the options
+    /// leave out.
     fn leave_out_label(&mut self, id: u32) {
         let texts = Texts {
             input: self.input,
@@ -814,6 +872,18 @@ impl Lowering<'_> {
             }
         }
     }
+}
+
+/// The items that the cell `id` adds to a row: the content of an `mtd`,
+/// or the item itself when it stands where a cell belongs.
+fn cell_items(document: &Document, id: u32) -> impl Iterator<Item = u32> + '_ {
+    let content = document
+        .element(id)
+        .is_some_and(|element| element.name == Name::Mtd);
+    document
+        .children(id)
+        .filter(move |_| content)
+        .chain(std::iter::once(id).filter(move |_| !content))
 }
 
 /// Elements that show nothing when they hold nothing.

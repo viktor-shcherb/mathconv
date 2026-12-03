@@ -1,7 +1,7 @@
 //! Tables: `Table` nodes.
 
-use super::Latex;
-use crate::tree::{Align, Column, Kind, Line, NodeId, TableRole};
+use super::{Latex, label_text};
+use crate::tree::{Align, Column, Kind, Line, NodeId, TableRole, TableRow};
 use crate::write::Writer;
 
 /// The environment that writes a table.
@@ -10,6 +10,10 @@ enum Environment {
     Matrix,
     Aligned,
     Gathered,
+    /// The display environments that take a `\tag*` in each line: `align*`
+    /// for the lines of `aligned`, `gather*` for those of `gathered`.
+    Align,
+    Gather,
     Array,
     Cases,
     /// A matrix whose fence the environment writes: `pmatrix`,
@@ -23,6 +27,8 @@ impl Environment {
             Environment::Matrix => "matrix",
             Environment::Aligned => "aligned",
             Environment::Gathered => "gathered",
+            Environment::Align => "align*",
+            Environment::Gather => "gather*",
             Environment::Array => "array",
             Environment::Cases => "cases",
             Environment::Fenced(name) => name,
@@ -78,9 +84,46 @@ impl Surround {
 }
 
 /// Writes a table as an environment: cells separated by `&`, rows by
-/// `\\`, and a line between rows after the row separator.
+/// `\\`, and a line between rows after the row separator. A labelled
+/// table of one cell is written as its cell followed by its label.
 pub(super) fn table(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32) {
+    if let Some(row) = labelled_cell(w, id) {
+        let tagged = w.whole_display == Some(id);
+        for cell in row.cells {
+            w.node(cell);
+        }
+        label(w, row.label, tagged);
+        return;
+    }
     write(w, id, role, layout, Surround::Nothing);
+}
+
+/// The one row of a labelled table of one cell.
+fn labelled_cell<'a>(w: &Writer<'a, Latex>, id: NodeId) -> Option<TableRow<'a>> {
+    let mut rows = w.tree.rows(id);
+    let row = rows.next()?;
+    let single = row.label.is_some() && row.cells.clone().count() == 1 && rows.next().is_none();
+    single.then_some(row)
+}
+
+/// Writes the label of a row at its end, unless it is empty: as `\tag*`
+/// where the line takes a tag, and otherwise as the label itself after a
+/// `\qquad`.
+fn label(w: &mut Writer<'_, Latex>, label: Option<NodeId>, tagged: bool) {
+    let Some(label) = label.filter(|&label| !w.tree.is_empty(label)) else {
+        return;
+    };
+    w.ask_space();
+    if tagged {
+        w.command("\\tag*");
+        w.open_group();
+        label_text(w, label);
+        w.close_group();
+    } else {
+        w.command("\\qquad");
+        w.ask_space();
+        w.node(label);
+    }
 }
 
 /// Writes the table `id`, which is the whole content of a fence, as an
@@ -90,6 +133,9 @@ pub(super) fn fenced(w: &mut Writer<'_, Latex>, id: NodeId, surround: Surround) 
     let Kind::Table { role, layout, .. } = w.tree.kind(id) else {
         return false;
     };
+    if labelled_cell(w, id).is_some() {
+        return false;
+    }
     let environment = environment(
         role,
         w.tree.columns(layout),
@@ -110,7 +156,18 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
     if width == 0 {
         return;
     }
-    let environment = environment(role, columns, row_lines, surround);
+    let environment = match environment(role, columns, row_lines, surround) {
+        // Labelled lines that are the whole of a display formula are
+        // written in the display environment, which numbers them.
+        Environment::Aligned if w.whole_display == Some(id) && is_labelled(w, id) => {
+            Environment::Align
+        }
+        Environment::Gathered if w.whole_display == Some(id) && is_labelled(w, id) => {
+            Environment::Gather
+        }
+        environment => environment,
+    };
+    let tagged = matches!(environment, Environment::Align | Environment::Gather);
     w.command("\\begin");
     w.open_group();
     w.out.push_str(environment.name());
@@ -135,7 +192,7 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
     }
     w.row_start();
     // Lines that align left stand behind an empty left-hand side.
-    let ahead = environment == Environment::Aligned
+    let ahead = matches!(environment, Environment::Aligned | Environment::Align)
         && columns.first().is_some_and(|c| c.align == Align::Left)
         && width == 1;
     for (index, row) in w.tree.rows(id).enumerate() {
@@ -165,12 +222,18 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
             }
             w.node(cell);
         }
+        label(w, row.label, tagged);
     }
     w.cancel_space();
     w.out.push_str("\\end");
     w.open_group();
     w.out.push_str(environment.name());
     w.close_group();
+}
+
+/// Whether the table `id` has labelled rows.
+fn is_labelled(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    matches!(w.tree.kind(id), Kind::Table { labelled: true, .. })
 }
 
 /// The first environment that fits: `cases` for a table of at most two

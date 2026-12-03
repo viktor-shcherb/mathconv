@@ -1,0 +1,6 @@
+input = '''<math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>x</mi></mtd></mlabeledtr></mtable></math>'''
+expected = '\[x \tag*{(1)}\]'
+options = { delimiters = "paren" }
+display = true
+tags = ["display", "table"]
+origin = "hand-written"

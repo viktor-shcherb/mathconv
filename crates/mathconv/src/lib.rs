@@ -38,6 +38,7 @@ impl Source {
     /// Every source format, with its default options.
     pub const ALL: [Source; 1] = [Source::MathMl(MathMlOptions {
         prefer_carried_tex: false,
+        drop_labels: false,
     })];
 
     /// The name of the format.
@@ -61,6 +62,9 @@ pub struct MathMlOptions {
     /// instead of converting the markup. Belongs to the `mathml` source
     /// with the `latex` target.
     pub prefer_carried_tex: bool,
+    /// Leave out the labels of table rows, such as equation numbers,
+    /// which are written by default.
+    pub drop_labels: bool,
 }
 
 /// The target format of a conversion, with its options.
@@ -166,6 +170,7 @@ impl Converter {
             (
                 Source::MathMl(MathMlOptions {
                     prefer_carried_tex: true,
+                    ..
                 }),
                 Target::Text,
             ) => Err(ConfigError {
@@ -239,13 +244,16 @@ impl Converter {
             });
             return (parsed.display, taken_from);
         }
-        read::mathml::lower(input, document, tree, scratch, fallbacks, ledger, columns);
+        let labels = !source_options.drop_labels;
+        read::mathml::lower(
+            input, document, tree, scratch, fallbacks, ledger, columns, labels,
+        );
         rewrite::rewrite(tree, spare, marks, input, scratch, ledger);
         let texts = Texts { input, scratch };
         match self.target {
             Target::Latex(options) => {
                 write::latex::delimit(output, options.delimiters, parsed.display, |body| {
-                    write::latex::write(tree, texts, body, fallbacks, ledger);
+                    write::latex::write(tree, texts, parsed.display, body, fallbacks, ledger);
                 });
             }
             Target::Text => write::text::write(tree, texts, output, fallbacks, ledger),

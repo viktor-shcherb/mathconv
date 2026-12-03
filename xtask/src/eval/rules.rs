@@ -42,11 +42,15 @@ pub enum Rule {
     /// `equation` leaves its content (M1: the environment follows from
     /// role, fences and alignment).
     Environments,
+    /// `\tag` and `\tag*` are removed with their argument: the comparison
+    /// leaves the labels of lines out (M4).
+    Tags,
 }
 
 impl Rule {
     /// Every rule, in the order they apply.
-    pub const ALL: [Rule; 8] = [
+    pub const ALL: [Rule; 9] = [
+        Rule::Tags,
         Rule::Environments,
         Rule::FontSwitches,
         Rule::InfixFractions,
@@ -64,7 +68,8 @@ impl Rule {
     /// size of a fraction or of a delimiter, the placement of limits, the
     /// style of a formula, the space around a fence and the layout of an
     /// environment.
-    pub const DRAWING: [Rule; 7] = [
+    pub const DRAWING: [Rule; 8] = [
+        Rule::Tags,
         Rule::Environments,
         Rule::InfixFractions,
         Rule::FractionStyles,
@@ -85,6 +90,7 @@ impl Rule {
             Rule::LeftRight => "left and right",
             Rule::Sizes => "manual sizes",
             Rule::Environments => "display environments",
+            Rule::Tags => "tags",
         }
     }
 }
@@ -129,6 +135,7 @@ fn apply_rules(tex: &str, rules: &[Rule]) -> Rewritten {
 fn rewrite(rule: Rule, tokens: &[Token]) -> Vec<Token> {
     match rule {
         Rule::Environments => environments(tokens),
+        Rule::Tags => tags(tokens),
         Rule::FontSwitches => within(tokens, font_switches),
         Rule::InfixFractions => within(tokens, infix_fractions),
         Rule::FractionStyles => renamed(tokens, FRACTION_STYLES),
@@ -210,6 +217,42 @@ fn limits(tokens: &[Token]) -> Vec<Token> {
             || (word == "limits"
                 && !matches!(before, Some(Token::Word(w)) if INTEGRALS.contains(&w.as_str())))
     })
+}
+
+// ---------------------------------------------------------------------
+// Tags.
+
+/// The tokens without each `\tag` and `\tag*` and its braced argument.
+fn tags(tokens: &[Token]) -> Vec<Token> {
+    let mut out = Vec::with_capacity(tokens.len());
+    let mut index = 0;
+    while let Some(token) = tokens.get(index) {
+        index += 1;
+        if *token != Token::Word("tag".to_owned()) {
+            out.push(token.clone());
+            continue;
+        }
+        if tokens.get(index) == Some(&Token::Char('*')) {
+            index += 1;
+        }
+        if tokens.get(index) == Some(&Token::Char('{')) {
+            let mut depth = 0_usize;
+            while let Some(token) = tokens.get(index) {
+                index += 1;
+                match token {
+                    Token::Char('{') => depth += 1,
+                    Token::Char('}') => {
+                        depth = depth.saturating_sub(1);
+                        if depth == 0 {
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    out
 }
 
 // ---------------------------------------------------------------------
@@ -754,6 +797,16 @@ mod tests {
         assert_eq!(rewritten(r"\Big| x \Bigm| y \Bigg\}"), r"|x|y\}");
         assert_eq!(rewritten(r"\bigcup_i"), r"\bigcup_i");
         assert_eq!(rules(r"\big( x"), vec![Rule::Sizes]);
+    }
+
+    #[test]
+    fn tags_are_removed_with_their_argument() {
+        assert_eq!(rewritten(r"E=mc^2 \tag{1}"), "E=mc^2");
+        assert_eq!(
+            rewritten(r"\begin{align}a&=b\tag*{(2{a})}\\c&=d\end{align}"),
+            r"\begin{aligned}a&=b\\c&=d\end{aligned}"
+        );
+        assert_eq!(rules(r"a \tag{1}"), vec![Rule::Tags]);
     }
 
     #[test]

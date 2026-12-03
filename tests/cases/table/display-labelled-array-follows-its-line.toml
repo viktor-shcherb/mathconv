@@ -1,0 +1,5 @@
+input = '''<math display="block"><mtable columnlines="solid"><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mlabeledtr><mlabeledtr><mtd><mtext>(2)</mtext></mtd><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mlabeledtr></mtable></math>'''
+expected = '\begin{array}{c|c}a & b \qquad \text{(1)} \\ c & d \qquad \text{(2)}\end{array}'
+tags = ["table"]
+origin = "hand-written"
+display = true

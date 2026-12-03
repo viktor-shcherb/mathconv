@@ -1,0 +1,5 @@
+input = '''<math display="block"><mtable><mlabeledtr><mtd/><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mlabeledtr><mlabeledtr><mtd><mtext>(2)</mtext></mtd><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mlabeledtr></mtable></math>'''
+expected = '\begin{align*}a & = b \\ c & = d \tag*{(2)}\end{align*}'
+tags = ["table"]
+origin = "hand-written"
+display = true

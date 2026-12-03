@@ -17,8 +17,8 @@ use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
 use crate::tree::{
-    Class, Dimensions, Form, FractionLine, MAX_SPACE, NodeId, Notations, TableRole, TextRef, Token,
-    Tree, UnderOver, Variant,
+    Class, Dimensions, Form, FractionLine, Kind, MAX_SPACE, NodeId, Notations, TableRole, TextRef,
+    Token, Tree, UnderOver, Variant,
 };
 use crate::{Delimiters, FallbackCode, Recorded};
 
@@ -51,15 +51,25 @@ pub fn delimit(
     }
 }
 
-/// Appends the LaTeX body of `tree` to `out`.
+/// Appends the LaTeX body of `tree`, a display formula when `display`
+/// says so, to `out`.
 pub fn write(
     tree: &Tree,
     texts: Texts,
+    display: bool,
     out: &mut String,
     fallbacks: &mut Vec<Recorded>,
     ledger: &mut Ledger,
 ) {
-    Writer::<Latex>::new(tree, texts, out, fallbacks, ledger).write();
+    let mut writer = Writer::<Latex>::new(tree, texts, out, fallbacks, ledger);
+    writer.whole_display = tree.root().filter(|_| display).and_then(|root| {
+        if tree.is_row(root) {
+            tree.whole_content(root)
+        } else {
+            Some(root)
+        }
+    });
+    writer.write();
 }
 
 /// How one character of a token is written in math mode.
@@ -156,12 +166,7 @@ impl Format for Latex {
         };
         w.command(command);
         w.open_group();
-        for (offset, character) in characters.char_indices() {
-            if text_char(w, character) {
-                record_omitted(w, text, offset, character);
-            }
-            w.ledger.written(text, offset);
-        }
+        text_characters(w, text);
         w.close_group();
     }
 
@@ -192,14 +197,7 @@ impl Format for Latex {
                 continue;
             };
             match piece {
-                Piece::Text(text) => {
-                    for (offset, character) in texts.get(text).char_indices() {
-                        if text_char(w, character) {
-                            record_omitted(w, text, offset, character);
-                        }
-                        w.ledger.written(text, offset);
-                    }
-                }
+                Piece::Text(text) => text_characters(w, text),
                 Piece::Composed(composed) => {
                     text_char(w, composed.character);
                     w.ledger.written(composed.letter, 0);
@@ -464,6 +462,77 @@ fn square_argument(w: &mut Writer<'_, Latex>, id: NodeId) {
         w.close_group();
     }
     w.close_delimiter(']');
+}
+
+/// Writes the characters of `text` in text mode.
+fn text_characters(w: &mut Writer<'_, Latex>, text: TextRef) {
+    for (offset, character) in w.texts.get(text).char_indices() {
+        if text_char(w, character) {
+            record_omitted(w, text, offset, character);
+        }
+        w.ledger.written(text, offset);
+    }
+}
+
+/// Writes the label `id` of a table row as the argument of `\tag*`, which
+/// is text. A label of text, numbers, and brackets and punctuation that
+/// look the same in text, such as `(2.1)`, is written as text, with text
+/// in a style other than the normal one in its text command; any other
+/// label is math between `$` marks.
+pub(super) fn label_text(w: &mut Writer<'_, Latex>, id: NodeId) {
+    if is_plain(w.tree, w.texts, id) {
+        plain(w, id);
+    } else {
+        w.open_delimiter('$');
+        w.node(id);
+        w.close_delimiter('$');
+    }
+}
+
+/// The operator characters that text draws as math does.
+const PLAIN_OPERATORS: &str = "()[].,:;/";
+
+/// Whether node `id` is text, numbers or plain operators only, which
+/// text mode draws as math mode does.
+fn is_plain(tree: &Tree, texts: Texts, id: NodeId) -> bool {
+    match tree.kind(id) {
+        Kind::Row | Kind::Fence { .. } => {
+            tree.children(id).all(|child| is_plain(tree, texts, child))
+        }
+        Kind::Text { variant, .. } => text_command(variant).is_some(),
+        Kind::Token(Token {
+            class: Class::Number,
+            variant: Variant::Normal,
+            ..
+        }) => true,
+        Kind::Token(Token {
+            class: Class::Operator(_),
+            text,
+            ..
+        }) => texts.get(text).chars().all(|c| PLAIN_OPERATORS.contains(c)),
+        _ => false,
+    }
+}
+
+/// Writes the plain node `id` in text mode. Text in a variant other than
+/// the normal one is in its text command.
+fn plain(w: &mut Writer<'_, Latex>, id: NodeId) {
+    match w.tree.kind(id) {
+        Kind::Text { text, variant } if variant != Variant::Normal => {
+            if let Some(command) = text_command(variant) {
+                w.command(command);
+                w.open_group();
+                text_characters(w, text);
+                w.close_group();
+            }
+        }
+        Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => text_characters(w, text),
+        _ => {
+            for child in w.tree.children(id) {
+                plain(w, child);
+            }
+        }
+    }
 }
 
 /// Writes one character in text mode. Returns whether it was left out
@@ -737,7 +806,6 @@ fn text_command(variant: Variant) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tree::Kind;
 
     fn spaces(width: i32) -> String {
         let mut tree = Tree::default();
@@ -750,6 +818,7 @@ mod tests {
         write(
             &tree,
             texts,
+            false,
             &mut out,
             &mut Vec::new(),
             &mut Ledger::default(),
@@ -791,6 +860,7 @@ mod tests {
             write(
                 &tree,
                 texts,
+                false,
                 &mut out,
                 &mut Vec::new(),
                 &mut Ledger::default(),

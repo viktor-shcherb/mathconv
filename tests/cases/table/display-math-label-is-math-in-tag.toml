@@ -1,0 +1,5 @@
+input = '''<math display="block"><mtable><mlabeledtr><mtd><mo>(</mo><mi>α</mi><mo>)</mo></mtd><mtd><mi>x</mi></mtd></mlabeledtr></mtable></math>'''
+expected = 'x \tag*{$(\alpha)$}'
+tags = ["table"]
+origin = "hand-written"
+display = true

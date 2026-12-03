@@ -196,6 +196,7 @@ fn strings<'a>(case: &'a DocumentMut, field: &str) -> Result<Vec<&'a str>, Strin
 /// The converter a case asks for, and the delimiters it asks for.
 fn converter(case: &DocumentMut) -> Result<(Converter, Delimiters), String> {
     let mut prefer_carried_tex = false;
+    let mut drop_labels = false;
     let mut delimiters = None;
     if let Some(options) = case.get("options") {
         let options = options.as_table_like().ok_or("`options` must be a table")?;
@@ -205,6 +206,9 @@ fn converter(case: &DocumentMut) -> Result<(Converter, Delimiters), String> {
                     prefer_carried_tex = value
                         .as_bool()
                         .ok_or("`prefer_carried_tex` must be a boolean")?;
+                }
+                "drop_labels" => {
+                    drop_labels = value.as_bool().ok_or("`drop_labels` must be a boolean")?;
                 }
                 "delimiters" => {
                     delimiters = Some(
@@ -219,7 +223,10 @@ fn converter(case: &DocumentMut) -> Result<(Converter, Delimiters), String> {
         }
     }
     let source = match string(case, "source")?.unwrap_or("mathml") {
-        "mathml" => Source::MathMl(MathMlOptions { prefer_carried_tex }),
+        "mathml" => Source::MathMl(MathMlOptions {
+            prefer_carried_tex,
+            drop_labels,
+        }),
         other => return Err(format!("unknown source format `{other}`")),
     };
     let target = match (string(case, "target")?.unwrap_or("latex"), delimiters) {

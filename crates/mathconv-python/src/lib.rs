@@ -151,11 +151,13 @@ fn find_format<F: Copy>(
 /// Makes the engine converter for the formats and options of a call.
 fn engine(source: &str, target: &str, options: Option<&Bound<'_, PyDict>>) -> PyResult<Engine> {
     let mut prefer_carried_tex = None;
+    let mut drop_labels = None;
     let mut delimiters = None;
     for (name, value) in options.into_iter().flat_map(PyDictMethods::iter) {
         let name: String = name.extract()?;
         match name.as_str() {
             "prefer_carried_tex" => prefer_carried_tex = Some(value.extract::<bool>()?),
+            "drop_labels" => drop_labels = Some(value.extract::<bool>()?),
             "delimiters" => {
                 let chosen = value.extract::<String>()?;
                 delimiters = Some(Delimiters::from_name(&chosen).ok_or_else(|| {
@@ -171,6 +173,7 @@ fn engine(source: &str, target: &str, options: Option<&Bound<'_, PyDict>>) -> Py
     let source = match find_format(&Source::ALL, Source::name, "source", source)? {
         Source::MathMl(_) => Source::MathMl(MathMlOptions {
             prefer_carried_tex: prefer_carried_tex.unwrap_or(false),
+            drop_labels: drop_labels.unwrap_or(false),
         }),
     };
     let target = match find_format(&Target::ALL, Target::name, "target", target)? {

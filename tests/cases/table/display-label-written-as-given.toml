@@ -1,0 +1,5 @@
+input = '''<math display="block"><mtable><mlabeledtr><mtd><mtext>[A1]</mtext></mtd><mtd><mi>x</mi></mtd></mlabeledtr><mlabeledtr><mtd><mtext>(2a)</mtext></mtd><mtd><mi>y</mi></mtd></mlabeledtr></mtable></math>'''
+expected = '\begin{gather*}x \tag*{[A1]} \\ y \tag*{(2a)}\end{gather*}'
+tags = ["table"]
+origin = "hand-written"
+display = true

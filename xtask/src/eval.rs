@@ -24,7 +24,7 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use mathconv::{Converter, Source, Target, Workspace};
+use mathconv::{Converter, MathMlOptions, Source, Target, Workspace};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -154,6 +154,8 @@ struct Outcome {
     /// Distinct fallback codes with their details.
     codes: Vec<(&'static str, String)>,
     output: String,
+    /// The output without labels, which is compared with the reference.
+    compared: String,
     display: bool,
 }
 
@@ -324,14 +326,17 @@ fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
     let mut converters = Vec::new();
     for source in Source::ALL {
         for target in Target::ALL {
-            if let Ok(converter) = Converter::new(source, target) {
-                converters.push((converter, source.name(), target.name()));
+            if let (Ok(converter), Ok(unlabelled)) = (
+                Converter::new(source, target),
+                Converter::new(without_labels(source), target),
+            ) {
+                converters.push((converter, unlabelled, source.name(), target.name()));
             }
         }
     }
     let mut pairs: Vec<Pair> = converters
         .iter()
-        .map(|&(_, source, target)| Pair {
+        .map(|&(_, _, source, target)| Pair {
             source,
             target,
             renders: target == "latex",
@@ -363,13 +368,13 @@ fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
             if chunk.is_empty() {
                 break;
             }
-            for ((converter, _, _), pair) in converters.iter().zip(&mut pairs) {
+            for ((converter, unlabelled, _, _), pair) in converters.iter().zip(&mut pairs) {
                 if measure {
                     time(*converter, &chunk, &mut workspace, pair);
                 }
                 let outcomes: Vec<Outcome> = chunk
                     .iter()
-                    .map(|formula| outcome(*converter, formula, &mut workspace))
+                    .map(|formula| outcome(*converter, *unlabelled, formula, &mut workspace))
                     .collect();
                 let verdicts = if pair.renders {
                     judge(&chunk, &outcomes, &mut cache)?
@@ -403,7 +408,29 @@ fn time(converter: Converter, chunk: &[Formula], workspace: &mut Workspace, pair
     }
 }
 
-fn outcome(converter: Converter, formula: &Formula, workspace: &mut Workspace) -> Outcome {
+/// The source with the option that leaves labels out. References carry
+/// the number of an equation in some documents and not in others, and
+/// MathJax draws a tag at the edge of the page, so the comparison with a
+/// reference leaves labels out on both sides.
+fn without_labels(source: Source) -> Source {
+    match source {
+        Source::MathMl(options) => Source::MathMl(MathMlOptions {
+            drop_labels: true,
+            ..options
+        }),
+    }
+}
+
+fn outcome(
+    converter: Converter,
+    unlabelled: Converter,
+    formula: &Formula,
+    workspace: &mut Workspace,
+) -> Outcome {
+    let compared = unlabelled
+        .convert(&formula.mathml, workspace)
+        .output
+        .to_owned();
     let result = converter.convert(&formula.mathml, workspace);
     let mut codes: Vec<(&'static str, String)> = result
         .fallbacks
@@ -415,6 +442,7 @@ fn outcome(converter: Converter, formula: &Formula, workspace: &mut Workspace) -
     Outcome {
         codes,
         output: result.output.to_owned(),
+        compared,
         display: result.display,
     }
 }
@@ -436,7 +464,7 @@ fn judge(
             .map(|tex| (rules::apply(tex), rules::apply_for_drawing(tex)));
         if let Some((_, drawn)) = &rewritten {
             requests
-                .push(json!({ "look": [outcome.output, drawn.tex], "display": outcome.display }));
+                .push(json!({ "look": [outcome.compared, drawn.tex], "display": outcome.display }));
         }
         rewrites.push(rewritten);
     }
@@ -479,10 +507,11 @@ fn rejection(answer: &Value) -> Option<String> {
 }
 
 /// How an output compares with its reference. `looked` is the answer of
-/// the render check, which compared the drawing of the output with that of
-/// the reference after the rules of [`rules::apply_for_drawing`]. `tex` is
-/// the reference as the corpus holds it, `spelled` and `drawn` the
-/// reference after the rules for spelling and for drawing.
+/// the render check, which compared the drawing of the output without its
+/// labels with that of the reference after the rules of
+/// [`rules::apply_for_drawing`]. `tex` is the reference as the corpus
+/// holds it, `spelled` and `drawn` the reference after the rules for
+/// spelling and for drawing.
 fn compare(looked: &Value, outcome: &Outcome, tex: &str, spelled: &str, drawn: &str) -> Comparison {
     let drawing = match Difference::read(looked) {
         // The reference is the second string of the comparison.
@@ -491,7 +520,7 @@ fn compare(looked: &Value, outcome: &Outcome, tex: &str, spelled: &str, drawn: &
         Ok(difference) => difference,
     };
     let (output, reference) = (
-        reference::normalise(&outcome.output),
+        reference::normalise(&outcome.compared),
         reference::normalise(spelled),
     );
     Comparison::Compared {
@@ -499,7 +528,7 @@ fn compare(looked: &Value, outcome: &Outcome, tex: &str, spelled: &str, drawn: &
         identical: output == reference,
         difference: reference::first_difference(&output, &reference),
         texts: Texts {
-            output: outcome.output.clone(),
+            output: outcome.compared.clone(),
             reference: tex.to_owned(),
             rewritten: drawn.to_owned(),
             display: outcome.display,

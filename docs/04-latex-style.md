@@ -9,8 +9,8 @@ overlap, the rule states which one applies.
 The LaTeX writer follows the rules below. Each rule settles one
 question, together they make the output canonical, and every rule has
 an example. Inputs are MathML without the surrounding `<math>`
-element, and outputs are shown without delimiters unless the rule
-concerns them.
+element, except where the display mode matters, and outputs are shown
+without delimiters unless the rule concerns them.
 
 | Code | Section                    | Covers  |
 |------|----------------------------|---------|
@@ -1054,6 +1054,10 @@ The first matching entry applies:
    fence with other content or other delimiters around any table, is
    written by the bracket rules.
 
+Labelled lines that make up a whole display formula are written in
+`align*` and `gather*` instead of `aligned` and `gathered`, so that
+each line can carry its label (rule M4).
+
 ```
 input:  <mo>(</mo>
         <mtable>
@@ -1141,12 +1145,32 @@ and a space. There is no `\\` after the last row and no space next to
 `\begin{…}` or `\end{…}`. An empty cell is written as nothing, and the
 spaces around it become one.
 
+A column of a table of equations that is empty in every row is padding
+and is dropped, wherever it stands: at an edge, or between the pairs of
+columns of lines with several relations. The exception is the empty
+left-hand side of the lines, the empty column before a column of lines
+that all start with a relation, or before the only column that shows
+anything when it is left-aligned; it is written as an empty first cell,
+`& = b`. So is an empty right-hand side before the next left-hand side,
+as in `\text{C:} & & s_1 & = s_3`. A matrix keeps an empty column,
+which may be deliberate.
+
 ```
 input:  <mtable>
           <mtr><mtd><mi>a</mi></mtd><mtd/></mtr>
           <mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>
         </mtable>
 output: \begin{matrix}a & \\ c & d\end{matrix}
+```
+
+```
+input:  <mtable columnalign="right left right left">
+          <mtr><mtd/><mtd><mi>x</mi></mtd><mtd><mo>=</mo><mn>1</mn></mtd><mtd/>
+               <mtd><mi>y</mi></mtd><mtd><mo>=</mo><mn>2</mn></mtd><mtd/></mtr>
+          <mtr><mtd/><mtd><mi>u</mi></mtd><mtd><mo>=</mo><mn>3</mn></mtd><mtd/>
+               <mtd><mi>v</mi></mtd><mtd><mo>=</mo><mn>4</mn></mtd><mtd/></mtr>
+        </mtable>
+output: \begin{aligned}x & = 1 & y & = 2 \\ u & = 3 & v & = 4\end{aligned}
 ```
 
 LaTeX reads a `[` directly after `\\` or after `\begin{…}` as the start of an
@@ -1180,51 +1204,71 @@ input:  <mo>[</mo>
 output: \left[\begin{array}{c|c}1 & 0 \\ 0 & 1\end{array}\right]
 ```
 
-### M4. Row labels are not written
+### M4. A row label is a tag, or text at the end of its line
 
-A row label, such as an equation number, is dropped, and no `\tag`
-replaces it, because neither renderer accepts `\tag` in every
-position. A last column of a table of equations that holds only
-numbers in parentheses is the numbers of the lines and is dropped the
-same way. A column of a table of equations that is empty in every row
-is padding and is dropped, wherever it stands: at an edge, or between
-the pairs of columns of lines with several relations. The exception is
-the empty left-hand side of the lines, the empty column before a column
-of lines that all start with a relation, or before the only column
-that shows anything when it is left-aligned; it is written as an empty
-first cell, `& = b`. So is an empty right-hand side before the next
-left-hand side, as in `\text{C:} & & s_1 & = s_3`. A matrix keeps an
-empty column, which may be deliberate.
+A row label, such as an equation number, is written at the end of its
+row. When the table is the whole of a display formula, each label is a
+`\tag*` on its line: lines that would be `aligned` are `align*`, lines
+that would be `gathered` are `gather*` (rule M1), and a table of one
+line is the line followed by its tag. `\tag*` shows its argument as it
+stands, so labels such as `(2a)` and `[A1]` keep their brackets, and a
+line without a label gets nothing. The starred environments number no
+line of their own, also in a renderer set up to number equations.
+
+Anywhere else the label follows its line after a `\qquad`, written like
+any other content: in an inline formula, in a table that stands inside
+other material, and in a table written as `array`, `cases` or a matrix,
+which have no display environment that numbers lines. KaTeX accepts
+`\tag*` in display mode only, MathJax rejects it inside `aligned`, and
+both reject `align*` and `gather*` inside other material.
+
+The argument of `\tag*` is text. A label of text, numbers and the
+brackets and punctuation `( ) [ ] . , : ; /` is written there as text,
+with the escapes of rule T3 and text in another style in its text
+command, as in `\tag*{\textbf{(1)}}`. A label that holds other math,
+such as a Greek identifier, is math between `$` signs, as in
+`\tag*{$(\alpha)$}`. An empty label adds nothing. The `side` attribute,
+which places labels on the left, is not followed: the side of a tag is
+a setting of the renderer. The option `drop_labels` leaves labels out,
+as [Usage](02-usage.md#formats-and-options) describes.
 
 ```
-input:  <mtable displaystyle="true">
-          <mlabeledtr><mtd><mtext>1</mtext></mtd><mtd/><mtd><mi>a</mi></mtd></mlabeledtr>
-          <mlabeledtr><mtd><mtext>2</mtext></mtd><mtd/><mtd><mi>b</mi></mtd></mlabeledtr>
+input:  <math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mtd></mlabeledtr></mtable></math>
+output: E = mc^2 \tag*{(1)}
+```
+
+```
+input:  <math display="block"><mtable>
+          <mlabeledtr><mtd><mtext>(2)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mlabeledtr>
+          <mtr><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mtr>
+        </mtable></math>
+output: \begin{align*}a & = b \tag*{(2)} \\ c & = d\end{align*}
+```
+
+```
+input:  <mtable>
+          <mlabeledtr><mtd><mtext>(2)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mlabeledtr>
+          <mlabeledtr><mtd><mtext>(3)</mtext></mtd><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mlabeledtr>
         </mtable>
-output: \begin{gathered}a \\ b\end{gathered}
-```
-
-```
-input:  <mtable columnalign="right left right left">
-          <mtr><mtd/><mtd><mi>x</mi></mtd><mtd><mo>=</mo><mn>1</mn></mtd><mtd/>
-               <mtd><mi>y</mi></mtd><mtd><mo>=</mo><mn>2</mn></mtd><mtd/></mtr>
-          <mtr><mtd/><mtd><mi>u</mi></mtd><mtd><mo>=</mo><mn>3</mn></mtd><mtd/>
-               <mtd><mi>v</mi></mtd><mtd><mo>=</mo><mn>4</mn></mtd><mtd/></mtr>
-        </mtable>
-output: \begin{aligned}x & = 1 & y & = 2 \\ u & = 3 & v & = 4\end{aligned}
+output: \begin{aligned}a & = b \qquad \text{(2)} \\ c & = d \qquad \text{(3)}\end{aligned}
 ```
 
 A row label of an `mlabeledtr` is the first child when another child
-follows it. A row of one child shows that child.
+follows it; a row of one child shows that child. In a table of
+equations without such rows, a last column whose cells that show
+something are each a number in parentheses, as `(1)` and `(2.3)`, holds
+the numbers of the lines, and each of its cells is the label of its
+row. A table with labelled rows is a table of equations.
 
 ### M5. A table of one line is not an environment
 
 A table of one cell is written as its content, and a table of equations
 with one row as its cells one after another. Such tables only wrap an
 equation or split it at its relation, and a careful author writes the
-equation directly. A matrix of one row or one column keeps its
-environment, and so does a row of equations that is alone inside a
-fence, which is a row of a matrix there (rule M1).
+equation directly. A labelled table of one row is likewise its line,
+followed by its label (rule M4). A matrix of one row or one column
+keeps its environment, and so does a row of equations that is alone
+inside a fence, which is a row of a matrix there (rule M1).
 
 | Input                                                                                                                           | Output      |
 |---------------------------------------------------------------------------------------------------------------------------------|-------------|

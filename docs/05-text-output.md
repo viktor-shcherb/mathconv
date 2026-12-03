@@ -212,6 +212,11 @@ The cells of a row are joined with one space. A relation that begins a
 cell keeps its relation spacing, so the cells `a` and `= b` read
 `a = b`, as the plain row does.
 
+A row label, such as an equation number, follows the cells of its row
+after a space, as it is written in the markup: `a = b (2); c = d (3)`.
+A labelled table of one row is its line followed by its label, as in
+`E = mc^2 (1)`. The option `drop_labels` leaves labels out.
+
 | Table                                                | Output             |
 |------------------------------------------------------|--------------------|
 | rows `1 0` and `0 1`, no fence                       | `[1, 0; 0, 1]`     |
@@ -219,6 +224,7 @@ cell keeps its relation spacing, so the cells `a` and `= b` read
 | the `cases` example of LaTeX rule M1                 | `{x, x ≥ 0; -x, x < 0` |
 | equations with cells `a`, `= b` and `c`, `= d`       | `a = b; c = d`     |
 | lines `a = b` and `c = d` in one column              | `a = b; c = d`     |
+| the same lines labelled `(2)` and `(3)`              | `a = b (2); c = d (3)` |
 
 ## Enclosures
 

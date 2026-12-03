@@ -80,7 +80,7 @@ means "nothing here": a missing superscript, a missing root index.
 | `UnderOver` | accent below, accent above                  | base, below, above    |
 | `Root`      |                                             | radicand, index       |
 | `Fence`     | stretchy                                    | opening `Token`, content `Row`, closing `Token` |
-| `Table`     | role, column alignments, lines              | the cells, row by row |
+| `Table`     | role, column alignments, lines, labelled    | the rows in order: each its label, if labelled, then its cells |
 | `Enclosure` | set of notations                            | content               |
 | `Space`     | width                                       | none                  |
 | `Phantom`   | shown, kept dimensions                      | content               |
@@ -110,7 +110,9 @@ means "nothing here": a missing superscript, a missing root index.
   number of columns and each column's alignment and line come from the
   table's layout. Every row has one cell per column, so rows that are
   shorter in the source are padded with empty cells. Each cell is a
-  `Row`, and an empty `Row` is an empty cell.
+  `Row`, and an empty `Row` is an empty cell. A **labelled** table has
+  one more child before the cells of each row, the row's **label**,
+  such as an equation number: a `Row`, empty for a row without one.
 - **`Enclosure`** is content with MathML `menclose` notations drawn
   around or across it, such as a box or a diagonal strike.
 - **`Space`** has a width in eighteenths of an em, the unit in which
@@ -245,7 +247,7 @@ parent, according to this table:
 | `mfenced`                      | `Fence` around a `Row` with separator tokens    |
 | `menclose`                     | `Enclosure`                                     |
 | `mtable`, `mtr`, `mtd`         | `Table` of `Row` cells                          |
-| `mlabeledtr`                   | like `mtr`; its label cell is dropped           |
+| `mlabeledtr`                   | like `mtr`, with its label cell as the label    |
 | `maligngroup`, `malignmark`    | nothing                                         |
 | `mphantom`                     | `Phantom`, hidden, keeping all dimensions       |
 | `maction`                      | the child it shows: the one `selection` counts from 1 for a toggle, else the first |
@@ -467,8 +469,9 @@ Lowering also resolves what MathML leaves to defaults:
   separator is a single token.
 - **Tables.** The cells of a table are the `mtd` elements of its `mtr`
   and `mlabeledtr` rows. The first child of an `mlabeledtr` is its
-  label when another child follows it: the label is not a cell, it is
-  left out, and lowering records its characters as `table-labels`. A
+  label when another child follows it: the label is not a cell, and the
+  table is labelled. With the option `drop_labels` the label is left
+  out instead, and lowering records its characters as `table-labels`. A
   labelled row with one child shows that child. Malformed markup still
   produces a grid. Elements directly inside an `mtable` that are not
   rows together form one row, in which each `mtd` or other element is a
@@ -518,16 +521,22 @@ Lowering also resolves what MathML leaves to defaults:
   lowered as one row, and the table is then judged by the columns that
   remain. In a matrix every column stays as it is.
 
-  In a table of equations, a last column whose cells that show
-  something are each a number in parentheses, as `(1)` and `(2.3)`, holds
-  the numbers of the lines. It is left out as the label of a row is,
-  and lowering records its characters as `table-labels`.
+  In a table of equations without labelled rows, a last column whose
+  cells that show something are each a number in parentheses, as `(1)`
+  and `(2.3)`, holds the numbers of the lines. It leaves the columns,
+  and each of its cells is the label of its row, as the label of an
+  `mlabeledtr` is. A labelled table whose columns are all padding keeps
+  its first column, empty, beside the labels. A labelled table of
+  equations with one row has one cell, holding the items of all the
+  cells of the row, as the rewrite stage makes the cells of an
+  unlabelled one the items of a row.
 
-  A table has the role *equations* when it has `displaystyle="true"`;
-  or when it has at least two columns and its columns alternate right
-  and left, the first, third and every odd column aligned right and the
-  others left, whether the columns are counted as they stand or without
-  their padding; or when its rows are **lines of equations**. Lines of
+  A table has the role *equations* when it has `displaystyle="true"` or
+  labelled rows; or when it has at least two columns and its columns
+  alternate right and left, the first, third and every odd column
+  aligned right and the others left, whether the columns are counted as
+  they stand or without their padding; or when its rows are **lines of
+  equations**. Lines of
   equations are at least two rows that show something, such that
 
   - with one column, every row but the first has a relation at the top
@@ -547,10 +556,10 @@ Lowering also resolves what MathML leaves to defaults:
   further columns or rows; any line other than `solid` or `dashed` is
   none.
 - **Dropped settings.** Colours, sizes, `lspace` and `rspace`, `mpadded`
-  dimensions, `scriptlevel`, `displaystyle` of anything but a table, and
-  table row labels are dropped; the line breaks that matter are the
-  `mspace` ones above. Of a table the settings `rowalign`, `align`,
-  `frame`, `groupalign`, spacing, widths and spans are dropped as well.
+  dimensions, `scriptlevel` and `displaystyle` of anything but a table
+  are dropped; the line breaks that matter are the `mspace` ones above.
+  Of a table the settings `rowalign`, `align`, `frame`, `groupalign`,
+  `side`, spacing, widths and spans are dropped as well.
 - **Errors.** An `merror` keeps its content and records
   `error-element`.
 - **Depth.** The arguments of content markup count three levels below
@@ -694,7 +703,8 @@ The rules run in this order:
    its relation. Flattening then joins the cells, so the cells `a = b`
    and `+ c` read `a = b + c`. A row of equations
    that is alone between two brackets, or inside a fence, is a row of a
-   matrix and stays a table.
+   matrix and stays a table, and a labelled table stays a table, which
+   keeps its labels.
 2. **Drop empty phantoms.** A phantom whose content is empty, as the
    hidden left-hand side that an equation line continues from, takes no
    space and is left out. The items after it take the forms their new

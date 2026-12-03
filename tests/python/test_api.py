@@ -14,6 +14,10 @@ ANNOTATED = (
     '<annotation encoding="application/x-tex">x^2</annotation></semantics></math>'
 )
 ALTTEXT_ONLY = '<math alttext=" $y$ "><mi>x</mi></math>'
+NUMBERED = (
+    '<math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd>'
+    "<mtd><mi>x</mi></mtd></mlabeledtr></mtable></math>"
+)
 
 
 # convert
@@ -86,6 +90,17 @@ def test_prefer_carried_tex_converts_markup_without_carried_tex():
 def test_delimiters_wrap_carried_tex():
     converter = mathconv.Converter(prefer_carried_tex=True, delimiters="dollar")
     assert converter.convert(ANNOTATED) == "$x^2$"
+
+
+def test_labels_are_kept_by_default():
+    assert mathconv.convert(NUMBERED) == "x \\tag*{(1)}"
+    assert mathconv.convert(NUMBERED, target="text") == "x (1)"
+
+
+@pytest.mark.parametrize("target", ["latex", "text"])
+def test_drop_labels_leaves_labels_out_without_fallback(target):
+    result = mathconv.Converter(target=target, drop_labels=True).result(NUMBERED)
+    assert (result.output, result.fallbacks) == ("x", [])
 
 
 def test_options_of_other_formats_do_not_change_the_result():

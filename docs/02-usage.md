@@ -13,16 +13,26 @@ Each option belongs to a format and is passed as a keyword argument:
 | Option               | Belongs to                     | Values                           | Default  |
 |----------------------|--------------------------------|----------------------------------|----------|
 | `prefer_carried_tex` | `mathml`, with target `latex`  | `True`, `False`                  | `False`  |
+| `drop_labels`        | `mathml`                       | `True`, `False`                  | `False`  |
 | `delimiters`         | `latex`                        | `"none"`, `"dollar"`, `"paren"`  | `"none"` |
 
 - `prefer_carried_tex=True` returns the formula's carried TeX, when
   it has suitable carried TeX, instead of converting the markup. See
   [Architecture](03-architecture.md#carried-tex) for which carried TeX
   is suitable.
+- `drop_labels=True` leaves out the labels of table rows, such as
+  equation numbers, for callers that number equations themselves. By
+  default a label is written at the end of its line: as `\tag*{…}` in a
+  display formula that the table makes up, as in `E = mc^2 \tag*{(1)}`,
+  and otherwise after the line, as
+  [LaTeX output style](04-latex-style.md#m4-a-row-label-is-a-tag-or-text-at-the-end-of-its-line)
+  and [Text output](05-text-output.md#m1-tables-are-written-in-rows)
+  describe.
 - `delimiters` selects the math delimiters around the body. `"none"`
   writes the body alone, `"dollar"` writes `$…$` for an inline formula
   and `$$…$$` for a display formula, and `"paren"` writes `\(…\)` and
-  `\[…\]`.
+  `\[…\]`. A display formula with tags is accepted inside either kind
+  of display delimiters, `$$\begin{align*}…\end{align*}$$` included.
 
 ## Python
 
@@ -102,7 +112,11 @@ such as `mstack` or `&foo;`. The codes are:
 ### Renderers
 
 Every LaTeX output is accepted by KaTeX and MathJax in their default
-settings. KaTeX in its strict mode `error` accepts it too, with one
+settings, rendered in the mode that `display` gives: display mode for
+a display formula, inline mode otherwise. The `delimiters` option marks
+the mode with the delimiters it writes. A display formula can hold
+`\tag*` and `align*`, which KaTeX accepts only in display mode.
+KaTeX in its strict mode `error` accepts it too, with one
 exception: a character with no LaTeX command is written in `\text{}`
 with the fallback `unmapped-character`, and strict mode may reject such
 a character as unknown (`unknownSymbol`), as in `\text{€}`. Carried TeX

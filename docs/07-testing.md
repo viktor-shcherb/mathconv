@@ -171,9 +171,11 @@ unless every answer is the same everywhere and a string that nothing
 defines is rejected.
 
 `cargo xtask render` runs the check on the LaTeX output of every test
-case that has a LaTeX target, with the delimiters left off, on every
-output shown in the examples of [LaTeX output style](04-latex-style.md),
-and on generated formulas that place every code point of the combining
+case that has a LaTeX target, with the delimiters left off and in the
+display mode of its result, on every output shown in the examples of
+[LaTeX output style](04-latex-style.md), in display mode where the
+example's input is a display `math` element and inline otherwise, and
+on generated formulas that place every code point of the combining
 mark blocks alone and after a letter, a space, an escaped character and
 a character with no command, in text and in tokens, because whether
 KaTeX reads a combining mark depends on the mark and on what comes
@@ -277,6 +279,13 @@ each `producer` value, the scorecard gives:
   - **identical after normalisation**: the output and the reference,
     after the reference rules and the normalisation, are the same
     string.
+
+  Both comparisons leave the labels of lines out: the output compared
+  is the conversion with `drop_labels`, and a reference rule removes
+  `\tag`. Reference TeX carries the number of an equation in some
+  documents and not in others, and MathJax draws a tag at the right
+  edge of the page, where it depends on the width of the page and not
+  on the string alone.
 
   A reference that MathJax rejects, such as one that uses macros defined
   elsewhere in its document, cannot be compared. It is counted
@@ -427,7 +436,8 @@ of a formula and the layout of a table, and they stay.
 | limits placement     | `\nolimits` removed, and `\limits` removed unless an integral precedes it                                                                                                           | U1 writes `\limits` only for the items of an integral                                                                |
 | left and right       | `\left` and `\right` removed around content without a fraction, root, table, under or over construct, large operator or function name that takes limits; a dot delimiter is dropped | B1 and B2                                                                                                            |
 | manual sizes         | `\big`, `\Big`, `\bigg`, `\Bigg` and their `l`, `r` and `m` forms removed, the delimiter kept                                                                                       | B1 writes no manual size                                                                                             |
-| display environments | `align`, `flalign`, `gather`, `multline` and `alignat`, starred or not, to `aligned`, `gathered` or `alignedat`; `equation` to its content                                          | M1 writes the inner environments, and the display-only ones need display mode and number their lines, which M4 drops |
+| tags                 | `\tag` and `\tag*` removed with their argument                                                                                                                                      | the comparison leaves the labels of lines out, as below                                                              |
+| display environments | `align`, `flalign`, `gather`, `multline` and `alignat`, starred or not, to `aligned`, `gathered` or `alignedat`; `equation` to its content                                          | M1 writes the inner environments for lines without labels, which is what the comparison compares                     |
 
 A fence whose content may be tall stays as the author wrote it when the
 TeX alone cannot tell, as for a function name that takes limits:

@@ -107,6 +107,9 @@ pub struct Writer<'a, F> {
     pub out: &'a mut String,
     pub fallbacks: &'a mut Vec<Recorded>,
     pub ledger: &'a mut Ledger,
+    /// The node that is the whole of a display formula, whose lines take
+    /// tags.
+    pub whole_display: Option<NodeId>,
     /// A space between items has been asked for and not yet written.
     pending_space: bool,
     last: Last,
@@ -141,6 +144,7 @@ impl<'a, F: Format> Writer<'a, F> {
             out,
             fallbacks,
             ledger,
+            whole_display: None,
             pending_space: false,
             last: Last::GroupStart,
             in_script: false,

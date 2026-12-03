@@ -36,7 +36,12 @@ pub use table::ColumnFacts;
 /// keeps every later stage within a known amount of stack.
 pub const MAX_DEPTH: u32 = 256;
 
-/// Lowers the root `math` element of `document` into `tree`.
+/// Lowers the root `math` element of `document` into `tree`. Tables keep
+/// the labels of their rows when `labels` says so.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the buffers are separate parts of the workspace"
+)]
 pub fn lower(
     input: &str,
     document: &Document,
@@ -45,6 +50,7 @@ pub fn lower(
     fallbacks: &mut Vec<Recorded>,
     ledger: &mut Ledger,
     columns: &mut Vec<ColumnFacts>,
+    labels: bool,
 ) {
     let mut lowering = Lowering {
         input,
@@ -54,6 +60,7 @@ pub fn lower(
         fallbacks,
         ledger,
         columns,
+        labels,
         unknown_depth: 0,
         inherited: Inherited::default(),
         spliced: false,
@@ -97,6 +104,8 @@ struct Lowering<'a> {
     ledger: &'a mut Ledger,
     /// The measures of the columns of the table being lowered.
     columns: &'a mut Vec<ColumnFacts>,
+    /// Whether tables keep the labels of their rows.
+    labels: bool,
     /// The number of `Unknown` nodes open around the current element.
     unknown_depth: u32,
     inherited: Inherited,

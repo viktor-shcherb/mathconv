@@ -505,12 +505,15 @@ fn document_items() -> Result<Vec<Item>, Error> {
     Ok(items)
 }
 
+/// An example of the style document. Its input is markup without the
+/// `math` element, an inline formula, unless it is a whole display
+/// formula.
 fn example(origin: String, input: &str, output: &str) -> Item {
     Item {
         origin,
         input: input.to_owned(),
         output: output.to_owned(),
-        display: false,
+        display: input.starts_with(r#"<math display="block">"#),
         reference: None,
     }
 }

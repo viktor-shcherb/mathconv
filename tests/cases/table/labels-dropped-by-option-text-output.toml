@@ -1,0 +1,7 @@
+input = '''<math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>x</mi></mtd></mlabeledtr></mtable></math>'''
+expected = 'x'
+tags = ["table", "output:text"]
+origin = "hand-written"
+display = true
+target = "text"
+options = { drop_labels = true }

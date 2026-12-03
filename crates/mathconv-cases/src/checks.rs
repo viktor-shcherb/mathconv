@@ -34,8 +34,14 @@ impl Limit {
 /// checks cover it.
 pub fn converters() -> Vec<(Converter, Target)> {
     let sources = Source::ALL.into_iter().flat_map(|source| match source {
-        Source::MathMl(_) => [false, true]
-            .map(|prefer_carried_tex| Source::MathMl(MathMlOptions { prefer_carried_tex })),
+        Source::MathMl(_) => [(false, false), (true, false), (false, true)].map(
+            |(prefer_carried_tex, drop_labels)| {
+                Source::MathMl(MathMlOptions {
+                    prefer_carried_tex,
+                    drop_labels,
+                })
+            },
+        ),
     });
     let targets: Vec<Target> = Target::ALL
         .into_iter()

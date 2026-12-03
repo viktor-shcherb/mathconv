@@ -1,4 +1,4 @@
 input = '''<math><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mlabeledtr></mtable></math>'''
-expected = '\begin{matrix}a & b\end{matrix}'
+expected = 'ab \qquad \text{(1)}'
 tags = ["table"]
 origin = "hand-written"

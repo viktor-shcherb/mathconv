@@ -1,0 +1,6 @@
+input = '''<math display="block"><mtable><mtr><mtd columnalign="right"><mi>a</mi></mtd><mtd columnalign="left"><mo>=</mo><mi>b</mi></mtd><mtd><mtext>(1)</mtext></mtd></mtr><mtr><mtd columnalign="right"><mi>c</mi></mtd><mtd columnalign="left"><mo>=</mo><mi>d</mi></mtd><mtd><mtext>(2)</mtext></mtd></mtr></mtable></math>'''
+expected = '\begin{aligned}a & = b \\ c & = d\end{aligned}'
+tags = ["table"]
+origin = "hand-written"
+display = true
+options = { drop_labels = true }
