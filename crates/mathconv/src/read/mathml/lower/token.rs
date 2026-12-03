@@ -23,10 +23,9 @@ impl Lowering<'_> {
         };
         let At { id, element, .. } = at;
         let text = self.token_text(id);
-        // Most tokens are printable ASCII, which holds nothing that the
-        // steps below drop, collapse or split.
-        if element.name != Name::Ms && self.texts().get(text).bytes().all(|b| b.is_ascii_graphic())
-        {
+        // Most tokens hold nothing that the steps below drop, collapse or
+        // split.
+        if element.name != Name::Ms && self.texts().get(text).chars().all(is_plain) {
             let variant = self.variant(element);
             self.run(at, text, None, variant);
             return;
@@ -587,6 +586,23 @@ fn is_accent(character: char) -> bool {
     is_combining(character)
         && tables::operator(character.encode_utf8(&mut buffer), Form::Postfix)
             .is_some_and(|entry| entry.properties.contains(OperatorProperties::ACCENT))
+}
+
+/// Whether no step that cleans token text changes the character: a
+/// printable ASCII character, or a character outside ASCII that is no
+/// character left out, invisible operator, space character, right single
+/// quotation mark, degree sign, combining mark, styled letter or letter
+/// that Unicode composes from a base and a mark.
+fn is_plain(character: char) -> bool {
+    character.is_ascii_graphic()
+        || !(character.is_ascii()
+            || is_left_out(character)
+            || is_invisible_operator(character)
+            || tables::space_character_width(character).is_some()
+            || matches!(character, '\u{2019}' | '\u{b0}')
+            || is_combining(character)
+            || tables::plain_letter(character).is_some()
+            || tables::decompose(character).is_some())
 }
 
 /// Whether an accent is set below its base.
