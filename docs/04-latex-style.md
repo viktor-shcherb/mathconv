@@ -1,18 +1,18 @@
-# LaTeX style
+# LaTeX output style
 
-**The output reads like LaTeX a careful person would write by hand.**
-A form that people commonly write is chosen over a form that is only
-more uniform, as long as one input always gives one output. When two
-rules seem to conflict, this principle decides; where rules overlap,
-the rule says which one applies.
+**The output reads like LaTeX that a careful author writes by hand.**
+A form people commonly write is preferred over one that is merely more
+uniform, as long as each input still has exactly one output. This
+principle settles apparent conflicts between rules; where rules
+overlap, the rule states which one applies.
 
-The LaTeX writer turns every math tree into LaTeX by the rules below.
-Each rule decides one question; together they make the output
-canonical. Every rule has an example. Inputs are MathML with the
-surrounding `<math>` element left out, and outputs are the body
-without delimiters, except where the rule is about them.
+The LaTeX writer follows the rules below. Each rule settles one
+question, together they make the output canonical, and every rule has
+an example. Inputs are MathML without the surrounding `<math>`
+element, and outputs are shown without delimiters unless the rule
+concerns them.
 
-| Code | Group                      | Decides |
+| Code | Section                    | Covers  |
 |------|----------------------------|---------|
 | C    | Characters                 | the command for each character |
 | S    | Spacing                    | spaces in the LaTeX source, and spacing commands |
@@ -25,7 +25,7 @@ without delimiters, except where the rule is about them.
 | M    | Matrices and tables        | environments, cells and rows |
 | E    | Enclosures                 | boxes, strikes and lines around content |
 | P    | Phantoms and other content | phantoms, unknown content |
-| D    | Delimiters                 | the markers around the body |
+| D    | Delimiters                 | delimiters around the body |
 
 ## Characters
 
@@ -108,7 +108,7 @@ content keeps its braces.
 | `<mi>f</mi><mo>′</mo>`                                     | `f'`     |
 | `<msubsup><mi>f</mi><mi>n</mi><mo>′</mo></msubsup>`        | `f_n'`   |
 
-### C7. Separators inside numbers
+### C7. Digit group separators
 
 A comma inside a number is written `{,}`, which keeps LaTeX from adding
 space after it. A space inside a number is written `\,`.
@@ -140,11 +140,10 @@ are written as their accent on an empty group.
 
 ## Spacing
 
-### S1. A space separates a name from a following letter or digit
+### S1. A space separates a control word from a following letter or digit
 
-A control word directly followed by a letter or a digit gets one space
-after it, and so does `\operatorname{…}`. In every other position they
-get none.
+A control word or `\operatorname{…}` directly followed by a letter or
+a digit is followed by one space. Elsewhere, neither gets a space.
 
 | Input                                     | Output                 |
 |-------------------------------------------|------------------------|
@@ -413,8 +412,8 @@ that the `]` does not end it.
 ### U1. Limits are scripts
 
 The items below and above a large operator or a function name are
-written as its subscript and superscript. When movable limits is off,
-`\limits` follows the operator.
+written as its subscript and superscript. When the operator does not
+have movable limits, `\limits` follows it.
 
 | Input                                                                                      | Output                   |
 |--------------------------------------------------------------------------------------------|--------------------------|
@@ -503,9 +502,9 @@ Each delimiter is written by rules C1 to C3; the double bar `‖` is
 
 ### B4. A lone bar between items is `\mid`
 
-A vertical bar that the rewrite stage left without a partner and set
-between two items is written `\mid`. A lone bar at the start or end of
-a group is written `|`.
+A vertical bar that the rewrite stage left unpaired and that stands
+between two items is written `\mid`. An unpaired bar at the start or
+end of a group is written `|`.
 
 ```
 input:  <mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo>
@@ -574,7 +573,7 @@ An `ms` is written as text with its quotes, which are `"` unless the
 
 ### M1. The environment follows from role, fences and alignment
 
-The first entry that fits decides:
+The first matching entry applies:
 
 1. `cases`: a table of at most two columns and no lines, directly after
    a `{` that has no closing partner: a lone `{` token, or the opening
@@ -732,10 +731,10 @@ head followed by its arguments in their recorded brackets.
 
 ### D1. Delimiters touch the body, and an empty formula stays empty
 
-The option `delimiters` chooses the markers, as described in
-[Usage](02-usage.md#formats-and-options). No space
-separates a marker from the body. A formula with an empty body has
-empty output, whatever the option, so no empty `$$` appears.
+The `delimiters` option selects the delimiters, as described in
+[Usage](02-usage.md#formats-and-options). No space separates a
+delimiter from the body. A formula with an empty body has empty
+output, whatever the option, so no empty `$$` appears.
 
 | Input                                     | `dollar` | `paren` |
 |-------------------------------------------|----------|---------|

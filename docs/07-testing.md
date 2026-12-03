@@ -137,7 +137,7 @@ returned as its author wrote it and is not checked.
 
 `cargo xtask render` runs the check on the LaTeX output of every test
 case that has a LaTeX target, with the delimiters left off, and on every
-output shown in the examples of [LaTeX style](04-latex-style.md). It
+output shown in the examples of [LaTeX output style](04-latex-style.md). It
 prints each rejection with the input, the output and the renderer's
 message. The same check runs in `cargo xtask check`, which fails with
 installation instructions when Node.js or the packages are missing.

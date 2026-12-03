@@ -6,7 +6,7 @@ commonly type: `^`, `_`, `/` and parentheses, and a few names such as
 `sqrt`. A plain reading of the text means the same formula as the
 input. The text writer has no options and no delimiters.
 
-Examples follow the conventions of [LaTeX style](04-latex-style.md).
+Examples follow the conventions of [LaTeX output style](04-latex-style.md).
 Here a **simple** item is a single token, a fence, or a name applied to
 arguments in parentheses, such as `x`, `10`, `α`, `(a + b)` or `sqrt(x)`;
 any other item is **compound**.
