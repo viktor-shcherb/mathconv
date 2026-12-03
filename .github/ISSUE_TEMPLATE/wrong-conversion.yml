@@ -1,13 +1,13 @@
-name: Report a formula that converts wrongly
-description: A formula whose output is wrong, rejected by a renderer, or different from what the documented style rules give.
+name: Report a wrong conversion
+description: A formula whose output is wrong, rejected by a renderer, or different from what the documented style rules specify.
 labels: ["wrong-conversion"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for the report. The smallest input that still shows
-        the problem helps most, because it points straight at the rule
-        that goes wrong.
+        Thank you for the report. A minimal input that still shows the
+        problem helps most, because it points directly at the faulty
+        rule.
   - type: textarea
     id: input
     attributes:

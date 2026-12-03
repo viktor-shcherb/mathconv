@@ -100,7 +100,7 @@ pub struct LatexOptions {
     pub delimiters: Delimiters,
 }
 
-/// The markers around the LaTeX body.
+/// The math delimiters around the LaTeX body.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Delimiters {
     /// The body alone.
@@ -339,7 +339,7 @@ impl<'a> Fallbacks<'a> {
     }
 }
 
-/// One thing a conversion could not convert.
+/// A part of the input that a conversion could not convert.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Fallback<'a> {
     pub code: FallbackCode,
@@ -347,7 +347,7 @@ pub struct Fallback<'a> {
     pub detail: &'a str,
 }
 
-/// What a fallback did.
+/// The kind of a fallback.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FallbackCode {
     NoMath,

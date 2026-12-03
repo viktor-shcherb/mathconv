@@ -23,10 +23,10 @@ thread_local! {
     static WORKSPACE: RefCell<Workspace> = RefCell::new(Workspace::new());
 }
 
-/// One thing a conversion could not convert.
+/// A part of the input that a conversion could not convert.
 #[pyclass(frozen, module = "mathconv")]
 struct Fallback {
-    /// What the fallback did, such as `unknown-element`.
+    /// The fallback code, such as `unknown-element`.
     #[pyo3(get)]
     code: &'static str,
     /// The element, entity, character or notation concerned.
@@ -211,7 +211,7 @@ fn texts_of(texts: &Bound<'_, PyAny>) -> PyResult<Vec<String>> {
     texts.try_iter()?.map(|item| text_of(&item?)).collect()
 }
 
-/// Converts the texts one after another with one workspace, with the
+/// Converts the texts sequentially with one workspace, with the
 /// GIL released.
 fn convert_all<T: Send>(
     py: Python<'_>,
@@ -239,7 +239,7 @@ fn output_of(conversion: &Conversion<'_>) -> String {
 
 /// Converts formulas from a source format to a target format.
 ///
-/// A converter cannot be changed after it is made, so threads may share it.
+/// Converters are immutable and can be shared between threads.
 #[pyclass(frozen, module = "mathconv")]
 struct Converter {
     engine: Engine,

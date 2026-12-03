@@ -8,11 +8,11 @@ def convert(text: str, source: str = "mathml", target: str = "latex", **options:
 
 @final
 class Fallback:
-    """One thing a conversion could not convert."""
+    """A part of the input that a conversion could not convert."""
 
     @property
     def code(self) -> str:
-        """What the fallback did, such as ``"unknown-element"``."""
+        """The fallback code, such as ``"unknown-element"``."""
 
     @property
     def detail(self) -> str:
@@ -42,7 +42,7 @@ class Result:
 class Converter:
     """Converts formulas from a source format to a target format.
 
-    A converter cannot be changed after it is made, so threads may share it.
+    Converters are immutable and can be shared between threads.
     """
 
     def __new__(cls, source: str = "mathml", target: str = "latex", **options: Any) -> Self: ...
