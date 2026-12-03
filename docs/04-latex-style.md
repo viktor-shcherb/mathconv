@@ -164,18 +164,23 @@ space after it. A space inside a number is written `\,`.
 
 ### C8. Common scientific symbols have a fixed spelling
 
-Some characters are written the way authors usually type them. The
-micro sign is `\mu`, the degree sign is the ring operator as a
-superscript on an empty base, which rule G7 attaches to the preceding
-item, the minus sign is `-`, the asterisk operator is `*`, the division slash
-is `/`, Å is a ring over A, and a medium black circle, used as a radical
-dot, is `\bullet`. Angle brackets from every
-Unicode block are `\langle` and `\rangle`. A macron or overline character
-alone, such as `¯` or `‾`, and a combining accent alone, such as U+0303,
-are written as their accent on an empty group. A token whose text
-begins with the degree sign is split: the degree sign is written as
-above and the rest of the text as a token of its own, in the letter
-style the whole text would have had.
+Some characters are written the way authors usually type them:
+
+- the micro sign is `\mu`;
+- the degree sign is the ring operator as a superscript on an empty
+  base, which rule G7 attaches to the preceding item, and a token whose
+  text begins with the degree sign is split: the degree sign is written
+  as above and the rest of the text as a token of its own, in the letter
+  style the whole text would have had;
+- the minus sign, and the en dash, figure dash and non-breaking hyphen
+  of a token, are `-`; the dash of a text stays a dash;
+- the asterisk operator is `*` and the division slash is `/`;
+- Å is a ring over A, and a medium black circle, used as a radical dot,
+  is `\bullet`;
+- angle brackets from every Unicode block are `\langle` and `\rangle`;
+- a macron or overline character alone, such as `¯` or `‾`, and a
+  combining accent alone, such as U+0303, are written as their accent
+  on an empty group.
 
 | Input                                          | Output              |
 |------------------------------------------------|---------------------|
@@ -185,6 +190,7 @@ style the whole text would have had.
 | `<mi>a</mi><mo>−</mo><mi>b</mi>` | `a - b`             |
 | `<msup><mi>a</mi><mo>∗</mo></msup>`            | `a^{*}`             |
 | `<mi>m</mi><mo>∕</mo><mi>s</mi>`               | `m / s`             |
+| `<mi>x</mi><mo>–</mo><mn>1</mn>`               | `x - 1`             |
 | `<mn>5</mn><mi>Å</mi>`                         | `5\mathring{A}`     |
 | `<mo>〈</mo><mi>a</mi><mo>〉</mo>`              | `\langle a\rangle` |
 | `<mi>&#x303;</mi>`                             | `\tilde{}`          |

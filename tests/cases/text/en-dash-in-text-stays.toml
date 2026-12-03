@@ -1,0 +1,4 @@
+input = '<math><mn>1</mn><mtext>–</mtext><mn>2</mn></math>'
+expected = '1\text{–}2'
+tags = ["text"]
+origin = "hand-written"

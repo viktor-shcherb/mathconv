@@ -86,6 +86,14 @@ U+03B5 \varepsilon
 U+2217 *
 U+2215 /
 
+# Dashes in a token are the minus sign: of 485 operator, identifier and
+# number tokens that hold an en dash in a textbook source, every one is
+# an infix minus, a sign or a negative number, and none is a range. In
+# text the dash stays a dash.
+U+2011 -
+U+2012 -
+U+2013 -
+
 # A reversed esh loop is not eth.
 U+01AA none
 

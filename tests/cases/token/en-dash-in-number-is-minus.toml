@@ -1,0 +1,4 @@
+input = '<math><mi>x</mi><mo>=</mo><mn>–1</mn></math>'
+expected = 'x = -1'
+tags = ["token"]
+origin = "hand-written"
