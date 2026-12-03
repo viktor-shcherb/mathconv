@@ -311,7 +311,7 @@ a release is cut.
 
 If the format needs something the math tree cannot express, reshape the
 tree first, in a commit of its own that updates every reader and
-writer, as [Architecture](docs/03-architecture.md#the-stages)
+writer, as [Architecture](docs/03-architecture.md#the-pipeline)
 explains.
 
 ## Licence

@@ -2,23 +2,23 @@
 
 ## Readers, writers and the math tree
 
-mathconv is a set of readers and writers around one shared data
-structure, the **math tree**, which describes the structure of a
-formula, such as "a fraction whose numerator is x", without reference
-to any format.
+mathconv is built around a format-independent intermediate
+representation, the **math tree**, which describes the structure of a
+formula, such as "a fraction whose numerator is x".
 
 - A **reader** takes one formula in its source format and produces a
   math tree.
 - A **writer** takes a math tree and produces the formula in its target
   format.
 
-A conversion picks one reader and one writer. Every reader works with
-every writer, because they meet only in the math tree.
+A conversion pairs one reader with one writer. Because readers and
+writers communicate only through the math tree, any reader works with
+any writer.
 
-## The stages
+## The pipeline
 
-A conversion runs in four stages. Each stage receives one piece of
-data, produces the next, and knows nothing about the stages around it.
+A conversion runs as a pipeline of four stages. Each stage consumes
+the output of the previous one and is independent of the others.
 
 ```
 input string
@@ -39,13 +39,13 @@ output string
 - **Parse** turns the input string into a **syntax tree**: the
   structure of the input in the terms of its own format, such as MathML
   elements and attributes.
-- **Lower** turns the syntax tree into a math tree. It settles every
-  default of the format, so that later stages never look at the source
-  format again.
-- **Rewrite** normalises the math tree, so that writers see one shape
-  for each kind of formula.
-- **Write** turns the math tree into the output, in one fixed style, so
-  that equal trees give equal strings.
+- **Lower** turns the syntax tree into a math tree. It resolves every
+  default of the format, so later stages never consult the source
+  format.
+- **Rewrite** normalises the math tree into a canonical form, so
+  writers see one shape for each kind of formula.
+- **Write** turns the math tree into the output in one fixed style, so
+  equal trees give equal strings.
 
 When the caller prefers carried TeX and the input has suitable carried
 TeX, the conversion returns it after parsing and skips the other
@@ -56,12 +56,12 @@ display flag and any carried TeX it found. Its math tree is **valid**:
 every node has the children its kind requires, as listed below. A
 writer handles every kind of node.
 
-A further source format is a further reader; a further target format is
-a further writer. The caller names formats by their names, so no
+Adding a source format means adding a reader, and adding a target
+format means adding a writer. Callers select formats by name, so no
 function signature changes. When a format needs something the math
-tree cannot express, the math tree changes for everyone: a kind of node
-is reshaped or added, and every reader and writer is updated in the
-same change. Every writer always knows every kind.
+tree cannot express, the math tree itself changes: a node kind is
+reshaped or added, and every reader and writer is updated in the same
+change. Every writer always handles every node kind.
 
 ## The math tree
 
@@ -143,12 +143,12 @@ node, such as the column alignments of a table, sits in a side array.
 All arrays and buffers belong to the workspace, which each conversion
 clears and reuses.
 
-This layout serves throughput. The parser reads the input in one
-forward pass and recognises each element and attribute name once;
-text is never copied unless it changes; trees are walked by
-index; a reused workspace removes allocation once it has grown to fit
-the largest formula; every table is a static sorted array; and the
-writer appends to one output string.
+The layout is designed for throughput. The parser reads the input in
+one forward pass and recognises each element and attribute name once;
+text is never copied unless it changes; trees are walked by index; a
+reused workspace stops allocating once it has grown to fit the largest
+formula; every table is a static sorted array; and the writer appends
+to one output string.
 
 ## The MathML reader
 
@@ -158,7 +158,8 @@ The MathML parser produces the **MathML tree**: the elements of the
 first `math` element, with their names, attributes and text, stored
 like the math tree. It is hand-written, works on the bytes of the
 input, and finds the next `<` or `&` with a byte search. It reads XML
-and HTML5 MathML and repairs real-world mistakes by these rules:
+and HTML5 MathML and recovers from errors in real-world markup by these
+rules:
 
 - **Names.** A prefix such as `mml:` is removed. Names are compared
   without regard to case. Namespace declarations are ignored.
@@ -217,8 +218,8 @@ carried TeX only when the conversion prefers it.
 
 ### Lower
 
-Each MathML element becomes one node of the math tree, or disappears
-into its parent, by a fixed table:
+Each MathML element maps to one math tree node, or is merged into its
+parent, according to this table:
 
 | MathML                         | Math tree                                       |
 |--------------------------------|-------------------------------------------------|
@@ -254,7 +255,7 @@ numbers, letters are identifiers, other characters are operators, and
 whitespace is dropped. Only the outermost `Unknown` of a nested group
 records a fallback.
 
-Lowering also settles what MathML leaves to defaults:
+Lowering also resolves what MathML leaves to defaults:
 
 - **Variants.** Each token gets an explicit variant. A one-letter
   identifier without `mathvariant` is italic; a longer one is normal
@@ -364,28 +365,29 @@ Lowering also settles what MathML leaves to defaults:
   `error-element`.
 - **Depth.** Elements nested deeper than 256 levels become one
   `Unknown` holding their flattened text as one token per character,
-  with `depth-limit`. This bound keeps every later stage within a known
-  amount of stack. The parser keeps no element below that depth: the
+  with `depth-limit`. This bound limits the stack depth of every later
+  stage. The parser keeps no element below that depth: the
   text of deeper markup joins the deepest element it keeps, and each
   closing tag of deeper markup is absorbed, so deep markup takes time
   in proportion to its length.
 
 ## Rewrite
 
-The rewrite stage is an ordered list of **rules**. A rule is a hook
-that one shared walker calls for every node: it keeps the node, drops
-it, replaces its kind, unwraps it so that its children take its place,
-or makes it the first delimiter of a new node that encloses the
-siblings up to a later one. The walker writes the changed copy into a second array of the
-workspace, and the two arrays then swap roles for the next rule. A
-dropped node leaves what its position requires: nothing in a row, a
-delimiter with empty text in a fence, an empty row anywhere else. A
-rule also states whether the tree holds anything it changes; when
-nothing does, the rule is skipped. A rule:
+The rewrite stage applies an ordered list of **rules**, each in one
+pass over the tree. A rule is a hook that a shared walker calls for
+every node: it keeps the node, drops it, replaces its kind, unwraps it
+so that its children take its place, or makes it the opening delimiter
+of a new node that encloses the siblings up to a later one. The walker
+writes the changed copy into a second array of the workspace, and the
+two arrays swap roles for the next rule. A dropped node leaves what its
+position requires: nothing in a row, a delimiter with empty text in a
+fence, an empty row anywhere else. Each rule also reports whether the
+tree contains anything it would change, and is skipped when it does
+not. A rule:
 
 - is stated in terms of the math tree only;
 - does one job, relying only on the rules before it;
-- gives the same tree when applied to its own output;
+- is idempotent: applied to its own output, it gives the same tree;
 - produces a valid tree;
 - records every token character it removes, so that tests can account
   for all input characters; the walker records the characters of every
