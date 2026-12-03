@@ -357,16 +357,18 @@ impl Parser<'_> {
             .input
             .get(tag.local_name.start()..tag.local_name.end())
             .unwrap_or("");
+        if tag.closing {
+            return !self.closed && self.apply_closing(local);
+        }
+        // Only an opening tag needs its name recognised; a closing tag
+        // is matched by its local name.
         let name = Name::of(local);
         if self.closed {
-            if !tag.closing && name == Name::Math {
+            if name == Name::Math {
                 self.document.extra_math = self.document.extra_math.saturating_add(1);
             }
             self.document.attributes.truncate(tag.attributes_start);
             return false;
-        }
-        if tag.closing {
-            return self.apply_closing(local);
         }
         let started = !self.document.items.is_empty();
         if !started && name != Name::Math {
