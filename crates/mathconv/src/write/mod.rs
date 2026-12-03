@@ -579,7 +579,8 @@ impl<'a, F: Format> Writer<'a, F> {
     /// looking like the start of a tag.
     fn separate(&mut self, next: char) {
         let space = match self.last {
-            Last::GroupStart => false,
+            // A control space is a space already.
+            Last::GroupStart | Last::Char(' ') => false,
             Last::ControlWord => self.pending_space || next.is_ascii_alphanumeric(),
             Last::FunctionName => self.pending_space || next.is_alphanumeric(),
             Last::Char('<') => self.pending_space || starts_tag(next),

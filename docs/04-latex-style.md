@@ -307,7 +307,8 @@ gives it space in its form:
 
 A space is written only between two items: never after `{`, before
 `}`, at the start or at the end of the output. Outside text there is
-never more than one space in a row.
+never more than one space in a row. The control space `\ ` is a space
+already, so the space between items does not follow it: `a\ = \ b`.
 
 | Input                                                      | Output   |
 |------------------------------------------------------------|----------|
