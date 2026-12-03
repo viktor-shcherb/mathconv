@@ -127,12 +127,16 @@ item, the minus sign is `-`, Å is a ring over A, and a medium black
 circle, used as a radical dot, is `\bullet`. Angle brackets from every
 Unicode block are `\langle` and `\rangle`. A macron or overline character
 alone, such as `¯` or `‾`, and a combining accent alone, such as U+0303,
-are written as their accent on an empty group.
+are written as their accent on an empty group. A token whose text
+begins with the degree sign is split: the degree sign is written as
+above and the rest of the text as a token of its own, in the letter
+style the whole text would have had.
 
 | Input                                          | Output              |
 |------------------------------------------------|---------------------|
 | `<mi>µ</mi><mi>m</mi>`                         | `\mu m`             |
 | `<mn>30</mn><mi>°</mi><mi mathvariant="normal">C</mi>` | `30^{\circ}\mathrm{C}` |
+| `<mi>°C</mi>`                                  | `{}^{\circ}\mathrm{C}` |
 | `<mi>a</mi><mo>−</mo><mi>b</mi>` | `a - b`             |
 | `<mn>5</mn><mi>Å</mi>`                         | `5\mathring{A}`     |
 | `<mo>〈</mo><mi>a</mi><mo>〉</mo>`              | `\langle a\rangle` |

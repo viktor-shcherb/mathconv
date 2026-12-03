@@ -1,0 +1,4 @@
+input = '<math><mn>25</mn><mo>°</mo><mi>C</mi></math>'
+expected = '25^{\circ}C'
+tags = ["token", "script"]
+origin = "hand-written"

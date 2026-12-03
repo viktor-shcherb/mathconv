@@ -51,18 +51,46 @@ impl Lowering<'_> {
         } else {
             text
         };
-        if matches!(element.name, Name::Mi | Name::Mn | Name::Mo)
-            && self.texts().get(text) == DEGREE_SIGN
-        {
-            self.degree_sign();
-            return;
-        }
         let variant = self
             .document
             .attribute(element, Attr::MathVariant, self.texts())
             .and_then(|name| Variant::from_name(name.trim()))
             .or(self.inherited.variant);
+        if matches!(element.name, Name::Mi | Name::Mn | Name::Mo)
+            && self.texts().get(text).starts_with(DEGREE_SIGN)
+        {
+            self.degree_signs(at, text, variant);
+            return;
+        }
         self.styled_runs(at, text, variant);
+    }
+
+    /// Lowers token text that begins with degree signs: each degree
+    /// sign, then the rest of the text as a token of its own, in a row
+    /// when there is more than one node. The rest takes the letter style
+    /// that the whole text would have had.
+    fn degree_signs(&mut self, at: At, text: TextRef, variant: Option<Variant>) {
+        let len = text.end() - text.start();
+        let signs = self
+            .texts()
+            .get(text)
+            .chars()
+            .take_while(|&character| character == '\u{b0}')
+            .count();
+        let rest = text.slice(signs * DEGREE_SIGN.len(), len);
+        if signs == 1 && rest.start() == rest.end() {
+            self.degree_sign();
+            return;
+        }
+        let variant = variant.unwrap_or_else(|| self.default_variant(at, text));
+        let row = self.tree.open(Kind::Row);
+        for _ in 0..signs {
+            self.degree_sign();
+        }
+        if rest.start() < rest.end() {
+            self.styled_runs(at, rest, Some(variant));
+        }
+        self.tree.close(row);
     }
 
     /// Lowers a degree sign as the ring operator in the superscript of

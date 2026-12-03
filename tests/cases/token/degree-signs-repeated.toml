@@ -1,0 +1,4 @@
+input = '<math><mi>°°</mi></math>'
+expected = '{}^{\circ}{}^{\circ}'
+tags = ["token", "script"]
+origin = "hand-written"

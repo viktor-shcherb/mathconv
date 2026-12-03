@@ -1,0 +1,5 @@
+input = '<math><mn>25</mn><mi>°C</mi></math>'
+expected = '25°C'
+target = "text"
+tags = ["token", "output:text"]
+origin = "hand-written"
