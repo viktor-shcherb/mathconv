@@ -319,11 +319,13 @@ impl Lowering<'_> {
                     // The items of a row that joined this one are not
                     // operators of this row before it is settled.
                     let joined = std::mem::take(&mut self.joined);
-                    let operator = if joined {
+                    let operator = if joined || !self.is_operator(start) {
                         None
                     } else {
-                        self.operator_element(child)
-                            .and_then(|(_, mo)| self.operator_item(start, Some(mo)))
+                        self.operator_element(child).map(|(_, mo)| OperatorItem {
+                            id: start,
+                            element: Some(mo),
+                        })
                     };
                     // The items of a row that joined this one are settled
                     // with the row.
@@ -483,16 +485,15 @@ impl Lowering<'_> {
         }
     }
 
-    /// The operator token at node `id`, when the item lowered there is
-    /// one.
-    fn operator_item(&self, id: NodeId, element: Option<Element>) -> Option<OperatorItem> {
-        match self.tree.kind(id) {
+    /// Whether the item lowered at node `id` is an operator token.
+    fn is_operator(&self, id: NodeId) -> bool {
+        matches!(
+            self.tree.kind(id),
             Kind::Token(Token {
                 class: Class::Operator(_),
                 ..
-            }) => Some(OperatorItem { id, element }),
-            _ => None,
-        }
+            })
+        )
     }
 
     /// Gives the operators at the ends of a finished row their forms: the
