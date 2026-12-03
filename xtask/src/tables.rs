@@ -18,6 +18,9 @@ const RENDERER_COMMANDS: &str = "xtask/tables/renderer-commands.txt";
 /// The chosen LaTeX for characters whose first accepted command is not the
 /// one written by hand, and the characters that have none.
 const COMMAND_CHOICES: &str = "xtask/tables/command-choices.txt";
+/// The operators that are accents when set above or below a base. The
+/// data of `unicode.xml` marks none.
+const ACCENTS: &str = "xtask/tables/accents.txt";
 
 /// The document that lists the known function names.
 const FUNCTION_NAMES_DOCUMENT: &str = "docs/01-concepts.md";
@@ -95,7 +98,10 @@ pub fn run(check: bool) -> Result<(), Error> {
         ),
         (tables.join("letters.rs"), letters(&document)?),
         (tables.join("entities.rs"), entities(&document)?),
-        (tables.join("operators.rs"), operators(&document)?),
+        (
+            tables.join("operators.rs"),
+            operators(&document, &read_accents()?)?,
+        ),
         (tables.join("functions.rs"), functions()?),
     ];
     let mut stale = Vec::new();
@@ -332,6 +338,18 @@ fn read_choices() -> Result<BTreeMap<char, Option<String>>, Error> {
     Ok(choices)
 }
 
+/// Reads the accents: lines of a code point such as `U+0302`.
+fn read_accents() -> Result<BTreeSet<char>, Error> {
+    read_list(ACCENTS)?
+        .iter()
+        .map(|line| {
+            line.strip_prefix("U+")
+                .and_then(code_point)
+                .ok_or_else(|| format!("{ACCENTS}: bad code point `{line}`").into())
+        })
+        .collect()
+}
+
 /// The characters of a `character` element: its id is one or more code
 /// points such as `U02264` or `U0003C-020D2`.
 fn characters(node: Node) -> Option<String> {
@@ -557,8 +575,10 @@ fn entities(document: &Document) -> Result<String, Error> {
 }
 
 /// The operator dictionary: for each operator text and form, the space
-/// before and after it in eighteenths of an em, and its properties.
-fn operators(document: &Document) -> Result<String, Error> {
+/// before and after it in eighteenths of an em, and its properties. An
+/// accent gets the accent property in every form it is listed in, and a
+/// postfix entry without space when the dictionary does not list it.
+fn operators(document: &Document, accents: &BTreeSet<char>) -> Result<String, Error> {
     let mut table = BTreeMap::new();
     for node in character_elements(document) {
         let Some(text) = characters(node) else {
@@ -596,6 +616,25 @@ fn operators(document: &Document) -> Result<String, Error> {
             if table.insert((text.clone(), rank), value).is_some() {
                 return Err(format!("operator {text:?} has two entries in {form} form").into());
             }
+        }
+    }
+    let postfix = FORMS
+        .iter()
+        .position(|form| *form == "postfix")
+        .unwrap_or(0);
+    for accent in accents {
+        let text = accent.to_string();
+        let mut listed = false;
+        for ((known, _), (_, _, properties)) in &mut table {
+            if *known == text {
+                listed = true;
+                if !properties.contains(&"ACCENT") {
+                    properties.push("ACCENT");
+                }
+            }
+        }
+        if !listed {
+            table.insert((text, postfix), (0, 0, vec!["ACCENT"]));
         }
     }
     let mut out = String::from(HEADER);
