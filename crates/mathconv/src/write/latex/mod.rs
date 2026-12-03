@@ -77,7 +77,7 @@ enum Spelling {
 
 /// The combining character that strikes the character before it, which
 /// LaTeX writes as `\not` before that character.
-const NEGATION_OVERLAY: char = '\u{338}';
+pub(super) const NEGATION_OVERLAY: char = '\u{338}';
 
 impl Format for Latex {
     /// Writes a token: its variant command around its characters.
