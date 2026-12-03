@@ -240,7 +240,7 @@ impl Converter {
                     write::latex::write(tree, texts, body, fallbacks);
                 });
             }
-            Target::Text => write::text::write(tree, texts, output),
+            Target::Text => write::text::write(tree, texts, output, fallbacks),
         }
         (parsed.display, TakenFrom::Markup)
     }

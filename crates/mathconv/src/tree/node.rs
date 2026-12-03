@@ -126,11 +126,7 @@ pub enum Kind {
     /// then each left pair.
     Script { right_pairs: u32, left_pairs: u32 },
     /// Children: base, below, above.
-    UnderOver {
-        accent_below: bool,
-        accent_above: bool,
-        movable_limits: bool,
-    },
+    UnderOver(UnderOver),
     /// Children: radicand, index.
     Root,
     /// Children: opening `Token`, content `Row`, closing `Token`.
@@ -286,6 +282,17 @@ impl Variant {
             .and_then(|n| VARIANTS.get(n))
             .map_or(Variant::Normal, |(variant, _)| *variant)
     }
+}
+
+/// What an `UnderOver` node sets below and above its base.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct UnderOver {
+    /// Whether the item below is an accent.
+    pub accent_below: bool,
+    /// Whether the item above is an accent.
+    pub accent_above: bool,
+    /// Whether the items move to script positions in an inline formula.
+    pub movable_limits: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -487,15 +494,11 @@ impl Node {
                 right_pairs,
                 left_pairs,
             } => (SCRIPT, right_pairs, left_pairs),
-            Kind::UnderOver {
-                accent_below,
-                accent_above,
-                movable_limits,
-            } => (
+            Kind::UnderOver(under_over) => (
                 Packer::new(UNDER_OVER)
-                    .flag(accent_below)
-                    .flag(accent_above)
-                    .flag(movable_limits)
+                    .flag(under_over.accent_below)
+                    .flag(under_over.accent_above)
+                    .flag(under_over.movable_limits)
                     .0,
                 0,
                 0,
@@ -571,11 +574,11 @@ impl Node {
                 right_pairs: self.a,
                 left_pairs: self.b,
             },
-            UNDER_OVER => Kind::UnderOver {
+            UNDER_OVER => Kind::UnderOver(UnderOver {
                 accent_below: fields.flag(),
                 accent_above: fields.flag(),
                 movable_limits: fields.flag(),
-            },
+            }),
             ROOT => Kind::Root,
             FENCE => Kind::Fence {
                 stretchy: fields.flag(),
@@ -666,11 +669,11 @@ mod tests {
                 right_pairs: 3,
                 left_pairs: 70_000,
             },
-            Kind::UnderOver {
+            Kind::UnderOver(UnderOver {
                 accent_below: true,
                 accent_above: false,
                 movable_limits: true,
-            },
+            }),
             Kind::Root,
             Kind::Fence { stretchy: true },
             Kind::Table {

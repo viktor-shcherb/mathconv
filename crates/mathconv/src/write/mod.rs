@@ -1,7 +1,223 @@
 //! Writers: each turns a math tree into one target format.
+//!
+//! The walk over the tree, the spacing between items and the output
+//! buffer are shared: [`Writer`] visits each node and asks the target
+//! format, a [`Format`], how to spell it. Each format has one function
+//! per kind of node, in the file of that kind's family.
 
 pub mod latex;
 pub mod text;
+
+use crate::Recorded;
+use crate::tree::{
+    Class, Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token,
+    Tree, UnderOver, Variant,
+};
+
+/// How a target format spells each kind of node. A function receives the
+/// writer, positioned where the node goes, and the node's fields.
+pub trait Format: Sized {
+    /// Writes the characters of a token that is not empty. The spaces an
+    /// operator asks for around it are the writer's.
+    fn token(w: &mut Writer<'_, Self>, token: Token, text: &str);
+    fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant);
+    fn space(w: &mut Writer<'_, Self>, width: i32);
+    /// Whether an operator spelled from `text` keeps its spaces inside a
+    /// script, a limit or a root index.
+    fn spaced_in_script(text: &str) -> bool;
+    fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine);
+    fn script(w: &mut Writer<'_, Self>, id: NodeId, right_pairs: u32, left_pairs: u32);
+    fn under_over(w: &mut Writer<'_, Self>, id: NodeId, under_over: UnderOver);
+    fn root(w: &mut Writer<'_, Self>, id: NodeId);
+    fn fence(w: &mut Writer<'_, Self>, id: NodeId, stretchy: bool);
+    fn table(w: &mut Writer<'_, Self>, id: NodeId, role: TableRole, layout: u32);
+    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations);
+    fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions);
+}
+
+/// What the output ends with, as far as spacing decisions need to know.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Last {
+    /// The start of the output or of a group.
+    GroupStart,
+    /// A control word such as `\alpha`.
+    ControlWord,
+    Char(char),
+}
+
+/// The walk over a math tree and the output it appends to.
+pub struct Writer<'a, F> {
+    pub tree: &'a Tree,
+    pub texts: Texts<'a>,
+    pub out: &'a mut String,
+    pub fallbacks: &'a mut Vec<Recorded>,
+    /// A space between items has been asked for and not yet written.
+    pending_space: bool,
+    last: Last,
+    /// Whether the writer is inside a script, a limit or a root index,
+    /// where operators get fewer spaces.
+    in_script: bool,
+    format: std::marker::PhantomData<F>,
+}
+
+impl<'a, F: Format> Writer<'a, F> {
+    pub fn new(
+        tree: &'a Tree,
+        texts: Texts<'a>,
+        out: &'a mut String,
+        fallbacks: &'a mut Vec<Recorded>,
+    ) -> Self {
+        Self {
+            tree,
+            texts,
+            out,
+            fallbacks,
+            pending_space: false,
+            last: Last::GroupStart,
+            in_script: false,
+            format: std::marker::PhantomData,
+        }
+    }
+
+    /// Writes the whole tree.
+    pub fn write(&mut self) {
+        if let Some(root) = self.tree.root() {
+            self.node(root);
+        }
+    }
+
+    /// Writes one node by its kind.
+    pub fn node(&mut self, id: NodeId) {
+        match self.tree.kind(id) {
+            Kind::Token(token) => self.token(token),
+            Kind::Text { text, variant } => F::text(self, text, variant),
+            Kind::Space { width } => F::space(self, width),
+            Kind::Row | Kind::Unknown | Kind::Verbatim(_) => self.children(id),
+            Kind::Fraction { line } => F::fraction(self, id, line),
+            Kind::Script {
+                right_pairs,
+                left_pairs,
+            } => F::script(self, id, right_pairs, left_pairs),
+            Kind::UnderOver(under_over) => F::under_over(self, id, under_over),
+            Kind::Root => F::root(self, id),
+            Kind::Fence { stretchy } => F::fence(self, id, stretchy),
+            Kind::Table { role, layout } => F::table(self, id, role, layout),
+            Kind::Enclosure { notations } => F::enclosure(self, id, notations),
+            Kind::Phantom { shown, kept } => F::phantom(self, id, shown, kept),
+        }
+    }
+
+    /// Writes the children of a node one after another, as a row.
+    pub fn children(&mut self, id: NodeId) {
+        for child in self.tree.children(id) {
+            self.node(child);
+        }
+    }
+
+    /// Writes a token between the spaces the operator dictionary gives an
+    /// operator. Inside a script, an operator keeps its spaces only when
+    /// the format says so.
+    fn token(&mut self, token: Token) {
+        let text = self.texts.get(token.text);
+        if text.is_empty() {
+            return;
+        }
+        let spacing = match token.class {
+            Class::Operator(operator) if !self.in_script || F::spaced_in_script(text) => {
+                Some(operator)
+            }
+            _ => None,
+        };
+        if spacing.is_some_and(|o| o.space_before > 0) {
+            self.pending_space = true;
+        }
+        F::token(self, token, text);
+        if spacing.is_some_and(|o| o.space_after > 0) {
+            self.pending_space = true;
+        }
+    }
+
+    /// Writes what `write` writes as a script, a limit or a root index.
+    #[expect(
+        dead_code,
+        reason = "scripts, limits and root indices are written through it"
+    )]
+    pub fn in_script(&mut self, write: impl FnOnce(&mut Self)) {
+        let outer = std::mem::replace(&mut self.in_script, true);
+        write(self);
+        self.in_script = outer;
+    }
+
+    /// Asks for a space before the next item.
+    pub fn ask_space(&mut self) {
+        self.pending_space = true;
+    }
+
+    /// Whether the output so far ends with a control word.
+    pub fn after_control_word(&self) -> bool {
+        self.last == Last::ControlWord
+    }
+
+    /// Writes the space asked for between items, and the spaces that keep
+    /// a control word from running into a letter or digit and `<` from
+    /// looking like the start of a tag.
+    fn separate(&mut self, next: char) {
+        let space = match self.last {
+            Last::GroupStart => false,
+            Last::ControlWord => self.pending_space || next.is_ascii_alphanumeric(),
+            Last::Char('<') => self.pending_space || starts_tag(next),
+            Last::Char(_) => self.pending_space,
+        };
+        if space {
+            self.out.push(' ');
+        }
+        self.pending_space = false;
+    }
+
+    /// Writes one character as an item.
+    pub fn char(&mut self, character: char) {
+        self.separate(character);
+        self.out.push(character);
+        self.last = Last::Char(character);
+    }
+
+    /// Writes a character exactly where the output stands, with no space
+    /// before it.
+    pub fn char_in_place(&mut self, character: char) {
+        self.out.push(character);
+        self.last = Last::Char(character);
+    }
+
+    /// Writes a command: a control word such as `\alpha`, a control
+    /// symbol such as `\%`, or a short fixed sequence such as `{,}`.
+    pub fn command(&mut self, command: &str) {
+        let Some(first) = command.chars().next() else {
+            return;
+        };
+        self.separate(first);
+        self.out.push_str(command);
+        let word = command
+            .strip_prefix('\\')
+            .is_some_and(|name| !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphabetic()));
+        self.last = if word {
+            Last::ControlWord
+        } else {
+            command.chars().next_back().map_or(self.last, Last::Char)
+        };
+    }
+
+    pub fn open_group(&mut self) {
+        self.out.push('{');
+        self.pending_space = false;
+        self.last = Last::GroupStart;
+    }
+
+    pub fn close_group(&mut self) {
+        self.pending_space = false;
+        self.out.push('}');
+        self.last = Last::Char('}');
+    }
+}
 
 /// Whether a character after `<` would make the pair look like a markup
 /// tag: a letter, `/`, `!` or `?`.

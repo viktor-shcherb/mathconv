@@ -1,104 +1,101 @@
-//! The text writer: readable plain Unicode text on one line.
+//! The text writer: readable plain Unicode text on one line. Each family
+//! of node kinds has its own file.
 
-use super::starts_tag;
+mod fence;
+mod fraction;
+mod root;
+mod script;
+mod style;
+mod table;
+mod under_over;
+
+use super::{Format, Writer};
+use crate::Recorded;
 use crate::tables;
-use crate::tree::{Class, Kind, NodeId, Texts, Token, Tree, Variant};
+use crate::tree::{
+    Dimensions, FractionLine, NodeId, Notations, TableRole, TextRef, Texts, Token, Tree, UnderOver,
+    Variant,
+};
 
 /// The narrowest `Space`, in eighteenths of an em, written as a space.
 const WIDE_SPACE: i32 = 5;
 
+/// The text target format.
+pub struct Text;
+
 /// Appends the text form of `tree` to `out`.
-pub fn write(tree: &Tree, texts: Texts, out: &mut String) {
-    let mut writer = Writer {
-        tree,
-        texts,
-        out,
-        pending_space: false,
-    };
-    if let Some(root) = tree.root() {
-        writer.node(root);
-    }
+pub fn write(tree: &Tree, texts: Texts, out: &mut String, fallbacks: &mut Vec<Recorded>) {
+    Writer::<Text>::new(tree, texts, out, fallbacks).write();
 }
 
-struct Writer<'a> {
-    tree: &'a Tree,
-    texts: Texts<'a>,
-    out: &'a mut String,
-    /// A space has been asked for and not yet written. Spaces are written
-    /// only between two other characters, and never two in a row.
-    pending_space: bool,
-}
-
-impl Writer<'_> {
-    fn node(&mut self, id: NodeId) {
-        match self.tree.kind(id) {
-            Kind::Token(token) => self.token(token),
-            Kind::Text { text, .. } => {
-                for character in self.texts.get(text).chars() {
-                    self.char(character);
-                }
-            }
-            Kind::Space { width } => {
-                if width >= WIDE_SPACE {
-                    self.pending_space = true;
-                }
-            }
-            // The kinds the MathML reader does not produce are written as
-            // a row of their children.
-            Kind::Row
-            | Kind::Unknown
-            | Kind::Fraction { .. }
-            | Kind::Script { .. }
-            | Kind::UnderOver { .. }
-            | Kind::Root
-            | Kind::Fence { .. }
-            | Kind::Table { .. }
-            | Kind::Enclosure { .. }
-            | Kind::Phantom { .. }
-            | Kind::Verbatim(_) => {
-                for child in self.tree.children(id) {
-                    self.node(child);
-                }
-            }
-        }
-    }
-
-    /// Writes a token's characters, styled by its variant, with the space
-    /// the operator dictionary gives an operator.
-    fn token(&mut self, token: Token) {
-        let text = self.texts.get(token.text);
-        if text.is_empty() {
-            return;
-        }
-        let operator = match token.class {
-            Class::Operator(operator) => Some(operator),
-            _ => None,
-        };
-        if operator.is_some_and(|o| o.space_before > 0) {
-            self.pending_space = true;
-        }
+impl Format for Text {
+    /// Writes a token's characters, styled by its variant.
+    fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
         for character in text.chars() {
             let styled = match token.variant {
                 Variant::Normal | Variant::Italic => None,
                 variant => tables::styled_letter(character, variant),
             };
-            self.char(styled.unwrap_or(character));
-        }
-        if operator.is_some_and(|o| o.space_after > 0) {
-            self.pending_space = true;
+            text_char(w, styled.unwrap_or(character));
         }
     }
 
-    fn char(&mut self, character: char) {
-        if matches!(character, ' ' | '\u{a0}') {
-            self.pending_space = true;
-            return;
+    fn text(w: &mut Writer<'_, Self>, text: TextRef, _variant: Variant) {
+        for character in w.texts.get(text).chars() {
+            text_char(w, character);
         }
-        let after_lt = self.out.ends_with('<') && starts_tag(character);
-        if (self.pending_space || after_lt) && !self.out.is_empty() {
-            self.out.push(' ');
+    }
+
+    fn space(w: &mut Writer<'_, Self>, width: i32) {
+        if width >= WIDE_SPACE {
+            w.ask_space();
         }
-        self.pending_space = false;
-        self.out.push(character);
+    }
+
+    /// No operator gets spaces inside a script.
+    fn spaced_in_script(_text: &str) -> bool {
+        false
+    }
+
+    fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine) {
+        fraction::fraction(w, id, line);
+    }
+
+    fn script(w: &mut Writer<'_, Self>, id: NodeId, right_pairs: u32, left_pairs: u32) {
+        script::script(w, id, right_pairs, left_pairs);
+    }
+
+    fn under_over(w: &mut Writer<'_, Self>, id: NodeId, under_over: UnderOver) {
+        under_over::under_over(w, id, under_over);
+    }
+
+    fn root(w: &mut Writer<'_, Self>, id: NodeId) {
+        root::root(w, id);
+    }
+
+    fn fence(w: &mut Writer<'_, Self>, id: NodeId, stretchy: bool) {
+        fence::fence(w, id, stretchy);
+    }
+
+    fn table(w: &mut Writer<'_, Self>, id: NodeId, role: TableRole, layout: u32) {
+        table::table(w, id, role, layout);
+    }
+
+    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations) {
+        style::enclosure(w, id, notations);
+    }
+
+    fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {
+        style::phantom(w, id, shown, kept);
+    }
+}
+
+/// Writes one character. Spaces are written only between two other
+/// characters, and never two in a row.
+fn text_char(w: &mut Writer<'_, Text>, character: char) {
+    if matches!(character, ' ' | '\u{a0}') {
+        w.ask_space();
+    } else {
+        w.char(character);
     }
 }

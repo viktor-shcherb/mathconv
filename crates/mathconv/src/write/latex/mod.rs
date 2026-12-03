@@ -1,10 +1,26 @@
-//! The LaTeX writer: walks the math tree once and appends LaTeX in the
-//! fixed style of the output style rules.
+//! The LaTeX writer: the spelling of each kind of node in the fixed
+//! style of the LaTeX style rules. Each family of node kinds has its own
+//! file.
 
-use super::starts_tag;
+mod fence;
+mod fraction;
+mod root;
+mod script;
+mod style;
+mod table;
+mod under_over;
+
+use super::{Format, Writer};
 use crate::tables;
-use crate::tree::{Class, Form, Kind, NodeId, Texts, Token, Tree, Variant};
+use crate::tree::Texts;
+use crate::tree::{
+    Class, Dimensions, Form, FractionLine, NodeId, Notations, TableRole, TextRef, Token, Tree,
+    UnderOver, Variant,
+};
 use crate::{Delimiters, FallbackCode, Recorded};
+
+/// The LaTeX target format.
+pub struct Latex;
 
 /// Appends the body that `body` writes to `out`, between the markers the
 /// `delimiters` option chooses. An empty body gets no markers.
@@ -34,27 +50,7 @@ pub fn delimit(
 
 /// Appends the LaTeX body of `tree` to `out`.
 pub fn write(tree: &Tree, texts: Texts, out: &mut String, fallbacks: &mut Vec<Recorded>) {
-    let mut writer = Writer {
-        tree,
-        texts,
-        out,
-        fallbacks,
-        pending_space: false,
-        last: Last::GroupStart,
-    };
-    if let Some(root) = tree.root() {
-        writer.node(root);
-    }
-}
-
-/// What the output ends with, as far as spacing decisions need to know.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Last {
-    /// The start of the output or of a group.
-    GroupStart,
-    /// A control word such as `\alpha`.
-    ControlWord,
-    Char(char),
+    Writer::<Latex>::new(tree, texts, out, fallbacks).write();
 }
 
 /// How one character of a token is written in math mode.
@@ -65,97 +61,41 @@ enum Spelling {
     Unmapped,
 }
 
-struct Writer<'a> {
-    tree: &'a Tree,
-    texts: Texts<'a>,
-    out: &'a mut String,
-    fallbacks: &'a mut Vec<Recorded>,
-    /// A space between items has been asked for and not yet written.
-    pending_space: bool,
-    last: Last,
-}
-
-impl Writer<'_> {
-    fn node(&mut self, id: NodeId) {
-        match self.tree.kind(id) {
-            Kind::Token(token) => self.token(token),
-            Kind::Text { text, variant } => {
-                let text = self.texts.get(text);
-                if !text.is_empty() {
-                    self.command(text_command(variant));
-                    self.open_group();
-                    for character in text.chars() {
-                        self.text_char(character);
-                    }
-                    self.close_group();
-                }
-            }
-            Kind::Space { width } => self.space(width),
-            // The kinds the MathML reader does not produce are written as
-            // a row of their children.
-            Kind::Row
-            | Kind::Unknown
-            | Kind::Fraction { .. }
-            | Kind::Script { .. }
-            | Kind::UnderOver { .. }
-            | Kind::Root
-            | Kind::Fence { .. }
-            | Kind::Table { .. }
-            | Kind::Enclosure { .. }
-            | Kind::Phantom { .. }
-            | Kind::Verbatim(_) => {
-                for child in self.tree.children(id) {
-                    self.node(child);
-                }
-            }
-        }
-    }
-
-    /// Writes a token: its variant command around its characters, and the
-    /// space the operator dictionary gives an operator.
-    fn token(&mut self, token: Token) {
-        let text = self.texts.get(token.text);
-        if text.is_empty() {
-            return;
-        }
-        let operator = match token.class {
-            Class::Operator(operator) => Some(operator),
-            _ => None,
-        };
-        if operator.is_some_and(|o| o.space_before > 0) {
-            self.pending_space = true;
-        }
-        let lone_bar = text == "|" && operator.is_some_and(|o| o.form == Form::Infix);
+impl Format for Latex {
+    /// Writes a token: its variant command around its characters.
+    fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
+        let lone_bar = text == "|"
+            && matches!(token.class, Class::Operator(operator) if operator.form == Form::Infix);
         if lone_bar {
             // The rewrite stage leaves a bar without a partner as a lone
             // bar; between items it is `\mid`.
-            self.command("\\mid");
-            self.pending_space = true;
+            w.command("\\mid");
+            w.ask_space();
             return;
         }
         let variant = variant_command(token.variant, text);
         if let Some(command) = variant {
-            self.command(command);
-            self.open_group();
+            w.command(command);
+            w.open_group();
         }
         let mut in_text = false;
         for (offset, character) in text.char_indices() {
             let spelling = spelling(character, token.class);
             if in_text && !matches!(spelling, Spelling::Unmapped) {
-                self.close_group();
+                w.close_group();
                 in_text = false;
             }
             match spelling {
-                Spelling::Char(character) => self.char(character),
-                Spelling::Command(command) => self.command(command),
+                Spelling::Char(character) => w.char(character),
+                Spelling::Command(command) => w.command(command),
                 Spelling::Unmapped => {
                     if !in_text {
-                        self.command("\\text");
-                        self.open_group();
+                        w.command("\\text");
+                        w.open_group();
                         in_text = true;
                     }
-                    self.text_char(character);
-                    self.fallbacks.push(Recorded {
+                    text_char(w, character);
+                    w.fallbacks.push(Recorded {
                         code: FallbackCode::UnmappedCharacter,
                         detail: token.text.slice(offset, offset + character.len_utf8()),
                     });
@@ -163,21 +103,31 @@ impl Writer<'_> {
             }
         }
         if in_text {
-            self.close_group();
+            w.close_group();
         }
         if variant.is_some() {
-            self.close_group();
+            w.close_group();
         }
-        if operator.is_some_and(|o| o.space_after > 0) {
-            self.pending_space = true;
+    }
+
+    fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant) {
+        let text = w.texts.get(text);
+        if text.is_empty() {
+            return;
         }
+        w.command(text_command(variant));
+        w.open_group();
+        for character in text.chars() {
+            text_char(w, character);
+        }
+        w.close_group();
     }
 
     /// Writes a space as the spacing commands nearest to its width:
     /// `\qquad` for each full 36 eighteenths of an em, then the nearest
     /// command for the rest, which is left out when it is narrower than
     /// one eighteenth.
-    fn space(&mut self, width: i32) {
+    fn space(w: &mut Writer<'_, Self>, width: i32) {
         const COMMANDS: [(i32, &str); 6] = [
             (-3, "\\!"),
             (3, "\\,"),
@@ -188,7 +138,7 @@ impl Writer<'_> {
         ];
         let mut rest = width;
         while rest > 36 {
-            self.command("\\qquad");
+            w.command("\\qquad");
             rest -= 36;
         }
         if rest.abs() < 1 {
@@ -198,97 +148,83 @@ impl Writer<'_> {
             .iter()
             .min_by_key(|(command_width, _)| (command_width - rest).abs());
         if let Some((_, command)) = nearest {
-            self.command(command);
+            w.command(command);
         }
     }
 
-    /// Writes one character in text mode.
-    fn text_char(&mut self, character: char) {
-        match character {
-            '#' => self.command("\\#"),
-            '$' => self.command("\\$"),
-            '%' => self.command("\\%"),
-            '&' => self.command("\\&"),
-            '_' => self.command("\\_"),
-            '{' => self.command("\\{"),
-            '}' => self.command("\\}"),
-            '\\' | '~' | '^' | '<' | '>' => self.math_in_text(character),
-            ' ' | '\u{a0}' => {
-                // A space directly after a control word would end the
-                // word and vanish; an empty group keeps it.
-                if self.last == Last::ControlWord {
-                    self.out.push_str("{}");
-                }
-                self.out.push(' ');
-                self.last = Last::Char(' ');
+    /// Operators written as one character get no spaces inside a script;
+    /// operators written as commands keep them.
+    fn spaced_in_script(text: &str) -> bool {
+        text.chars()
+            .any(|character| matches!(spelling(character, Class::Identifier), Spelling::Command(_)))
+    }
+
+    fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine) {
+        fraction::fraction(w, id, line);
+    }
+
+    fn script(w: &mut Writer<'_, Self>, id: NodeId, right_pairs: u32, left_pairs: u32) {
+        script::script(w, id, right_pairs, left_pairs);
+    }
+
+    fn under_over(w: &mut Writer<'_, Self>, id: NodeId, under_over: UnderOver) {
+        under_over::under_over(w, id, under_over);
+    }
+
+    fn root(w: &mut Writer<'_, Self>, id: NodeId) {
+        root::root(w, id);
+    }
+
+    fn fence(w: &mut Writer<'_, Self>, id: NodeId, stretchy: bool) {
+        fence::fence(w, id, stretchy);
+    }
+
+    fn table(w: &mut Writer<'_, Self>, id: NodeId, role: TableRole, layout: u32) {
+        table::table(w, id, role, layout);
+    }
+
+    fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations) {
+        style::enclosure(w, id, notations);
+    }
+
+    fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {
+        style::phantom(w, id, shown, kept);
+    }
+}
+
+/// Writes one character in text mode.
+fn text_char(w: &mut Writer<'_, Latex>, character: char) {
+    match character {
+        '#' => w.command("\\#"),
+        '$' => w.command("\\$"),
+        '%' => w.command("\\%"),
+        '&' => w.command("\\&"),
+        '_' => w.command("\\_"),
+        '{' => w.command("\\{"),
+        '}' => w.command("\\}"),
+        '\\' | '~' | '^' | '<' | '>' => math_in_text(w, character),
+        ' ' | '\u{a0}' => {
+            // A space directly after a control word would end the word
+            // and vanish; an empty group keeps it.
+            if w.after_control_word() {
+                w.out.push_str("{}");
             }
-            _ => self.char(character),
+            w.char_in_place(' ');
         }
+        _ => w.char(character),
     }
+}
 
-    /// Writes a character that has no text-mode spelling both renderers
-    /// accept as its math-mode spelling between `$` marks.
-    fn math_in_text(&mut self, character: char) {
-        self.char('$');
-        match spelling(character, Class::Identifier) {
-            Spelling::Command(command) => self.command(command),
-            Spelling::Char(character) => self.char(character),
-            Spelling::Unmapped => {}
-        }
-        self.char('$');
+/// Writes a character that has no text-mode spelling both renderers
+/// accept as its math-mode spelling between `$` marks.
+fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
+    w.char('$');
+    match spelling(character, Class::Identifier) {
+        Spelling::Command(command) => w.command(command),
+        Spelling::Char(character) => w.char(character),
+        Spelling::Unmapped => {}
     }
-
-    /// Writes the space asked for between items, and the spaces that keep
-    /// a control word from running into a letter or digit and `<` from
-    /// looking like the start of a tag.
-    fn separate(&mut self, next: char) {
-        let space = match self.last {
-            Last::GroupStart => false,
-            Last::ControlWord => self.pending_space || next.is_ascii_alphanumeric(),
-            Last::Char('<') => self.pending_space || starts_tag(next),
-            Last::Char(_) => self.pending_space,
-        };
-        if space {
-            self.out.push(' ');
-        }
-        self.pending_space = false;
-    }
-
-    fn char(&mut self, character: char) {
-        self.separate(character);
-        self.out.push(character);
-        self.last = Last::Char(character);
-    }
-
-    /// Writes a command: a control word such as `\alpha`, a control
-    /// symbol such as `\%`, or a short fixed sequence such as `{,}`.
-    fn command(&mut self, command: &str) {
-        let Some(first) = command.chars().next() else {
-            return;
-        };
-        self.separate(first);
-        self.out.push_str(command);
-        let word = command
-            .strip_prefix('\\')
-            .is_some_and(|name| !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphabetic()));
-        self.last = if word {
-            Last::ControlWord
-        } else {
-            command.chars().next_back().map_or(self.last, Last::Char)
-        };
-    }
-
-    fn open_group(&mut self) {
-        self.out.push('{');
-        self.pending_space = false;
-        self.last = Last::GroupStart;
-    }
-
-    fn close_group(&mut self) {
-        self.pending_space = false;
-        self.out.push('}');
-        self.last = Last::Char('}');
-    }
+    w.char('$');
 }
 
 /// How a character of a token of this class is written in math mode.
