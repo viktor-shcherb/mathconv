@@ -1,0 +1,4 @@
+input = '''<math><mtable columnalign="left"><mlabeledtr><mtd><mtext>1</mtext></mtd></mlabeledtr><mtr><mtd><mi>a</mi></mtd></mtr></mtable></math>'''
+expected = '\begin{array}{l} \\ a\end{array}'
+tags = ["table"]
+origin = "hand-written"

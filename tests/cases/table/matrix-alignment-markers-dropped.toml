@@ -1,0 +1,4 @@
+input = '''<math><mtable><mtr><mtd><maligngroup/><mi>a</mi><malignmark/></mtd><mtd><mi>b</mi></mtd></mtr></mtable></math>'''
+expected = '\begin{matrix}a & b\end{matrix}'
+tags = ["table"]
+origin = "hand-written"

@@ -9,7 +9,7 @@
 mod node;
 
 pub use node::{
-    Class, Column, Dimensions, Form, FractionLine, Kind, Line, MAX_SPACE, NodeId, Notations,
+    Align, Class, Column, Dimensions, Form, FractionLine, Kind, Line, MAX_SPACE, NodeId, Notations,
     Operator, OperatorProperties, TableRole, TextRef, Texts, Token, UnderOver, Variant,
     append_text,
 };
@@ -298,7 +298,6 @@ impl Iterator for Children<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::node::Align;
     use super::*;
 
     #[test]

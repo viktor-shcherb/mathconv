@@ -260,6 +260,12 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
+    /// Withdraws the space asked for, so that the next item touches the
+    /// output so far.
+    pub fn cancel_space(&mut self) {
+        self.pending_space = false;
+    }
+
     /// Whether the output so far ends with a control word.
     pub fn after_control_word(&self) -> bool {
         self.last == Last::ControlWord

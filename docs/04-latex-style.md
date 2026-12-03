@@ -514,16 +514,18 @@ The first entry that fits decides:
    a `{` that has no closing partner: a lone `{` token, or the opening
    side of a fence whose closing side is empty. The `{` belongs to
    `cases` and is not written.
-2. `aligned`: a table of equations whose columns alternate right and
-   left.
-3. `gathered`: a table of equations with one centred column.
+2. `aligned`: a table of equations without lines whose columns alternate
+   right and left.
+3. `gathered`: a table of equations without lines with one centred
+   column.
 4. `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix` or `Vmatrix`: a matrix
    with every column centred and no lines, alone inside a fence of
    `(` `)`, `[` `]`, `{` `}`, single bars or double bars. The fence
    belongs to the environment and is not written.
 5. `matrix`: a matrix with every column centred and no lines.
-6. `array`: any other table. A fence around it is written by the
-   bracket rules.
+6. `array`: any other table, such as one of equations with several
+   centred columns, or any table with lines. A fence around it is
+   written by the bracket rules.
 
 ```
 input:  <mo>(</mo>
@@ -570,8 +572,10 @@ output: \begin{matrix}a & \\ c & d\end{matrix}
 ### M3. `array` states alignment and lines
 
 An `array` has a column specification of `l`, `c` and `r`, with `|`
-between columns that have a line between them. A line between rows is
-`\hline` after the row separator.
+between columns that have a solid line between them and `:` where the
+line is dashed. A solid line between rows is `\hline` after the row
+separator and a dashed one is `\hdashline`. A line around the table
+is not written.
 
 ```
 input:  <mo>[</mo>
@@ -581,6 +585,22 @@ input:  <mo>[</mo>
         </mtable>
         <mo>]</mo>
 output: \left[\begin{array}{c|c}1 & 0 \\ 0 & 1\end{array}\right]
+```
+
+### M4. The label of a row is not written
+
+The label of a row, such as an equation number, is not part of the
+table, and no `\tag` takes its place: neither renderer accepts `\tag`
+in every position. An empty column in front of the equations of a
+table is not written either, unless it holds the left sides of aligned
+equations.
+
+```
+input:  <mtable displaystyle="true">
+          <mlabeledtr><mtd><mtext>1</mtext></mtd><mtd/><mtd><mi>a</mi></mtd></mlabeledtr>
+          <mlabeledtr><mtd><mtext>2</mtext></mtd><mtd/><mtd><mi>b</mi></mtd></mlabeledtr>
+        </mtable>
+output: \begin{gathered}a \\ b\end{gathered}
 ```
 
 ## Enclosures

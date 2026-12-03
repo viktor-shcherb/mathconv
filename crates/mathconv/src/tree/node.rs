@@ -362,7 +362,6 @@ pub enum VerbatimForm {
 }
 
 /// Column alignment of a table.
-#[allow(dead_code, reason = "the MathML reader does not lower tables")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Align {
     Left,
@@ -371,7 +370,6 @@ pub enum Align {
 }
 
 /// A line between table rows or columns.
-#[allow(dead_code, reason = "the MathML reader does not lower tables")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Line {
     None,

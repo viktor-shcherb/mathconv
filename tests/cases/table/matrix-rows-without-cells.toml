@@ -1,0 +1,4 @@
+input = '''<math><mtable><mtr/><mtr/></mtable></math>'''
+expected = ''
+tags = ["table"]
+origin = "hand-written"

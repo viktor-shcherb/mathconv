@@ -505,7 +505,10 @@ impl RowItems {
 /// Elements that never reach the output where they stand: annotations
 /// outside the `semantics` element that chooses among them.
 pub(super) fn is_dropped(name: Name) -> bool {
-    matches!(name, Name::Annotation | Name::AnnotationXml)
+    matches!(
+        name,
+        Name::Annotation | Name::AnnotationXml | Name::Maligngroup | Name::Malignmark
+    )
 }
 
 /// Whitespace as MathML defines it: space, tab, line feed and carriage

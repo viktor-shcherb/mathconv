@@ -234,6 +234,7 @@ into its parent, by a fixed table:
 | `menclose`                     | `Enclosure`                                     |
 | `mtable`, `mtr`, `mtd`         | `Table` of `Row` cells                          |
 | `mlabeledtr`                   | like `mtr`; its label cell is dropped           |
+| `maligngroup`, `malignmark`    | nothing                                         |
 | `mphantom`                     | `Phantom`, hidden, keeping all dimensions       |
 | `maction`                      | the child it shows (chosen by `selection`, else the first) |
 | `semantics`                    | the formula chosen as described above           |
@@ -246,7 +247,6 @@ The reader converts every element of this table except the following,
 which it lowers as an `Unknown` with the code `unknown-element`:
 
 - under and over: `munder`, `mover`, `munderover`;
-- tables: `mtable`, `mtr`, `mlabeledtr`, `mtd`;
 - style and the remaining elements: `menclose`, `mphantom`, `maction`,
   `ms`, `mspace`.
 
@@ -322,10 +322,30 @@ Lowering also settles what MathML leaves to defaults:
   `displaystyle="true"`, or when it has at least two columns and its
   columns alternate right and left: the first, third and every odd
   column aligned right, the others left. Any other table is a
-  *matrix*.
+  *matrix*. The cells of a table are the `mtd` elements of its `mtr`
+  and `mlabeledtr` rows. The label of an `mlabeledtr`, its first child,
+  is not a cell: it is left out, and the lowering step records its
+  characters as `table-labels`. Markup that is not well formed still
+  gives a grid. Elements directly inside an `mtable` that are not rows
+  form one row together, each `mtd` among them or other element being a
+  cell, and so do the elements directly inside an `mtr`, where an
+  element other than `mtd` is the content of one cell. A row or an
+  `mtd` outside a table is a table of that row, or a row. The number of
+  columns is that of the longest row, and a shorter row gets empty cells
+  at its end. A table with no cell is an empty row. `columnalign`
+  gives the alignment of each column, `columnlines` the line after each
+  column and `rowlines` the line after each row, each as a list whose
+  last item stands for the items beyond it; an alignment other than
+  `left` or `right` is centred, and any line other than `solid` or
+  `dashed` is none. In a table of equations, columns in front that are
+  empty in every row are left out, up to the first column that is
+  aligned right: such an empty column carries nothing, and a right
+  aligned one holds the left sides of aligned equations.
 - **Dropped settings.** Colours, sizes, `lspace` and `rspace`, `mpadded`
   dimensions, `scriptlevel`, `displaystyle` (once tables have their
-  role), line breaks and table row labels are dropped.
+  role), line breaks and table row labels are dropped. Of a table
+  the settings `rowalign`, `align`, `frame`, spacing, widths, spans and
+  the `columnalign` of a row or a cell are dropped as well.
 - **Errors.** An `merror` keeps its content and records
   `error-element`.
 - **Depth.** Elements nested deeper than 256 levels become one

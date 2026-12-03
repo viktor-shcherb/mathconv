@@ -1,0 +1,4 @@
+input = '''<math><mtable rowlines="solid"><mtr><mtd><mi>a</mi></mtd></mtr><mtr><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd></mtr></mtable></math>'''
+expected = '\begin{array}{c}a \\\hline b \\\hline c\end{array}'
+tags = ["table"]
+origin = "hand-written"
