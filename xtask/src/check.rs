@@ -1,6 +1,6 @@
 //! `cargo xtask check`: every check a change must pass, one step each.
 
-use crate::{Error, eval, python, release, render, run as run_command, tables};
+use crate::{Error, eval, python, release, render, run as run_command, tables, throughput};
 
 type Step = fn() -> Result<(), Error>;
 
@@ -15,6 +15,7 @@ const STEPS: &[(&str, Step)] = &[
     ("change fragments", release::check_fragments),
     ("tables", || tables::run(true)),
     ("coverage", || eval::run(&eval::Mode::Check, false)),
+    ("speed", throughput::check_readme),
 ];
 
 /// Runs every step and reports each failure; fails if any step failed.

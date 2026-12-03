@@ -58,17 +58,19 @@ these jobs in this order:
    [PyPI](https://pypi.org/project/mathconv/) through trusted
    publishing. It runs in the `pypi` environment of the repository.
 5. `github-release` creates the GitHub Release for the tag. Its body is
-   the changelog section of the version, and the source distribution
-   and the wheels are attached to it. A version with `a`, `b` or `rc` is
-   marked as a pre-release.
+   the changelog section of the version, and the source distribution,
+   the wheels and `bench/throughput.json`, the speed measurement that the
+   release states, are attached to it. A version with `a`, `b` or `rc`
+   is marked as a pre-release.
 
 Ordinary pushes and pull requests build and test the wheels but publish
 nothing.
 
 ## Cutting a release
 
-You need push access to the repository and the tools listed in
-[Contributing](CONTRIBUTING.md#development-setup).
+You need push access to the repository, the tools listed in
+[Contributing](CONTRIBUTING.md#development-setup), and `gh` signed in to
+GitHub.
 
 1. Update `dev` and freeze other pushes to it until the release is
    published:
@@ -77,6 +79,9 @@ You need push access to the repository and the tools listed in
    git switch dev
    git pull --ff-only origin dev
    ```
+
+   Wait until the `wheels` workflow has passed on this commit: its
+   `throughput` job measures the speed that the release states.
 
 2. Read the fragments in `changes/` and make sure they describe what
    users get. Edit a fragment that is unclear; add one for a change that
@@ -90,13 +95,15 @@ You need push access to the repository and the tools listed in
 
    The command checks that the tree is clean and on `dev`, that the
    version comes after the last release, and that `changes/` holds at
-   least one fragment; runs `cargo xtask check`; sets the version in
+   least one fragment; downloads the measurement of the `throughput`
+   job of the commit with [`gh`](https://cli.github.com), writes it to `bench/throughput.json` and the speed sentence of
+   the README from it; runs `cargo xtask check`; sets the version in
    `Cargo.toml` and `Cargo.lock`; writes the fragments, grouped by
-   category and dated today, as a new section at the top of
-   `CHANGELOG.md`; deletes the fragments; writes the section to
-   `target/release-notes.md`; and commits everything as `Release
-   0.1.0a1`. It prints the commands for the remaining steps without
-   running them.
+   category and dated today, and a paragraph with the measured speed as
+   a new section at the top of `CHANGELOG.md`; deletes the fragments;
+   writes the section to `target/release-notes.md`; and commits
+   everything as `Release 0.1.0a1`. It prints the commands for the
+   remaining steps without running them.
 
 4. Review the commit: `git show`. Read the new `CHANGELOG.md` section
    as a user would.

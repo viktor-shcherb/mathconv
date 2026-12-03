@@ -519,20 +519,7 @@ fn exclusion(message: &str, tex: &str) -> Exclusion {
     }
 }
 
-/// Replaces the text between the two marker comments of the README.
+/// The README with its coverage table replaced.
 fn replace_table(readme: &str, table: &str) -> Result<String, Error> {
-    let start = readme
-        .find(TABLE_START)
-        .ok_or_else(|| format!("{README} has no `{TABLE_START}` marker"))?
-        + TABLE_START.len();
-    let end = readme
-        .find(TABLE_END)
-        .filter(|&end| end >= start)
-        .ok_or_else(|| format!("{README} has no `{TABLE_END}` marker after the start marker"))?;
-    Ok(format!(
-        "{}\n\n{}\n{}",
-        readme.get(..start).unwrap_or_default(),
-        table,
-        readme.get(end..).unwrap_or_default()
-    ))
+    crate::replace_marked(readme, TABLE_START, TABLE_END, &format!("\n\n{table}\n"))
 }

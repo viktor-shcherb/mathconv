@@ -24,7 +24,7 @@ pages, articles or e-books need to become LaTeX.
 
 - **One style:** a formula gives the same LaTeX whichever tool wrote its MathML.
 - **Renders:** KaTeX and MathJax, the common web renderers, accept every output.
-- **Fast:** the Rust core converts about 240,000 formulas a second on one Apple M3 core, and over a million a second of short formulas ([benchmark](https://github.com/viktor-shcherb/mathconv/blob/main/docs/07-testing.md#the-benchmark)).
+- **Fast:** <!-- speed:start -->about 530,000 typical formulas a second through `convert_batch`, 590,000 in the Rust core, on one core of a GitHub-hosted runner ([measured](https://github.com/viktor-shcherb/mathconv/blob/main/docs/07-testing.md#throughput) on 2026-12-03)<!-- speed:end -->.
 - **Nothing silently lost:** broken markup is repaired, and anything left unconverted is kept as text and reported.
 
 ## Installation

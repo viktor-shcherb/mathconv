@@ -1,0 +1,548 @@
+{
+  "commit": "f87479aada30a54de42dac148461b2485e0a840a",
+  "date": "2026-12-03",
+  "runner": "a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor)",
+  "runs": 5,
+  "measures": [
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "content.txt",
+      "pair": "mathml-latex",
+      "formulas": 36,
+      "median": 79461.7685670797,
+      "low": 78944.85234242534,
+      "high": 79803.46180767033
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "content.txt",
+      "pair": "mathml-text",
+      "formulas": 36,
+      "median": 89357.59658282736,
+      "low": 88380.1267678427,
+      "high": 89695.53970242258
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "large.txt",
+      "pair": "mathml-latex",
+      "formulas": 26,
+      "median": 11144.673724674265,
+      "low": 11092.296869113883,
+      "high": 11212.83282841444
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "large.txt",
+      "pair": "mathml-text",
+      "formulas": 26,
+      "median": 11959.526020064774,
+      "low": 11903.317591958848,
+      "high": 12018.846290604979
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "malformed.txt",
+      "pair": "mathml-latex",
+      "formulas": 87,
+      "median": 666536.5631870393,
+      "low": 661787.5932626068,
+      "high": 683309.0379008746
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "malformed.txt",
+      "pair": "mathml-text",
+      "formulas": 87,
+      "median": 752389.3984701531,
+      "low": 735316.2887976996,
+      "high": 764464.973371869
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "pathological.txt",
+      "pair": "mathml-latex",
+      "formulas": 12,
+      "median": 5531.446132979837,
+      "low": 5485.862748834163,
+      "high": 5543.580907500826
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "pathological.txt",
+      "pair": "mathml-text",
+      "formulas": 12,
+      "median": 6113.145146952367,
+      "low": 6072.519239259081,
+      "high": 6131.715378035583
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "rows.txt",
+      "pair": "mathml-latex",
+      "formulas": 100,
+      "median": 240202.03873882402,
+      "low": 238787.26090430556,
+      "high": 249007.08425154697
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "rows.txt",
+      "pair": "mathml-text",
+      "formulas": 100,
+      "median": 271965.7021960917,
+      "low": 269589.3604078693,
+      "high": 279377.4435825708
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "scripts.txt",
+      "pair": "mathml-latex",
+      "formulas": 700,
+      "median": 369898.46604162984,
+      "low": 362470.50784603663,
+      "high": 372397.4736555387
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "scripts.txt",
+      "pair": "mathml-text",
+      "formulas": 700,
+      "median": 423581.67960826366,
+      "low": 417393.5027931078,
+      "high": 425958.26156697265
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "tables.txt",
+      "pair": "mathml-latex",
+      "formulas": 22,
+      "median": 23022.18019627874,
+      "low": 22865.828308394335,
+      "high": 23134.575085156266
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "tables.txt",
+      "pair": "mathml-text",
+      "formulas": 22,
+      "median": 25001.426217722877,
+      "low": 24776.433639189196,
+      "high": 25188.738593768932
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "tokens-small.txt",
+      "pair": "mathml-latex",
+      "formulas": 1200,
+      "median": 1100211.097910842,
+      "low": 1090960.553391761,
+      "high": 1106383.1443757268
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "tokens-small.txt",
+      "pair": "mathml-text",
+      "formulas": 1200,
+      "median": 1254703.355333416,
+      "low": 1243842.6256387061,
+      "high": 1263123.5909593194
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "content.txt",
+      "pair": "mathml-latex",
+      "formulas": 36,
+      "median": 76707.10351364173,
+      "low": 76627.6110955319,
+      "high": 76800.92347290975
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "content.txt",
+      "pair": "mathml-latex",
+      "formulas": 36,
+      "median": 77216.44842950656,
+      "low": 77090.3906243892,
+      "high": 77460.00051637384
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "content.txt",
+      "pair": "mathml-text",
+      "formulas": 36,
+      "median": 84870.63956223817,
+      "low": 84740.6260096077,
+      "high": 85081.8104936089
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "content.txt",
+      "pair": "mathml-text",
+      "formulas": 36,
+      "median": 85344.51873350643,
+      "low": 85220.37110123488,
+      "high": 85505.45898914961
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "large.txt",
+      "pair": "mathml-latex",
+      "formulas": 26,
+      "median": 11053.30797874773,
+      "low": 11025.489234877301,
+      "high": 11094.239333291853
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "large.txt",
+      "pair": "mathml-latex",
+      "formulas": 26,
+      "median": 11191.933130084719,
+      "low": 10967.629211112659,
+      "high": 11225.093783494951
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "large.txt",
+      "pair": "mathml-text",
+      "formulas": 26,
+      "median": 11776.566643443139,
+      "low": 11691.675760704124,
+      "high": 11984.644167623495
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "large.txt",
+      "pair": "mathml-text",
+      "formulas": 26,
+      "median": 11354.238349395526,
+      "low": 11340.831774980254,
+      "high": 11366.901366950115
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "malformed.txt",
+      "pair": "mathml-latex",
+      "formulas": 87,
+      "median": 557383.767742441,
+      "low": 557161.5206816909,
+      "high": 558360.2475147417
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "malformed.txt",
+      "pair": "mathml-latex",
+      "formulas": 87,
+      "median": 592637.0254696079,
+      "low": 589237.9806306312,
+      "high": 595107.4494605764
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "malformed.txt",
+      "pair": "mathml-text",
+      "formulas": 87,
+      "median": 615936.9420969256,
+      "low": 596332.2437829733,
+      "high": 616779.2103173278
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "malformed.txt",
+      "pair": "mathml-text",
+      "formulas": 87,
+      "median": 634386.7589663799,
+      "low": 625236.6846244186,
+      "high": 641600.2734631348
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "pathological.txt",
+      "pair": "mathml-latex",
+      "formulas": 12,
+      "median": 5356.379573057396,
+      "low": 5321.941068017821,
+      "high": 5496.593394628361
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "pathological.txt",
+      "pair": "mathml-latex",
+      "formulas": 12,
+      "median": 5173.754509142021,
+      "low": 5140.571057469832,
+      "high": 5191.78901261341
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "pathological.txt",
+      "pair": "mathml-text",
+      "formulas": 12,
+      "median": 6037.341460044722,
+      "low": 6035.359157519677,
+      "high": 6043.957197029914
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "pathological.txt",
+      "pair": "mathml-text",
+      "formulas": 12,
+      "median": 5666.438844344968,
+      "low": 5614.55832515168,
+      "high": 5680.219006528388
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "rows.txt",
+      "pair": "mathml-latex",
+      "formulas": 100,
+      "median": 219264.25877951624,
+      "low": 218691.5031293331,
+      "high": 220572.95455266524
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "rows.txt",
+      "pair": "mathml-latex",
+      "formulas": 100,
+      "median": 228162.33492213418,
+      "low": 227357.02011253283,
+      "high": 228595.82727124033
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "rows.txt",
+      "pair": "mathml-text",
+      "formulas": 100,
+      "median": 241093.2440657225,
+      "low": 240800.34328496794,
+      "high": 241095.82488576358
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "rows.txt",
+      "pair": "mathml-text",
+      "formulas": 100,
+      "median": 253050.62258263366,
+      "low": 252224.98818167005,
+      "high": 253994.50316801266
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "scripts.txt",
+      "pair": "mathml-latex",
+      "formulas": 700,
+      "median": 323350.9655075695,
+      "low": 322606.0076427583,
+      "high": 323507.606264587
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "scripts.txt",
+      "pair": "mathml-latex",
+      "formulas": 700,
+      "median": 339982.3520018328,
+      "low": 338286.2303584097,
+      "high": 341401.72917062446
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "scripts.txt",
+      "pair": "mathml-text",
+      "formulas": 700,
+      "median": 358587.8503091597,
+      "low": 357973.92892912886,
+      "high": 361229.1078412335
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "scripts.txt",
+      "pair": "mathml-text",
+      "formulas": 700,
+      "median": 375196.24103366164,
+      "low": 374022.59880136116,
+      "high": 376698.20258431626
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "tables.txt",
+      "pair": "mathml-latex",
+      "formulas": 22,
+      "median": 22405.982137988703,
+      "low": 22356.79204425328,
+      "high": 22489.42718128229
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "tables.txt",
+      "pair": "mathml-latex",
+      "formulas": 22,
+      "median": 22321.35857011562,
+      "low": 22254.297838255272,
+      "high": 22345.291634693836
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "tables.txt",
+      "pair": "mathml-text",
+      "formulas": 22,
+      "median": 24137.074646408873,
+      "low": 24060.547472916536,
+      "high": 24227.05819182726
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "tables.txt",
+      "pair": "mathml-text",
+      "formulas": 22,
+      "median": 24127.855299877996,
+      "low": 24065.37827393351,
+      "high": 24163.334556137368
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "tokens-small.txt",
+      "pair": "mathml-latex",
+      "formulas": 1200,
+      "median": 838753.360880144,
+      "low": 836929.8066971756,
+      "high": 839326.0212054332
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "tokens-small.txt",
+      "pair": "mathml-latex",
+      "formulas": 1200,
+      "median": 934480.7329059653,
+      "low": 929584.3712085894,
+      "high": 936216.3596013963
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "tokens-small.txt",
+      "pair": "mathml-text",
+      "formulas": 1200,
+      "median": 903901.5214365245,
+      "low": 902124.7292678332,
+      "high": 904967.8208525794
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "tokens-small.txt",
+      "pair": "mathml-text",
+      "formulas": 1200,
+      "median": 1023152.2297047289,
+      "low": 1022808.5356399633,
+      "high": 1025596.5149469215
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "all",
+      "pair": "mathml-latex",
+      "formulas": 2183,
+      "median": 212912.0252162528,
+      "low": 212757.71977954736,
+      "high": 214197.30952072816
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "all",
+      "pair": "mathml-text",
+      "formulas": 2183,
+      "median": 233458.16294383197,
+      "low": 232502.66788653546,
+      "high": 234016.10299118722
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "all",
+      "pair": "mathml-latex",
+      "formulas": 2183,
+      "median": 217645.1438686553,
+      "low": 217042.2939864719,
+      "high": 217739.61618739265
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "all",
+      "pair": "mathml-text",
+      "formulas": 2183,
+      "median": 234431.14540279642,
+      "low": 233935.75570443933,
+      "high": 234692.2522054052
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "all",
+      "pair": "mathml-latex",
+      "formulas": 2183,
+      "median": 231273.57113600848,
+      "low": 229964.56262040438,
+      "high": 231846.38170692092
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "all",
+      "pair": "mathml-text",
+      "formulas": 2183,
+      "median": 256310.3866204823,
+      "low": 255145.8713707752,
+      "high": 257128.1195815339
+    }
+  ]
+}

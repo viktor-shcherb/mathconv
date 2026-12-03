@@ -1,5 +1,5 @@
 //! `cargo xtask throughput`: the formulas converted per second that the
-//! project publishes.
+//! project publishes, and the speed sentence of the README made from them.
 //!
 //! The measurement runs in continuous integration on a GitHub-hosted
 //! runner: the benchmark driver, built in release mode, converts each file
@@ -7,7 +7,9 @@
 //! through `mathconv.convert`, one formula per call, and through
 //! `Converter.convert_batch`. The result is a small JSON file with the
 //! median and the slowest and fastest run of each file and pair, and of
-//! the whole set, and a Markdown table for the job summary.
+//! the whole set, and a Markdown table for the job summary. A release
+//! commits the file of the commit it releases as `bench/throughput.json`,
+//! and the README and the release notes state its figures.
 
 use std::fmt::Write as _;
 use std::fs;
@@ -17,16 +19,27 @@ use std::process::Command;
 use serde::{Deserialize, Serialize};
 
 use crate::bench::{self, git, grouped, short};
-use crate::{Error, root};
+use crate::{Error, replace_marked, root};
 
 /// The runs of each measurement, unless `--runs` says otherwise.
 const RUNS: usize = 5;
+/// The committed measurement that the README states.
+pub const FILE: &str = "bench/throughput.json";
+const README: &str = "README.md";
+const SPEED_START: &str = "<!-- speed:start -->";
+const SPEED_END: &str = "<!-- speed:end -->";
+/// The section of the testing document that describes the measurement.
+const DOCUMENT: &str =
+    "https://github.com/viktor-shcherb/mathconv/blob/main/docs/07-testing.md#throughput";
+/// The pair of the figures that the README and the release notes state.
+const HEADLINE_PAIR: &str = "mathml-latex";
 /// The file entry of the whole benchmark set.
 const WHOLE_SET: &str = "all";
 
 const USAGE: &str = "\
 usage: cargo xtask throughput [--runs <n>] [--python <interpreter>] [--runner <label>]
-                              [--output <file>] [--summary <file>]";
+                              [--output <file>] [--summary <file>]
+       cargo xtask throughput --readme";
 
 /// A measurement of the benchmark set.
 #[derive(Debug, Serialize, Deserialize)]
@@ -72,6 +85,11 @@ struct Timing {
 }
 
 pub fn run(arguments: &[String]) -> Result<(), Error> {
+    if let [flag] = arguments
+        && flag == "--readme"
+    {
+        return update_readme();
+    }
     let mut runs = RUNS;
     let mut python = None;
     let mut runner = String::from("this machine");
@@ -352,6 +370,205 @@ fn markdown(throughput: &Throughput) -> String {
     table
 }
 
+/// A rate for a reader: two significant digits, in millions from a
+/// million on.
+fn rounded(rate: f64) -> String {
+    if rate >= 1e6 {
+        format!("{:.1} million", rate / 1e6)
+    } else {
+        let mut magnitude = 1.0;
+        while rate / magnitude >= 100.0 {
+            magnitude *= 10.0;
+        }
+        grouped((rate / magnitude).round() * magnitude)
+    }
+}
+
+/// The committed measurement.
+pub fn committed() -> Result<Throughput, Error> {
+    let text = fs::read_to_string(root().join(FILE))
+        .map_err(|error| format!("cannot read {FILE}: {error}"))?;
+    Ok(serde_json::from_str(&text)?)
+}
+
+/// The files of typical formulas: the real formulas of up to 60
+/// elements, of which real documents are almost entirely made.
+const TYPICAL: [&str; 3] = ["tokens-small.txt", "scripts.txt", "rows.txt"];
+
+/// The rate at which `engine` converts the typical formulas with `call`
+/// from MathML to LaTeX: all their formulas divided by the time the
+/// median rate of each file gives it.
+fn typical_rate(throughput: &Throughput, engine: &str, call: &str) -> Result<f64, Error> {
+    let (formulas, seconds) =
+        TYPICAL
+            .iter()
+            .try_fold((0.0, 0.0), |(formulas, seconds), file| {
+                let rate = throughput
+                    .measures
+                    .iter()
+                    .find(|m| {
+                        m.engine == engine
+                            && m.call == call
+                            && m.file == *file
+                            && m.pair == HEADLINE_PAIR
+                    })
+                    .ok_or_else(|| format!("{FILE} has no rate of {engine} {call} for {file}"))?;
+                let count = f64::from(rate.formulas);
+                Ok::<_, String>((formulas + count, seconds + count / rate.median))
+            })?;
+    Ok(formulas / seconds)
+}
+
+/// The rate over the whole set at which `engine` converts from MathML to
+/// LaTeX with `call`.
+fn whole_set_rate(throughput: &Throughput, engine: &str, call: &str) -> Result<f64, Error> {
+    throughput
+        .measures
+        .iter()
+        .find(|m| {
+            m.engine == engine && m.call == call && m.file == WHOLE_SET && m.pair == HEADLINE_PAIR
+        })
+        .map(|m| m.median)
+        .ok_or_else(|| format!("{FILE} has no rate of {engine} {call} over the whole set").into())
+}
+
+/// The figures the README states: the typical formulas through
+/// `Converter.convert_batch` and through the Rust core.
+fn headline(throughput: &Throughput) -> Result<(f64, f64), Error> {
+    Ok((
+        typical_rate(throughput, "python", "convert_batch")?,
+        typical_rate(throughput, "rust", "convert")?,
+    ))
+}
+
+/// The speed sentence of the README.
+fn readme_sentence(throughput: &Throughput) -> Result<String, Error> {
+    let (batch, core) = headline(throughput)?;
+    Ok(format!(
+        "about {} typical formulas a second through `convert_batch`, {} in the Rust core, on \
+         one core of a GitHub-hosted runner ([measured]({DOCUMENT}) on {})",
+        rounded(batch),
+        rounded(core),
+        throughput.date
+    ))
+}
+
+/// The paragraph of the release notes that states the measured speed.
+pub fn release_notes_paragraph() -> Result<String, Error> {
+    let throughput = committed()?;
+    let (batch, core) = headline(&throughput)?;
+    Ok(format!(
+        "Measured speed, MathML to LaTeX on one core of {}: {} typical formulas a second \
+         through `Converter.convert_batch` and {} in the Rust core; over the whole benchmark \
+         set, with its large and stress formulas, {} and {} (commit {}, {}).\n",
+        throughput.runner,
+        grouped(batch),
+        grouped(core),
+        grouped(whole_set_rate(&throughput, "python", "convert_batch")?),
+        grouped(whole_set_rate(&throughput, "rust", "convert")?),
+        short(&throughput.commit),
+        throughput.date
+    ))
+}
+
+/// Rewrites the speed sentence of the README from the committed
+/// measurement.
+pub fn update_readme() -> Result<(), Error> {
+    let path = root().join(README);
+    let text = fs::read_to_string(&path)?;
+    let sentence = readme_sentence(&committed()?)?;
+    fs::write(
+        path,
+        replace_marked(&text, SPEED_START, SPEED_END, &sentence)?,
+    )?;
+    Ok(())
+}
+
+/// The check of `cargo xtask check`: the README states the committed
+/// measurement.
+pub fn check_readme() -> Result<(), Error> {
+    let text = fs::read_to_string(root().join(README))?;
+    let sentence = readme_sentence(&committed()?)?;
+    if replace_marked(&text, SPEED_START, SPEED_END, &sentence)? == text {
+        Ok(())
+    } else {
+        Err(format!(
+            "the speed sentence of {README} differs from {FILE}; run `cargo xtask throughput --readme`"
+        )
+        .into())
+    }
+}
+
+/// Downloads the measurement of `commit` from the `throughput` artifact
+/// of its `wheels` workflow run and writes it to `bench/throughput.json`.
+pub fn fetch(commit: &str) -> Result<(), Error> {
+    let root = root();
+    let runs = git_hub(&[
+        "run",
+        "list",
+        "--workflow",
+        "wheels.yml",
+        "--commit",
+        commit,
+        "--status",
+        "success",
+        "--json",
+        "databaseId",
+        "--jq",
+        ".[0].databaseId",
+    ])?;
+    let run = runs.trim();
+    if run.is_empty() || run == "null" {
+        return Err(format!(
+            "no successful run of the wheels workflow for {commit}; push it and wait for the run"
+        )
+        .into());
+    }
+    let directory = root.join("target/throughput-download");
+    if directory.exists() {
+        fs::remove_dir_all(&directory)?;
+    }
+    git_hub(&[
+        "run",
+        "download",
+        run,
+        "--name",
+        "throughput",
+        "--dir",
+        &directory.to_string_lossy(),
+    ])?;
+    let text = fs::read_to_string(directory.join("throughput.json"))?;
+    let throughput: Throughput = serde_json::from_str(&text)?;
+    if throughput.commit != commit {
+        return Err(format!(
+            "the downloaded measurement is of {}, not of {commit}",
+            throughput.commit
+        )
+        .into());
+    }
+    fs::write(root.join(FILE), text)?;
+    Ok(())
+}
+
+/// Runs the GitHub command-line tool in the repository and returns its
+/// output.
+fn git_hub(arguments: &[&str]) -> Result<String, Error> {
+    let result = Command::new("gh")
+        .args(arguments)
+        .current_dir(root())
+        .output()
+        .map_err(|error| format!("cannot run gh, the GitHub command-line tool: {error}"))?;
+    if !result.status.success() {
+        return Err(format!(
+            "gh {} failed: {}",
+            arguments.join(" "),
+            String::from_utf8_lossy(&result.stderr).trim()
+        )
+        .into());
+    }
+    Ok(String::from_utf8_lossy(&result.stdout).into_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -365,6 +582,13 @@ mod tests {
             formulas,
             seconds: seconds.to_vec(),
         }
+    }
+
+    #[test]
+    fn rounds_rates_to_two_digits() {
+        assert_eq!(rounded(412_345.0), "410,000");
+        assert_eq!(rounded(98_765.0), "99,000");
+        assert_eq!(rounded(1_234_567.0), "1.2 million");
     }
 
     #[test]

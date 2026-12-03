@@ -147,7 +147,10 @@ jobs:
             /venv/bin/python -I -m pytest tests/python'
 
   # Measures the formulas converted per second by the Rust core and by the
-  # Linux wheel on a GitHub-hosted runner, and uploads the measurement.
+  # Linux wheel on a GitHub-hosted runner, and uploads the measurement. A
+  # release commits the measurement of the commit it releases as
+  # bench/throughput.json, the file that the README states and that the
+  # GitHub Release carries.
   throughput:
     needs: wheels
     runs-on: ubuntu-latest
@@ -197,8 +200,9 @@ jobs:
         with:
           skip-existing: true
 
-  # The GitHub Release holds the notes of the version, the wheels and the
-  # source distribution. It is made only after PyPI has the version.
+  # The GitHub Release holds the notes of the version, the wheels, the
+  # source distribution and the throughput measurement that the release
+  # committed. It is made only after PyPI has the version.
   github-release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: publish
@@ -206,6 +210,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: dist-*
@@ -222,7 +227,7 @@ jobs:
             v*[!0-9.]*) prerelease=--prerelease ;;
             *) prerelease= ;;
           esac
-          gh release create "$GITHUB_REF_NAME" dist/* \
+          gh release create "$GITHUB_REF_NAME" dist/* bench/throughput.json \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "mathconv ${GITHUB_REF_NAME#v}" \

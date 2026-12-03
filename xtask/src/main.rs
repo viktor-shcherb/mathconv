@@ -48,6 +48,9 @@ commands:
                    interpreter; writes a JSON file (default
                    target/throughput.json) and appends a Markdown table to
                    the summary file
+  throughput --readme
+                   write the speed sentence of the README from
+                   bench/throughput.json
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ";
 
@@ -120,6 +123,25 @@ fn run(program: &str, arguments: &[&str]) -> Result<(), Error> {
     } else {
         Err(format!("`{program} {}` failed", arguments.join(" ")).into())
     }
+}
+
+/// Replaces the text between two marker comments of a generated part of
+/// a document, such as the coverage table of the README.
+fn replace_marked(text: &str, start: &str, end: &str, content: &str) -> Result<String, Error> {
+    let from = text
+        .find(start)
+        .ok_or_else(|| format!("the document has no `{start}` marker"))?
+        + start.len();
+    let to = text
+        .get(from..)
+        .and_then(|rest| rest.find(end))
+        .ok_or_else(|| format!("the document has no `{end}` marker after `{start}`"))?
+        + from;
+    Ok(format!(
+        "{}{content}{}",
+        text.get(..from).unwrap_or_default(),
+        text.get(to..).unwrap_or_default()
+    ))
 }
 
 /// Rewrites the `expected` fields of the cases under the given paths.

@@ -11,7 +11,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::bench::git;
-use crate::{Error, check, root, run as run_command};
+use crate::{Error, check, root, run as run_command, throughput};
 
 const CHANGES: &str = "changes";
 const CHANGELOG: &str = "CHANGELOG.md";
@@ -421,12 +421,23 @@ fn release(version: Version) -> Result<(), Error> {
         );
     }
 
+    // The release states the speed that continuous integration measured
+    // for the commit it releases, which has the code of the release.
+    let head = git(&root, &["rev-parse", "HEAD"])?;
+    throughput::fetch(&head)?;
+    throughput::update_readme()?;
+
     check::run()?;
 
-    // The check has confirmed that the generated tables and the coverage
-    // table are current; none of them depends on the version.
+    // The check has confirmed that the generated tables, the coverage
+    // table and the speed sentence are current; none of them depends on
+    // the version.
     set_version(version)?;
-    let body = section_body(&fragments);
+    let body = format!(
+        "{}\n{}",
+        section_body(&fragments),
+        throughput::release_notes_paragraph()?
+    );
     fs::write(
         &changelog_path,
         insert_section(&changelog, version, &today(), &body),
@@ -440,9 +451,20 @@ fn release(version: Version) -> Result<(), Error> {
         fs::remove_file(root.join(CHANGES).join(&fragment.name))?;
     }
     commit(
-        &[CHANGES, CHANGELOG, MANIFEST, "Cargo.lock"],
+        &[
+            CHANGES,
+            CHANGELOG,
+            MANIFEST,
+            "Cargo.lock",
+            "README.md",
+            throughput::FILE,
+        ],
         &format!("Release {version}"),
-        &format!("Set the version to {version} and move the change fragments into\n{CHANGELOG}."),
+        &format!(
+            "Set the version to {version}, move the change fragments into\n{CHANGELOG} and \
+             state the speed measured for {}.",
+            crate::bench::short(&head)
+        ),
     )?;
     let hash = git(&root, &["rev-parse", "HEAD"])?;
     println!(
