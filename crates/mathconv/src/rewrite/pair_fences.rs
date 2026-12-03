@@ -535,7 +535,7 @@ impl Content {
                     ..
                 }) => {
                     let text = texts.get(text);
-                    !text.is_empty() && classify(text).is_none() && !tables::lists(text, form)
+                    !text.is_empty() && classify(text).is_none() && !tables::forms(text).has(form)
                 }
                 _ => false,
             })

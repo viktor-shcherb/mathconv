@@ -270,7 +270,7 @@ impl Tree {
                 class: Class::Operator(_),
                 text,
                 ..
-            }) => tables::ends_operand(texts.get(text)),
+            }) => tables::forms(texts.get(text)).ends_operand(),
             Kind::Script { .. } | Kind::UnderOver(_) => {
                 self.ends_operand(id.saturating_add(1), texts)
             }
@@ -309,16 +309,13 @@ impl Tree {
                 .previous
                 .is_none_or(|previous| !self.ends_operand(previous, texts))
         };
-        if form == Form::Infix
-            && among_items
-            && after_operator()
-            && (tables::is_sign(text)
-                || !(tables::lists(text, Form::Infix) || tables::lists(text, Form::Postfix)))
-        {
-            Form::Prefix
-        } else {
-            form
+        if form == Form::Infix && among_items && after_operator() {
+            let forms = tables::forms(text);
+            if forms.is_sign() || !(forms.has(Form::Infix) || forms.has(Form::Postfix)) {
+                return Form::Prefix;
+            }
         }
+        form
     }
 
     /// Gives the operators among the items of a row the forms their

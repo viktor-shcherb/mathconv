@@ -100,10 +100,10 @@ impl Lowering<'_> {
             let name = text.chars().any(char::is_alphanumeric);
             return (name, name);
         };
-        if entry.properties.contains(OperatorProperties::FENCE) || tables::lists(text, Form::Infix)
-        {
+        let forms = tables::forms(text);
+        if entry.properties.contains(OperatorProperties::FENCE) || forms.has(Form::Infix) {
             (true, true)
-        } else if tables::lists(text, Form::Postfix) {
+        } else if forms.has(Form::Postfix) {
             (true, false)
         } else {
             (false, true)

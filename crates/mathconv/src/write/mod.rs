@@ -444,13 +444,18 @@ impl<'a, F: Format> Writer<'a, F> {
             }
         }
         F::token(self, token, text);
-        self.tight = matches!(
-            token.class,
-            Class::Operator(operator) if (operator.form == Form::Prefix && tables::is_sign(text))
-                || (operator.properties.contains(OperatorProperties::FENCE)
-                    && tables::lists(text, Form::Prefix)
-                    && !tables::lists(text, Form::Postfix))
-        );
+        self.tight = match token.class {
+            Class::Operator(operator) => {
+                let prefix = operator.form == Form::Prefix;
+                let fence = operator.properties.contains(OperatorProperties::FENCE);
+                (prefix || fence) && {
+                    let forms = tables::forms(text);
+                    (prefix && forms.is_sign())
+                        || (fence && forms.has(Form::Prefix) && !forms.has(Form::Postfix))
+                }
+            }
+            _ => false,
+        };
         if token.class == Class::FunctionName && self.last != Last::ControlWord {
             self.last = Last::FunctionName;
         }
