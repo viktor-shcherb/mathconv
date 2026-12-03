@@ -105,11 +105,12 @@ an unrecoverable internal error.
 
 | Check                    | Holds when | Runs on |
 |--------------------------|------------|---------|
-| No panic                 | the conversion returns a result | cases, arbitrary input, corpus, fuzzing |
+| No panic                 | the conversion returns a result, without panicking or aborting, for example by overflowing the stack | cases, arbitrary input, corpus, fuzzing |
 | No raw tags              | the output contains no raw tag | cases, arbitrary input, corpus, fuzzing |
-| No control characters    | the output contains no control character other than tab, line feed and carriage return | arbitrary input |
+| No control characters    | the output contains no control character other than tab, line feed and carriage return | arbitrary input, fuzzing |
 | Characters accounted for | every token character of the input reaches the output or was removed by a named step | cases, arbitrary input, fuzzing |
-| Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, fuzzing |
+| Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, arbitrary input, fuzzing |
+| Bounded time             | a conversion takes at most a fixed time plus a time in proportion to the length of the input | arbitrary input, fuzzing |
 | Renderers accept         | KaTeX and MathJax both accept the converted LaTeX, as described below | cases, corpus |
 | Reference match          | the output matches the reference TeX | cases with `reference`; corpus formulas with carried TeX |
 
@@ -226,8 +227,11 @@ with the new constants.
 checks that need no renderer on every `cargo test`: random bytes,
 random markup built from fragments of every element, each test case
 input cut at twelve points, and long inputs such as deep nesting closed
-by unmatched tags. Each conversion must also finish within two seconds,
-which catches superlinear behaviour.
+by unmatched tags. The checks live in `crates/mathconv-cases/src/checks.rs`,
+which the fuzz targets use as well. They run every converter, that is,
+every source format with and without carried TeX and every target
+format with each delimiters option, and require each conversion to
+finish within two seconds, which catches superlinear behaviour.
 
 ## Documentation examples
 
@@ -241,18 +245,68 @@ gives another value, so the documents cannot drift from the engine.
 ## Fuzzing
 
 Fuzzing runs the conversion checks that need no renderer on large
-numbers of generated inputs, using `cargo fuzz`. The two targets in
-`fuzz/` start from the inputs of the test cases:
+numbers of generated inputs. It uses
+[cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html), which
+drives libFuzzer: a coverage-guided fuzzer that keeps every input that
+reaches new code and mutates the kept inputs to find more. The two
+targets in `fuzz/` run the checks of the arbitrary input test on every
+converter, as listed in the [conversion checks](#conversion-checks),
+and compare each result with the results of converting the input again
+in the same workspace and in a fresh one. The time limit of one
+conversion is 100 ms plus 5 µs for each byte of input, so that an input
+whose conversion time grows faster than its length is reported, while a
+busy machine, which runs the instrumented build several times slower
+than a release build, does not cause false alarms.
 
-- `parse_and_convert` takes arbitrary bytes and finds crashes in the
-  parser on broken markup.
-- `structured` builds MathML from a grammar of real element names,
-  attributes, entities and nesting, including unclosed and misordered
-  tags, and reaches deep into lowering, rewriting and writing.
+- `parse_and_convert` takes arbitrary bytes, read as lossy UTF-8, and
+  finds crashes and failed checks on broken markup. Its seed corpus
+  holds the inputs of the test cases and the benchmark formulas, and
+  `fuzz/mathml.dict` lists element, attribute and entity names, markup
+  syntax and the characters that the converter treats specially, such as
+  invisible operators, combining marks and control characters.
+- `structured` builds MathML from a grammar of every element the reader
+  knows, with attributes of plausible and implausible values, entity
+  references, namespace prefixes, comments and other markup, annotations
+  of many encodings, tables of up to 150 rows and columns, rows of
+  thousands of items, nesting up to and past the depth limit, and long
+  runs of one character and of combining marks. It breaks some of the
+  markup on purpose, with a missing or wrong closing tag, an unquoted
+  attribute or a cut-short entity. The grammar reads the lengths of
+  runs and rows from the input as numbers, so inputs of a few bytes
+  describe formulas of hundreds of kilobytes, and it reaches the
+  lowering, rewrite and writer code that random bytes rarely get to.
 
-The checks run each target for two minutes; a longer run happens daily
-on `main`. An input that fails a check is minimised and becomes a test
-case in `tests/cases/fuzz/`, together with the fix.
+```sh
+cargo xtask fuzz                         # each target for 60 seconds
+cargo xtask fuzz --seconds 300 structured
+```
+
+The command writes the seeds to `fuzz/corpus/`, runs each target for the
+given time and fails on a finding. It prints the path of the
+reproducer in `fuzz/artifacts/<target>/`, a command that replays it, and
+a command that minimises it with `cargo fuzz tmin`. The directories
+`fuzz/corpus/` and `fuzz/artifacts/` are not tracked by Git; the seeds
+are written from the test cases and the benchmark formulas on each run.
+Running the targets needs a nightly Rust toolchain and cargo-fuzz, as
+described in [Contributing](../CONTRIBUTING.md#development-setup).
+
+`cargo xtask check` does not run the fuzz targets, which need a nightly
+toolchain and minutes of run time, so that the check stays fast. The
+`fuzz` workflow of continuous integration runs each target for two
+minutes on every pull request and every push to `dev`, and the
+`fuzz-daily` workflow runs each for an hour on `dev` every day. The
+daily run restores the corpus of the previous one from a cache, minimises
+the corpus it grew with `cargo fuzz cmin` and saves it; the short runs
+restore that corpus and do not save it, because a run replays the whole
+corpus before it mutates anything, and a corpus that every change grew
+would soon take all of the two minutes to replay. A finding fails the
+job and uploads the reproducer as an artifact.
+
+An input that fails a check is minimised and then becomes a regression
+test. A small input whose output is stable becomes a test case, tagged
+by the construct it concerns and with the origin `fuzzing`; an input
+that is long, such as a run of tens of thousands of characters, becomes
+a test in the arbitrary input test. The fix goes with it.
 
 ## The benchmark
 

@@ -59,7 +59,15 @@ You need:
   installed into your system Python;
 - [Node.js](https://nodejs.org/), the current LTS release, which runs
   the render check. Install it with your package manager, for example
-  `brew install node`.
+  `brew install node`;
+- to run the fuzz targets, a nightly Rust toolchain and
+  [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html), which
+  work on Linux and macOS:
+
+  ```sh
+  rustup toolchain install nightly --profile minimal
+  cargo install cargo-fuzz --locked
+  ```
 
 Fork the repository on GitHub, then clone your fork, install the render
 check's packages and run every check:
@@ -140,7 +148,7 @@ which runs them on every pull request and on every commit of `dev` and
 | Coverage         | the coverage table in the README matches a fresh evaluation of the pinned corpus; a change that alters coverage regenerates it with `cargo xtask eval` |
 | Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
-| Fuzz             | each fuzz target runs for two minutes without a finding |
+| Fuzz             | `cargo xtask fuzz`: each fuzz target runs for a bounded time without a finding; continuous integration runs it for two minutes per target, and `cargo xtask check` leaves it out |
 | Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate); formulas whose output changes are reported |
 
 The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,

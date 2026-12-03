@@ -86,7 +86,9 @@ mathconv/
 │   │   │   │   └── text/      the text writer, one file per element family
 │   │   │   └── tables/        generated tables: symbols, styled letters, entities, operator dictionary
 │   ├── mathconv-cases/        the test case format, read by the case runner and xtask
-│   │   ├── src/lib.rs
+│   │   ├── src/
+│   │   │   ├── lib.rs         the case format
+│   │   │   └── checks.rs      the conversion checks, behind the `checks` feature
 │   │   └── tests/
 │   │       ├── cases.rs            the test case runner
 │   │       └── arbitrary_input.rs  conversion checks on random, broken and long input
@@ -104,7 +106,10 @@ mathconv/
 │   ├── src/                   the driver that cargo xtask bench and gate run, and the formula loader
 │   ├── tests/                 the allocation test and the manifest check
 │   └── formulas/              the benchmark set: formula files, manifest.toml, ATTRIBUTION.md
-├── fuzz/                      fuzz targets
+├── fuzz/                      the fuzz crate, a workspace of its own that cargo fuzz builds
+│   ├── fuzz_targets/          one file per target: parse_and_convert.rs and structured.rs
+│   ├── src/                   the grammar of the structured target and the check the targets share
+│   └── mathml.dict            names and characters for the byte target
 ├── tools/
 │   └── render-check/          Node.js program that runs KaTeX and MathJax on LaTeX
 │       ├── render-check.mjs   reads JSON Lines requests, answers each on standard output
@@ -112,7 +117,7 @@ mathconv/
 │       └── package-lock.json
 ├── xtask/                     project commands, run as cargo xtask <command>
 └── .github/
-    └── workflows/             continuous integration: checks, wheels, daily fuzzing
+    └── workflows/             continuous integration: checks, wheels, fuzzing and daily fuzzing
 ```
 
 Unit tests live in the Rust module they test. Each dependency of the
@@ -130,6 +135,7 @@ The commands in `xtask/` are:
 | `gate`   | compares instruction counts of the working tree with its base commit; see the [benchmark gate](07-testing.md#the-benchmark-gate) |
 | `eval`   | converts a corpus, reports the results and writes the README coverage table; with `--check`, fails if the table is out of date |
 | `release` | cuts a release on `dev`, as [Releasing](../RELEASING.md) describes; with `--next`, sets the development version that follows it |
+| `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](07-testing.md#fuzzing) |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
 
 ## Generated tables
