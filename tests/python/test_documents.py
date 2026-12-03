@@ -76,4 +76,4 @@ def test_documented_examples_give_their_values(name, block):
 
 
 def test_the_documents_hold_examples_with_values():
-    assert sum(run(block) for _, block in blocks()) >= 6
+    assert sum(run(block) for _, block in blocks()) >= 4

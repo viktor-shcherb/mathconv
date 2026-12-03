@@ -6,9 +6,8 @@ setting up a development environment and what maintainers look for in
 a change.
 
 The documents in `docs/` describe how mathconv works and use the terms
-defined in [Concepts](docs/01-concepts.md). Reading them in the order
-given in the [README](README.md#documentation) is the quickest way into
-the code.
+defined in [Concepts](docs/01-concepts.md). Reading them in their
+numbered order is the quickest way into the code.
 
 ## Ways to contribute
 

@@ -1,7 +1,9 @@
 # Concepts
 
 Terms and background used throughout the documentation. The other
-documents use these terms without redefining them.
+documents use these terms without redefining them. The documents are
+numbered in reading order, and each uses only terms introduced in the
+ones before it.
 
 ## Formulas and formats
 

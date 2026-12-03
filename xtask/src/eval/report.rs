@@ -122,18 +122,11 @@ pub fn table(pairs: &[Pair]) -> String {
     let evaluated = pairs.first().map_or(0, |pair| pair.total.formulas);
     let _ = write!(
         out,
-        "\nThe table measures {} formulas from the part of the \
-         [mathconv corpus]({DATASET_URL}/tree/{REVISION}) held out for \
-         testing, at revision `{}`, with each source and producing tool \
-         represented in proportion. *Fully converted* means that mathconv \
-         reported nothing it could not convert. The KaTeX and MathJax columns \
-         give the share of LaTeX outputs that each renderer displays without \
-         error, with its default settings. The last two columns count only \
-         formulas whose source also gives LaTeX, either as the author wrote it \
-         or as normalised (rewritten) by a conversion tool: they give the share \
-         for which MathJax draws the output and that LaTeX with the same \
-         symbols in the same places, within a small tolerance. A dash marks a \
-         measure that does not apply.\n",
+        "\nMeasured on {} formulas held out for testing from the \
+         [mathconv corpus]({DATASET_URL}/tree/{REVISION}) at revision `{}`. \
+         *Fully converted*: nothing was left unconverted. *Accepted*: the \
+         renderer displays the LaTeX without error. *Looks like*: where the \
+         source also gives LaTeX, both look the same in MathJax.\n",
         thousands(evaluated),
         REVISION.get(..12).unwrap_or(REVISION),
     );

@@ -509,12 +509,15 @@ the renderers.
 ### The coverage table
 
 The README holds a table with one row per supported pair: the formulas
-evaluated, the share converted without fallback, the share accepted by
-KaTeX and by MathJax (a dash for a target that is not LaTeX), and the
-share that looks like the reference for each reference kind (a dash
-when the corpus has no reference of that kind). The text under the
-table defines the measures. The table sits
-between the marker comments
+of the evaluation sample, the share converted without fallback, the
+share accepted by KaTeX and by MathJax with the settings of the
+[render check](#conversion-checks) (a dash for a target that is not
+LaTeX), and the share that looks like the reference, within the
+tolerance of the [visual comparison](#visual-comparison), for each
+reference kind (a dash when the corpus has no reference of that kind).
+These are the measures of the scorecard, described in
+[Measures](#measures); the lines under the table name the sample and
+summarise each column. The table sits between the marker comments
 `<!-- coverage:start -->` and `<!-- coverage:end -->` and is never
 edited by hand. `cargo xtask eval` rewrites it, and `cargo xtask check`
 fails when it differs from a fresh evaluation, so a change that alters
