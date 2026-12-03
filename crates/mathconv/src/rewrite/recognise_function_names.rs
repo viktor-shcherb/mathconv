@@ -1,0 +1,143 @@
+//! Recognises function names: an upright identifier that spells a known
+//! function name, any other upright identifier of several letters that
+//! function application follows, and a run of one-letter identifiers
+//! that spells a known function name with function application after it.
+//! The function application itself stays for the rule that drops
+//! invisible operators, except at the end of a token's own text, where
+//! this rule removes it.
+
+use super::{Action, Context, Rule};
+use crate::tables;
+use crate::tree::{Class, FUNCTION_APPLICATION, Kind, NodeId, TextRef, Token, Tree, Variant};
+
+pub const RULE: Rule = Rule {
+    name: "recognise-function-names",
+    applies,
+    visit,
+};
+
+/// The longest known function name, in letters.
+const LONGEST_NAME: usize = 6;
+
+fn applies(tree: &Tree, context: &Context) -> bool {
+    let texts = context.texts();
+    tree.ids().any(|id| match tree.kind(id) {
+        Kind::Token(token) if is_candidate(token.class) => {
+            let text = texts.get(token.text);
+            // A name has two letters at least, and function application
+            // is three bytes.
+            text.len() >= 2
+                && (text.ends_with(FUNCTION_APPLICATION)
+                    || (token.variant == Variant::Normal
+                        && tables::function_command(text).is_some()))
+        }
+        _ => false,
+    })
+}
+
+fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
+    let Kind::Token(token) = tree.kind(id) else {
+        return Action::Keep;
+    };
+    if !is_candidate(token.class) {
+        return Action::Keep;
+    }
+    let text = context.texts().get(token.text);
+    // Function application at the end of the text applies the name.
+    let (name_ref, name, applied) = match text.strip_suffix(FUNCTION_APPLICATION) {
+        Some(head) if !head.is_empty() => (token.text.slice(0, head.len()), head, true),
+        _ => (token.text, text, is_application_after(tree, context)),
+    };
+    let letters = name.bytes().all(|b| b.is_ascii_alphabetic());
+    let operator = matches!(token.class, Class::Operator(_));
+    if operator && !letters {
+        return Action::Keep;
+    }
+    if token.variant == Variant::Normal
+        && letters
+        && name.len() >= 2
+        && (applied || tables::function_command(name).is_some())
+    {
+        return Action::Replace(function_name(name_ref));
+    }
+    if name_ref != token.text {
+        return Action::Replace(Kind::Token(Token {
+            text: name_ref,
+            ..token
+        }));
+    }
+    join_letters(tree, id, context).unwrap_or(Action::Keep)
+}
+
+fn is_candidate(class: Class) -> bool {
+    matches!(class, Class::Identifier | Class::Operator(_))
+}
+
+fn function_name(text: TextRef) -> Kind {
+    Kind::Token(Token {
+        class: Class::FunctionName,
+        text,
+        variant: Variant::Normal,
+    })
+}
+
+/// Whether the node after the visited one is function application.
+fn is_application_after(tree: &Tree, context: &Context) -> bool {
+    let after = &context.neighbours.after;
+    after.start < after.end && is_application(tree, after.start, context)
+}
+
+fn is_application(tree: &Tree, id: NodeId, context: &Context) -> bool {
+    matches!(tree.kind(id), Kind::Token(token)
+        if context.texts().get(token.text).chars().eq([FUNCTION_APPLICATION]))
+}
+
+/// The letter of a one-letter identifier that is not styled.
+fn letter(tree: &Tree, id: NodeId, context: &Context) -> Option<u8> {
+    let Kind::Token(token) = tree.kind(id) else {
+        return None;
+    };
+    let text = context.texts().get(token.text);
+    match (token.class, token.variant, text.as_bytes()) {
+        (Class::Identifier, Variant::Italic | Variant::Normal, [letter])
+            if letter.is_ascii_alphabetic() =>
+        {
+            Some(*letter)
+        }
+        _ => None,
+    }
+}
+
+/// Joins the run of one-letter identifiers that starts at the visited
+/// node when the whole run spells a known function name and function
+/// application follows it.
+fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action> {
+    let first = letter(tree, id, context)?;
+    if let Some(before) = context.neighbours.before
+        && letter(tree, before, context).is_some()
+    {
+        return None;
+    }
+    let mut letters = [first; LONGEST_NAME];
+    let mut count = 1;
+    let after = context.neighbours.after.clone();
+    let mut next = after.start;
+    while next < after.end {
+        if is_application(tree, next, context) {
+            break;
+        }
+        *letters.get_mut(count)? = letter(tree, next, context)?;
+        count += 1;
+        next = tree.end(next);
+    }
+    let name = std::str::from_utf8(letters.get(..count)?).ok()?;
+    if next >= after.end || tables::function_command(name).is_none() {
+        return None;
+    }
+    let start = context.scratch.len();
+    context.scratch.push_str(name);
+    Some(Action::Join {
+        kind: function_name(TextRef::scratch(start, context.scratch.len())),
+        until: next,
+    })
+}

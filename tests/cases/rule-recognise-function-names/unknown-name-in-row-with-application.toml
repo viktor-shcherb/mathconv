@@ -1,0 +1,4 @@
+input = '<math><mrow><mi>sgn</mi></mrow><mo>&#x2061;</mo><mi>x</mi></math>'
+expected = '\operatorname{sgn} x'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

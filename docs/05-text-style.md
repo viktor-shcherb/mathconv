@@ -30,7 +30,8 @@ any other item is **compound**.
 Characters of tokens and text are written as they are. Operators are
 spaced as in LaTeX rule [S2](04-latex-style.md#s2-operators-are-spaced-as-the-operator-dictionary-spaces-them),
 except that inside scripts, limits and indices no operator gets spaces.
-A function name gets a space before a following identifier or number.
+A function name is set apart by a space from a letter or digit on
+either side.
 Text keeps its whitespace as in LaTeX rule
 [T2](04-latex-style.md#t2-whitespace-in-text-follows-mathml). A `Space`
 at least 5 eighteenths of an em wide is one space; a narrower one is
@@ -41,6 +42,7 @@ the start or end.
 |------------------------------------------------------|-------------|
 | `<mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi>` | `a + b = c` |
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`            | `sgn x`     |
+| `<mn>2</mn><mi>sin</mi><mi>x</mi>`                   | `2 sin x`   |
 | `<mi>x</mi><mtext>&#xA0;if&#xA0;</mtext><mi>y</mi>`  | `x if y`    |
 
 ### C2. `<` never starts a raw tag

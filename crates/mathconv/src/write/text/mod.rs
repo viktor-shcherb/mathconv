@@ -14,8 +14,8 @@ use crate::Recorded;
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
-    Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token, Tree,
-    UnderOver, Variant,
+    Class, Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token,
+    Tree, UnderOver, Variant,
 };
 
 /// The narrowest `Space`, in eighteenths of an em, written as a space.
@@ -37,6 +37,9 @@ pub fn write(
 
 impl Format for Text {
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
+        if token.class == Class::FunctionName && w.after_alphanumeric() {
+            w.ask_space();
+        }
         styled_chars(w, token.text, text, token.variant);
     }
 

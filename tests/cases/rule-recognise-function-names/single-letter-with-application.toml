@@ -1,0 +1,4 @@
+input = '<math><mi>f</mi><mo>&#x2061;</mo><mo>(</mo><mi>x</mi><mo>)</mo></math>'
+expected = 'f(x)'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

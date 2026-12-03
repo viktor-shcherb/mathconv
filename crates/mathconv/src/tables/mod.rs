@@ -4,6 +4,7 @@
 //! `cargo xtask tables`. Each lookup is a binary search.
 
 mod entities;
+mod functions;
 mod letters;
 mod operators;
 mod symbols;
@@ -17,6 +18,15 @@ pub fn entity(name: &str) -> Option<&'static str> {
         .ok()
         .and_then(|i| entities::ENTITIES.get(i))
         .map(|(_, text)| *text)
+}
+
+/// The control word of a known function name, such as `\sin` for `sin`.
+pub fn function_command(name: &str) -> Option<&'static str> {
+    functions::FUNCTIONS
+        .binary_search_by(|(known, _)| (*known).cmp(name))
+        .ok()
+        .and_then(|i| functions::FUNCTIONS.get(i))
+        .map(|(_, command)| *command)
 }
 
 /// The LaTeX command of a character outside ASCII.
@@ -153,6 +163,7 @@ mod tests {
         assert!(sorted(letters::PLAIN, |(plain, variant, _)| (
             *plain, *variant
         )));
+        assert!(sorted(functions::FUNCTIONS, |(name, _)| *name));
         assert!(sorted(operators::OPERATORS, |(text, form, ..)| (
             *text, *form
         )));
@@ -176,5 +187,8 @@ mod tests {
             "an operator listed only in infix form takes its infix entry"
         );
         assert_eq!(operator("nosuchoperator", Form::Infix), None);
+        assert_eq!(function_command("sin"), Some("\\sin"));
+        assert_eq!(function_command("Pr"), Some("\\Pr"));
+        assert_eq!(function_command("sgn"), None);
     }
 }

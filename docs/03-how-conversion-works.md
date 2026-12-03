@@ -416,12 +416,20 @@ The rules run in this order:
    in the row gives them, as lowering gives it, unless a `form`
    attribute stated it: `<mi>a</mi><mrow><mo>-</mo><mi>b</mi></mrow>` is
    `a - b`, as in the flat markup.
-3. **Recognise function names.** An identifier that spells a known
-   function name, such as `sin`, becomes a function name. So does a
-   run of one-letter identifiers spelling a known function name when
-   function application (U+2061) follows it, and any other upright
-   identifier of several letters that function application follows,
-   such as `sgn`.
+3. **Recognise function names.** An upright identifier that spells a
+   known function name, such as `sin`, becomes a function name. So does
+   any other upright identifier of at least two ASCII letters that
+   function application (U+2061) follows, such as `sgn`. A run of
+   one-letter identifiers becomes one function name when the whole run
+   spells a known function name and function application follows it,
+   so `s`, `i`, `n` and U+2061 give `sin`, while `x`, `s`, `i`, `n` and
+   U+2061 stay four identifiers. Function application at the end of a
+   token's own text, as in `<mi>log⁡</mi>`, counts as following it and
+   is removed there; a separate function application is left for the
+   next rule. A token of an `mo` that holds only letters, as in
+   `<mo>max⁡</mo>`, is read like an identifier. An identifier that is
+   not upright, such as one in the italic or bold variant, is never a
+   function name.
 4. **Drop invisible operators.** Tokens holding only invisible
    operators are removed. This runs after function names are
    recognised, because recognition reads function application.

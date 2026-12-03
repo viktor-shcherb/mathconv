@@ -1,0 +1,4 @@
+input = '<math><msub><mi>T</mi><mi>max</mi></msub></math>'
+expected = 'T_{\max}'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

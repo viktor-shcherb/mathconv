@@ -1,0 +1,5 @@
+input = '<math><mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi></math>'
+expected = 'sgn x'
+target = "text"
+tags = ["rule:recognise-function-names", "output:text"]
+origin = "hand-written"

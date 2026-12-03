@@ -111,7 +111,7 @@ corpus at a fixed revision and writes the table below.
 
 | Source | Target | Formulas evaluated | Converted without fallback |
 | --- | --- | ---: | ---: |
-| mathml | latex | 6170 | 98.5% |
+| mathml | latex | 6170 | 98.6% |
 | mathml | text | 6170 | 98.6% |
 
 Formulas are from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/056e950092ba3379ef8a938e7abe668b61a7d356) at revision `056e950092ba`. A formula is converted without fallback when the engine converts all of it and reports no fallback code, so no element is kept only as text or left out.

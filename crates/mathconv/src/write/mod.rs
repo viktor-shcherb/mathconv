@@ -45,6 +45,8 @@ pub enum Last {
     GroupStart,
     /// A control word such as `\alpha`.
     ControlWord,
+    /// A function name: letters, or `\operatorname` with its group.
+    FunctionName,
     Char(char),
 }
 
@@ -196,6 +198,9 @@ impl<'a, F: Format> Writer<'a, F> {
             self.pending_space = true;
         }
         F::token(self, token, text);
+        if token.class == Class::FunctionName && self.last != Last::ControlWord {
+            self.last = Last::FunctionName;
+        }
         if spacing.is_some_and(|o| o.space_after > 0) {
             self.pending_space = true;
         }
@@ -280,11 +285,21 @@ impl<'a, F: Format> Writer<'a, F> {
     }
 
     /// The last character written, unless the output is empty or at the
-    /// start of a group, or ends with a control word.
+    /// start of a group, or ends with a control word or a function name.
     pub fn last_char(&self) -> Option<char> {
         match self.last {
             Last::Char(character) => Some(character),
-            Last::GroupStart | Last::ControlWord => None,
+            Last::GroupStart | Last::ControlWord | Last::FunctionName => None,
+        }
+    }
+
+    /// Whether the output so far ends with a letter, a digit or a function
+    /// name.
+    pub fn after_alphanumeric(&self) -> bool {
+        match self.last {
+            Last::FunctionName => true,
+            Last::Char(character) => character.is_alphanumeric(),
+            Last::GroupStart | Last::ControlWord => false,
         }
     }
 
@@ -306,6 +321,7 @@ impl<'a, F: Format> Writer<'a, F> {
         let space = match self.last {
             Last::GroupStart => false,
             Last::ControlWord => self.pending_space || next.is_ascii_alphanumeric(),
+            Last::FunctionName => self.pending_space || next.is_alphanumeric(),
             Last::Char('<') => self.pending_space || starts_tag(next),
             Last::Char(_) => self.pending_space,
         };

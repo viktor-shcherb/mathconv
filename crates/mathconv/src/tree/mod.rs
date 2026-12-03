@@ -8,6 +8,10 @@
 
 mod node;
 
+/// The invisible operator that says a function is applied to its
+/// argument.
+pub const FUNCTION_APPLICATION: char = '\u{2061}';
+
 pub use node::{
     Align, Class, Column, Dimensions, Form, FractionLine, Kind, Layer, Line, MAX_SPACE, NodeId,
     Notations, Operator, OperatorProperties, TableRole, TextRef, Texts, Token, UnderOver, Variant,

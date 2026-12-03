@@ -1,0 +1,4 @@
+input = '<math><msub><mi>log&#x2061;</mi><mn>10</mn></msub><mi>x</mi></math>'
+expected = '\log_{10}x'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

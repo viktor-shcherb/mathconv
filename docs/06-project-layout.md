@@ -152,10 +152,12 @@ operator command in both renderers. The mathematical alphanumeric
 symbols, such as 𝐱, are left out of the symbol table: the table of
 styled letters maps each to its plain letter and variant. The generator
 fails when the operator dictionary lists an operator twice in one form.
-The generated tables and the list are committed, and a check confirms
-that running the generator again gives the same files. Offline, with no
-cached copy of `unicode.xml`, a local check says so and is skipped;
-where the `CI` variable is set, it fails.
+The table of known function names, each with its control word, is
+generated from the list in the concepts document. The generated tables
+and the list are committed, and a check confirms that running the
+generator again gives the same files. Offline, with no cached copy of
+`unicode.xml`, a local check says so and is skipped; where the `CI`
+variable is set, it fails.
 
 ## Licence and notices
 

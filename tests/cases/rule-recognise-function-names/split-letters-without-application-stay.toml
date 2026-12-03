@@ -1,0 +1,4 @@
+input = '<math><mi>s</mi><mi>i</mi><mi>n</mi><mi>x</mi></math>'
+expected = 'sinx'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

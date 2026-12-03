@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">sin</mi><mi>x</mi></math>'
+expected = '\sin x'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

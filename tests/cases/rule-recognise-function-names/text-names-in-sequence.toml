@@ -1,0 +1,5 @@
+input = '<math><mi>sin</mi><mi>cos</mi><mi>x</mi></math>'
+expected = 'sin cos x'
+target = "text"
+tags = ["rule:recognise-function-names", "output:text"]
+origin = "hand-written"

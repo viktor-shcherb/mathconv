@@ -1,0 +1,4 @@
+input = '<math><msup><mi>sgn</mi><mn>2</mn></msup><mo>&#x2061;</mo><mi>x</mi></math>'
+expected = '\mathrm{sgn}^{2}x'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

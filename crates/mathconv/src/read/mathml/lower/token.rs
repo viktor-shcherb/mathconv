@@ -6,8 +6,8 @@ use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::Element;
 use crate::tables;
 use crate::tree::{
-    Class, Form, Kind, MAX_SPACE, Operator, OperatorProperties, TextRef, Texts, Token, Variant,
-    append_text,
+    Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, TextRef,
+    Texts, Token, Variant, append_text,
 };
 
 /// The degree sign, which lowers as a script on an empty base.
@@ -19,11 +19,16 @@ impl Lowering<'_> {
     pub(super) fn token(&mut self, at: At) {
         let At { id, element, .. } = at;
         let text = self.token_text(id);
-        let text = self.drop_characters(text, "control-characters", is_control);
+        let text = self.drop_characters(text, "control-characters", |c, _| is_control(c));
         // Invisible operators carry meaning only as operators; inside an
-        // identifier or a number they are noise.
+        // identifier or a number they are noise. Function application at
+        // the end of an identifier stays, because it tells that the
+        // identifier is a function name.
         let text = if matches!(element.name, Name::Mi | Name::Mn) {
-            self.drop_characters(text, "invisible-operators", is_invisible_operator)
+            let keep_application = element.name == Name::Mi;
+            self.drop_characters(text, "invisible-operators", |c, last| {
+                is_invisible_operator(c) && !(keep_application && last && c == FUNCTION_APPLICATION)
+            })
         } else {
             text
         };
@@ -145,7 +150,14 @@ impl Lowering<'_> {
     /// The letter style of token text without a `mathvariant`: italic for
     /// an identifier of one character, normal for everything else.
     fn default_variant(&self, at: At, text: TextRef) -> Variant {
-        let one_char = self.texts().get(text).chars().count() == 1;
+        // Function application at the end is no letter of the name.
+        let one_char = self
+            .texts()
+            .get(text)
+            .chars()
+            .filter(|&c| c != FUNCTION_APPLICATION)
+            .count()
+            == 1;
         if at.element.name == Name::Mi && one_char {
             Variant::Italic
         } else {
@@ -194,16 +206,21 @@ impl Lowering<'_> {
         &mut self,
         text: TextRef,
         step: &'static str,
-        drop: impl Fn(char) -> bool,
+        drop: impl Fn(char, bool) -> bool,
     ) -> TextRef {
-        if !self.texts().get(text).chars().any(&drop) {
+        let full = self.texts().get(text);
+        let mut dropped = false;
+        for (offset, character) in full.char_indices() {
+            dropped |= drop(character, offset + character.len_utf8() == full.len());
+        }
+        if !dropped {
             return text;
         }
         let start = self.scratch.len();
         let mut position = text.start();
         while let Some(character) = self.char_at(text, position) {
             position += character.len_utf8();
-            if drop(character) {
+            if drop(character, position == text.end()) {
                 self.ledger.left_out(step, character);
             } else {
                 self.scratch.push(character);

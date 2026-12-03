@@ -1,0 +1,4 @@
+input = '<math><mi>area</mi><mi>x</mi></math>'
+expected = '\mathrm{area}x'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

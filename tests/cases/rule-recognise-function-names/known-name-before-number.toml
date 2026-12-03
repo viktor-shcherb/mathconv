@@ -1,0 +1,4 @@
+input = '<math><mi>sin</mi><mn>2</mn></math>'
+expected = '\sin 2'
+tags = ["rule:recognise-function-names"]
+origin = "hand-written"

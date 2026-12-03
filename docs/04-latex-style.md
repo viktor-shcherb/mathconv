@@ -338,13 +338,26 @@ the same variant each get their own.
 ### L3. Function names use their command, or `\operatorname`
 
 A known function name is written as its control word. Any other
-function name is written `\operatorname{…}`.
+function name is written `\operatorname{…}`. Rule S1 puts a space between
+a function name and a following letter or digit.
+
+Which tokens are function names is decided by the
+[rewrite stage](03-how-conversion-works.md#rewrite): an upright
+identifier that spells a known function name is one, with or without
+function application after it, and so is any other upright identifier of
+several ASCII letters that function application follows. A run of
+one-letter identifiers is one only when function application follows
+it. An italic or bold identifier is not one.
 
 | Input                                                       | Output                 |
 |-------------------------------------------------------------|------------------------|
 | `<mi>sin</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\sin x`               |
+| `<mi>sin</mi><mi>x</mi>`                                    | `\sin x`               |
+| `<mi>log&#x2061;</mi><mi>x</mi>`                            | `\log x`               |
 | `<mi>l</mi><mi>o</mi><mi>g</mi><mo>&#x2061;</mo><mi>x</mi>` | `\log x`               |
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\operatorname{sgn} x` |
+| `<mi>s</mi><mi>i</mi><mi>n</mi><mi>x</mi>`                  | `sinx`                 |
+| `<mi mathvariant="italic">sin</mi><mi>x</mi>`               | `\mathit{sin}x`        |
 
 ### L4. Other upright identifiers of several letters use `\mathrm`
 

@@ -14,6 +14,7 @@
 mod drop_invisible_operators;
 mod flatten_rows;
 mod pair_fences;
+mod recognise_function_names;
 mod unwrap_single_line_tables;
 
 pub use pair_fences::Mark;
@@ -44,7 +45,6 @@ pub enum Action {
     /// Replace the node and the siblings after it that come before node
     /// `until` by one node of this kind. Only the siblings in
     /// [`Neighbours::after`] can be joined.
-    #[cfg_attr(not(test), expect(dead_code, reason = "rules that join items use it"))]
     Join { kind: Kind, until: NodeId },
     /// Make the node the opening delimiter of a new node of kind `node`,
     /// whose content is a row of the siblings between this node and its
@@ -58,10 +58,6 @@ pub enum Action {
 /// The siblings of the visited node in its row. Both are empty where the
 /// node does not stand in a row.
 #[derive(Clone, Debug, Default)]
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "rules that read neighbours use it")
-)]
 pub struct Neighbours {
     /// The sibling directly before the node.
     pub before: Option<NodeId>,
@@ -113,6 +109,7 @@ pub struct Rule {
 const RULES: &[Rule] = &[
     unwrap_single_line_tables::RULE,
     flatten_rows::RULE,
+    recognise_function_names::RULE,
     drop_invisible_operators::RULE,
     pair_fences::RULE,
 ];

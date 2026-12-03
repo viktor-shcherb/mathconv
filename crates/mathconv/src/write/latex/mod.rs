@@ -74,6 +74,10 @@ enum Spelling {
 impl Format for Latex {
     /// Writes a token: its variant command around its characters.
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
+        if token.class == Class::FunctionName {
+            function_name(w, token, text);
+            return;
+        }
         let lone_bar = text == "|"
             && matches!(token.class, Class::Operator(operator) if operator.form == Form::Infix);
         if lone_bar {
@@ -220,6 +224,24 @@ impl Format for Latex {
 
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {
         style::phantom(w, id, shown, kept);
+    }
+}
+
+/// Writes a function name: the control word of a known name, otherwise
+/// `\operatorname` with the name in a group.
+fn function_name(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
+    if let Some(command) = tables::function_command(text) {
+        w.command(command);
+    } else {
+        w.command("\\operatorname");
+        w.open_group();
+        for character in text.chars() {
+            w.char(character);
+        }
+        w.close_group();
+    }
+    for (offset, _) in text.char_indices() {
+        w.ledger.written(token.text, offset);
     }
 }
 
