@@ -234,6 +234,7 @@ fn long_inputs_convert_in_bounded_time() {
         format!("<math><mi {}>x</mi></math>", "a='b' ".repeat(n)),
         format!("<math>{}", "<!--".repeat(n)),
         format!("<math>{}", "x\u{1d431}<b>".repeat(n)),
+        format!("<math><mi>x{}</mi></math>", "\u{302}".repeat(50_000)),
     ] {
         check(&input, &mut workspace);
     }

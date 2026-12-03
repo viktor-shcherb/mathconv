@@ -298,6 +298,8 @@ Lowering also resolves what MathML leaves to defaults:
   it never records `child-count`.
 - **Combining marks.** A token ending in a combining accent, such as
   `x` followed by U+0302, becomes an `UnderOver` with the accent above.
+  Up to four accents at the end of a token nest this way, the last one
+  outermost; accents before those stay in the text of the base.
 - **Accents.** An item set above a base is an accent when the `accent`
   attribute of `mover` or `munderover` is `true`. Without the
   attribute, it is an accent when it is an operator whose dictionary

@@ -82,54 +82,56 @@ impl Lowering<'_> {
         }
     }
 
-    /// Lowers token text that may end in combining accents. Each accent
-    /// that follows other text becomes the item of an `UnderOver` node
-    /// over what comes before it, the last accent outermost.
+    /// Lowers token text that may end in combining accents. Each of the
+    /// last [`MAX_ACCENTS`] accents that follows other text becomes the
+    /// item of an `UnderOver` node over what comes before it, the last
+    /// accent outermost; accents before those stay in the text of the
+    /// base.
     fn marked(&mut self, at: At, text: TextRef, variant: Option<Variant>) {
-        let full = self.texts().get(text);
-        let last = full
-            .chars()
-            .next_back()
-            .filter(|_| full.chars().nth(1).is_some());
-        let Some(last) = last else {
-            self.styled_runs(at, text, variant);
-            return;
-        };
-        let mut buffer = [0; 4];
-        let accent = is_combining(last)
-            && tables::operator(last.encode_utf8(&mut buffer), Form::Postfix)
-                .is_some_and(|entry| entry.properties.contains(OperatorProperties::ACCENT));
-        if !accent {
-            self.styled_runs(at, text, variant);
-            return;
+        // The accents from the end, each with its offset in the text.
+        let mut accents = [(0, '\0'); MAX_ACCENTS];
+        let mut count = 0;
+        let mut rest = self.texts().get(text);
+        while count < MAX_ACCENTS
+            && let Some(last) = rest.chars().next_back()
+            && rest.chars().nth(1).is_some()
+            && is_accent(last)
+        {
+            let split = rest.len() - last.len_utf8();
+            if let Some(slot) = accents.get_mut(count) {
+                *slot = (split, last);
+            }
+            count += 1;
+            rest = rest.get(..split).unwrap_or("");
         }
-        let split = text.end() - text.start() - last.len_utf8();
-        let below = matches!(last, '\u{331}' | '\u{332}');
-        let node = self.tree.open(Kind::UnderOver(UnderOver {
-            accent_below: below,
-            accent_above: !below,
-        }));
+        let base_len = rest.len();
+        let accents = accents.get(..count).unwrap_or(&[]);
+        let mut nodes = [0; MAX_ACCENTS];
+        for (node, &(_, accent)) in nodes.iter_mut().zip(accents) {
+            let below = is_below(accent);
+            *node = self.tree.open(Kind::UnderOver(UnderOver {
+                accent_below: below,
+                accent_above: !below,
+            }));
+        }
         let base = At {
-            slot: Slot::Fixed,
+            slot: if count > 0 { Slot::Fixed } else { at.slot },
             ..at
         };
-        self.marked(base, text.slice(0, split), variant);
-        let mark = text.slice(split, split + last.len_utf8());
-        let empty = |lowering: &mut Self| {
-            lowering.tree.leaf(Kind::Row);
-        };
-        let operator = tables::dictionary_operator(self.texts().get(mark), Form::Postfix);
-        let item = |lowering: &mut Self| {
-            lowering.leaf(token(Class::Operator(operator), mark, Variant::Normal));
-        };
-        if below {
-            item(self);
-            empty(self);
-        } else {
-            empty(self);
-            item(self);
+        self.styled_runs(base, text.slice(0, base_len), variant);
+        for (&node, &(split, accent)) in nodes.iter().zip(accents).rev() {
+            let mark = text.slice(split, split + accent.len_utf8());
+            let operator = tables::dictionary_operator(self.texts().get(mark), Form::Postfix);
+            let item = token(Class::Operator(operator), mark, Variant::Normal);
+            if is_below(accent) {
+                self.leaf(item);
+                self.tree.leaf(Kind::Row);
+            } else {
+                self.tree.leaf(Kind::Row);
+                self.leaf(item);
+            }
+            self.tree.close(node);
         }
-        self.tree.close(node);
     }
 
     /// Lowers token text that begins with degree signs: each degree
@@ -401,6 +403,25 @@ fn token(class: Class, text: TextRef, variant: Variant) -> Kind {
         text,
         variant,
     })
+}
+
+/// The most accents at the end of one token that become nested
+/// `UnderOver` nodes. The bound keeps the math tree within the depth
+/// that later stages expect.
+const MAX_ACCENTS: usize = 4;
+
+/// Whether a character is a combining mark that the operator dictionary
+/// lists as an accent.
+fn is_accent(character: char) -> bool {
+    let mut buffer = [0; 4];
+    is_combining(character)
+        && tables::operator(character.encode_utf8(&mut buffer), Form::Postfix)
+            .is_some_and(|entry| entry.properties.contains(OperatorProperties::ACCENT))
+}
+
+/// Whether an accent is set below its base.
+fn is_below(accent: char) -> bool {
+    matches!(accent, '\u{331}' | '\u{332}')
 }
 
 /// Whether a character is a combining mark.
