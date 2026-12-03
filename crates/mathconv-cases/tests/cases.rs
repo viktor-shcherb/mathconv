@@ -14,7 +14,12 @@ use mathconv_cases::{Case, case_paths};
 use toml_edit::{Item, Value};
 
 fn main() {
-    let arguments = Arguments::from_args();
+    let mut arguments = Arguments::from_args();
+    // With thousands of cases, a line per case hides the failures; the
+    // runner reports only those unless a format is asked for.
+    if arguments.format.is_none() {
+        arguments.quiet = true;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/cases");
     let bless = std::env::var_os("MATHCONV_BLESS").is_some();
     let trials = match load(&root, bless) {
