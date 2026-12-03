@@ -379,19 +379,23 @@ nothing does, the rule is skipped. A rule:
 
 The rules run in this order:
 
-1. **Flatten rows.** A row inside a row is replaced by its children. A
+1. **Unwrap single-line tables.** A table of one cell is replaced by
+   its cell. A table of equations with one row is replaced by a row of
+   its cells. Such a table only wraps an equation, or splits one at its
+   relation sign.
+2. **Flatten rows.** A row inside a row is replaced by its children. A
    row with one child, in a place where any node may stand, is replaced
    by that child.
-2. **Recognise function names.** An identifier that spells a known
+3. **Recognise function names.** An identifier that spells a known
    function name, such as `sin`, becomes a function name. So does a
    run of one-letter identifiers spelling a known function name when
    function application (U+2061) follows it, and any other upright
    identifier of several letters that function application follows,
    such as `sgn`.
-3. **Drop invisible operators.** Tokens holding only invisible
+4. **Drop invisible operators.** Tokens holding only invisible
    operators are removed. This runs after function names are
    recognised, because recognition reads function application.
-4. **Pair fences.** In a row, an opening bracket operator and the
+5. **Pair fences.** In a row, an opening bracket operator and the
    closing one after it become a `Fence` around the nodes between them.
    The brackets are `(` `)`, `[` `]`, `{` `}`, `⟨` `⟩`, `⌈` `⌉` and
    `⌊` `⌋`. A closing bracket pairs with the nearest open one that it

@@ -1,0 +1,5 @@
+input = '''<math display="block"><mtable displaystyle="true"><mlabeledtr><mtd><mtext>1</mtext></mtd><mtd/><mtd><mi>x</mi><mo>=</mo><mn>1</mn></mtd></mlabeledtr></mtable></math>'''
+expected = 'x = 1'
+tags = ["table", "rule:unwrap-single-line-tables"]
+origin = "hand-written"
+display = true

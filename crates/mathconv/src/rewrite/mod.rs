@@ -13,6 +13,7 @@
 
 mod drop_invisible_operators;
 mod pair_fences;
+mod unwrap_single_line_tables;
 
 pub use pair_fences::Mark;
 
@@ -35,10 +36,6 @@ pub enum Action {
     /// Leave the node out and walk its children in its place. Allowed in a
     /// row, or where the node has exactly one child; elsewhere the node is
     /// kept.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "rules that flatten rows use it")
-    )]
     Unwrap,
     /// Make the node the opening delimiter of a new node of kind `node`,
     /// whose content is a row of the siblings between this node and its
@@ -75,7 +72,11 @@ pub struct Rule {
 
 /// The rules in the order they run. This list is the only place that
 /// states the order.
-const RULES: &[Rule] = &[drop_invisible_operators::RULE, pair_fences::RULE];
+const RULES: &[Rule] = &[
+    unwrap_single_line_tables::RULE,
+    drop_invisible_operators::RULE,
+    pair_fences::RULE,
+];
 
 /// Applies every rule to `tree`, using `spare` as the second tree.
 pub fn rewrite(

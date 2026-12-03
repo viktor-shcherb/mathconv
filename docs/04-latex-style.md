@@ -603,6 +603,19 @@ input:  <mtable displaystyle="true">
 output: \begin{gathered}a \\ b\end{gathered}
 ```
 
+### M5. A table of one line is not an environment
+
+A table of one cell is written as its content, and a table of equations
+with one row as its cells one after another. Such a table only wraps an
+equation or splits it at the relation sign, and a careful person writes
+the equation itself. A matrix of one row or one column keeps its
+environment.
+
+| Input                                                                                                    | Output  |
+|----------------------------------------------------------------------------------------------------------|---------|
+| `<mtable><mtr><mtd><mi>x</mi><mo>=</mo><mn>1</mn></mtd></mtr></mtable>`                                  | `x = 1` |
+| `<mtable columnalign="right left"><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mtr></mtable>` | `a = b` |
+
 ## Enclosures
 
 ### E1. Notations map to fixed commands

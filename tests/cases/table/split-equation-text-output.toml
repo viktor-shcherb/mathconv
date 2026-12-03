@@ -1,0 +1,5 @@
+input = '''<math><mtable columnalign="right left"><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mtr></mtable></math>'''
+expected = 'a = b'
+tags = ["table", "rule:unwrap-single-line-tables", "output:text"]
+origin = "hand-written"
+target = "text"

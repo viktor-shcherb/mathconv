@@ -141,6 +141,11 @@ impl Tree {
         })
     }
 
+    /// Whether the tree holds a table: every table has a layout.
+    pub fn has_tables(&self) -> bool {
+        !self.layouts.is_empty()
+    }
+
     /// The columns of a table layout.
     pub fn columns(&self, layout: u32) -> &[Column] {
         self.layout(layout)
