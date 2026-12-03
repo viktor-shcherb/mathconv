@@ -58,6 +58,70 @@ pub fn versions() -> Result<String, Error> {
     Ok(found.join(", "))
 }
 
+/// The largest displacement, in em, that two drawings may have and still
+/// count as looking alike. MathJax measures the drawings in thousandths
+/// of an em. The value lies between the spacing of the two kinds of
+/// space `\;` and `\ ` that MathJax sets 0.054 em apart, which no reader
+/// tells apart, and a missing thin space, which moves everything after
+/// it by 0.167 em.
+pub const TOLERANCE: f64 = 0.1;
+
+/// How MathJax's drawings of two strings differ, from the answer to a
+/// `look` request.
+pub struct Difference {
+    /// Primitives, glyphs and rules, that have no partner in the other
+    /// drawing.
+    pub unpaired: u64,
+    /// The largest displacement among the paired primitives and between
+    /// the frames, in em.
+    pub shift: f64,
+}
+
+impl Difference {
+    /// Reads the answer; when MathJax rejects a string, returns its
+    /// message for each of the two strings.
+    pub fn read(answer: &Value) -> Result<Self, [Option<String>; 2]> {
+        if let Some(errors) = answer["errors"].as_array() {
+            let message = |index: usize| errors.get(index)?.as_str().map(str::to_owned);
+            return Err([message(0), message(1)]);
+        }
+        Ok(Self {
+            unpaired: answer["unpaired"].as_u64().unwrap_or(u64::MAX),
+            shift: answer["shift"].as_f64().unwrap_or(f64::INFINITY),
+        })
+    }
+
+    /// Whether the drawings are the same.
+    pub fn identical(&self) -> bool {
+        self.unpaired == 0 && self.shift < 1e-9
+    }
+
+    /// Whether every primitive has a partner and none is displaced by
+    /// more than [`TOLERANCE`].
+    pub fn alike(&self) -> bool {
+        self.unpaired == 0 && self.shift <= TOLERANCE
+    }
+}
+
+/// The source files of the render check, one after the other, so that a
+/// digest of them changes with any setting.
+pub fn sources() -> Result<Vec<u8>, Error> {
+    let directory = root().join("tools/render-check");
+    let mut files: Vec<PathBuf> = Vec::new();
+    for entry in std::fs::read_dir(&directory)? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "mjs") {
+            files.push(path);
+        }
+    }
+    files.sort();
+    let mut bytes = Vec::new();
+    for file in files {
+        bytes.extend(std::fs::read(file)?);
+    }
+    Ok(bytes)
+}
+
 /// A running render check that answers batches of requests.
 pub struct Renderer {
     child: Child,
@@ -158,7 +222,7 @@ pub fn check() -> Result<(), Error> {
     for item in &items {
         requests.push(json!({ "tex": item.output, "display": item.display }));
         if let Some(reference) = &item.reference {
-            requests.push(json!({ "compare": [item.output, reference], "display": item.display }));
+            requests.push(json!({ "look": [item.output, reference], "display": item.display }));
         }
     }
     let mut answers = ask(&requests)?.into_iter();
@@ -176,22 +240,22 @@ pub fn check() -> Result<(), Error> {
         }
         if let Some(reference) = &item.reference {
             let compared = answers.next().ok_or("missing answer")?;
-            if compared["same"] != true {
+            let problem = match Difference::read(&compared) {
+                Err(messages) => {
+                    let messages: Vec<String> = messages.into_iter().flatten().collect();
+                    Some(format!(": MathJax rejects {}", messages.join("; ")))
+                }
+                Ok(difference) if difference.alike() => None,
+                Ok(difference) => Some(format!(
+                    ": {} primitives unpaired, largest displacement {:.3} em",
+                    difference.unpaired, difference.shift
+                )),
+            };
+            if let Some(detail) = problem {
                 failures += 1;
-                let messages: Vec<&str> = compared["errors"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str)
-                    .collect();
-                let detail = if messages.is_empty() {
-                    String::new()
-                } else {
-                    format!(": {}", messages.join("; "))
-                };
                 report(
                     item,
-                    &format!("the output does not match the reference {reference}{detail}"),
+                    &format!("the output does not look like the reference {reference}{detail}"),
                 );
             }
         }
@@ -316,4 +380,41 @@ fn example(origin: String, input: &str, output: &str) -> Item {
 /// The text of a cell that is one code span.
 fn code(cell: &str) -> Option<&str> {
     cell.strip_prefix('`')?.strip_suffix('`')
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Difference, TOLERANCE};
+    use serde_json::json;
+
+    fn read(unpaired: u64, shift: f64) -> Difference {
+        Difference::read(&json!({ "unpaired": unpaired, "shift": shift })).unwrap_or_else(|_| {
+            panic!("an answer with measures is not a rejection");
+        })
+    }
+
+    #[test]
+    fn identical_drawings_have_no_displacement_and_no_unpaired_primitive() {
+        assert!(read(0, 0.0).identical());
+        assert!(!read(0, 0.001).identical());
+        assert!(!read(1, 0.0).identical());
+    }
+
+    #[test]
+    fn drawings_look_alike_up_to_the_tolerance() {
+        assert!(read(0, 0.054).alike());
+        assert!(read(0, TOLERANCE).alike());
+        assert!(!read(0, 0.167).alike());
+        assert!(!read(2, 0.0).alike());
+    }
+
+    #[test]
+    fn a_rejected_string_gives_its_message() {
+        let answer = json!({ "errors": [null, "Undefined control sequence \\foo"] });
+        let Err([first, second]) = Difference::read(&answer) else {
+            panic!("an answer with errors is a rejection");
+        };
+        assert_eq!(first, None);
+        assert_eq!(second.as_deref(), Some("Undefined control sequence \\foo"));
+    }
 }

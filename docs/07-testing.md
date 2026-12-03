@@ -112,7 +112,7 @@ an unrecoverable internal error.
 | Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, arbitrary input, fuzzing |
 | Bounded time             | a conversion takes at most a fixed time plus a time in proportion to the length of the input | arbitrary input, fuzzing |
 | Renderers accept         | KaTeX and MathJax both accept the converted LaTeX, as described below | cases, corpus |
-| Reference match          | the output matches the reference TeX | cases with `reference`; corpus formulas with a `tex` field |
+| Reference match          | the output looks like the reference TeX | cases with `reference`; corpus formulas with a `tex` field |
 
 **Characters accounted for.** Built with its `ledger` feature, as the
 case runner and the arbitrary input test build it, the engine keeps a
@@ -153,11 +153,13 @@ installation instructions when Node.js or the packages are missing.
 
 **Reference match.** A **reference TeX** is LaTeX known to show the same
 formula: the `reference` field of a case, or the `tex` field of a
-corpus row. The output matches it when KaTeX renders both to the
-same MathML, after both are reduced to element names and text, so `x^2`
-matches `x^{2}`. A mismatch fails a case; in a corpus, the match rate
-is a measurement, because reference TeX is often written differently from
-the markup beside it, and a corpus reference first passes through the
+corpus row. The output matches it when it looks like it: MathJax draws
+both with the same glyphs and rules, none of them displaced by more than
+the tolerance of the [visual comparison](#visual-comparison), so `x^2`
+matches `x^{2}` and `\le` matches `\leq`. A mismatch fails a case; in a
+corpus, the match rate is a measurement, because reference TeX is often
+written differently from the markup beside it, and a corpus reference
+first passes through the
 [reference rules](#reference-rules-normalisation-and-clusters).
 [Corpus evaluation](#corpus-evaluation) describes the measurement.
 
@@ -191,6 +193,7 @@ cargo xtask eval                  # the pinned evaluation sample; rewrites the R
 cargo xtask eval --check          # fails if the README table is out of date
 cargo xtask eval --split dev      # the whole development split; prints the scorecard only
 cargo xtask eval --corpus <path>  # a local corpus; prints the scorecard only
+cargo xtask eval --corpus <path> --report   # also writes target/eval/report.html
 ```
 
 `--split dev` and `--split test` download the compressed split file
@@ -233,18 +236,22 @@ each `producer` value, the scorecard gives:
 - for the LaTeX target, the share of outputs **accepted** by KaTeX and
   by MathJax, with the settings of the [render check](#conversion-checks);
 - for formulas with a `tex` field, separately for each `tex_kind`, the
-  agreement with the reference at two levels, which
-  [the next section](#reference-rules-normalisation-and-clusters)
-  defines:
-  - **renders like the reference**: KaTeX renders the output and the
-    reference, after the reference rules, to the same MathML;
+  agreement with the reference at two levels, which the
+  [visual comparison](#visual-comparison) and the
+  [reference rules](#reference-rules-normalisation-and-clusters)
+  define:
+  - **looks like the reference**: MathJax draws the output and the
+    reference, after the reference rules for drawings, with the same
+    glyphs and rules, and no one is displaced by more than the
+    tolerance; the scorecard also gives the share drawn identically;
   - **identical after normalisation**: the output and the reference,
     after the reference rules and the normalisation, are the same
     string.
 
-  A reference that KaTeX rejects, such as one that uses macros defined
+  A reference that MathJax rejects, such as one that uses macros defined
   elsewhere in its document, cannot be compared. It is counted
-  separately, by reason, and left out of both denominators.
+  separately, by reason, and left out of both denominators, as is an
+  output that MathJax rejects.
 
 Beside the measures, the scorecard lists what to fix first. For the
 whole corpus it lists the 20 most frequent entries of each kind, and for
@@ -258,12 +265,111 @@ to three example ids:
 - **first differences**: for outputs that disagree with their
   reference, the output's token and the reference's token at the first
   place the two normalised strings differ, for example output `\limits`
-  vs reference `_`. One list holds outputs that render differently and
-  one holds outputs that render the same but are spelled differently.
+  vs reference `_`. One list holds outputs that look different and one
+  holds outputs that look alike but are spelled differently. Each entry
+  of the first list also gives the typical size of the visual difference:
+  the median displacement of its formulas in em and the median number of
+  unpaired primitives, which the next section defines.
 
 For each kind of reference the scorecard also counts how many references
 each [reference rule](#reference-rules-normalisation-and-clusters)
 changed and how many were excluded, by reason.
+
+### Visual comparison
+
+Two strings look alike when what MathJax draws for them is the same.
+MathJax renders TeX to SVG entirely in Node.js, with each glyph as an
+inline path from its own font data, so the drawing is a function of the
+string, the display mode and the MathJax version: no browser, no
+platform font and no rasteriser takes part. The render check's `look`
+request draws both strings in the display mode of the output, inline or
+display, and reduces each SVG to its **primitives**: the glyphs and the
+rules (fraction bars, radical bars, lines over and under) with the box
+that their ink occupies, measured in em from the baseline and the left
+edge of the formula. It pairs the primitives of the two drawings and
+reports two numbers:
+
+- **unpaired**: how many primitives find no partner;
+- **shift**: the largest distance, in em, between corresponding edges of
+  the boxes of a pair, or of the frames of the two drawings. The frame
+  includes the space that a formula leaves at its ends, so a missing
+  trailing space counts.
+
+A glyph is identified by its character when it is a symbol, and by its
+outline when it is a letter or a digit. A delimiter or an operator comes
+in several sizes with different outlines, which MathJax picks by the
+height of the content, so `\left(` and `(` around a short fraction pair;
+an italic letter, an upright letter and a script capital are three
+glyphs for one character, so they do not. Primitives of one identity are
+paired in order of position.
+
+A drawing is **identical** to another when nothing is unpaired and the
+shift is zero, and it **looks alike** when nothing is unpaired and the
+shift is at most `TOLERANCE` in `xtask/src/render.rs`, 0.1 em; otherwise it is
+**different**. The measure "looks like the reference" counts identical
+and alike drawings. The measures of each pair are cached, so changing the
+tolerance needs no new rendering.
+
+The tolerance separates spacings that no reader tells apart from
+spacings that someone asked for. Measured on pairs:
+
+| Pair | Unpaired | Shift (em) | Verdict |
+|------|---------:|-----------:|---------|
+| `(x)` and `\left(x\right)`, `\le` and `\leq`, `\to` and `\rightarrow`, `\mathrm{ab}` and `\mathrm{a}\mathrm{b}` | 0 | 0 | identical |
+| `a\;b` and `a\ b` | 0 | 0.054 | alike |
+| `\left(\frac ab\right)` and `(\frac ab)` | 0 | 0.066 | alike |
+| `A\ B` and `A\:B` | 0 | 0.110 | different |
+| `a\,b` and `ab` (a missing thin space) | 0 | 0.167 | different |
+| `f(x)` and `f\left(x\right)` | 0 | 0.167 | different |
+| `\frac{a}{b}` and `\frac{b}{a}` | 0 | 0.739 | different |
+| `x_a` and `x^a` | 0 | 0.513 | different |
+| `\sum_a^b` and `\sum\limits_a^b`, inline | 0 | 0.748 | different |
+| `a+b` and `a-b`, `\mathrm{U}` and `\mathcal{U}`, `ab` and `a` | 1 to 2 | | different |
+
+The two kinds of space `\;` and `\ ` differ by 0.054 em, less than a
+pixel at the size of running text, so they count as alike; a thin space
+moves everything after it by a sixth of an em, which is a deliberate
+space and a visible one, so its absence counts as a difference. On the
+8,590 pairs of the evaluation sample that MathJax renders, 5,573 are
+identical and the shifts of the others fall as follows, which shows that
+the tolerance sits in a sparse part of the distribution, below the peak
+at one sixth of an em that thin spaces make:
+
+| Largest shift (em) | Pairs with every primitive paired |
+|--------------------|----------------------------------:|
+| 0 | 5,573 |
+| up to 0.05 | 64 |
+| 0.05 to 0.1 | 44 |
+| 0.1 to 0.16 | 49 |
+| 0.16 to 0.18 | 166 |
+| 0.18 to 0.3 | 337 |
+| 0.3 to 1 | 304 |
+| over 1 | 318 |
+
+991 further pairs have unpaired primitives.
+
+The comparison pairs primitives and does not rasterise the drawings.
+Comparing bitmaps after a blur that absorbs sub-pixel shifts also
+absorbs small changes: a `\frac{a}{b}` against `\frac{b}{a}`, and an
+upright against an italic `c`, differ in too few pixels of a
+formula to stand out, and it costs more than drawing the formulas.
+The primitives name what differs and by how much, which the scorecard
+and the report use.
+
+One render check compares about 750 pairs a second on a laptop, and the
+cache keeps the answers. Drawing the two strings is almost all of it;
+pairing the primitives takes under 2% of the time.
+
+### The HTML report
+
+`--report` writes `target/eval/report.html`, for judging clusters of
+visual disagreement in seconds. For each kind of reference it lists the
+15 most frequent clusters of the whole corpus, each with its size and six
+of its formulas: the output and the reference as TeX, the reference after
+the rules, MathJax's drawing of each, and the two drawings laid over one
+another, the output in red and the reference in blue, with what they share
+dark. The report holds formulas of whatever corpus was evaluated, so it
+stays under `target/` and is never committed.
 
 ### Reference rules, normalisation and clusters
 
@@ -275,7 +381,12 @@ should measure the engine against what the author meant, so the
 [style rules](04-latex-style.md) write, or remove it where the engine
 writes nothing for it. They apply to the reference before it is
 rendered or compared, never to the output, and each follows from a
-style rule:
+style rule. Every rule applies to the spelling comparison. The comparison of
+drawings applies every rule except the font switches, because MathJax
+draws `{\rm x}` as it draws `\mathrm{x}`: that rule changes no verdict
+there. The other rules rewrite choices that change the drawing, such as
+the size of a fraction or of a fence, the placement of limits, the style
+of a formula and the layout of a table, and they stay.
 
 | Rule                 | Rewrites in the reference                                                                                                                                                           | Because                                                                                                              |
 |----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
@@ -293,23 +404,23 @@ TeX alone cannot tell, as for a function name that takes limits:
 whether it is set below depends on the display mode, which is the
 engine's decision. The scorecard counts, for each kind of reference,
 the references that each rule changed, so that the size of each effect
-is visible, and the references that KaTeX rejects after the rules, by
+is visible, and the references that MathJax rejects after the rules, by
 reason: an undefined control sequence, such as a macro of the author's
 document, a private-use character, or another error. These stay a
 reason to exclude a reference and are never rewritten.
 
 The two measures claim different things:
 
-- **Renders like the reference** says that the output shows the formula
+- **Looks like the reference** says that the output shows the formula
   as the reference, once the rules have removed the reference's choices
   that the engine never writes. It ignores the spelling: `\rightarrow`
-  and `\to` render alike. It is exactly as strict as KaTeX's MathML,
-  reduced to element names and text: an output that KaTeX builds other
-  elements for, such as `\mathrm` where the reference has
-  `\operatorname`, counts as different.
+  and `\to`, `\le` and `\leq`, `\left(x\right)` and `(x)` look alike.
+  It compares what is drawn, so an upright letter against an italic one,
+  a `\boldsymbol` against a `\mathbf` Greek letter and a missing thin
+  space differ, which a comparison of MathML elements does not see.
 - **Identical after normalisation** says that the output is spelled as
   the reference, after the rules, white space and script braces below.
-  It is stricter: strings that are identical after normalisation render
+  It is stricter: strings that are identical after normalisation draw
   alike, and `\rightarrow` against `\to` is a difference.
 
 The normalisation changes the spelling of a TeX string and nothing
@@ -332,7 +443,8 @@ do not rewrite. A reference that spells a thing another way, such as
 `\to` for `\rightarrow`, therefore differs, and the first-difference
 lists show it.
 
-The first difference is found on the normalised strings split into
+Both measures cluster their disagreements by the first difference, which
+is found on the normalised strings split into
 tokens: a control word or control symbol, the whole argument of a text
 command (shown as `{text}`, so two `{text}` tokens mean the text
 differs), or any other single character. The clusters are the pairs of
@@ -349,19 +461,20 @@ Rendering is the slowest part of the evaluation. Answers are kept in
 `target/eval/render-cache-<digest>.jsonl`, keyed by the digest of the
 request, which holds the output, the reference and the display flag.
 The digest in the file name covers the KaTeX and MathJax versions and
-`render-check.mjs`, so a new renderer or new settings start a new cache
-and delete the old one. With a warm cache the evaluation does not
-start Node.js. Node.js and the packages of the render check must still
-be installed, and their absence is an error with installation
-instructions, as for `cargo xtask render`.
+the `.mjs` files of the render check, so a new renderer or new settings
+start a new cache and delete the old one. With a warm cache the
+evaluation does not start Node.js. Node.js and the packages of the
+render check must still be installed, and their absence is an error with
+installation instructions, as for `cargo xtask render`.
 
 ### The coverage table
 
 The README holds a table with one row per supported pair: the formulas
 evaluated, the share converted without fallback, the share accepted by
 KaTeX and by MathJax (a dash for a target that is not LaTeX), and the
-share that renders like the reference for each reference kind (a dash
-when the corpus has no reference of that kind). The table sits
+share that looks like the reference for each reference kind (a dash
+when the corpus has no reference of that kind). The sentence under the
+table defines the measure. The table sits
 between the marker comments
 `<!-- coverage:start -->` and `<!-- coverage:end -->` and is never
 edited by hand. `cargo xtask eval` rewrites it, and `cargo xtask check`

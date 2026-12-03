@@ -57,6 +57,23 @@ impl Rule {
         Rule::LeftRight,
     ];
 
+    /// The rules that apply when comparing drawings. Every rule except
+    /// the font switches: MathJax draws `{\rm x}` as it draws
+    /// `\mathrm{x}`, so rewriting the switch never changes a verdict.
+    /// The other rules rewrite choices that change what is drawn: the
+    /// size of a fraction or of a delimiter, the placement of limits, the
+    /// style of a formula, the space around a fence and the layout of an
+    /// environment.
+    pub const DRAWING: [Rule; 7] = [
+        Rule::Environments,
+        Rule::InfixFractions,
+        Rule::FractionStyles,
+        Rule::StyleSwitches,
+        Rule::Limits,
+        Rule::Sizes,
+        Rule::LeftRight,
+    ];
+
     /// The name of the rule in the scorecard.
     pub fn name(self) -> &'static str {
         match self {
@@ -78,13 +95,23 @@ pub struct Rewritten {
     pub changed: Vec<Rule>,
 }
 
-/// Applies every rule to the reference. A reference that no rule changes
-/// is returned as it is.
+/// Applies every rule to the reference, for comparing its spelling. A
+/// reference that no rule changes is returned as it is.
 pub fn apply(tex: &str) -> Rewritten {
+    apply_rules(tex, &Rule::ALL)
+}
+
+/// Applies the rules that change what the reference draws, for comparing
+/// its drawing with the output's.
+pub fn apply_for_drawing(tex: &str) -> Rewritten {
+    apply_rules(tex, &Rule::DRAWING)
+}
+
+fn apply_rules(tex: &str, rules: &[Rule]) -> Rewritten {
     let original = tokens(tex);
     let mut current = original.clone();
     let mut changed = Vec::new();
-    for rule in Rule::ALL {
+    for &rule in rules {
         let next = rewrite(rule, &current);
         if next != current {
             changed.push(rule);
@@ -612,7 +639,7 @@ fn left_right(nodes: Vec<Node>) -> Vec<Node> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Rule, apply};
+    use super::{Rule, apply, apply_for_drawing};
     use crate::eval::reference::normalise;
 
     /// The normalised rewrite of a reference, so that the tests are not
@@ -806,6 +833,16 @@ mod tests {
         assert_eq!(
             rewritten(r"\text{\rm a \over b}\,"),
             r"\text{\rm a \over b}\,"
+        );
+    }
+
+    #[test]
+    fn the_rules_for_drawing_leave_font_switches_alone() {
+        assert_eq!(apply(r"{\rm x}").changed, [Rule::FontSwitches]);
+        assert_eq!(apply_for_drawing(r"{\rm x}").tex, r"{\rm x}");
+        assert_eq!(
+            apply_for_drawing(r"\dfrac{a}{b}").changed,
+            [Rule::FractionStyles]
         );
     }
 }

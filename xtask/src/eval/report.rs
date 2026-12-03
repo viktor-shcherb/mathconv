@@ -3,9 +3,11 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use super::html;
 use super::rules::Rule;
-use super::tally::{Agreement, Example, Tally};
+use super::tally::{Agreement, Cluster, Example, Tally};
 use super::{DATASET_URL, Pair, REVISION};
+use crate::render::TOLERANCE;
 
 /// Entries listed per failure kind for the whole corpus and for a group.
 const TOP_TOTAL: usize = 20;
@@ -52,12 +54,12 @@ const COLUMNS: &[Column] = &[
         cell: |pair| rendered(pair, pair.total.latex.mathjax),
     },
     Column {
-        header: "Renders like author TeX",
+        header: "Looks like author TeX",
         right: true,
         cell: |pair| like_reference(pair, "author"),
     },
     Column {
-        header: "Renders like normalised TeX",
+        header: "Looks like normalised TeX",
         right: true,
         cell: |pair| like_reference(pair, "normalised"),
     },
@@ -73,14 +75,14 @@ fn rendered(pair: &Pair, accepted: u64) -> String {
     }
 }
 
-/// The share of the compared references of one kind whose output renders
-/// the same; a dash when there are none.
+/// The share of the compared references of one kind whose output looks
+/// like the reference; a dash when there are none.
 fn like_reference(pair: &Pair, kind: &str) -> String {
     pair.total
         .latex
         .agreement
         .get(kind)
-        .map_or_else(|| "-".to_owned(), |a| percent(a.same_render, a.compared()))
+        .map_or_else(|| "-".to_owned(), |a| percent(a.alike, a.compared()))
 }
 
 /// A share as a percentage with one decimal, rounded down so that 100.0%
@@ -116,9 +118,11 @@ pub fn table(pairs: &[Pair]) -> String {
          is kept only as text or left out. The renderer columns give the share \
          of LaTeX outputs that KaTeX and MathJax accept with their default \
          settings. The reference columns give the share of formulas with \
-         reference TeX whose output KaTeX renders like the reference; a dash \
-         means the sample has none.\n",
-        REVISION.get(..12).unwrap_or(REVISION)
+         reference TeX whose output looks like the reference: MathJax draws \
+         both with the same glyphs and rules, and none lies more than {} em \
+         from its counterpart. A dash means the sample has none.\n",
+        REVISION.get(..12).unwrap_or(REVISION),
+        TOLERANCE
     );
     out
 }
@@ -185,21 +189,54 @@ fn write_tally(out: &mut String, indent: &str, pair: &Pair, tally: &Tally, top: 
                 visible(reference)
             )
         };
-        write_top(
+        write_clusters(
             out,
             indent,
-            &format!("{kind} TeX: first differences of outputs that render differently"),
-            &agreement.differently_rendered,
+            &format!("{kind} TeX: first differences of outputs that look different"),
+            &agreement.looking_different,
             top,
             &show,
         );
-        write_top(
+        write_clusters(
             out,
             indent,
-            &format!("{kind} TeX: first differences of outputs that render the same"),
-            &agreement.differently_spelled,
+            &format!("{kind} TeX: first differences of outputs that look alike"),
+            &agreement.looking_alike,
             top,
             &show,
+        );
+    }
+}
+
+/// The `top` most frequent clusters, most frequent first, ties by key,
+/// each with the typical size of its visual difference.
+fn write_clusters(
+    out: &mut String,
+    indent: &str,
+    title: &str,
+    clusters: &HashMap<(String, String), Cluster>,
+    top: usize,
+    show: &dyn Fn(&(String, String)) -> String,
+) {
+    if clusters.is_empty() {
+        return;
+    }
+    let mut entries: Vec<_> = clusters.iter().collect();
+    entries.sort_by(|a, b| {
+        b.1.example
+            .count
+            .cmp(&a.1.example.count)
+            .then_with(|| a.0.cmp(b.0))
+    });
+    let _ = writeln!(out, "{indent}{title}:");
+    for (key, cluster) in entries.into_iter().take(top) {
+        let _ = writeln!(
+            out,
+            "{indent}  {}: {} ({}), e.g. {}",
+            show(key),
+            cluster.example.count,
+            html::size(cluster),
+            cluster.example.ids.join(", ")
         );
     }
 }
@@ -250,11 +287,14 @@ fn write_agreement(out: &mut String, indent: &str, kind: &str, agreement: &Agree
     let compared = agreement.compared();
     let _ = writeln!(
         out,
-        "{indent}{kind} TeX: {} references, {} not rendered by KaTeX and excluded; of {compared} compared, \
-         renders the same {}, identical after normalisation {}",
+        "{indent}{kind} TeX: {} references, {} not rendered by MathJax and {} outputs not rendered by MathJax, excluded; \
+         of {compared} compared, looks like the reference {} (drawn identically {}), \
+         identical after normalisation {}",
         agreement.references,
         agreement.unrenderable,
-        percent(agreement.same_render, compared),
+        agreement.output_rejected,
+        percent(agreement.alike, compared),
+        percent(agreement.same_drawing, compared),
         percent(agreement.identical, compared),
     );
     if !agreement.excluded.is_empty() {

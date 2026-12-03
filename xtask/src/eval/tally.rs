@@ -4,6 +4,8 @@
 use std::collections::{BTreeMap, HashMap};
 use std::time::Duration;
 
+use crate::render::Difference;
+
 /// Example ids kept for each failure.
 const EXAMPLES: usize = 3;
 
@@ -23,18 +25,69 @@ impl Example {
     }
 }
 
+/// Formulas of a cluster kept for the report.
+pub const SAMPLES: usize = 6;
+
+/// The strings of one compared formula.
+pub struct Texts {
+    pub output: String,
+    /// The reference as the corpus holds it.
+    pub reference: String,
+    /// The reference after the rules that apply to the comparison of
+    /// drawings, which is what MathJax drew.
+    pub rewritten: String,
+    pub display: bool,
+}
+
+/// A formula of a cluster, with how its drawings differ.
+pub struct Sample {
+    pub id: String,
+    pub texts: Texts,
+}
+
+/// A failure with the size of the visual difference of each formula.
+#[derive(Default)]
+pub struct Cluster {
+    pub example: Example,
+    /// The largest displacement of each formula, in em.
+    pub shifts: Vec<f64>,
+    /// The number of unpaired primitives of each formula.
+    pub unpaired: Vec<u64>,
+    /// The first formulas of the cluster.
+    pub samples: Vec<Sample>,
+}
+
+impl Cluster {
+    fn add(&mut self, id: &str, difference: &Difference, texts: &Texts) {
+        self.example.add(id);
+        self.shifts.push(difference.shift);
+        self.unpaired.push(difference.unpaired);
+        if self.samples.len() < SAMPLES {
+            self.samples.push(Sample {
+                id: id.to_owned(),
+                texts: Texts {
+                    output: texts.output.clone(),
+                    reference: texts.reference.clone(),
+                    rewritten: texts.rewritten.clone(),
+                    display: texts.display,
+                },
+            });
+        }
+    }
+}
+
 /// Adds a formula to the failure of the key.
 fn note<K: std::hash::Hash + Eq>(failures: &mut HashMap<K, Example>, key: K, id: &str) {
     failures.entry(key).or_default().add(id);
 }
 
-/// Why a reference cannot be compared: KaTeX rejects it.
+/// Why a reference cannot be compared: MathJax rejects it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Exclusion {
-    /// It uses a control sequence that KaTeX does not define, such as
+    /// It uses a control sequence that MathJax does not define, such as
     /// a macro of its document.
     UndefinedMacro,
-    /// It holds a private-use character, which no font of KaTeX draws.
+    /// It holds a private-use character, which no font of MathJax draws.
     PrivateUse,
     /// Any other reason.
     Other,
@@ -52,15 +105,18 @@ impl Exclusion {
 
 /// How the output of one formula fared against the reference TeX.
 pub enum Comparison {
-    /// KaTeX rejects the reference, so there is nothing to compare with.
+    /// MathJax rejects the reference, so there is nothing to compare with.
     Unrenderable(Exclusion),
+    /// MathJax rejects the output.
+    OutputRejected,
     Compared {
-        /// KaTeX renders output and reference to the same MathML.
-        same: bool,
+        /// How MathJax's drawings of output and reference differ.
+        drawn: Difference,
         /// The normalised output equals the normalised reference.
         identical: bool,
         /// Where the normalised strings first differ.
         difference: (String, String),
+        texts: Texts,
     },
 }
 
@@ -86,24 +142,30 @@ pub struct Verdict {
 #[derive(Default)]
 pub struct Agreement {
     pub references: u64,
-    /// References that KaTeX rejects; they leave the counts below.
+    /// References that MathJax rejects; they leave the counts below.
     pub unrenderable: u64,
+    /// Outputs that MathJax rejects, with a reference it renders; they
+    /// leave the counts below too.
+    pub output_rejected: u64,
     /// The rejected references, by reason.
     pub excluded: BTreeMap<Exclusion, u64>,
     /// References changed by each rule before the comparison.
     pub rewritten: BTreeMap<&'static str, u64>,
-    pub same_render: u64,
+    /// Outputs whose drawing is the same as the reference's.
+    pub same_drawing: u64,
+    /// Outputs whose drawing looks like the reference's.
+    pub alike: u64,
     pub identical: u64,
-    /// Outputs that render differently, by first differing tokens.
-    pub differently_rendered: HashMap<(String, String), Example>,
-    /// Outputs that render the same but are spelled differently.
-    pub differently_spelled: HashMap<(String, String), Example>,
+    /// Outputs that look different, by first differing tokens.
+    pub looking_different: HashMap<(String, String), Cluster>,
+    /// Outputs that look alike but are spelled differently.
+    pub looking_alike: HashMap<(String, String), Cluster>,
 }
 
 impl Agreement {
     /// References that were compared.
     pub fn compared(&self) -> u64 {
-        self.references - self.unrenderable
+        self.references - self.unrenderable - self.output_rejected
     }
 }
 
@@ -178,17 +240,28 @@ impl Tally {
                 agreement.unrenderable += 1;
                 *agreement.excluded.entry(*reason).or_default() += 1;
             }
+            Comparison::OutputRejected => agreement.output_rejected += 1,
             Comparison::Compared {
-                same,
+                drawn,
                 identical,
                 difference,
+                texts,
             } => {
-                agreement.same_render += u64::from(*same);
+                agreement.same_drawing += u64::from(drawn.identical());
+                agreement.alike += u64::from(drawn.alike());
                 agreement.identical += u64::from(*identical);
-                if !same {
-                    note(&mut agreement.differently_rendered, difference.clone(), id);
+                let clusters = if !drawn.alike() {
+                    Some(&mut agreement.looking_different)
                 } else if !identical {
-                    note(&mut agreement.differently_spelled, difference.clone(), id);
+                    Some(&mut agreement.looking_alike)
+                } else {
+                    None
+                };
+                if let Some(clusters) = clusters {
+                    clusters
+                        .entry(difference.clone())
+                        .or_default()
+                        .add(id, drawn, texts);
                 }
             }
         }

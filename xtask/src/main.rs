@@ -22,13 +22,15 @@ commands:
   check            run every check a change must pass
   render           check the LaTeX outputs with KaTeX and MathJax
   bless <path>...  rewrite the `expected` fields of the given test cases
-  eval [--check | --split <dev|test> | --corpus <path>]
+  eval [--check | --split <dev|test> | --corpus <path>] [--report]
                    evaluate the pinned evaluation sample and write the
                    coverage table of the README; with --check, fail if the
                    table differs; with --split, print the scorecard of a
                    whole split of the corpus; with --corpus, print the
                    scorecard of a local corpus file or of the .jsonl and
-                   .jsonl.gz files of a directory
+                   .jsonl.gz files of a directory; with --report, also write
+                   target/eval/report.html, which shows the outputs that look
+                   different from their reference
   bench            measure conversion speed on the benchmark formulas
   gate [--base <rev>]
                    fail if the tree runs more instructions than its base commit
@@ -45,15 +47,7 @@ fn main() -> ExitCode {
             ("check", []) => check::run(),
             ("render", []) => render::check(),
             ("bless", paths) if !paths.is_empty() => bless(paths),
-            ("eval", []) => eval::run(&eval::Mode::Update),
-            ("eval", [flag]) if flag == "--check" => eval::run(&eval::Mode::Check),
-            ("eval", [flag, name]) if flag == "--split" => match eval::Split::named(name) {
-                Some(split) => eval::run(&eval::Mode::Split(split)),
-                None => Err(format!("unknown split `{name}`; use dev or test").into()),
-            },
-            ("eval", [flag, path]) if flag == "--corpus" => {
-                eval::run(&eval::Mode::Local(PathBuf::from(path)))
-            }
+            ("eval", arguments) => evaluate(arguments),
             ("bench", []) => bench::report(),
             ("gate", []) => bench::gate(None),
             ("gate", [flag, revision]) if flag == "--base" => bench::gate(Some(revision)),
@@ -72,6 +66,27 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// `cargo xtask eval` with its flags.
+fn evaluate(arguments: &[String]) -> Result<(), Error> {
+    let report = arguments.iter().any(|argument| argument == "--report");
+    let arguments: Vec<&str> = arguments
+        .iter()
+        .map(String::as_str)
+        .filter(|argument| *argument != "--report")
+        .collect();
+    let mode = match arguments[..] {
+        [] => eval::Mode::Update,
+        ["--check"] if !report => eval::Mode::Check,
+        ["--split", name] => match eval::Split::named(name) {
+            Some(split) => eval::Mode::Split(split),
+            None => return Err(format!("unknown split `{name}`; use dev or test").into()),
+        },
+        ["--corpus", path] => eval::Mode::Local(PathBuf::from(path)),
+        _ => return Err(USAGE.into()),
+    };
+    eval::run(&mode, report)
 }
 
 /// The root of the repository.

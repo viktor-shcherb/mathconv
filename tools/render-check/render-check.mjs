@@ -6,11 +6,12 @@
 //   {"tex": "x^2", "display": false}
 //       {"katex": null, "mathjax": null}: each renderer's error message,
 //       or null when it accepts the string.
-//   {"compare": ["x^2", "x^{2}"], "display": false}
-//       {"same": true}: whether KaTeX renders both strings to the same
-//       MathML once reduced to element names and text. When KaTeX
-//       rejects a string, "same" is false and "errors" holds the
-//       message of each string, null for one that renders.
+//   {"look": ["x^2", "x^{2}"], "display": false}
+//       {"unpaired": 0, "shift": 0, "items": [2, 2]}: how MathJax's
+//       drawings of the two strings differ; see visual.mjs. When
+//       MathJax rejects a string, "errors" holds the message of each
+//       string, null for one that renders. With "drawings": true the
+//       answer also holds "svg": the two drawings and their overlay.
 //   {"command": "\\leq"}
 //       {"katex": true, "mathjax": true}: whether each renderer accepts
 //       the control sequence alone as a formula in math mode.
@@ -32,6 +33,7 @@ import katex from "katex";
 import { init } from "@mathjax/src";
 import { handleRetriesFor } from "@mathjax/src/js/util/Retries.js";
 import { STATE } from "@mathjax/src/js/core/MathItem.js";
+import { compare, flatten, overlay, svg } from "./visual.mjs";
 import { SerializedMmlVisitor } from "@mathjax/src/js/core/MmlTree/SerializedMmlVisitor.js";
 
 const require = createRequire(import.meta.url);
@@ -66,13 +68,16 @@ function katexOptions(display, output) {
 // `noundefined`, which would turn an undefined control sequence into red
 // text instead of an error. Errors are thrown, not drawn.
 const MathJax = await init({
-  loader: { versionWarnings: false, load: ["input/tex", "adaptors/liteDOM", "[tex]/textmacros"] },
+  loader: { versionWarnings: false, load: ["input/tex", "output/svg", "adaptors/liteDOM", "[tex]/textmacros"] },
   tex: {
     packages: { "[+]": ["textmacros"], "[-]": ["noundefined"] },
     formatError(_jax, error) {
       throw error;
     },
   },
+  // Glyphs as inline paths and no line breaks, so that one SVG holds
+  // the whole formula.
+  svg: { fontCache: "none", linebreaks: { inline: false } },
 });
 const document = MathJax.startup.document;
 const texInput = document.inputJax[0];
@@ -85,6 +90,15 @@ async function mathjaxTree(tex, display) {
   return handleRetriesFor(() =>
     document.convert(tex, { display, end: STATE.CONVERT }),
   );
+}
+
+// The drawing MathJax makes of the string: what it draws and where.
+async function draw(tex, display) {
+  texInput.reset();
+  const container = await handleRetriesFor(() =>
+    document.convert(tex, { display, end: STATE.TYPESET }),
+  );
+  return flatten(MathJax.startup.adaptor, container);
 }
 
 // The first line of an error, without the underlining that KaTeX adds to
@@ -122,18 +136,23 @@ function reduced(tex, display) {
     .replace(/<(\/?)([A-Za-z][A-Za-z0-9]*)[^>]*>/g, "<$1$2>");
 }
 
-function compare(pair, display) {
-  const rendered = pair.map((tex) => {
+async function look(request, display) {
+  const drawings = [];
+  const errors = [];
+  for (const tex of request.look) {
     try {
-      return { mathml: reduced(tex, display) };
+      drawings.push(await draw(tex, display));
+      errors.push(null);
     } catch (error) {
-      return { error: message(error) };
+      errors.push(message(error));
     }
-  });
-  if (rendered.some((result) => "error" in result)) {
-    return { same: false, errors: rendered.map((result) => result.error ?? null) };
   }
-  return { same: rendered[0].mathml === rendered[1].mathml };
+  if (errors.some((error) => error !== null)) return { errors };
+  const answer = compare(drawings[0], drawings[1]);
+  if (request.drawings === true) {
+    answer.svg = [svg(drawings[0]), svg(drawings[1]), overlay(drawings[0], drawings[1])];
+  }
+  return answer;
 }
 
 // Whether each renderer accepts the control sequence alone as a formula,
@@ -181,7 +200,7 @@ async function answer(request) {
       mathjax: await mathjaxError(request.tex, display),
     };
   }
-  if ("compare" in request) return compare(request.compare, display);
+  if ("look" in request) return look(request, display);
   if ("command" in request) return accepts(request.command);
   if ("operator" in request) return operator(request.operator);
   if ("versions" in request) {

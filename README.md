@@ -117,12 +117,12 @@ test split at a pinned revision and generates the table below.
 
 <!-- coverage:start -->
 
-| Source | Target | Formulas evaluated | Converted without fallback | Accepted by KaTeX | Accepted by MathJax | Renders like author TeX | Renders like normalised TeX |
+| Source | Target | Formulas evaluated | Converted without fallback | Accepted by KaTeX | Accepted by MathJax | Looks like author TeX | Looks like normalised TeX |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | latex | 20000 | 94.4% | 99.9% | 99.9% | 78.1% | 37.8% |
+| mathml | latex | 20000 | 94.4% | 99.9% | 99.9% | 78.6% | 54.0% |
 | mathml | text | 20000 | 99.8% | - | - | - | - |
 
-The formulas are the evaluation sample of the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/f84cf205ba12d02f5dc8558dcdf70896e026f66a) at revision `f84cf205ba12`: 20000 formulas drawn from its test split, stratified by source and producer. A formula is converted without fallback when the engine converts all of it and reports no fallback code, so no element is kept only as text or left out. The renderer columns give the share of LaTeX outputs that KaTeX and MathJax accept with their default settings. The reference columns give the share of formulas with reference TeX whose output KaTeX renders like the reference; a dash means the sample has none.
+The formulas are the evaluation sample of the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/f84cf205ba12d02f5dc8558dcdf70896e026f66a) at revision `f84cf205ba12`: 20000 formulas drawn from its test split, stratified by source and producer. A formula is converted without fallback when the engine converts all of it and reports no fallback code, so no element is kept only as text or left out. The renderer columns give the share of LaTeX outputs that KaTeX and MathJax accept with their default settings. The reference columns give the share of formulas with reference TeX whose output looks like the reference: MathJax draws both with the same glyphs and rules, and none lies more than 0.1 em from its counterpart. A dash means the sample has none.
 
 <!-- coverage:end -->
 

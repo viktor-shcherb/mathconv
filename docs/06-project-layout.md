@@ -113,8 +113,9 @@ mathconv/
 │   ├── src/                   the grammar of the structured target and the check the targets share
 │   └── mathml.dict            names and characters for the byte target
 ├── tools/
-│   └── render-check/          Node.js program that runs KaTeX and MathJax on LaTeX
+│   └── render-check/          Node.js program that runs KaTeX and MathJax on LaTeX and compares MathJax's drawings
 │       ├── render-check.mjs   reads JSON Lines requests, answers each on standard output
+│       ├── visual.mjs         flattens MathJax's SVG into primitives and pairs those of two drawings
 │       ├── package.json       the pinned KaTeX and MathJax versions
 │       └── package-lock.json
 ├── xtask/                     project commands, run as cargo xtask <command>
@@ -135,7 +136,7 @@ The commands in `xtask/` are:
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas |
 | `gate`   | compares instruction counts of the working tree with its base commit; see the [benchmark gate](07-testing.md#the-benchmark-gate) |
-| `eval`   | converts the pinned evaluation sample of the corpus, measures fallbacks, renderer acceptance and agreement with reference TeX, and writes the README coverage table; with `--check`, fails if the table is out of date; with `--split`, evaluates the whole development or test split; with `--corpus`, evaluates a local file or directory |
+| `eval`   | converts the pinned evaluation sample of the corpus, measures fallbacks, renderer acceptance and agreement with reference TeX, and writes the README coverage table; with `--check`, fails if the table is out of date; with `--split`, evaluates the whole development or test split; with `--corpus`, evaluates a local file or directory; with `--report`, also writes an HTML report of the outputs that look different from their reference |
 | `release` | cuts a release on `dev`, as [Releasing](../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](07-testing.md#fuzzing) |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |

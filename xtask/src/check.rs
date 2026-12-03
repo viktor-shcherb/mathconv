@@ -14,7 +14,7 @@ const STEPS: &[(&str, Step)] = &[
     ("render", render::check),
     ("change fragments", release::check_fragments),
     ("tables", || tables::run(true)),
-    ("coverage", || eval::run(&eval::Mode::Check)),
+    ("coverage", || eval::run(&eval::Mode::Check, false)),
 ];
 
 /// Runs every step and reports each failure; fails if any step failed.

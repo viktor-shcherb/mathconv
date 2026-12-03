@@ -13,6 +13,7 @@
 //! that carries reference TeX is compared with the reference.
 
 mod cache;
+mod html;
 mod reference;
 mod report;
 mod rules;
@@ -27,9 +28,10 @@ use mathconv::{Converter, Source, Target, Workspace};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::render::Difference;
 use crate::{Error, download, root};
 use cache::RenderCache;
-use tally::{Comparison, Exclusion, Reference, Tally, Verdict};
+use tally::{Comparison, Exclusion, Reference, Tally, Texts, Verdict};
 
 /// Commit of the Hugging Face dataset `viktor-shcherb/mathconv-corpus`
 /// that the pinned files come from.
@@ -155,11 +157,13 @@ struct Outcome {
     display: bool,
 }
 
-/// Runs the evaluation the mode asks for.
-pub fn run(mode: &Mode) -> Result<(), Error> {
+/// Runs the evaluation the mode asks for. With `report`, also writes the
+/// HTML report of the formulas that look different from their reference;
+/// a check never does.
+pub fn run(mode: &Mode, report: bool) -> Result<(), Error> {
     let measure = !matches!(mode, Mode::Check);
     if measure && cfg!(debug_assertions) {
-        return rerun_in_release(mode);
+        return rerun_in_release(mode, report);
     }
     let files = match mode {
         Mode::Local(path) => corpus_files(path)?,
@@ -167,6 +171,9 @@ pub fn run(mode: &Mode) -> Result<(), Error> {
         Mode::Split(split) => vec![download(&split.file())?],
     };
     let pairs = evaluate(&files, measure)?;
+    if report {
+        println!("report: {}", html::write(&pairs)?.display());
+    }
     match mode {
         Mode::Local(_) | Mode::Split(_) => write_scorecard(&pairs),
         Mode::Update => {
@@ -176,18 +183,21 @@ pub fn run(mode: &Mode) -> Result<(), Error> {
             std::fs::write(&readme, replace_table(&text, &report::table(&pairs))?)?;
             Ok(())
         }
-        Mode::Check => {
-            let text = std::fs::read_to_string(root().join(README))?;
-            if replace_table(&text, &report::table(&pairs))? == text {
-                Ok(())
-            } else {
-                Err(format!(
-                    "the coverage table in {README} differs from the corpus evaluation; \
-                     run `cargo xtask eval` and commit the result"
-                )
-                .into())
-            }
-        }
+        Mode::Check => matches_readme(&report::table(&pairs)),
+    }
+}
+
+/// Fails unless the README holds the table.
+fn matches_readme(table: &str) -> Result<(), Error> {
+    let text = std::fs::read_to_string(root().join(README))?;
+    if replace_table(&text, table)? == text {
+        Ok(())
+    } else {
+        Err(format!(
+            "the coverage table in {README} differs from the corpus evaluation; \
+             run `cargo xtask eval` and commit the result"
+        )
+        .into())
     }
 }
 
@@ -262,7 +272,7 @@ fn is_row_file(path: &Path) -> bool {
 
 /// Throughput is measured on a release build, so a debug build of the
 /// command runs itself again as one.
-fn rerun_in_release(mode: &Mode) -> Result<(), Error> {
+fn rerun_in_release(mode: &Mode, report: bool) -> Result<(), Error> {
     let mut arguments = vec!["--release", "--quiet", "--package", "xtask", "--", "eval"];
     let path;
     match mode {
@@ -272,6 +282,9 @@ fn rerun_in_release(mode: &Mode) -> Result<(), Error> {
         }
         Mode::Split(split) => arguments.extend(["--split", split.name()]),
         Mode::Update | Mode::Check => {}
+    }
+    if report {
+        arguments.push("--report");
     }
     crate::run("cargo", &[&["run"], arguments.as_slice()].concat())
 }
@@ -379,7 +392,7 @@ fn outcome(converter: Converter, formula: &Formula, workspace: &mut Workspace) -
 }
 
 /// Asks the renderers about the LaTeX outputs of the chunk and compares
-/// the outputs with their references.
+/// the drawings of the outputs with those of their references.
 fn judge(
     chunk: &[Formula],
     outcomes: &[Outcome],
@@ -389,11 +402,13 @@ fn judge(
     let mut rewrites = Vec::with_capacity(chunk.len());
     for (formula, outcome) in chunk.iter().zip(outcomes) {
         requests.push(json!({ "tex": outcome.output, "display": outcome.display }));
-        let rewritten = formula.tex.as_deref().map(rules::apply);
-        if let Some(rewritten) = &rewritten {
-            requests.push(
-                json!({ "compare": [outcome.output, rewritten.tex], "display": outcome.display }),
-            );
+        let rewritten = formula
+            .tex
+            .as_deref()
+            .map(|tex| (rules::apply(tex), rules::apply_for_drawing(tex)));
+        if let Some((_, drawn)) = &rewritten {
+            requests
+                .push(json!({ "look": [outcome.output, drawn.tex], "display": outcome.display }));
         }
         rewrites.push(rewritten);
     }
@@ -402,13 +417,13 @@ fn judge(
     for ((formula, outcome), rewritten) in chunk.iter().zip(outcomes).zip(rewrites) {
         let accepted = answers.next().ok_or("missing answer")?;
         let reference = match (&formula.tex, rewritten) {
-            (Some(tex), Some(rewritten)) => {
-                let compared = answers.next().ok_or("missing answer")?;
+            (Some(tex), Some((spelled, drawn))) => {
+                let looked = answers.next().ok_or("missing answer")?;
                 let kind = formula.tex_kind.as_deref().unwrap_or("unspecified");
                 Some(Reference {
                     kind: kind.to_owned(),
-                    comparison: compare(&compared, &outcome.output, tex, &rewritten.tex),
-                    rules: rewritten.changed.iter().map(|rule| rule.name()).collect(),
+                    comparison: compare(&looked, outcome, tex, &spelled.tex, &drawn.tex),
+                    rules: spelled.changed.iter().map(|rule| rule.name()).collect(),
                 })
             }
             _ => None,
@@ -435,27 +450,36 @@ fn rejection(answer: &Value) -> Option<String> {
     )
 }
 
-/// How an output compares with its reference, from the answer of the
-/// render check, which compared it with the reference after the rules
-/// of [`rules`]. `tex` is the reference as the corpus holds it and
-/// `rewritten` the reference after the rules.
-fn compare(answer: &Value, output: &str, tex: &str, rewritten: &str) -> Comparison {
-    // The reference is the second string of the comparison.
-    if let Some(message) = answer["errors"][1].as_str() {
-        return Comparison::Unrenderable(exclusion(message, tex));
-    }
+/// How an output compares with its reference. `looked` is the answer of
+/// the render check, which compared the drawing of the output with that of
+/// the reference after the rules of [`rules::apply_for_drawing`]. `tex` is
+/// the reference as the corpus holds it, `spelled` and `drawn` the
+/// reference after the rules for spelling and for drawing.
+fn compare(looked: &Value, outcome: &Outcome, tex: &str, spelled: &str, drawn: &str) -> Comparison {
+    let drawing = match Difference::read(looked) {
+        // The reference is the second string of the comparison.
+        Err([_, Some(message)]) => return Comparison::Unrenderable(exclusion(&message, tex)),
+        Err(_) => return Comparison::OutputRejected,
+        Ok(difference) => difference,
+    };
     let (output, reference) = (
-        reference::normalise(output),
-        reference::normalise(rewritten),
+        reference::normalise(&outcome.output),
+        reference::normalise(spelled),
     );
     Comparison::Compared {
-        same: answer["same"] == true,
+        drawn: drawing,
         identical: output == reference,
         difference: reference::first_difference(&output, &reference),
+        texts: Texts {
+            output: outcome.output.clone(),
+            reference: tex.to_owned(),
+            rewritten: drawn.to_owned(),
+            display: outcome.display,
+        },
     }
 }
 
-/// Why KaTeX rejects a reference, from its message and the reference as
+/// Why MathJax rejects a reference, from its message and the reference as
 /// the corpus holds it.
 fn exclusion(message: &str, tex: &str) -> Exclusion {
     if tex.chars().any(|c| ('\u{e000}'..='\u{f8ff}').contains(&c)) {

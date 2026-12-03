@@ -42,10 +42,9 @@ impl RenderCache {
     /// renderer versions are deleted.
     pub fn open() -> Result<Self, Error> {
         let versions = render::versions()?;
-        let script = std::fs::read(root().join("tools/render-check/render-check.mjs"))?;
         let name = format!(
             "render-cache-{}.jsonl",
-            digest(&[versions.as_bytes(), &script], 12)
+            digest(&[versions.as_bytes(), &render::sources()?], 12)
         );
         let directory = root().join("target/eval");
         std::fs::create_dir_all(&directory)?;
