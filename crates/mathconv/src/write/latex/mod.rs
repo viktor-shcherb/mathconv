@@ -279,10 +279,14 @@ fn spelling(character: char, class: Class) -> Spelling {
 
 /// The command that sets a token's characters in its variant, if any.
 fn variant_command(variant: Variant, text: &str) -> Option<&'static str> {
-    let has_letter = text.chars().any(char::is_alphabetic);
     match variant {
         Variant::Italic => (text.chars().nth(1).is_some()).then_some("\\mathit"),
-        Variant::Normal => has_letter.then_some("\\mathrm"),
+        // Commands and symbols are upright or have no upright form; only
+        // Latin letters change.
+        Variant::Normal => text
+            .chars()
+            .any(|c| c.is_ascii_alphabetic())
+            .then_some("\\mathrm"),
         Variant::Bold => Some(
             if text.chars().any(|c| c.is_alphabetic() && !c.is_ascii()) {
                 "\\boldsymbol"
