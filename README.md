@@ -75,7 +75,7 @@ articles, Wikipedia, textbooks and common converters
 
 | From | To | Formulas | Fully converted | Accepted by KaTeX | Accepted by MathJax | Looks like author's LaTeX | Looks like normalised LaTeX |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | latex | 20,000 | 99.5% | 100.0% | 100.0% | 80.5% | 68.7% |
+| mathml | latex | 20,000 | 99.7% | 100.0% | 100.0% | 81.3% | 68.6% |
 | mathml | text | 20,000 | 99.8% | - | - | - | - |
 
 Measured on 20,000 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/f84cf205ba12d02f5dc8558dcdf70896e026f66a) at revision `f84cf205ba12`. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Looks like*: where the source also gives LaTeX, both look the same in MathJax.
