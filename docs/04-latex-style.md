@@ -729,10 +729,11 @@ equation or split it at its relation, and a careful author writes the
 equation directly. A matrix of one row or one column keeps its
 environment.
 
-| Input                                                                                                    | Output  |
-|----------------------------------------------------------------------------------------------------------|---------|
-| `<mtable><mtr><mtd><mi>x</mi><mo>=</mo><mn>1</mn></mtd></mtr></mtable>`                                  | `x = 1` |
-| `<mtable columnalign="right left"><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mtr></mtable>` | `a = b` |
+| Input                                                                                                                           | Output      |
+|---------------------------------------------------------------------------------------------------------------------------------|-------------|
+| `<mtable><mtr><mtd><mi>x</mi><mo>=</mo><mn>1</mn></mtd></mtr></mtable>`                                                         | `x = 1`     |
+| `<mtable columnalign="right left"><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mtr></mtable>`                     | `a = b`     |
+| `<mtable columnalign="right left"><mtr><mtd><mi>a</mi><mo>=</mo><mi>b</mi></mtd><mtd><mo>+</mo><mi>c</mi></mtd></mtr></mtable>` | `a = b + c` |
 
 ## Enclosures
 
