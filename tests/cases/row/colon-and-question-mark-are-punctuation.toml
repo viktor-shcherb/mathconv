@@ -1,0 +1,4 @@
+input = '<math><mi>f</mi><mo>:</mo><mi>X</mi><mo>?</mo></math>'
+expected = 'f: X?'
+tags = ["row"]
+origin = "hand-written"

@@ -6,8 +6,8 @@ use crate::tree::{Form, OperatorProperties as P};
 /// Operator text, form, space before, space after and properties, by text and form.
 #[rustfmt::skip]
 pub(super) static OPERATORS: &[(&str, Form, u8, u8, P)] = &[
-    ("!", Form::Prefix, 0, 0, P::NONE),
-    ("!", Form::Postfix, 0, 0, P::NONE),
+    ("!", Form::Prefix, 0, 0, P::SEPARATOR),
+    ("!", Form::Postfix, 0, 0, P::SEPARATOR),
     ("!!", Form::Postfix, 0, 0, P::NONE),
     ("!=", Form::Infix, 5, 5, P::NONE),
     ("\"", Form::Postfix, 0, 0, P::NONE),
@@ -31,11 +31,11 @@ pub(super) static OPERATORS: &[(&str, Form, u8, u8, P)] = &[
     ("--", Form::Postfix, 0, 0, P::NONE),
     ("-=", Form::Infix, 5, 5, P::NONE),
     ("->", Form::Infix, 5, 5, P::NONE),
-    (".", Form::Infix, 3, 3, P::NONE),
+    (".", Form::Infix, 0, 0, P::SEPARATOR),
     ("/", Form::Infix, 4, 4, P::NONE),
     ("//", Form::Infix, 5, 5, P::NONE),
     ("/=", Form::Infix, 5, 5, P::NONE),
-    (":", Form::Infix, 0, 3, P::NONE),
+    (":", Form::Infix, 0, 3, P::SEPARATOR),
     (":=", Form::Infix, 5, 5, P::NONE),
     (";", Form::Infix, 0, 3, P::SEPARATOR),
     ("<", Form::Infix, 5, 5, P::NONE),
@@ -45,7 +45,7 @@ pub(super) static OPERATORS: &[(&str, Form, u8, u8, P)] = &[
     ("==", Form::Infix, 5, 5, P::NONE),
     (">", Form::Infix, 5, 5, P::NONE),
     (">=", Form::Infix, 5, 5, P::NONE),
-    ("?", Form::Infix, 3, 3, P::NONE),
+    ("?", Form::Infix, 0, 0, P::SEPARATOR),
     ("@", Form::Infix, 3, 3, P::NONE),
     ("[", Form::Prefix, 0, 0, P::STRETCHY.union(P::FENCE)),
     ("\\", Form::Infix, 0, 0, P::NONE),

@@ -133,7 +133,8 @@ default properties of each operator character:
   **limits**, move to script positions in an inline formula, as the
   limits of `∑` do;
 - **fence**: it is an opening or closing bracket;
-- **separator**: it separates items, as a comma does;
+- **separator**: it separates or ends items, as a comma or a full stop
+  does;
 - **accent**: when set above or below a base, it is an accent.
 
 An operator's properties depend on its **form**, which follows from its

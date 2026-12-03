@@ -176,7 +176,9 @@ The table of known function names, each with its control word, is
 generated from the list in the concepts document. A second committed
 list names the accents, which `unicode.xml` does not mark; the
 generator gives each of them the accent property in the operator
-dictionary. The generated tables and the lists are committed, and a
+dictionary. A third list names the punctuation marks, with the space
+after each; the generator gives them no space before, that space after
+and the separator property. The generated tables and the lists are committed, and a
 check confirms that running the generator again gives the same files.
 Offline, without a cached copy of `unicode.xml`, a local check reports
 this and is skipped; where the `CI` variable is set, it fails instead.

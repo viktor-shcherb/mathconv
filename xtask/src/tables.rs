@@ -21,6 +21,7 @@ const COMMAND_CHOICES: &str = "xtask/tables/command-choices.txt";
 /// The operators that are accents when set above or below a base. The
 /// data of `unicode.xml` marks none.
 const ACCENTS: &str = "xtask/tables/accents.txt";
+const PUNCTUATION: &str = "xtask/tables/punctuation.txt";
 
 /// The document that lists the known function names.
 const FUNCTION_NAMES_DOCUMENT: &str = "docs/01-concepts.md";
@@ -100,7 +101,7 @@ pub fn run(check: bool) -> Result<(), Error> {
         (tables.join("entities.rs"), entities(&document)?),
         (
             tables.join("operators.rs"),
-            operators(&document, &read_accents()?)?,
+            operators(&document, &read_accents()?, &read_punctuation()?)?,
         ),
         (tables.join("functions.rs"), functions()?),
         (tables.join("compositions.rs"), compositions(&document)?),
@@ -486,6 +487,20 @@ fn read_choices() -> Result<Choices, Error> {
         }
     }
     Ok(choices)
+}
+
+/// Reads the punctuation marks: lines of a code point such as `U+002C`
+/// and the space after the mark, in eighteenths of an em.
+fn read_punctuation() -> Result<BTreeMap<char, u8>, Error> {
+    read_list(PUNCTUATION)?
+        .iter()
+        .map(|line| {
+            let bad = || format!("{PUNCTUATION}: malformed line `{line}`");
+            let (point, space) = line.split_once(' ').ok_or_else(bad)?;
+            let character = point.strip_prefix("U+").and_then(code_point).ok_or_else(bad)?;
+            Ok((character, space.trim().parse().map_err(|_| bad())?))
+        })
+        .collect()
 }
 
 /// Reads the accents: lines of a code point such as `U+0302`.
@@ -886,8 +901,14 @@ fn compositions(document: &Document) -> Result<String, Error> {
 /// The operator dictionary: for each operator text and form, the space
 /// before and after it in eighteenths of an em, and its properties. An
 /// accent gets the accent property in every form it is listed in, and a
-/// postfix entry without space when the dictionary does not list it.
-fn operators(document: &Document, accents: &BTreeSet<char>) -> Result<String, Error> {
+/// postfix entry without space when the dictionary does not list it. A
+/// punctuation mark gets no space before it, the space after it that
+/// its list gives, and the separator property, in every form.
+fn operators(
+    document: &Document,
+    accents: &BTreeSet<char>,
+    punctuation: &BTreeMap<char, u8>,
+) -> Result<String, Error> {
     let mut table = BTreeMap::new();
     for node in character_elements(document) {
         let Some(text) = characters(node) else {
@@ -944,6 +965,26 @@ fn operators(document: &Document, accents: &BTreeSet<char>) -> Result<String, Er
         }
         if !listed {
             table.insert((text, postfix), (0, 0, vec!["ACCENT"]));
+        }
+    }
+    let infix = FORMS
+        .iter()
+        .position(|form| *form == "infix")
+        .unwrap_or(0);
+    for (mark, after) in punctuation {
+        let text = mark.to_string();
+        let mut listed = false;
+        for ((known, _), (before_space, after_space, properties)) in &mut table {
+            if *known == text {
+                listed = true;
+                (*before_space, *after_space) = (0, *after);
+                if !properties.contains(&"SEPARATOR") {
+                    properties.push("SEPARATOR");
+                }
+            }
+        }
+        if !listed {
+            table.insert((text, infix), (0, *after, vec!["SEPARATOR"]));
         }
     }
     let mut out = String::from(HEADER);

@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>,</mo><mo>…</mo><mo>,</mo><mi>b</mi></math>'
+expected = 'a, \dots, b'
+tags = ["row"]
+origin = "hand-written"

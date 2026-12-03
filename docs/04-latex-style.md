@@ -241,7 +241,12 @@ gives it space in its form:
 
 - relations and binary operators in infix form get a space on both
   sides: `a = b`, `a + b`;
-- commas and semicolons get a space after them only: `f(x, y)`;
+- punctuation, the marks that separate or end (`,` `;` `:` `.` `!` `?`),
+  gets no space before it, even after an operator that asks for one:
+  `a, \dots, b`. A comma, a semicolon and a colon get a space after
+  them: `f(x, y)`; a full stop, an exclamation mark and a question mark
+  none, so `x = 1.` ends with the full stop and `3.14` keeps the decimal
+  point of a number that a producer split into tokens;
 - prefix and postfix operators get none: `-x`, `n!`;
 - a sign (`+`, `-`, `±`, `∓`) directly after an operator that cannot end
   an operand, such as a relation, a binary operator, a comma or an
@@ -258,6 +263,9 @@ gives it space in its form:
 |----------------------------------------------------------------------|-------------|
 | `<mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi>`                 | `a + b = c` |
 | `<mi>f</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>`       | `f(x, y)`   |
+| `<mi>a</mi><mo>,</mo><mo>…</mo><mo>,</mo><mi>b</mi>`                 | `a, \dots, b` |
+| `<mi>x</mi><mo>=</mo><mn>1</mn><mo>.</mo>`                           | `x = 1.`    |
+| `<mn>3</mn><mo>.</mo><mn>14</mn>`                                    | `3.14`      |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mi>b</mi>`                           | `a = -b`    |
 | `<mo>(</mo><mi>a</mi><mo>)</mo><mo>-</mo><mi>b</mi>`                 | `(a) - b`   |
 | `<msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>` | `x^{n+1}`   |

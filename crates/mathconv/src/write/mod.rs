@@ -13,8 +13,8 @@ pub use under_over::Composed;
 
 use crate::ledger::Ledger;
 use crate::tree::{
-    Children, Class, Dimensions, Form, FractionLine, Kind, Line, NodeId, Notations, TableRole,
-    TextRef, Texts, Token, Tree, UnderOver, Variant,
+    Children, Class, Dimensions, Form, FractionLine, Kind, Line, NodeId, Notations,
+    OperatorProperties, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant,
 };
 use crate::{FallbackCode, Recorded};
 
@@ -404,8 +404,14 @@ impl<'a, F: Format> Writer<'a, F> {
             }
             _ => None,
         };
-        if spacing.is_some_and(|o| o.space_before > 0) {
-            self.pending_space = true;
+        if let Some(operator) = spacing {
+            if operator.space_before > 0 {
+                self.pending_space = true;
+            } else if operator.properties.contains(OperatorProperties::SEPARATOR) {
+                // Punctuation touches the item before it, whatever space
+                // that item asked for: `\dots,`.
+                self.pending_space = false;
+            }
         }
         F::token(self, token, text);
         if token.class == Class::FunctionName && self.last != Last::ControlWord {

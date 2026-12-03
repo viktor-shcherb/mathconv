@@ -1,0 +1,14 @@
+# The operators that are punctuation: marks that end or separate. The
+# operator dictionary of unicode.xml spaces some of them as relations;
+# authors write none before them, so each gets no space before it, the
+# separator property, and the space after it that this list gives, in
+# eighteenths of an em (3 is a space in the output, 0 none). Authors of
+# the development corpus put a space after a comma, a semicolon and a
+# colon that is followed by more formula, and none after the others.
+# Each line is a code point and the space after it.
+U+0021 0
+U+002C 3
+U+002E 0
+U+003A 3
+U+003B 3
+U+003F 0

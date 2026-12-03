@@ -1,0 +1,5 @@
+input = '<math><mi>a</mi><mo>,</mo><mo>…</mo><mo>,</mo><mi>b</mi><mo>=</mo><mn>1</mn><mo>.</mo></math>'
+expected = 'a, …, b = 1.'
+target = "text"
+tags = ["output:text"]
+origin = "hand-written"
