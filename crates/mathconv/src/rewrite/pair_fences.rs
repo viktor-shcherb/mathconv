@@ -119,7 +119,7 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
             Mark::Opens(close) => Action::Enclose {
                 node: Kind::Fence {
                     stretchy: stretchy(tree, id, true, context.texts())
-                        && stretchy(tree, close, false, context.texts()),
+                        && stretchy(tree, delimiter_token(tree, close), false, context.texts()),
                 },
                 close,
             },
@@ -158,9 +158,43 @@ fn is_brace(tree: &Tree, open: NodeId, close: NodeId, texts: Texts) -> bool {
     family(open) == Some(Family::Brace) && family(close) == Some(Family::Brace)
 }
 
-/// The family and role of the delimiter at `id`, when it is one.
+/// The family and role of the delimiter at `id`, when it is one. A
+/// closing delimiter that is the base of a script, as in `|x|_F`, is one
+/// as well; it can only close.
 fn delimiter(tree: &Tree, id: NodeId, texts: Texts) -> Option<(Family, Role)> {
-    delimiter_of(tree.kind(id), texts)
+    delimiter_of(tree.kind(id), texts).or_else(|| scripted_closer(tree, id, texts))
+}
+
+/// The family and role of the closing delimiter that is the base of the
+/// script at `id`.
+fn scripted_closer(tree: &Tree, id: NodeId, texts: Texts) -> Option<(Family, Role)> {
+    let Kind::Script {
+        left_pairs: 0,
+        right_pairs,
+    } = tree.kind(id)
+    else {
+        return None;
+    };
+    let base = tree.children(id).next()?;
+    match delimiter_of(tree.kind(base), texts)? {
+        found @ (_, Role::Close | Role::Either) if right_pairs > 0 => Some(found),
+        _ => None,
+    }
+}
+
+/// Whether the node at `id` is a script on a delimiter.
+fn is_scripted(tree: &Tree, id: NodeId) -> bool {
+    matches!(tree.kind(id), Kind::Script { .. })
+}
+
+/// The delimiter token that ends at `id`: the node itself, or the base
+/// of the script that it is.
+fn delimiter_token(tree: &Tree, id: NodeId) -> NodeId {
+    if is_scripted(tree, id) {
+        tree.children(id).next().unwrap_or(id)
+    } else {
+        id
+    }
 }
 
 /// The family and role of a node of kind `kind` as a delimiter, when it
@@ -251,8 +285,13 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
             }
             Some((bar, Role::Either)) => {
                 bars = true;
+                // A bar with a script only closes.
+                let closes_only = is_scripted(tree, id);
                 if let Some(opens) = counted.opens(tree, row, bar, texts) {
-                    if opens {
+                    if opens && closes_only {
+                        set(marks, id, Mark::Within(top));
+                        Previous::Operand
+                    } else if opens {
                         set(marks, id, Mark::Stacked(top));
                         top = id;
                         Previous::Operator
@@ -265,6 +304,9 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
                         }
                         Previous::Operand
                     }
+                } else if previous != Previous::Operand && closes_only {
+                    set(marks, id, Mark::Within(top));
+                    Previous::Operand
                 } else if previous != Previous::Operand {
                     set(marks, id, Mark::Stacked(top));
                     top = id;
@@ -461,7 +503,7 @@ fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
     let mut previous: Option<NodeId> = None;
     let mut children = tree.children(row).peekable();
     while let Some(id) = children.next() {
-        let lone = matches!(delimiter(tree, id, texts), Some((_, Role::Either)))
+        let lone = matches!(delimiter_of(tree.kind(id), texts), Some((_, Role::Either)))
             && matches!(mark(marks, id), Mark::None | Mark::Within(_));
         if lone {
             let after_operand = previous.is_some_and(|p| is_operand(tree, p, marks, texts));

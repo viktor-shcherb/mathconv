@@ -798,6 +798,24 @@ The divides sign counts as a vertical bar here, so `∣x∣` is `|x|`, a
 tall one is `\left|…\right|`, and a bar of either character pairs with a
 bar of the other.
 
+### B7. A script on a closing delimiter applies to the fence
+
+A closing bracket or bar that carries a script, as in `|x|_F`, still
+closes its fence, and the script applies to the whole fence. The bar
+counts as one of the bars of its row for rule B6, so a norm with a
+subscript beside a set bar keeps both roles, and a tall content gets
+sized delimiters.
+
+```
+input:  <mo>{</mo><mi>W</mi><mo>∣</mo><mo>|</mo><mo>|</mo><mi>W</mi><mo>|</mo><msub><mo>|</mo><mi>F</mi></msub><mo>≤</mo><mn>1</mn><mo>}</mo>
+output: \{W \mid ||W||_F \leq 1\}
+```
+
+```
+input:  <mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><msup><mo>)</mo><mn>2</mn></msup>
+output: \left(\frac{a}{b}\right)^2
+```
+
 ## Text
 
 ### T1. Text uses `\text`

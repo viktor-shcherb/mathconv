@@ -1,0 +1,4 @@
+input = '<math><mo>{</mo><mi>W</mi><mo>|</mo><mo>‖</mo><mi>W</mi><msub><mo>‖</mo><mi>F</mi></msub><mo>≤</mo><mn>1</mn><mo>}</mo></math>'
+expected = '\{W \mid \|W\|_F \leq 1\}'
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

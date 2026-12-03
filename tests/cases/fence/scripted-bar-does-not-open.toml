@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><msub><mo>|</mo><mn>1</mn></msub><mi>b</mi><mo>|</mo></math>'
+expected = 'a|_{1}b|'
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

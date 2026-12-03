@@ -1,0 +1,1 @@
+A closing bracket or bar that carries a script closes its fence and the script applies to the fence, so a set bar before a norm with a subscript stays `\mid` instead of becoming `|||`, and a tall content under such a closer gets `\left` and `\right`.

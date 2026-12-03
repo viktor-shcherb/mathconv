@@ -1,0 +1,5 @@
+input = '<math><mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><msup><mo>)</mo><mn>2</mn></msup></math>'
+target = 'text'
+expected = '(a/b)^2'
+tags = ["fence", "rule:pair-fences", "output:text"]
+origin = "hand-written"

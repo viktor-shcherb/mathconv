@@ -343,7 +343,8 @@ impl<'a> Walk<'a, '_> {
                     // The new node and its content row go two levels
                     // deeper; where that passes the tree's depth limit
                     // the siblings stay as they are.
-                    if slot == Slot::Item && self.depth + 2 < MAX_TREE_DEPTH {
+                    let levels = if self.is_script(close) { 3 } else { 2 };
+                    if slot == Slot::Item && self.depth + levels < MAX_TREE_DEPTH {
                         self.enclose(id, kind, node, close, siblings);
                         return;
                     }
@@ -409,6 +410,14 @@ impl<'a> Walk<'a, '_> {
         close: NodeId,
         siblings: &mut Siblings<'a>,
     ) {
+        // A closing delimiter that is the base of a script ends the new
+        // node, and the script, with its other children, is applied to
+        // the new node as a whole.
+        let scripted = self.is_script(close).then(|| self.from.kind(close));
+        let script = scripted.map(|kind| {
+            self.depth += 1;
+            self.out.open_from(self.from, kind)
+        });
         let enclosing = self.out.open_from(self.from, node);
         self.depth += 1;
         self.copy(open, open_kind);
@@ -428,13 +437,33 @@ impl<'a> Walk<'a, '_> {
         // operators around it are settled again.
         self.spliced = true;
         if siblings.next_if(|&(_, next)| next == close).is_some() {
-            let close_kind = self.from.kind(close);
-            self.copy(close, close_kind);
+            let delimiter = if scripted.is_some() {
+                self.from.children(close).next().unwrap_or(close)
+            } else {
+                close
+            };
+            let close_kind = self.from.kind(delimiter);
+            self.copy(delimiter, close_kind);
         } else {
             self.leave(open_kind, Slot::Delimiter);
         }
         self.depth -= 1;
         self.out.close(enclosing);
+        if let (Some(script), Some(kind)) = (script, scripted) {
+            let mut children = Siblings::of(self.from, close);
+            children.next();
+            while let Some((index, child)) = children.next() {
+                let last = children.peek().is_none();
+                self.node(child, kind.slot(index, last), &mut children);
+            }
+            self.depth -= 1;
+            self.out.close(script);
+        }
+    }
+
+    /// Whether node `id` of the tree being walked is a script.
+    fn is_script(&self, id: NodeId) -> bool {
+        id < self.from.next_id() && matches!(self.from.kind(id), Kind::Script { .. })
     }
 
     /// Copies node `id` as `kind` and walks its children. Returns the
