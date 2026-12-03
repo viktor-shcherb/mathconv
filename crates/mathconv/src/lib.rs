@@ -11,6 +11,7 @@
 //! # Ok::<(), mathconv::ConfigError>(())
 //! ```
 
+mod ledger;
 mod read;
 mod rewrite;
 mod tables;
@@ -192,6 +193,8 @@ impl Converter {
                     scratch: &workspace.scratch,
                 },
             },
+            #[cfg(feature = "ledger")]
+            ledger: &workspace.ledger,
         }
     }
 
@@ -216,6 +219,7 @@ impl Converter {
             scratch,
             fallbacks,
             output,
+            ledger,
         } = workspace;
         let Source::MathMl(source_options) = self.source;
         let Some(parsed) = read::mathml::parse(input, document, scratch) else {
@@ -231,17 +235,18 @@ impl Converter {
             });
             return (parsed.display, taken_from);
         }
-        read::mathml::lower(input, document, tree, scratch, fallbacks);
-        rewrite::rewrite(tree, spare, Texts { input, scratch });
+        read::mathml::lower(input, document, tree, scratch, fallbacks, ledger);
+        rewrite::rewrite(tree, spare, Texts { input, scratch }, ledger);
         let texts = Texts { input, scratch };
         match self.target {
             Target::Latex(options) => {
                 write::latex::delimit(output, options.delimiters, parsed.display, |body| {
-                    write::latex::write(tree, texts, body, fallbacks);
+                    write::latex::write(tree, texts, body, fallbacks, ledger);
                 });
             }
-            Target::Text => write::text::write(tree, texts, output, fallbacks),
+            Target::Text => write::text::write(tree, texts, output, fallbacks, ledger),
         }
+        ledger.settle();
         (parsed.display, TakenFrom::Markup)
     }
 }
@@ -256,6 +261,33 @@ pub struct Conversion<'a> {
     pub taken_from: TakenFrom,
     /// What could not be converted, in the order it was met.
     pub fallbacks: Fallbacks<'a>,
+    #[cfg(feature = "ledger")]
+    ledger: &'a ledger::Ledger,
+}
+
+#[cfg(feature = "ledger")]
+impl<'a> Conversion<'a> {
+    /// The characters of the math tree that neither reached the output
+    /// nor were removed by a named step.
+    pub fn unaccounted(&self) -> impl Iterator<Item = &'a str> + 'a {
+        let texts = self.fallbacks.texts;
+        self.ledger
+            .unaccounted()
+            .iter()
+            .map(move |text| texts.get(*text))
+    }
+
+    /// The characters that lowering steps left out of the math tree, with
+    /// the names of the steps.
+    pub fn left_out(&self) -> &'a [(&'static str, char)] {
+        self.ledger.left_out_characters()
+    }
+
+    /// The characters that rewrite rules removed from the math tree, with
+    /// the names of the rules.
+    pub fn removed(&self) -> &'a [(&'static str, char)] {
+        self.ledger.removed_characters()
+    }
 }
 
 /// Where the output of a conversion came from.

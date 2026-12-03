@@ -113,6 +113,11 @@ impl Case {
         })
     }
 
+    /// The converter the case asks for.
+    pub fn converter(&self) -> Converter {
+        self.converter
+    }
+
     /// Converts the input of the case.
     pub fn convert(&self, workspace: &mut Workspace) -> Outcome {
         let result = self.converter.convert(&self.input, workspace);

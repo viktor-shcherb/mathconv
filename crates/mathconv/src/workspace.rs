@@ -2,6 +2,7 @@
 //! conversions.
 
 use crate::Recorded;
+use crate::ledger::Ledger;
 use crate::read::mathml;
 use crate::tree::Tree;
 
@@ -19,6 +20,7 @@ pub struct Workspace {
     pub(crate) scratch: String,
     pub(crate) fallbacks: Vec<Recorded>,
     pub(crate) output: String,
+    pub(crate) ledger: Ledger,
 }
 
 impl Workspace {
@@ -32,5 +34,6 @@ impl Workspace {
         self.scratch.clear();
         self.fallbacks.clear();
         self.output.clear();
+        self.ledger.clear();
     }
 }

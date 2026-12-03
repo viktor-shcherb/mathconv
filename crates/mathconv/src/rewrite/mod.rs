@@ -12,6 +12,7 @@
 
 mod drop_invisible_operators;
 
+use crate::ledger::Ledger;
 use crate::tree::{Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TextRef, Texts};
 use crate::tree::{Token, Tree, Variant};
 
@@ -42,15 +43,15 @@ pub enum Action {
 /// What a rule sees besides the tree.
 pub struct Context<'a> {
     pub texts: Texts<'a>,
+    /// Where the walker marks the characters a rule removes. A rule that
+    /// changes the text of a node it keeps marks the removed characters
+    /// itself.
+    pub ledger: &'a mut Ledger,
 }
 
 /// One rewrite rule.
 pub struct Rule {
     /// The rule's name, as in its file name and its test tag.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "the ledger names removals by rule")
-    )]
     pub name: &'static str,
     /// Whether the tree holds anything the rule changes. The walk is
     /// skipped when it does not.
@@ -64,10 +65,10 @@ pub struct Rule {
 const RULES: &[Rule] = &[drop_invisible_operators::RULE];
 
 /// Applies every rule to `tree`, using `spare` as the second tree.
-pub fn rewrite(tree: &mut Tree, spare: &mut Tree, texts: Texts) {
+pub fn rewrite(tree: &mut Tree, spare: &mut Tree, texts: Texts, ledger: &mut Ledger) {
     spare.reserve_like(tree);
     tree.reserve_like(spare);
-    let mut context = Context { texts };
+    let mut context = Context { texts, ledger };
     for rule in RULES {
         let Some(root) = tree.root() else {
             return;
@@ -99,9 +100,23 @@ impl Walk<'_, '_> {
         let kind = self.from.kind(id);
         match (self.rule.visit)(self.from, id, self.context) {
             Action::Keep => self.copy(id, kind),
-            Action::Replace(replacement) => self.copy(id, replacement),
-            Action::Drop => self.leave(kind, slot),
+            Action::Replace(replacement) => {
+                if text_of(kind) != text_of(replacement) {
+                    self.remove(id);
+                    if let Some(text) = text_of(replacement) {
+                        self.context.ledger.enter(text, self.context.texts);
+                    }
+                }
+                self.copy(id, replacement);
+            }
+            Action::Drop => {
+                self.remove(id);
+                self.leave(kind, slot);
+            }
             Action::Unwrap => {
+                if text_of(kind).is_some() {
+                    self.remove(id);
+                }
                 let mut children = self.from.children(id);
                 let single = children.next().is_some() && children.next().is_none();
                 if slot == Slot::Item || single {
@@ -124,6 +139,18 @@ impl Walk<'_, '_> {
             self.node(child, slot);
         }
         self.out.close(copied);
+    }
+
+    /// Marks the characters of node `id` and of the nodes inside it as
+    /// removed by the rule.
+    fn remove(&mut self, id: NodeId) {
+        for node in self.from.subtree(id) {
+            if let Some(text) = text_of(self.from.kind(node)) {
+                self.context
+                    .ledger
+                    .removed(self.rule.name, text, self.context.texts);
+            }
+        }
     }
 
     /// Writes what a slot holds once its node is dropped.
@@ -150,6 +177,14 @@ impl Walk<'_, '_> {
                 self.out.leaf(Kind::Row);
             }
         }
+    }
+}
+
+/// The text of a token or text node.
+fn text_of(kind: Kind) -> Option<TextRef> {
+    match kind {
+        Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => Some(text),
+        _ => None,
     }
 }
 
@@ -204,7 +239,11 @@ mod tests {
 
     fn run(rule: &Rule, tree: &Tree) -> Tree {
         let mut out = Tree::default();
-        let mut context = Context { texts: texts() };
+        let mut ledger = Ledger::default();
+        let mut context = Context {
+            texts: texts(),
+            ledger: &mut ledger,
+        };
         let mut walk = Walk {
             rule,
             from: tree,

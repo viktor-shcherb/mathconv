@@ -11,6 +11,7 @@ mod table;
 mod under_over;
 
 use super::{Format, Writer};
+use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
 use crate::tree::{
@@ -49,8 +50,14 @@ pub fn delimit(
 }
 
 /// Appends the LaTeX body of `tree` to `out`.
-pub fn write(tree: &Tree, texts: Texts, out: &mut String, fallbacks: &mut Vec<Recorded>) {
-    Writer::<Latex>::new(tree, texts, out, fallbacks).write();
+pub fn write(
+    tree: &Tree,
+    texts: Texts,
+    out: &mut String,
+    fallbacks: &mut Vec<Recorded>,
+    ledger: &mut Ledger,
+) {
+    Writer::<Latex>::new(tree, texts, out, fallbacks, ledger).write();
 }
 
 /// How one character of a token is written in math mode.
@@ -70,6 +77,7 @@ impl Format for Latex {
             // The rewrite stage leaves a bar without a partner as a lone
             // bar; between items it is `\mid`.
             w.command("\\mid");
+            w.ledger.written(token.text, 0);
             w.ask_space();
             return;
         }
@@ -86,8 +94,14 @@ impl Format for Latex {
                 in_text = false;
             }
             match spelling {
-                Spelling::Char(character) => w.char(character),
-                Spelling::Command(command) => w.command(command),
+                Spelling::Char(character) => {
+                    w.char(character);
+                    w.ledger.written(token.text, offset);
+                }
+                Spelling::Command(command) => {
+                    w.command(command);
+                    w.ledger.written(token.text, offset);
+                }
                 Spelling::Unmapped => {
                     if !in_text {
                         w.command("\\text");
@@ -95,6 +109,7 @@ impl Format for Latex {
                         in_text = true;
                     }
                     text_char(w, character);
+                    w.ledger.written(token.text, offset);
                     w.fallbacks.push(Recorded {
                         code: FallbackCode::UnmappedCharacter,
                         detail: token.text.slice(offset, offset + character.len_utf8()),
@@ -111,14 +126,15 @@ impl Format for Latex {
     }
 
     fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant) {
-        let text = w.texts.get(text);
-        if text.is_empty() {
+        let characters = w.texts.get(text);
+        if characters.is_empty() {
             return;
         }
         w.command(text_command(variant));
         w.open_group();
-        for character in text.chars() {
+        for (offset, character) in characters.char_indices() {
             text_char(w, character);
+            w.ledger.written(text, offset);
         }
         w.close_group();
     }

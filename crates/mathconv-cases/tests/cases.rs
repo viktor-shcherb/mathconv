@@ -66,6 +66,13 @@ fn run(path: &Path, known_tags: &[String], bless: bool) -> Result<(), String> {
     if case.convert(&mut workspace) != outcome || case.convert(&mut Workspace::new()) != outcome {
         return Err("converting the input again gives a different result".into());
     }
+    let conversion = case.converter().convert(&case.input, &mut workspace);
+    let unaccounted: Vec<&str> = conversion.unaccounted().collect();
+    if !unaccounted.is_empty() {
+        return Err(format!(
+            "characters neither written nor removed by a named step: {unaccounted:?}"
+        ));
+    }
     if has_raw_tag(&outcome.output) {
         return Err(format!(
             "the output contains a raw tag: {:?}",

@@ -9,13 +9,16 @@ pub mod latex;
 pub mod text;
 
 use crate::Recorded;
+use crate::ledger::Ledger;
 use crate::tree::{
     Class, Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token,
     Tree, UnderOver, Variant,
 };
 
 /// How a target format spells each kind of node. A function receives the
-/// writer, positioned where the node goes, and the node's fields.
+/// writer, positioned where the node goes, and the node's fields. The
+/// functions for tokens and text mark each character they write in the
+/// writer's ledger.
 pub trait Format: Sized {
     /// Writes the characters of a token that is not empty. The spaces an
     /// operator asks for around it are the writer's.
@@ -51,6 +54,7 @@ pub struct Writer<'a, F> {
     pub texts: Texts<'a>,
     pub out: &'a mut String,
     pub fallbacks: &'a mut Vec<Recorded>,
+    pub ledger: &'a mut Ledger,
     /// A space between items has been asked for and not yet written.
     pending_space: bool,
     last: Last,
@@ -66,12 +70,14 @@ impl<'a, F: Format> Writer<'a, F> {
         texts: Texts<'a>,
         out: &'a mut String,
         fallbacks: &'a mut Vec<Recorded>,
+        ledger: &'a mut Ledger,
     ) -> Self {
         Self {
             tree,
             texts,
             out,
             fallbacks,
+            ledger,
             pending_space: false,
             last: Last::GroupStart,
             in_script: false,

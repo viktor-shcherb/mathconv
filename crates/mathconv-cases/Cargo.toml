@@ -13,6 +13,8 @@ toml_edit = "0.23"
 
 [dev-dependencies]
 libtest-mimic = "0.8"
+# The case runner checks that every character is accounted for.
+mathconv = { path = "../mathconv", features = ["ledger"] }
 
 [[test]]
 name = "cases"

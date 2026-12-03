@@ -5,7 +5,7 @@ use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::Element;
 use crate::tables;
 use crate::tree::{
-    Class, Form, Kind, Operator, OperatorProperties, TextRef, Token, Variant, append_text,
+    Class, Form, Kind, Operator, OperatorProperties, TextRef, Texts, Token, Variant, append_text,
 };
 
 /// Space around an operator that the dictionary does not list, in
@@ -21,6 +21,13 @@ impl Lowering<'_> {
         if matches!(element.name, Name::Mo | Name::Mtext)
             && let Some(width) = space_width(self.texts().get(text))
         {
+            let texts = Texts {
+                input: self.input,
+                scratch: self.scratch,
+            };
+            for character in texts.get(text).chars() {
+                self.ledger.left_out("space-characters", character);
+            }
             self.tree.leaf(Kind::Space { width });
             return;
         }
@@ -62,7 +69,7 @@ impl Lowering<'_> {
                 variant: variant.unwrap_or(Variant::Normal),
             },
         };
-        self.tree.leaf(kind);
+        self.leaf(kind);
     }
 
     /// The text of a token element. Text the parser could not keep in one

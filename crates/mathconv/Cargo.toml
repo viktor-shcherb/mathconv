@@ -6,6 +6,10 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+# Accounts for every character of the math tree, for the test case runner.
+ledger = []
+
 [dependencies]
 
 [lints]

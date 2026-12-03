@@ -11,6 +11,7 @@ mod under_over;
 
 use super::{Format, Writer};
 use crate::Recorded;
+use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
     Dimensions, FractionLine, NodeId, Notations, TableRole, TextRef, Texts, Token, Tree, UnderOver,
@@ -24,25 +25,34 @@ const WIDE_SPACE: i32 = 5;
 pub struct Text;
 
 /// Appends the text form of `tree` to `out`.
-pub fn write(tree: &Tree, texts: Texts, out: &mut String, fallbacks: &mut Vec<Recorded>) {
-    Writer::<Text>::new(tree, texts, out, fallbacks).write();
+pub fn write(
+    tree: &Tree,
+    texts: Texts,
+    out: &mut String,
+    fallbacks: &mut Vec<Recorded>,
+    ledger: &mut Ledger,
+) {
+    Writer::<Text>::new(tree, texts, out, fallbacks, ledger).write();
 }
 
 impl Format for Text {
     /// Writes a token's characters, styled by its variant.
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
-        for character in text.chars() {
+        for (offset, character) in text.char_indices() {
             let styled = match token.variant {
                 Variant::Normal | Variant::Italic => None,
                 variant => tables::styled_letter(character, variant),
             };
             text_char(w, styled.unwrap_or(character));
+            w.ledger.written(token.text, offset);
         }
     }
 
     fn text(w: &mut Writer<'_, Self>, text: TextRef, _variant: Variant) {
-        for character in w.texts.get(text).chars() {
+        let texts = w.texts;
+        for (offset, character) in texts.get(text).char_indices() {
             text_char(w, character);
+            w.ledger.written(text, offset);
         }
     }
 

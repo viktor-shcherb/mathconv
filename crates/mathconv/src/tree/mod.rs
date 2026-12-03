@@ -170,6 +170,12 @@ impl Tree {
         self.push(node)
     }
 
+    /// The indices of node `id` and of every node inside it, in
+    /// pre-order.
+    pub fn subtree(&self, id: NodeId) -> std::ops::Range<NodeId> {
+        id..self.end(id).max(id.saturating_add(1))
+    }
+
     /// The indices of all nodes, in pre-order.
     pub fn ids(&self) -> std::ops::Range<NodeId> {
         0..self.next_id()

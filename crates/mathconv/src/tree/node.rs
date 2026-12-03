@@ -44,6 +44,14 @@ impl TextRef {
         }
     }
 
+    /// The start of this text in its buffer, with the buffer it lies in:
+    /// equal for two references exactly when they start at the same byte
+    /// of the same buffer.
+    #[cfg(feature = "ledger")]
+    pub fn position(self) -> u32 {
+        self.start
+    }
+
     pub fn is_scratch(self) -> bool {
         self.start & SCRATCH_BIT != 0
     }

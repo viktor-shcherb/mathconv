@@ -18,6 +18,7 @@ mod under_over;
 use super::annotation::{self, Formula};
 use super::names::Name;
 use super::parse::{Document, Element, ItemData, Text, unknown_references};
+use crate::ledger::Ledger;
 use crate::tree::{Class, Form, Kind, NodeId, TextRef, Texts, Token, Tree, Variant};
 use crate::{FallbackCode, Recorded};
 
@@ -32,6 +33,7 @@ pub fn lower(
     tree: &mut Tree,
     scratch: &mut String,
     fallbacks: &mut Vec<Recorded>,
+    ledger: &mut Ledger,
 ) {
     let mut lowering = Lowering {
         input,
@@ -39,6 +41,7 @@ pub fn lower(
         tree,
         scratch,
         fallbacks,
+        ledger,
         unknown_depth: 0,
         inherited: Inherited::default(),
     };
@@ -74,6 +77,7 @@ struct Lowering<'a> {
     tree: &'a mut Tree,
     scratch: &'a mut String,
     fallbacks: &'a mut Vec<Recorded>,
+    ledger: &'a mut Ledger,
     /// The number of `Unknown` nodes open around the current element.
     unknown_depth: u32,
     inherited: Inherited,
@@ -85,6 +89,22 @@ impl Lowering<'_> {
             input: self.input,
             scratch: self.scratch,
         }
+    }
+
+    /// Appends a node without children, entering the characters of a
+    /// token or text in the ledger.
+    fn leaf(&mut self, kind: Kind) -> NodeId {
+        match kind {
+            Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => {
+                let texts = Texts {
+                    input: self.input,
+                    scratch: self.scratch,
+                };
+                self.ledger.enter(text, texts);
+            }
+            _ => {}
+        }
+        self.tree.leaf(kind)
     }
 
     /// Lowers one element at nesting `depth`. `form` is the operator form
@@ -203,6 +223,13 @@ impl Lowering<'_> {
                     token::dictionary_operator(character.encode_utf8(&mut buffer), items.form());
                 (Class::Operator(operator), Variant::Normal)
             };
+            // The text is borrowed from the scratch buffer, so the node is
+            // entered and appended through the fields themselves.
+            let texts = Texts {
+                input: self.input,
+                scratch: self.scratch,
+            };
+            self.ledger.enter(piece, texts);
             let id = self.tree.leaf(Kind::Token(Token {
                 class,
                 text: piece,
