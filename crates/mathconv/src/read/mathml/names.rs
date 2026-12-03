@@ -519,7 +519,8 @@ impl Attr {
 /// it, or `None` when the name is longer than any known name.
 fn lowercase<'a>(name: &str, buffer: &'a mut [u8; 24]) -> Option<&'a [u8]> {
     let lower = buffer.get_mut(..name.len())?;
-    lower.copy_from_slice(name.as_bytes());
-    lower.make_ascii_lowercase();
+    for (slot, byte) in lower.iter_mut().zip(name.bytes()) {
+        *slot = byte.to_ascii_lowercase();
+    }
     Some(lower)
 }
