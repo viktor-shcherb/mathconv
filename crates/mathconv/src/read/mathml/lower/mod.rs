@@ -300,6 +300,10 @@ impl Lowering<'_> {
     /// whitespace is dropped. A styled letter becomes its plain letter in
     /// its variant.
     fn char_tokens(&mut self, text: TextRef, items: &mut RowItems) {
+        // Most loose text is the whitespace that indents markup.
+        if self.texts().get(text).chars().all(is_whitespace) {
+            return;
+        }
         let mut position = text.start();
         while let Some(character) = self.char_at(text, position) {
             let offset = position - text.start();
