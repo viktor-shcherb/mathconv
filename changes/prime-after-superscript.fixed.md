@@ -1,1 +1,0 @@
-A prime after a superscript, a prime with scripts of its own and an apostrophe that delimits a fence gave a double superscript that KaTeX and MathJax reject (#3); they are written `s^2{}'`, `W{'}_i^{\mu}` and `\text{'}s\text{'}`. An apostrophe in a superscript is written as a prime, `x'`.

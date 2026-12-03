@@ -1,1 +1,0 @@
-A degree sign that follows another degree sign, or a token that ends in one, converts with an empty group between the two, as in `a{}^{\circ}{}^{\circ}`, instead of as a double superscript that LaTeX rejects.

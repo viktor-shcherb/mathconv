@@ -1,1 +1,0 @@
-A run of upright letters that spells a function name is the function when a bracket follows it or its last letter has a script, and `min` or `max` after `arg` is a function name, so `\mathrm{max}(a, b)` comes out as `\max(a, b)` and `\arg\mathrm{min}_x` as `\arg\min_x`.

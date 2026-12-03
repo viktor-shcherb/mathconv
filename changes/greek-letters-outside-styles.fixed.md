@@ -1,1 +1,0 @@
-A Greek letter in a token that also holds upright, sans-serif or monospace Latin letters is written outside their command, so `µA` comes out as `\mu\mathrm{A}` instead of `\mathrm{\mu A}`, which draws the letter in italics.

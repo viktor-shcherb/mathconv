@@ -1,1 +1,0 @@
-Spacing after a minus sign, an opening bracket and a comma is tighter where the next item is an operator the dictionary does not list or lists as a prefix operator, so `a = -\Delta V`, `(\sum_i a_i` and `x_{1,\dots,n}` have no stray spaces, and a hyphen or an en dash after a relation is a minus sign.

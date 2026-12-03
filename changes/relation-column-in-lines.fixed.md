@@ -1,1 +1,0 @@
-Lines of equations set as three columns, with the relation in a cell of its own, convert as `\begin{aligned}a & = b\end{aligned}` like the same lines in two columns, and a column of left-aligned lines inside brackets is a one-column `array`, not an `aligned` with a leading `&`.

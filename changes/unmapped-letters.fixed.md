@@ -1,1 +1,0 @@
-A letter with an accent inside a longer identifier is written with the accent command, `\mathrm{r\hat{e}t}`, and the code points that the mathematical alphanumeric blocks leave unassigned, such as U+1D455, are read as the letter they stand for, so neither records an `unmapped-character` fallback.
