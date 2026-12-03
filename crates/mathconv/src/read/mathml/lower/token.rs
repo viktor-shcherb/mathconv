@@ -19,6 +19,14 @@ impl Lowering<'_> {
     pub(super) fn token(&mut self, at: At) {
         let At { id, element, .. } = at;
         let text = self.token_text(id);
+        // Most tokens are printable ASCII, which holds nothing that the
+        // steps below drop, collapse or split.
+        if element.name != Name::Ms && self.texts().get(text).bytes().all(|b| b.is_ascii_graphic())
+        {
+            let variant = self.variant(element);
+            self.run(at, text, None, variant);
+            return;
+        }
         let text = self.drop_characters(text, "control-characters", |c, _| is_control(c));
         // Invisible operators carry meaning only as operators: a token of
         // their own, such as an `mo` holding function application, is one.
@@ -64,11 +72,7 @@ impl Lowering<'_> {
         } else {
             text
         };
-        let variant = self
-            .document
-            .attribute(element, Attr::MathVariant, self.texts())
-            .and_then(|name| Variant::from_name(name.trim()))
-            .or(self.inherited.variant);
+        let variant = self.variant(element);
         if matches!(element.name, Name::Mi | Name::Mn | Name::Mo)
             && self.texts().get(text).starts_with(DEGREE_SIGN)
         {
@@ -80,6 +84,14 @@ impl Lowering<'_> {
         } else {
             self.styled_runs(at, text, variant);
         }
+    }
+
+    /// The letter style that a token element sets, or that it inherits.
+    fn variant(&self, element: Element) -> Option<Variant> {
+        self.document
+            .attribute(element, Attr::MathVariant, self.texts())
+            .and_then(|name| Variant::from_name(name.trim()))
+            .or(self.inherited.variant)
     }
 
     /// Lowers token text that may end in combining accents. Each of the
