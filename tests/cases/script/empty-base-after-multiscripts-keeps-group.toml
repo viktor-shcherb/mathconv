@@ -1,0 +1,4 @@
+input = '''<math><mmultiscripts><mi>x</mi><mi>a</mi><mi>b</mi><mprescripts/><mi>c</mi><mi>d</mi></mmultiscripts><mo>°</mo></math>'''
+expected = '{}_c^dx_a^b{}^{\circ}'
+tags = ["script"]
+origin = "hand-written"

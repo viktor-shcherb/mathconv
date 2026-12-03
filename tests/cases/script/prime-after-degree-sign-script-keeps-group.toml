@@ -1,0 +1,4 @@
+input = '''<math><mn>9</mn><msup><mi/><mo>∘</mo></msup><mo>′</mo></math>'''
+expected = '''9^{\circ}{}''''
+tags = ["script"]
+origin = "hand-written"

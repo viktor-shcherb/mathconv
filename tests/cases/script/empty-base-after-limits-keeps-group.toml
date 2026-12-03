@@ -1,0 +1,4 @@
+input = '''<math><msup><mo movablelimits="false">∑</mo><mi>b</mi></msup><msup><mi/><mn>2</mn></msup></math>'''
+expected = '\sum^b {}^2'
+tags = ["script"]
+origin = "hand-written"

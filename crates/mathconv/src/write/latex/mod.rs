@@ -389,7 +389,13 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
         }
         match spelling {
             Spelling::Char(character) => w.char(character),
-            Spelling::Command(command) | Spelling::Text(command) => w.command(command),
+            Spelling::Command(command) | Spelling::Text(command) => {
+                w.command(command);
+                // The degree sign is written as a superscript.
+                if character == '\u{b0}' {
+                    w.raise();
+                }
+            }
             Spelling::Unmapped => {
                 text_char(w, character);
                 w.fallbacks.push(Recorded {

@@ -1,0 +1,4 @@
+input = '''<math><msup><mi>lim</mi><mi>a</mi></msup><mo>°</mo></math>'''
+expected = '\lim^a{}^{\circ}'
+tags = ["script"]
+origin = "hand-written"

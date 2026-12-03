@@ -473,7 +473,9 @@ the row, and the empty base is not written, when that item is a token
 other than an operator, a text, a fence, or a script with one pair,
 and the scripts do not clash: the item holds no script of the same
 kind, no subscript would follow its superscript, and the item does not
-end in a superscript or in a prime (rule C6). An operator that
+end in a superscript or in a prime (rule C6). A degree sign inside
+token text is a superscript too, so consecutive degree signs are each
+a ring on its own empty group. An operator that
 carries scripts of its own is such a token too: a large operator, which
 takes limits, and a relation or an arrow, which has thick space on both
 sides in the operator dictionary. Otherwise, including at the start of
@@ -485,6 +487,8 @@ that it does not attach to the preceding item.
 |---------------------------------------------------------------|-----------------|
 | `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`                    | `90^{\circ}`    |
 | `<mn>90</mn><mo>°</mo>`                                      | `90^{\circ}`    |
+| `<mn>90</mn><mo>°</mo><mo>°</mo>`                            | `90^{\circ}{}^{\circ}` |
+| `<mi>a°</mi><msup><mi/><mn>2</mn></msup>`                     | `\mathrm{a}{}^{\circ}{}^2` |
 | `<msub><mi>x</mi><mn>1</mn></msub><msup><mi/><mo>∘</mo></msup>` | `x_1^{\circ}` |
 | `<msup><mi>x</mi><mn>2</mn></msup><msup><mi/><mo>∘</mo></msup>` | `x^2{}^{\circ}` |
 | `<msup><mi>x</mi><mn>2</mn></msup><msub><mi/><mn>1</mn></msub>` | `x^2{}_1`       |

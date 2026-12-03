@@ -1,0 +1,4 @@
+input = '''<math><msup><mtext>ab</mtext><mn>2</mn></msup><mo>°</mo></math>'''
+expected = '\text{ab}^2{}^{\circ}'
+tags = ["script"]
+origin = "hand-written"

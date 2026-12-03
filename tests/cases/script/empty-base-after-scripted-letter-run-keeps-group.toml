@@ -1,0 +1,4 @@
+input = '''<math><msup><mi mathvariant="bold">ab</mi><mn>2</mn></msup><msup><mi/><mn>2</mn></msup></math>'''
+expected = '\mathbf{ab}^2{}^2'
+tags = ["script"]
+origin = "hand-written"
