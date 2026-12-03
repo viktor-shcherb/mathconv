@@ -17,7 +17,7 @@ mod rules;
 mod tally;
 
 use std::collections::{BTreeMap, HashSet};
-use std::io::BufRead as _;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -136,6 +136,17 @@ pub fn run(mode: &Mode) -> Result<(), Error> {
     }
 }
 
+/// Opens a corpus file for reading lines; a name ending in `.gz` is
+/// decompressed.
+fn open(path: &Path) -> Result<Box<dyn BufRead>, Error> {
+    let file = std::fs::File::open(path)?;
+    if path.extension().is_some_and(|e| e == "gz") {
+        Ok(Box::new(BufReader::new(flate2::read::GzDecoder::new(file))))
+    } else {
+        Ok(Box::new(BufReader::new(file)))
+    }
+}
+
 /// Prints the scorecard and writes it to `target/eval/scorecard.txt`.
 fn write_scorecard(pairs: &[Pair]) -> Result<(), Error> {
     let scorecard = report::scorecard(pairs);
@@ -147,7 +158,8 @@ fn write_scorecard(pairs: &[Pair]) -> Result<(), Error> {
 }
 
 /// The corpus file itself, or the row files of a directory: its JSON
-/// Lines files except the `.documents.jsonl` files and hidden ones.
+/// Lines files, compressed or not, except the `.documents.jsonl` files
+/// and hidden ones.
 fn corpus_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
     if !path.is_dir() {
         return Ok(vec![path.to_path_buf()]);
@@ -155,14 +167,7 @@ fn corpus_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
     let mut files = Vec::new();
     for entry in std::fs::read_dir(path)? {
         let file = entry?.path();
-        let name = file
-            .file_name()
-            .map_or_default(|name| name.to_string_lossy().into_owned());
-        if file.is_file()
-            && file.extension().is_some_and(|e| e == "jsonl")
-            && !name.ends_with(".documents.jsonl")
-            && !name.starts_with('.')
-        {
+        if file.is_file() && is_row_file(&file) {
             files.push(file);
         }
     }
@@ -171,6 +176,19 @@ fn corpus_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
         return Err(format!("{} holds no row files", path.display()).into());
     }
     Ok(files)
+}
+
+/// Whether a file is a row file: its name ends in `.jsonl` or `.jsonl.gz`
+/// and it is neither a `.documents` file nor hidden.
+fn is_row_file(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| {
+            let rows = name
+                .strip_suffix(".jsonl")
+                .or_else(|| name.strip_suffix(".jsonl.gz"));
+            rows.is_some_and(|stem| !stem.ends_with(".documents")) && !name.starts_with('.')
+        })
 }
 
 /// Throughput is measured on a release build, so a debug build of the
@@ -186,8 +204,8 @@ fn rerun_in_release(mode: &Mode) -> Result<(), Error> {
 }
 
 /// Converts every formula of the corpus files for every supported pair,
-/// reading them in chunks so that memory stays bounded. Identifiers
-/// repeated within a file are skipped.
+/// reading them in chunks so that memory stays bounded. A source and
+/// identifier repeated within a file are skipped.
 fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
     let mut converters = Vec::new();
     for source in Source::ALL {
@@ -212,7 +230,7 @@ fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
     let mut workspace = Workspace::new();
     for path in files {
         let mut seen = HashSet::new();
-        let mut lines = std::io::BufReader::new(std::fs::File::open(path)?).lines();
+        let mut lines = open(path)?.lines();
         let mut chunk: Vec<Formula> = Vec::with_capacity(CHUNK);
         loop {
             chunk.clear();
@@ -224,7 +242,7 @@ fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
                 }
                 let formula: Formula = serde_json::from_str(&line)
                     .map_err(|e| format!("{}: not a corpus row: {e}", path.display()))?;
-                if seen.insert(formula.id.clone()) {
+                if seen.insert((formula.source.clone(), formula.id.clone())) {
                     chunk.push(formula);
                 }
             }

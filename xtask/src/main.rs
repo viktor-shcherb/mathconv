@@ -26,7 +26,7 @@ commands:
                    evaluate the pinned corpus and write the coverage table
                    of the README; with --check, fail if the table differs;
                    with --corpus, print the scorecard of a local corpus file
-                   or of the .jsonl files of a directory
+                   or of the .jsonl and .jsonl.gz files of a directory
   bench            measure conversion speed on the benchmark formulas
   gate [--base <rev>]
                    fail if the tree runs more instructions than its base commit

@@ -182,9 +182,10 @@ cargo xtask eval --check          # fails if the README table is out of date
 cargo xtask eval --corpus <path>  # a local corpus; prints the scorecard only
 ```
 
-A corpus is a JSON Lines file, or a directory whose `.jsonl` row files
-are read in name order; files ending in `.documents.jsonl` and hidden
-files are skipped. Each line is an object with at least the
+A corpus is a JSON Lines file, a gzip-compressed one (`.jsonl.gz`), or a
+directory whose `.jsonl` and `.jsonl.gz` row files are read in name
+order; files ending in `.documents.jsonl` and hidden files are skipped.
+Each line is an object with at least the
 fields `id`, `mathml` and `source`, as in the public corpus. Three
 optional fields add measurements:
 
@@ -194,8 +195,8 @@ optional fields add measurements:
 | `tex`      | reference TeX for the formula, or null |
 | `tex_kind` | `author` for TeX written by a person, `normalised` for TeX produced by a tool that rewrites it |
 
-The command streams the files, skips an `id` that repeats within a
-file, and converts each remaining formula for every pair of a source
+The command streams the files, skips a pair of `source` and `id` that
+repeats within a file, and converts each remaining formula for every pair of a source
 format and a target format that the engine supports, with default
 options. For the LaTeX target it also sends every output to the render
 check. It prints a **scorecard** and writes it to
