@@ -158,9 +158,11 @@ pub fn rewrite(
         neighbours: Neighbours::default(),
         slot: Slot::Row,
     };
+    // One bit per rule that may change the tree, none for the rules
+    // before `start`.
     let mut changing = scan(tree, RULES, context.texts());
     let mut start = 0;
-    while start < RULES.len() {
+    while changing != 0 {
         let pass = pass_at(start);
         let end = start + pass.len();
         let Some(root) = tree.root() else {
