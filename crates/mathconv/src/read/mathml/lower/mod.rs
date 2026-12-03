@@ -20,6 +20,7 @@ use super::is_control;
 use super::names::Name;
 use super::parse::{Document, Element, ItemData, Text, unknown_references};
 use crate::ledger::Ledger;
+use crate::tables;
 use crate::tree::{Class, Form, Kind, NodeId, TextRef, Texts, Token, Tree, Variant};
 use crate::{FallbackCode, Recorded};
 
@@ -202,14 +203,14 @@ impl Lowering<'_> {
 
     /// Lowers loose text as one token per character: digits are numbers,
     /// letters are identifiers, other characters are operators, and
-    /// whitespace is dropped.
+    /// whitespace is dropped. A styled letter becomes its plain letter in
+    /// its variant.
     fn char_tokens(&mut self, text: TextRef, items: &mut RowItems) {
-        let full = Texts {
-            input: self.input,
-            scratch: self.scratch,
-        }
-        .get(text);
-        for (offset, character) in full.char_indices() {
+        let mut position = text.start();
+        while let Some(character) = self.char_at(text, position) {
+            let offset = position - text.start();
+            let piece = text.slice(offset, offset + character.len_utf8());
+            position += character.len_utf8();
             if is_whitespace(character) {
                 continue;
             }
@@ -217,25 +218,28 @@ impl Lowering<'_> {
                 self.ledger.left_out("control-characters", character);
                 continue;
             }
-            let piece = text.slice(offset, offset + character.len_utf8());
-            let (class, variant) = if character.is_numeric() {
-                (Class::Number, Variant::Normal)
+            let (piece, class, variant) = if let Some((plain, variant)) =
+                tables::plain_letter(character)
+            {
+                let start = self.scratch.len();
+                self.scratch.push(plain);
+                let class = if plain.is_numeric() {
+                    Class::Number
+                } else {
+                    Class::Identifier
+                };
+                (TextRef::scratch(start, self.scratch.len()), class, variant)
+            } else if character.is_numeric() {
+                (piece, Class::Number, Variant::Normal)
             } else if character.is_alphabetic() {
-                (Class::Identifier, Variant::Italic)
+                (piece, Class::Identifier, Variant::Italic)
             } else {
                 let mut buffer = [0; 4];
                 let operator =
                     token::dictionary_operator(character.encode_utf8(&mut buffer), items.form());
-                (Class::Operator(operator), Variant::Normal)
+                (piece, Class::Operator(operator), Variant::Normal)
             };
-            // The text is borrowed from the scratch buffer, so the node is
-            // entered and appended through the fields themselves.
-            let texts = Texts {
-                input: self.input,
-                scratch: self.scratch,
-            };
-            self.ledger.enter(piece, texts);
-            let id = self.tree.leaf(Kind::Token(Token {
+            let id = self.leaf(Kind::Token(Token {
                 class,
                 text: piece,
                 variant,

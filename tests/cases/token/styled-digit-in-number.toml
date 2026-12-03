@@ -1,0 +1,4 @@
+input = '<math><mn>𝟐</mn></math>'
+expected = '\mathbf{2}'
+tags = ["token"]
+origin = "hand-written"

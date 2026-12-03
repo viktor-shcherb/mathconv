@@ -1,0 +1,4 @@
+input = '<math><mo>𝝐</mo></math>'
+expected = '\boldsymbol{\epsilon}'
+tags = ["token"]
+origin = "hand-written"

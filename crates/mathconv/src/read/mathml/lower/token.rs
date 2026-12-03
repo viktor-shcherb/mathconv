@@ -46,37 +46,93 @@ impl Lowering<'_> {
             .attribute(element, Attr::MathVariant, self.texts())
             .and_then(|name| Variant::from_name(name.trim()))
             .or(self.inherited.variant);
-        let kind = match element.name {
-            Name::Mi => {
-                let (text, variant) = match variant {
-                    Some(variant) => (text, variant),
-                    None => self.plain_letters(text).unwrap_or_else(|| {
-                        let one_char = self.texts().get(text).chars().count() == 1;
-                        (
-                            text,
-                            if one_char {
-                                Variant::Italic
-                            } else {
-                                Variant::Normal
-                            },
-                        )
-                    }),
-                };
-                token(Class::Identifier, text, variant)
+        self.styled_runs(at, text, variant);
+    }
+
+    /// Lowers token text as one node per run of styled letters of one
+    /// variant and per run of other characters, in a row when there are
+    /// several. A styled letter such as 𝐱 becomes its plain letter in its
+    /// variant; the other characters take `variant`, or the default of
+    /// their element.
+    fn styled_runs(&mut self, at: At, text: TextRef, variant: Option<Variant>) {
+        let len = text.end() - text.start();
+        let style = |lowering: &Self, offset: usize| {
+            lowering
+                .char_at(text, text.start() + offset)
+                .map(|character| (character, tables::plain_letter(character).map(|(_, v)| v)))
+        };
+        let run_end = |lowering: &Self, start: usize| {
+            let key = style(lowering, start).map(|(_, key)| key);
+            let mut end = start;
+            while let Some((character, next)) = style(lowering, end)
+                && Some(next) == key
+            {
+                end += character.len_utf8();
             }
-            Name::Mn => token(Class::Number, text, variant.unwrap_or(Variant::Normal)),
+            end
+        };
+        if run_end(self, 0) >= len {
+            let styled = style(self, 0).and_then(|(_, key)| key);
+            self.run(at, text, styled, variant);
+            return;
+        }
+        let row = self.tree.open(Kind::Row);
+        let mut start = 0;
+        while start < len {
+            let end = run_end(self, start).max(start + 1);
+            let styled = style(self, start).and_then(|(_, key)| key);
+            self.run(at, text.slice(start, end), styled, variant);
+            start = end;
+        }
+        self.tree.close(row);
+    }
+
+    /// Lowers one run of token text: styled letters of the variant
+    /// `styled`, or other characters.
+    fn run(&mut self, at: At, run: TextRef, styled: Option<Variant>, variant: Option<Variant>) {
+        if let Some(styled) = styled {
+            let plain = self.plain_copy(run);
+            self.token_leaf(at, plain, styled);
+        } else {
+            let variant = variant.unwrap_or_else(|| self.default_variant(at, run));
+            self.token_leaf(at, run, variant);
+        }
+    }
+
+    /// A copy of text in the scratch buffer with each styled letter
+    /// replaced by its plain letter.
+    fn plain_copy(&mut self, text: TextRef) -> TextRef {
+        let start = self.scratch.len();
+        let mut position = text.start();
+        while let Some(character) = self.char_at(text, position) {
+            let plain = tables::plain_letter(character).map_or(character, |(plain, _)| plain);
+            self.scratch.push(plain);
+            position += character.len_utf8();
+        }
+        TextRef::scratch(start, self.scratch.len())
+    }
+
+    /// The letter style of token text without a `mathvariant`: italic for
+    /// an identifier of one character, normal for everything else.
+    fn default_variant(&self, at: At, text: TextRef) -> Variant {
+        let one_char = self.texts().get(text).chars().count() == 1;
+        if at.element.name == Name::Mi && one_char {
+            Variant::Italic
+        } else {
+            Variant::Normal
+        }
+    }
+
+    /// Appends the node of a token element for `text` in `variant`.
+    fn token_leaf(&mut self, at: At, text: TextRef, variant: Variant) {
+        let kind = match at.element.name {
+            Name::Mi => token(Class::Identifier, text, variant),
+            Name::Mn => token(Class::Number, text, variant),
             Name::Mo => {
-                let operator = self.operator(element, text, at.form);
-                token(
-                    Class::Operator(operator),
-                    text,
-                    variant.unwrap_or(Variant::Normal),
-                )
+                let operator = self.operator(at.element, text, at.form);
+                token(Class::Operator(operator), text, variant)
             }
-            _ => Kind::Text {
-                text,
-                variant: variant.unwrap_or(Variant::Normal),
-            },
+            _ => Kind::Text { text, variant },
         };
         self.leaf(kind);
     }
@@ -155,31 +211,8 @@ impl Lowering<'_> {
         TextRef::scratch(copy_start, self.scratch.len())
     }
 
-    /// Identifier text made only of styled letters of one variant, such
-    /// as 𝐱, becomes the plain letters with that variant.
-    fn plain_letters(&mut self, text: TextRef) -> Option<(TextRef, Variant)> {
-        let full = self.texts().get(text);
-        let mut variant = None;
-        for character in full.chars() {
-            let (_, styled) = tables::plain_letter(character)?;
-            if variant.is_some_and(|v| v != styled) {
-                return None;
-            }
-            variant = Some(styled);
-        }
-        let variant = variant?;
-        let start = self.scratch.len();
-        let mut position = text.start();
-        while let Some(character) = self.char_at(text, position) {
-            let plain = tables::plain_letter(character).map_or(character, |(plain, _)| plain);
-            self.scratch.push(plain);
-            position += character.len_utf8();
-        }
-        Some((TextRef::scratch(start, self.scratch.len()), variant))
-    }
-
     /// The character of `text` at byte `position` of its buffer.
-    fn char_at(&self, text: TextRef, position: usize) -> Option<char> {
+    pub(super) fn char_at(&self, text: TextRef, position: usize) -> Option<char> {
         let buffer = if text.is_scratch() {
             self.scratch.as_str()
         } else {

@@ -36,24 +36,13 @@ pub fn write(
 }
 
 impl Format for Text {
-    /// Writes a token's characters, styled by its variant.
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
-        for (offset, character) in text.char_indices() {
-            let styled = match token.variant {
-                Variant::Normal | Variant::Italic => None,
-                variant => tables::styled_letter(character, variant),
-            };
-            text_char(w, styled.unwrap_or(character));
-            w.ledger.written(token.text, offset);
-        }
+        styled_chars(w, token.text, text, token.variant);
     }
 
-    fn text(w: &mut Writer<'_, Self>, text: TextRef, _variant: Variant) {
-        let texts = w.texts;
-        for (offset, character) in texts.get(text).char_indices() {
-            text_char(w, character);
-            w.ledger.written(text, offset);
-        }
+    fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant) {
+        let characters = w.texts.get(text);
+        styled_chars(w, text, characters, variant);
     }
 
     fn space(w: &mut Writer<'_, Self>, width: i32) {
@@ -97,6 +86,19 @@ impl Format for Text {
 
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {
         style::phantom(w, id, shown, kept);
+    }
+}
+
+/// Writes the characters of a token or a text, each letter styled by
+/// the variant.
+fn styled_chars(w: &mut Writer<'_, Text>, text: TextRef, characters: &str, variant: Variant) {
+    for (offset, character) in characters.char_indices() {
+        let styled = match variant {
+            Variant::Normal | Variant::Italic => None,
+            variant => tables::styled_letter(character, variant),
+        };
+        text_char(w, styled.unwrap_or(character));
+        w.ledger.written(text, offset);
     }
 }
 

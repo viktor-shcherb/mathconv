@@ -1,0 +1,4 @@
+input = '<math><mtext>𝔸 b</mtext></math>'
+expected = '\mathbb{A}\text{ b}'
+tags = ["text"]
+origin = "hand-written"

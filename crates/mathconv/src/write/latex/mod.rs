@@ -125,12 +125,23 @@ impl Format for Latex {
         }
     }
 
+    /// Writes text in its text command. Text in a variant that has no
+    /// text command is written as math in that variant's command.
     fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant) {
         let characters = w.texts.get(text);
         if characters.is_empty() {
             return;
         }
-        w.command(text_command(variant));
+        let Some(command) = text_command(variant) else {
+            let token = Token {
+                class: Class::Identifier,
+                text,
+                variant,
+            };
+            Self::token(w, token, characters);
+            return;
+        };
+        w.command(command);
         w.open_group();
         for (offset, character) in characters.char_indices() {
             text_char(w, character);
@@ -292,13 +303,14 @@ fn variant_command(variant: Variant, text: &str) -> Option<&'static str> {
     }
 }
 
-/// The text-mode command for text in a variant.
-fn text_command(variant: Variant) -> &'static str {
+/// The text-mode command for text in a variant, if it has one.
+fn text_command(variant: Variant) -> Option<&'static str> {
     match variant {
-        Variant::Bold => "\\textbf",
-        Variant::Italic => "\\textit",
-        Variant::SansSerif => "\\textsf",
-        Variant::Monospace => "\\texttt",
-        _ => "\\text",
+        Variant::Normal => Some("\\text"),
+        Variant::Bold => Some("\\textbf"),
+        Variant::Italic => Some("\\textit"),
+        Variant::SansSerif => Some("\\textsf"),
+        Variant::Monospace => Some("\\texttt"),
+        _ => None,
     }
 }

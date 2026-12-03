@@ -1,0 +1,5 @@
+input = '<math><mi>𝐱y</mi><mtext>𝔸</mtext></math>'
+expected = '𝐱y𝔸'
+target = "text"
+tags = ["output:text"]
+origin = "hand-written"
