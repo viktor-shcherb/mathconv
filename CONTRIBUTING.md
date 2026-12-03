@@ -102,6 +102,7 @@ which runs them on every pull request and on every commit of `main`.
 | Lints          | Clippy with every warning an error, under the strict lint set in the workspace manifest; the Python linter and type checker likewise |
 | Tests          | unit tests, the test case runner and the Python tests |
 | Tables         | the generated tables match a fresh run of the generator |
+| Coverage       | the coverage table in the README matches a fresh evaluation of the pinned corpus; a change that alters coverage regenerates it with `cargo xtask eval` |
 | Render check   | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel          | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | Fuzz           | each fuzz target runs for two minutes without a finding |

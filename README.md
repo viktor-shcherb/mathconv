@@ -94,11 +94,23 @@ defined in it or in the documents before it.
 8. [Contributing](CONTRIBUTING.md): reporting problems, setting up,
    the values behind the code, and pull requests.
 
-## Corpus
+## Corpus and coverage
 
 The [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus)
 is a Hugging Face dataset of MathML formulas from open-access articles,
-each row with its source and licence.
+each row with its source and licence. `cargo xtask eval` converts the
+corpus at a fixed revision and writes the table below.
+
+<!-- coverage:start -->
+
+| Source | Target | Formulas evaluated | Converted without fallback |
+| --- | --- | ---: | ---: |
+| mathml | latex | 6170 | 41.2% |
+| mathml | text | 6170 | 43.6% |
+
+Formulas are from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/056e950092ba3379ef8a938e7abe668b61a7d356) at revision `056e950092ba`. A formula is converted without fallback when the engine converts all of it and reports no fallback code, so no element is kept only as text or left out.
+
+<!-- coverage:end -->
 
 ## Licence
 

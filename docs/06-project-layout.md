@@ -76,10 +76,6 @@ mathconv/
 │   └── python/                tests of the installed package
 ├── bench/
 │   └── formulas/              formula files whose conversion speed is measured
-├── eval/
-│   └── corpora/               manifests of corpora: large collections of real formulas,
-│                              kept outside the repository, like the public
-│                              corpus in the Hugging Face dataset
 ├── fuzz/                      fuzzing targets, which feed the engine generated inputs
 ├── tools/
 │   └── render-check/          Node.js package that runs KaTeX and MathJax on the output
@@ -99,7 +95,7 @@ The commands in `xtask/` are:
 | `check`  | runs every check listed in [Contributing](../CONTRIBUTING.md#the-checks) |
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed on the benchmark formulas |
-| `eval`   | converts a corpus and reports the results |
+| `eval`   | converts a corpus, reports the results and writes the README coverage table; with `--check`, fails if the table is out of date |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
 
 ## Generated tables

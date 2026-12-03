@@ -147,19 +147,54 @@ the rows are removed in the next revision of the dataset and are
 excluded from tests.
 
 Other corpora are large and often under licences that forbid
-redistribution, so they stay outside the repository too. A manifest in
-`eval/corpora/` gives each corpus's name, location, format and licence.
+redistribution, so they stay outside the repository too.
 
 ```sh
-cargo xtask eval eval/corpora/<name>.toml
+cargo xtask eval                  # the pinned public corpus; rewrites the README table
+cargo xtask eval --check          # fails if the README table is out of date
+cargo xtask eval --corpus <path>  # a local corpus file; prints the scorecard only
 ```
 
-converts every formula of the corpus, runs the conversion checks, and
-writes a **scorecard**: the number of formulas, the failures of each
-check with example inputs, the count of each fallback code, the
-reference match rate and the throughput. Comparing scorecards shows
-what a change does on real data. A check failure found this way becomes
-a minimal test case.
+A corpus file is JSON Lines: one object per line with at least the
+fields `id`, `mathml` and `source`, as in the public corpus. The
+command streams the file, skips a formula whose `id` it has already
+seen, and converts each remaining formula for every pair of a source
+format and a target format that the engine supports, with default
+options. It prints a **scorecard** and writes it to
+`target/eval/scorecard.txt`. For each pair the scorecard gives:
+
+- the number of formulas evaluated and the share converted without
+  fallback;
+- the number and share of formulas with each fallback code;
+- the same figures for each `source` value of the corpus, which shows
+  where conversion fails most;
+- the 20 most frequent failure signatures, each a fallback code with
+  its detail (usually an element name) and one example formula id,
+  which show what to implement next;
+- the throughput in formulas per second on one core, measured on a
+  release build with one reused workspace.
+
+A formula is **converted without fallback** when conversion records no
+fallback code, so every element, entity and character was converted.
+
+### The coverage table
+
+The README holds a table with one row per supported pair: the formulas
+evaluated and the share converted without fallback, measured on the
+pinned public corpus. The table sits between the marker comments
+`<!-- coverage:start -->` and `<!-- coverage:end -->`, and nobody edits
+it by hand. `cargo xtask eval` rewrites it, and `cargo xtask check`
+fails when it differs from a fresh evaluation, so a change that alters
+coverage includes the new table. Each column is one entry in the
+`COLUMNS` list of `xtask/src/eval.rs`; a further measurement is one more
+entry.
+
+The corpus is pinned in `xtask/src/eval.rs` by the commit of the
+dataset and the SHA-256 checksum of `data/formulas.jsonl` at that
+commit. The file is downloaded into `target/xtask/` and verified. To
+move to a newer corpus, set both constants to the new commit and the
+checksum of its file, run `cargo xtask eval`, and commit the new table
+with the new constants.
 
 ## Fuzzing
 

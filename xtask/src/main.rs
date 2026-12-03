@@ -2,6 +2,7 @@
 
 mod check;
 mod download;
+mod eval;
 mod tables;
 
 use std::path::{Path, PathBuf};
@@ -15,6 +16,10 @@ usage: cargo xtask <command>
 commands:
   check            run every check a change must pass
   bless <path>...  rewrite the `expected` fields of the given test cases
+  eval [--check | --corpus <path>]
+                   evaluate the pinned corpus and write the coverage table
+                   of the README; with --check, fail if the table differs;
+                   with --corpus, print the scorecard of a local corpus file
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ";
 
@@ -24,6 +29,11 @@ fn main() -> ExitCode {
         Some((command, rest)) => match (command.as_str(), rest) {
             ("check", []) => check::run(),
             ("bless", paths) if !paths.is_empty() => bless(paths),
+            ("eval", []) => eval::run(&eval::Mode::Update),
+            ("eval", [flag]) if flag == "--check" => eval::run(&eval::Mode::Check),
+            ("eval", [flag, path]) if flag == "--corpus" => {
+                eval::run(&eval::Mode::File(PathBuf::from(path)))
+            }
             ("tables", []) => tables::run(false),
             ("tables", [flag]) if flag == "--check" => tables::run(true),
             _ => Err(USAGE.into()),
