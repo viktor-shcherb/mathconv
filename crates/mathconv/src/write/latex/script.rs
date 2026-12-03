@@ -167,15 +167,15 @@ fn pairs(
 }
 
 /// Whether node `id` is a token written with a prime as its last
-/// character, outside any style command, such as `f'` or a prime alone.
-/// A script after it would be a second superscript.
+/// character, outside any style command, such as `f'`, `\mathrm{f}?'` or
+/// a prime alone. A script after it would be a second superscript.
 fn ends_with_prime(w: &Writer<'_, Latex>, id: NodeId) -> bool {
     let Kind::Token(Token { text, variant, .. }) = w.tree.kind(id) else {
         return false;
     };
     let text = w.texts.get(text);
     text.chars().next_back().is_some_and(|c| prime_count(c) > 0)
-        && style_span(variant, text).is_none()
+        && style_span(variant, text).is_none_or(|(_, _, end)| end < text.len())
 }
 
 /// Writes the base of a script: as it is when it is one token, one text,
