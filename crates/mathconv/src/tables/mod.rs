@@ -57,6 +57,14 @@ pub fn symbol(character: char) -> Option<&'static str> {
         .map(|(_, command)| *command)
 }
 
+/// Whether the character is a Greek letter that has a command, such as
+/// `\\pi`.
+pub fn is_greek_letter(character: char) -> bool {
+    ('\u{370}'..='\u{3ff}').contains(&character)
+        && character.is_alphabetic()
+        && symbol(character).is_some()
+}
+
 /// The LaTeX command of a character outside ASCII that is an identifier,
 /// where it differs from [`symbol`]: the bottom element `\bot` is an
 /// identifier, and the relation `\perp` is not.

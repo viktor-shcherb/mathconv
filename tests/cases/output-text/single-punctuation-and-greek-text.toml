@@ -1,0 +1,5 @@
+input = '<math><mtext>π</mtext><mtext>.</mtext></math>'
+expected = 'π.'
+target = "text"
+tags = ["output:text"]
+origin = "hand-written"

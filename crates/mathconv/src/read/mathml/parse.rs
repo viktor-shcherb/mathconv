@@ -44,6 +44,13 @@ pub struct Element {
     attributes_len: u32,
 }
 
+impl Element {
+    /// The same element, with its attributes, read as another kind.
+    pub fn named(self, name: Name) -> Self {
+        Self { name, ..self }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Text {
     /// The text with entities and character references replaced.

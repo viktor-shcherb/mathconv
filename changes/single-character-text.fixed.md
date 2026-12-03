@@ -1,0 +1,1 @@
+A text element that holds one punctuation mark, a Greek letter or a symbol with a LaTeX command is written as that character in math (`5.`, `\pi`), a Greek letter inside longer text is written as `$\lambda$`, and a sans-serif or monospace Greek letter has no `\mathsf` or `\mathtt`.

@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="sans-serif">ξ</mi><mi mathvariant="monospace">ω</mi><mi mathvariant="sans-serif">a</mi></math>'
+expected = '\xi\omega\mathsf{a}'
+tags = ["token"]
+origin = "hand-written"

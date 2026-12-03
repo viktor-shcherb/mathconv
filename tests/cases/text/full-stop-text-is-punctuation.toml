@@ -1,0 +1,4 @@
+input = '<math><mn>5</mn><mtext>.</mtext></math>'
+expected = '5.'
+tags = ["text", "row"]
+origin = "hand-written"

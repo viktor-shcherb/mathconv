@@ -440,7 +440,8 @@ a large operator, or any other following item leaves the script bare.
 | sans-serif, all kinds   | `\mathsf`     | `\mathsf{A}`     |
 | monospace               | `\mathtt`     | `\mathtt{x}`     |
 
-A bold Greek letter is `\boldsymbol{\alpha}`. `\mathrm` changes only
+A bold Greek letter is `\boldsymbol{\alpha}`. `\mathsf` and `\mathtt`
+change only Latin letters and digits, so a sans-serif ξ is `\xi`. `\mathrm` changes only
 Latin letters, so a token in the normal variant without a Latin letter
 gets no command: a digit, a symbol or a Greek letter is written alone,
 and a normal-variant α is `\alpha`, which both renderers show
@@ -734,6 +735,23 @@ variant's command of rule L1.
 | `<mtext>if</mtext>`                      | `\text{if}`     |
 | `<mtext mathvariant="bold">Note</mtext>` | `\textbf{Note}` |
 | `<mtext>𝔸</mtext>`                       | `\mathbb{A}`    |
+
+Text that holds one character with a spelling in math is not text but
+that character, as authors type it. A punctuation mark (`.` `,` `;` `:`
+`!` `?`) is written by the punctuation rules of S2, a Greek letter is
+the letter, and a symbol with a command of its own, such as `→`, is that
+command. A symbol that math mode writes as an ASCII character (`/`, `=`,
+the minus sign, the dash) stays text, and so does text that sets a
+letter style. Inside longer text, a Greek letter is written as math
+between `$` marks.
+
+| Input                                      | Output               |
+|--------------------------------------------|----------------------|
+| `<mn>5</mn><mtext>.</mtext>`               | `5.`                 |
+| `<mtext>π</mtext>`                         | `\pi`                |
+| `<mi>x</mi><mtext>→</mtext><mi>y</mi>`     | `x \to y`            |
+| `<mi>m</mi><mtext>/</mtext><mi>s</mi>`     | `m\text{/}s`         |
+| `<mtext>for λ real</mtext>`                | `\text{for $\lambda$ real}` |
 
 ### T2. Text keeps one space at each end
 

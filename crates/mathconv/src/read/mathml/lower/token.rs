@@ -17,6 +17,10 @@ impl Lowering<'_> {
     /// Lowers `mi`, `mn`, `mo` and `mtext`. An `mo` or `mtext` holding
     /// only space characters becomes a `Space` of their total width.
     pub(super) fn token(&mut self, at: At) {
+        let at = At {
+            element: self.reinterpreted(at.id, at.element),
+            ..at
+        };
         let At { id, element, .. } = at;
         let text = self.token_text(id);
         // Most tokens are printable ASCII, which holds nothing that the
@@ -96,6 +100,45 @@ impl Lowering<'_> {
         } else {
             self.styled_runs(at, text, variant);
         }
+    }
+
+    /// The element that lowers `element` of node `id`: an `mtext` that
+    /// holds one character with a spelling in math is the `mo` or `mi`
+    /// that spells it, because authors type that character, a Greek
+    /// letter or a punctuation mark, in math mode. It keeps the text of
+    /// any other `mtext`, and of one that sets a letter style.
+    pub(super) fn reinterpreted(&self, id: u32, element: Element) -> Element {
+        if element.name != Name::Mtext || self.variant(element).is_some() {
+            return element;
+        }
+        let mut found = None;
+        for piece in self.document.texts_inside(id) {
+            for character in self.texts().get(piece.decoded).chars() {
+                if is_whitespace(character) || is_left_out(character) {
+                    continue;
+                }
+                if found.replace(character).is_some() {
+                    return element;
+                }
+            }
+        }
+        let name = match found {
+            Some('.' | ',' | ';' | ':' | '!' | '?') => Name::Mo,
+            Some(character) if tables::is_greek_letter(character) => Name::Mi,
+            // A symbol that has a command of its own. One that math mode
+            // writes as an ASCII character, such as the minus sign or the
+            // en dash, stays text, as does a letter of another alphabet,
+            // such as the dotless i.
+            Some(character)
+                if !character.is_alphabetic()
+                    && tables::symbol(character)
+                        .is_some_and(|command| command.starts_with('\\')) =>
+            {
+                Name::Mo
+            }
+            _ => return element,
+        };
+        element.named(name)
     }
 
     /// The letter style that a token element sets, or that it inherits.

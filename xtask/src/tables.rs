@@ -497,7 +497,10 @@ fn read_punctuation() -> Result<BTreeMap<char, u8>, Error> {
         .map(|line| {
             let bad = || format!("{PUNCTUATION}: malformed line `{line}`");
             let (point, space) = line.split_once(' ').ok_or_else(bad)?;
-            let character = point.strip_prefix("U+").and_then(code_point).ok_or_else(bad)?;
+            let character = point
+                .strip_prefix("U+")
+                .and_then(code_point)
+                .ok_or_else(bad)?;
             Ok((character, space.trim().parse().map_err(|_| bad())?))
         })
         .collect()
@@ -967,10 +970,7 @@ fn operators(
             table.insert((text, postfix), (0, 0, vec!["ACCENT"]));
         }
     }
-    let infix = FORMS
-        .iter()
-        .position(|form| *form == "infix")
-        .unwrap_or(0);
+    let infix = FORMS.iter().position(|form| *form == "infix").unwrap_or(0);
     for (mark, after) in punctuation {
         let text = mark.to_string();
         let mut listed = false;

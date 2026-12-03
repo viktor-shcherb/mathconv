@@ -1,0 +1,4 @@
+input = '<math><mtext>π</mtext><msub><mi>r</mi><mn>0</mn></msub></math>'
+expected = '\pi r_0'
+tags = ["text"]
+origin = "hand-written"

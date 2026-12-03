@@ -1,0 +1,4 @@
+input = '<math><mi>m</mi><mtext>/</mtext><mi>s</mi><mtext>=</mtext></math>'
+expected = 'm\text{/}s\text{=}'
+tags = ["text"]
+origin = "hand-written"

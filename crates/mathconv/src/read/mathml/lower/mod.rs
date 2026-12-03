@@ -370,7 +370,7 @@ impl Lowering<'_> {
     fn operator_element(&self, mut id: u32) -> Option<Element> {
         loop {
             let element = self.document.element(id)?;
-            match element.name {
+            match self.reinterpreted(id, element).name {
                 Name::Mo => return Some(element),
                 Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
                     Formula::Element(child) => id = child,

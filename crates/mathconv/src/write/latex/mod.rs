@@ -367,7 +367,10 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
             }
             w.char_in_place(' ');
         }
-        _ if tables::is_math_only(character) => math_in_text(w, character),
+        // A Greek letter in text is the letter of math, as authors type it.
+        _ if tables::is_math_only(character) || tables::is_greek_letter(character) => {
+            math_in_text(w, character);
+        }
         _ => w.char(character),
     }
     false
@@ -464,13 +467,20 @@ fn variant_command(variant: Variant, text: &str) -> Option<&'static str> {
         Variant::DoubleStruck => Some("\\mathbb"),
         Variant::Script | Variant::BoldScript => Some("\\mathcal"),
         Variant::Fraktur | Variant::BoldFraktur => Some("\\mathfrak"),
+        // The sans-serif and monospace commands change only Latin letters
+        // and digits.
         Variant::SansSerif
         | Variant::BoldSansSerif
         | Variant::SansSerifItalic
-        | Variant::SansSerifBoldItalic => Some("\\mathsf"),
-        Variant::Monospace => Some("\\mathtt"),
+        | Variant::SansSerifBoldItalic => has_latin(text).then_some("\\mathsf"),
+        Variant::Monospace => has_latin(text).then_some("\\mathtt"),
         Variant::Initial | Variant::Tailed | Variant::Looped | Variant::Stretched => None,
     }
+}
+
+/// Whether text holds a Latin letter or a digit.
+fn has_latin(text: &str) -> bool {
+    text.chars().any(|c| c.is_ascii_alphanumeric())
 }
 
 /// The style commands whose runs of single-character tokens are written

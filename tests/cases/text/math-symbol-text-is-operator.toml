@@ -1,0 +1,4 @@
+input = '<math><mi>x</mi><mtext>→</mtext><mi>y</mi></math>'
+expected = 'x \to y'
+tags = ["text"]
+origin = "hand-written"

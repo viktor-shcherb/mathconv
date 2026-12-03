@@ -1,0 +1,4 @@
+input = '<math><mtext>for λ real</mtext></math>'
+expected = '\text{for $\lambda$ real}'
+tags = ["text"]
+origin = "hand-written"
