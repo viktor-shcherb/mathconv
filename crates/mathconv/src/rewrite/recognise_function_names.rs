@@ -25,25 +25,29 @@ pub const RULE: Rule = Rule {
 /// The longest known function name, in letters.
 const LONGEST_NAME: usize = 6;
 
-fn changes(_: &Tree, _: NodeId, kind: Kind, texts: Texts) -> bool {
-    match kind {
-        Kind::Token(token) if is_candidate(token.class) => {
-            let text = texts.get(token.text);
-            // Function application, alone or at the end of a name, is
-            // three bytes, and a known name has two letters. Without
-            // function application, only upright one-letter identifiers
-            // join into a name; any other token of one character stays.
-            (text.len() >= 2
-                && (text.ends_with(FUNCTION_APPLICATION)
-                    || (token.variant == Variant::Normal
-                        && (tables::function_command(text).is_some() || is_spaced_name(text)))))
-                || (token.class == Class::Identifier
-                    && token.variant == Variant::Normal
-                    && text.len() == 1
-                    && text.bytes().all(|byte| byte.is_ascii_alphabetic()))
-        }
-        _ => false,
+fn changes(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> bool {
+    let Kind::Token(token) = kind else {
+        return false;
+    };
+    if !is_candidate(token.class) {
+        return false;
     }
+    let text = texts.get(token.text);
+    // Function application, alone or at the end of a name, is three
+    // bytes, and a known name has two letters.
+    let named = text.len() >= 2
+        && (text.ends_with(FUNCTION_APPLICATION)
+            || (token.variant == Variant::Normal
+                && (tables::function_command(text).is_some() || is_spaced_name(text))));
+    // Without function application, a run of one-letter identifiers is
+    // a name only when it starts with an upright letter that another
+    // letter, or a script on one, follows.
+    named
+        || (token.class == Class::Identifier
+            && token.variant == Variant::Normal
+            && matches!(text.as_bytes(), [byte] if byte.is_ascii_alphabetic())
+            && (letter(tree, id.saturating_add(1), texts).is_some()
+                || matches!(tree.kind(id.saturating_add(1)), Kind::Script { .. })))
 }
 
 fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
@@ -218,11 +222,11 @@ fn is_application(tree: &Tree, id: NodeId, context: &Context) -> bool {
 
 /// The letter of a one-letter identifier that is not styled, and
 /// whether it is upright.
-fn letter(tree: &Tree, id: NodeId, context: &Context) -> Option<(u8, bool)> {
+fn letter(tree: &Tree, id: NodeId, texts: Texts) -> Option<(u8, bool)> {
     let Kind::Token(token) = tree.kind(id) else {
         return None;
     };
-    let text = context.texts().get(token.text);
+    let text = texts.get(token.text);
     match (token.class, token.variant, text.as_bytes()) {
         (Class::Identifier, Variant::Italic | Variant::Normal, [letter])
             if letter.is_ascii_alphabetic() =>
@@ -240,9 +244,9 @@ fn letter(tree: &Tree, id: NodeId, context: &Context) -> Option<(u8, bool)> {
 /// last letter carries a script. In the last case the letters before it
 /// are left out, and the last letter becomes the name.
 fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action> {
-    let (first, mut upright) = letter(tree, id, context)?;
+    let (first, mut upright) = letter(tree, id, context.texts())?;
     if let Some(before) = context.neighbours.before
-        && letter(tree, before, context).is_some()
+        && letter(tree, before, context.texts()).is_some()
     {
         return None;
     }
@@ -251,7 +255,7 @@ fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action
     let after = context.neighbours.after.clone();
     let mut next = after.start;
     while next < after.end && !is_application(tree, next, context) {
-        let Some((letter, is_upright)) = letter(tree, next, context) else {
+        let Some((letter, is_upright)) = letter(tree, next, context.texts()) else {
             break;
         };
         *letters.get_mut(count)? = letter;
@@ -300,7 +304,7 @@ fn scripted_letter(tree: &Tree, id: NodeId, context: &Context) -> Option<(u8, No
         return None;
     };
     let base = tree.children(id).next()?;
-    match letter(tree, base, context)? {
+    match letter(tree, base, context.texts())? {
         (letter, true) if right_pairs > 0 => Some((letter, base)),
         _ => None,
     }
@@ -313,7 +317,7 @@ fn joined_name(tree: &Tree, first: NodeId, last: NodeId, context: &mut Context) 
     let mut count = 0;
     let mut id = first;
     while id < last.saturating_sub(1) {
-        if let Some((letter, _)) = letter(tree, id, context)
+        if let Some((letter, _)) = letter(tree, id, context.texts())
             && let Some(slot) = name.get_mut(count)
         {
             *slot = letter;
@@ -321,7 +325,7 @@ fn joined_name(tree: &Tree, first: NodeId, last: NodeId, context: &mut Context) 
         }
         id = tree.end(id);
     }
-    if let Some((letter, _)) = letter(tree, last, context)
+    if let Some((letter, _)) = letter(tree, last, context.texts())
         && let Some(slot) = name.get_mut(count)
     {
         *slot = letter;
