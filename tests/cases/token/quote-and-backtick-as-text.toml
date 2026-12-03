@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>"</mo><mo>`</mo></math>'
+expected = 'a\text{"}\text{\`{}}'
+tags = ["token"]
+origin = "hand-written"

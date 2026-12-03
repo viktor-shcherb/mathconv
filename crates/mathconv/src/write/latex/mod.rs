@@ -64,6 +64,9 @@ pub fn write(
 enum Spelling {
     Char(char),
     Command(&'static str),
+    /// A character that math mode has no symbol for, written in `\text{}`
+    /// as given.
+    Text(&'static str),
     /// A character with no command, written in `\text{}`.
     Unmapped,
 }
@@ -89,33 +92,28 @@ impl Format for Latex {
         let mut in_text = false;
         for (offset, character) in text.char_indices() {
             let spelling = spelling(character, token.class);
-            if in_text && !matches!(spelling, Spelling::Unmapped) {
-                w.close_group();
-                in_text = false;
+            let textual = matches!(spelling, Spelling::Text(_) | Spelling::Unmapped);
+            if in_text != textual {
+                if textual {
+                    w.command("\\text");
+                    w.open_group();
+                } else {
+                    w.close_group();
+                }
+                in_text = textual;
             }
             match spelling {
-                Spelling::Char(character) => {
-                    w.char(character);
-                    w.ledger.written(token.text, offset);
-                }
-                Spelling::Command(command) => {
-                    w.command(command);
-                    w.ledger.written(token.text, offset);
-                }
+                Spelling::Char(character) => w.char(character),
+                Spelling::Command(command) | Spelling::Text(command) => w.command(command),
                 Spelling::Unmapped => {
-                    if !in_text {
-                        w.command("\\text");
-                        w.open_group();
-                        in_text = true;
-                    }
                     text_char(w, character);
-                    w.ledger.written(token.text, offset);
                     w.fallbacks.push(Recorded {
                         code: FallbackCode::UnmappedCharacter,
                         detail: token.text.slice(offset, offset + character.len_utf8()),
                     });
                 }
             }
+            w.ledger.written(token.text, offset);
         }
         if in_text {
             w.close_group();
@@ -255,7 +253,7 @@ fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
     match spelling(character, Class::Identifier) {
         Spelling::Command(command) => w.command(command),
         Spelling::Char(character) => w.char(character),
-        Spelling::Unmapped => {}
+        Spelling::Text(_) | Spelling::Unmapped => {}
     }
     w.char('$');
 }
@@ -276,7 +274,10 @@ fn spelling(character: char, class: Class) -> Spelling {
         ('\\', _) => Spelling::Command("\\backslash"),
         ('^', _) => Spelling::Command("\\hat{}"),
         ('~', _) => Spelling::Command("\\sim"),
-        ('"' | '`', _) => Spelling::Unmapped,
+        ('"', _) => Spelling::Text("\""),
+        // The grave accent command takes an argument; the empty group is
+        // one.
+        ('`', _) => Spelling::Text("\\`{}"),
         _ if character.is_ascii_control() => Spelling::Unmapped,
         _ if character.is_ascii() => Spelling::Char(character),
         _ => tables::symbol(character).map_or(Spelling::Unmapped, Spelling::Command),
