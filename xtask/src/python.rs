@@ -6,11 +6,12 @@ use std::fs;
 use crate::{Error, root, run};
 
 /// Python sources the formatter and linter cover.
-const SOURCES: [&str; 2] = ["python", "tests/python"];
+const SOURCES: [&str; 3] = ["python", "tests/python", "bench/python"];
 
 const RUFF: &str = "ruff==0.17.6";
 const MYPY: &str = "mypy==2.4.1";
 const PYTEST: &str = "pytest==9.2.0";
+const PYTEST_CODSPEED: &str = "pytest-codspeed==5.0.4";
 
 /// Where the wheel of the check is built.
 const WHEEL_DIR: &str = "target/wheel";
@@ -57,6 +58,8 @@ pub fn wheel() -> Result<(), Error> {
             "--with",
             PYTEST,
             "--with",
+            PYTEST_CODSPEED,
+            "--with",
             MYPY,
             "python",
             "-I",
@@ -65,7 +68,7 @@ pub fn wheel() -> Result<(), Error> {
         arguments.extend(command);
         run("uv", &arguments)
     };
-    installed(&["pytest", "--quiet", "tests/python"])?;
+    installed(&["pytest", "--quiet", "tests/python", "bench/python"])?;
     installed(&["mypy.stubtest", "mathconv"])?;
-    installed(&["mypy", "tests/python"])
+    installed(&["mypy", "tests/python", "bench/python"])
 }
