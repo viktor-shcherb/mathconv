@@ -10,8 +10,9 @@ use crate::tree::{
     append_text,
 };
 
-/// Space around an operator that the dictionary does not list, in
-/// eighteenths of an em.
+/// Space on each side of an infix operator that the dictionary does not
+/// list, in eighteenths of an em: the space of a relation. Such an
+/// operator gets no space in prefix or postfix form.
 const DEFAULT_OPERATOR_SPACE: u8 = 5;
 
 impl Lowering<'_> {
@@ -253,11 +254,16 @@ impl Lowering<'_> {
 /// The operator dictionary entry for an operator in a form.
 pub(super) fn dictionary_operator(text: &str, form: Form) -> Operator {
     let entry = tables::operator(text, form);
+    let default_space = if form == Form::Infix {
+        DEFAULT_OPERATOR_SPACE
+    } else {
+        0
+    };
     Operator {
         form,
         properties: entry.map_or(OperatorProperties::NONE, |e| e.properties),
-        space_before: entry.map_or(DEFAULT_OPERATOR_SPACE, |e| e.space_before),
-        space_after: entry.map_or(DEFAULT_OPERATOR_SPACE, |e| e.space_after),
+        space_before: entry.map_or(default_space, |e| e.space_before),
+        space_after: entry.map_or(default_space, |e| e.space_after),
     }
 }
 
