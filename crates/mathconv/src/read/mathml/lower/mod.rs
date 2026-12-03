@@ -296,6 +296,8 @@ impl Lowering<'_> {
                     }));
                     items.add(None, Some(id));
                 }
+                Some(ItemData::Element(element))
+                    if element.name == Name::Mo && self.join_assignment(&items, child) => {}
                 Some(ItemData::Element(element)) if !is_dropped(element.name) => {
                     // An operator that takes operands already separates
                     // them from the items next to it.
@@ -342,6 +344,53 @@ impl Lowering<'_> {
             }
         }
         self.settle_forms(&items);
+    }
+
+    /// Joins the `mo` element `child` to the operator before it when they
+    /// are a colon and an equals sign, in either order, which the
+    /// dictionary lists as the one operator `:=` (and `=:` by the same
+    /// rule). The operator before it becomes the joined one and `child`
+    /// is not lowered. Returns whether it did.
+    fn join_assignment(&mut self, items: &RowItems, child: u32) -> bool {
+        let Some(last) = items.last else {
+            return false;
+        };
+        let Kind::Token(token) = self.tree.kind(last.id) else {
+            return false;
+        };
+        let wanted = match self.texts().get(token.text) {
+            ":" => "=",
+            "=" => ":",
+            _ => return false,
+        };
+        let text = self.token_text(child);
+        if self.texts().get(text).trim_matches(is_whitespace) != wanted {
+            return false;
+        }
+        let Class::Operator(operator) = token.class else {
+            return false;
+        };
+        let first = self.texts().get(token.text) == ":";
+        let start = self.scratch.len();
+        self.scratch.push_str(if first { ":=" } else { "=:" });
+        let joined = TextRef::scratch(start, self.scratch.len());
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        self.ledger
+            .removed("joined-assignment-signs", token.text, texts);
+        self.ledger.enter(joined, texts);
+        let operator = tables::dictionary_operator(self.texts().get(joined), operator.form);
+        self.tree.replace(
+            last.id,
+            Kind::Token(Token {
+                class: Class::Operator(operator),
+                text: joined,
+                ..token
+            }),
+        );
+        true
     }
 
     /// Whether the `mtext` element `child` is a comma between a number

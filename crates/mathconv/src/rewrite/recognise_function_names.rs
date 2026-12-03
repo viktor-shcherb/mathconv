@@ -178,6 +178,10 @@ fn opens_at(tree: &Tree, id: NodeId, context: &Context) -> bool {
 /// Whether the text is words of ASCII letters that space characters
 /// separate, as `arg max` is.
 fn is_spaced_name(text: &str) -> bool {
+    // A space character is the ASCII space or not ASCII at all.
+    if !text.bytes().any(|byte| byte == b' ' || !byte.is_ascii()) {
+        return false;
+    }
     let is_space = |c: char| tables::space_character_width(c).is_some();
     text.starts_with(|c: char| c.is_ascii_alphabetic())
         && text.ends_with(|c: char| c.is_ascii_alphabetic())

@@ -8,7 +8,8 @@
 use super::{Action, Context, Reach, Rule};
 use crate::tables;
 use crate::tree::{
-    Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, Texts, Token, Tree,
+    Align, Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TableRole, Texts, Token,
+    Tree,
 };
 
 pub const RULE: Rule = Rule {
@@ -130,9 +131,20 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
                 fit(context.marks, tree);
                 set(context.marks, parts.content, Mark::Braces);
             }
+            if let Some(parts) = tree.fence_parts(id)
+                && let Some(table) = tree.whole_content(parts.content)
+                && is_left_lines(tree, table)
+            {
+                fit(context.marks, tree);
+                set(context.marks, table, Mark::Fenced);
+            }
             Action::Keep
         }
-        Kind::Table { .. } => match mark(context.marks, id) {
+        Kind::Table { role, layout } => match mark(context.marks, id) {
+            Mark::Fenced if role == TableRole::Equations => Action::Replace(Kind::Table {
+                role: TableRole::Matrix,
+                layout,
+            }),
             Mark::Surrounded(close) => Action::EncloseClosing {
                 node: Kind::Fence {
                     stretchy: stretchy(tree, delimiter_token(tree, close), false, context.texts()),
@@ -312,7 +324,7 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
             }
             Some((close, Role::Close)) => {
                 if top != 0 && family(top).is_some_and(|open| closes(open, close)) {
-                    top = pop(marks, top, id);
+                    top = pop(tree, marks, top, id);
                     set(marks, id, Mark::Closes);
                 } else if let Some(table) = preceding.filter(|&table| is_table(tree, table)) {
                     set(marks, table, Mark::Surrounded(id));
@@ -333,7 +345,7 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
                         Previous::Operator
                     } else {
                         if top != 0 && family(top) == Some(bar) {
-                            top = pop(marks, top, id);
+                            top = pop(tree, marks, top, id);
                             set(marks, id, Mark::Closes);
                         } else {
                             set(marks, id, Mark::Within(top));
@@ -348,7 +360,7 @@ fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
                     top = id;
                     Previous::Operator
                 } else if top != 0 && family(top) == Some(bar) {
-                    top = pop(marks, top, id);
+                    top = pop(tree, marks, top, id);
                     set(marks, id, Mark::Closes);
                     Previous::Operand
                 } else {
@@ -537,13 +549,31 @@ impl Content {
 
 /// Closes the open delimiter `open` with `close`, and returns the open
 /// delimiter below it.
-fn pop(marks: &mut [Mark], open: NodeId, close: NodeId) -> NodeId {
+fn pop(tree: &Tree, marks: &mut [Mark], open: NodeId, close: NodeId) -> NodeId {
     let below = match mark(marks, open) {
         Mark::Stacked(below) => below,
         _ => 0,
     };
     set(marks, open, Mark::Opens(close));
+    // A column of left-aligned lines that is all the pair holds.
+    let table = tree.end(open);
+    if tree.end(table) == close && is_left_lines(tree, table) {
+        set(marks, table, Mark::Fenced);
+    }
     below
+}
+
+/// Whether node `id` is a table of equations with one column of
+/// left-aligned lines, which a fence around it makes a matrix: the lines
+/// stand in the brackets as they are, with no empty left-hand side.
+fn is_left_lines(tree: &Tree, id: NodeId) -> bool {
+    matches!(
+        tree.kind(id),
+        Kind::Table {
+            role: TableRole::Equations,
+            layout,
+        } if matches!(tree.columns(layout), [column] if column.align == Align::Left)
+    )
 }
 
 /// Gives each bar of `row` that has no partner the form its place

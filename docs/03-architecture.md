@@ -310,7 +310,10 @@ Lowering also resolves what MathML leaves to defaults:
   infix, postfix and prefix that it lists applies. An operator the
   dictionary does not list gets the space of a relation, 5 eighteenths
   of an em on each side, in infix form and no space in prefix or
-  postfix form.
+  postfix form. An `mo` colon directly followed by an `mo` equals sign,
+  or the equals sign by the colon, is one operator, `:=` or `=:`, which
+  the dictionary lists as one relation; producers write the pair as two
+  elements, which would be spaced as a colon and an equation.
 
   A **sign** is an operator that the dictionary lists in prefix and in
   infix form and not in postfix form: `+`, `-`, `±` and `∓`. A sign
@@ -706,11 +709,7 @@ The rules run in this order:
    their new position, as in lowering, unless a `form` attribute set it
    explicitly: `<mi>a</mi><mrow><mo>-</mo><mi>b</mi></mrow>` is `a - b`,
    as in the flat markup.
-4. **Join assignment signs.** A colon directly followed by an equals
-   sign becomes one operator `:=`, and an equals sign directly followed
-   by a colon becomes `=:`. Producers write the two characters as
-   separate operators, which would be spaced as a colon and an equation.
-5. **Recognise function names.** An upright identifier that spells a
+4. **Recognise function names.** An upright identifier that spells a
    known function name, such as `sin`, becomes a function name, except
    that a name that is also a unit, such as `min` in `5 min`, needs a
    sign of use: function application follows it, it is the base of a
@@ -735,10 +734,10 @@ The rules run in this order:
    `<mo>max⁡</mo>`, is treated as an identifier. An identifier that is
    not upright, such as one in the italic or bold variant, is never a
    function name.
-6. **Drop invisible operators.** Tokens holding only invisible
+5. **Drop invisible operators.** Tokens holding only invisible
    operators, and operators without text, are removed. This runs after function names are
    recognised, because recognition reads function application.
-7. **Pair fences.** In a row, an opening bracket operator and the
+6. **Pair fences.** In a row, an opening bracket operator and the
    closing one after it become a `Fence` around the nodes between them.
    The brackets are `(` `)`, `[` `]`, `{` `}`, `⟨` `⟩`, `⌈` `⌉` and
    `⌊` `⌋`. A closing bracket pairs with the nearest open one that it
@@ -758,7 +757,11 @@ The rules run in this order:
    side; a closing bracket that does not close anything and directly
    follows a table closes a fence around it with an empty opening side.
    Between an unpaired opening bracket and an unpaired closing one, the
-   table is the content of one fence.
+   table is the content of one fence. A table of equations that is the
+   whole content of a fence and holds one column of left-aligned lines
+   becomes a matrix, which is written as an `array` of one left-aligned
+   column: the lines are set in the brackets as they are, with no empty
+   left-hand side.
 
    The vertical bars `|` and `‖` open and close with the same
    character, and the divides sign `∣` (U+2223), which several producers
@@ -787,11 +790,6 @@ The rules run in this order:
    wherever it stands, since it is the relation there, as in `P(A ∣ B)`;
    before an item with nothing to its left, or after one with nothing to
    its right, it is a bar like any other.
-8. **Demote fenced lines.** A table of equations that is the whole
-   content of a fence and holds one column of left-aligned lines is a
-   matrix, which is written as an `array` of one left-aligned column:
-   the lines are set in the brackets as they are, with no empty
-   left-hand side.
 
 ## The writers
 

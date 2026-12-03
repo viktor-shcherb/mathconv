@@ -1,4 +1,4 @@
 input = '<math><msub><mi>a</mi><mrow><mi>i</mi><mo>:</mo><mo>=</mo><mn>1</mn></mrow></msub></math>'
 expected = 'a_{i:=1}'
-tags = ["row", "rule:join-assignment-signs"]
+tags = ["row"]
 origin = "hand-written"

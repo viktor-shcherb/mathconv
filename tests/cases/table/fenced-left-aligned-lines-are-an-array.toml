@@ -1,4 +1,4 @@
 input = '<math><mo>[</mo><mtable columnalign="left"><mtr><mtd><mi>a</mi><mo>=</mo><mn>1</mn></mtd></mtr><mtr><mtd><mi>b</mi><mo>=</mo><mn>2</mn></mtd></mtr></mtable><mo>]</mo></math>'
 expected = '\left[\begin{array}{l}a = 1 \\ b = 2\end{array}\right]'
-tags = ["table", "rule:demote-fenced-lines"]
+tags = ["table", "rule:pair-fences"]
 origin = "hand-written"

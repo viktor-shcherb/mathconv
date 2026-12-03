@@ -65,10 +65,8 @@ content = "content markup: apply, operators, tokens, qualifiers and constructors
 "rule:drop-invisible-operators" = "the rewrite rule that drops invisible operators"
 "rule:unwrap-single-line-tables" = "the rewrite rule that unwraps tables of one line"
 "rule:flatten-rows" = "the rewrite rule that flattens rows"
-"rule:join-assignment-signs" = "the rewrite rule that joins a colon and an equals sign"
 "rule:recognise-function-names" = "the rewrite rule that recognises function names"
 "rule:pair-fences" = "the rewrite rule that pairs fences"
-"rule:demote-fenced-lines" = "the rewrite rule that demotes fenced one-column lines of equations"
 
 # Fallbacks
 
