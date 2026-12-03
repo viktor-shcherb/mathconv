@@ -76,15 +76,15 @@ the documents before it.
 
 1. [Concepts](docs/01-concepts.md): the words used everywhere else,
    such as MathML, LaTeX, display formulas, carried TeX and fallback.
-2. [How conversion works](docs/02-how-conversion-works.md): readers
+2. [How conversion works](docs/03-how-conversion-works.md): readers
    and writers, the four stages of a conversion, the format-neutral
    math tree, the result and its fallback codes, and why conversion is
    fast.
-3. [Output style](docs/03-output-style.md): the rules that decide the
+3. [Output style](docs/04-latex-style.md): the rules that decide the
    exact LaTeX and text written for each kind of formula.
-4. [Testing](docs/04-testing.md): test cases, the checks run on every
+4. [Testing](docs/07-testing.md): test cases, the checks run on every
    conversion, fuzzing and the benchmark.
-5. [Contributing](docs/05-contributing.md): how to take a task from
+5. [Contributing](docs/08-contributing.md): how to take a task from
    start to landing, and the rules for code and commits.
 6. [Project layout](docs/06-project-layout.md): where each part of the
    project lives and where new code goes.

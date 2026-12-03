@@ -409,7 +409,7 @@ place that states the order.
 
 The LaTeX writer walks the math tree once and appends LaTeX to the
 output string. It applies one fixed style, described in
-[Output style](03-output-style.md). It looks up the LaTeX command for
+[Output style](04-latex-style.md). It looks up the LaTeX command for
 each character in the **symbol table**.
 
 ### The text writer
@@ -418,7 +418,7 @@ The text writer writes a formula as readable plain Unicode text on one
 line, such as `x^2 + 1` or `sqrt(a/b)`. It keeps the structure of the
 formula, so that a plain reading of the text means the same formula.
 It is the target format `text`, for callers that consume only text.
-Its rules are in [Output style](03-output-style.md#text-output).
+Its rules are in [Output style](04-latex-style.md#text-output).
 
 ### Generated tables
 

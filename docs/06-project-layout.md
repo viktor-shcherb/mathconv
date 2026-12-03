@@ -123,7 +123,7 @@ project's commands:
 
 | Command  | Does |
 |----------|------|
-| `check`  | runs every check of [Contributing](05-contributing.md#the-checks) |
+| `check`  | runs every check of [Contributing](08-contributing.md#the-checks) |
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | runs the benchmark and prints formulas per second |
 | `eval`   | runs a corpus evaluation and writes a scorecard |

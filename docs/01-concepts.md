@@ -274,7 +274,7 @@ exactly one of them, chosen by a fixed set of style rules that follow
 how careful people write LaTeX by hand. The output is **canonical**:
 formulas with the same structure produce the same LaTeX, whatever
 tool or author wrote the MathML. The style rules are listed in
-[Output style](03-output-style.md).
+[Output style](04-latex-style.md).
 
 ## The library
 

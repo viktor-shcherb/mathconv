@@ -108,7 +108,7 @@ compatibility wrappers, no deprecation warnings and no unused names.
   and no rule detects one. Test cases follow the same rule: their
   origin names only a kind of source and its licence.
 - **Every behaviour change has a test case.** The case is minimal and
-  records its origin, as described in [Testing](04-testing.md).
+  records its origin, as described in [Testing](07-testing.md).
 - **Never panic, never emit raw tags.** Code handles every input,
   including broken and hostile input. Use checked access (`get`,
   pattern matching) where an index or a value could be missing.
@@ -117,7 +117,7 @@ compatibility wrappers, no deprecation warnings and no unused names.
 - **No global state and no threads.** Data that changes belongs to the
   workspace or the converter. Static tables never change.
 - **Nothing slow on the conversion path.** The list in
-  [How conversion works](02-how-conversion-works.md#performance)
+  [How conversion works](03-how-conversion-works.md#performance)
   applies to every change: no regular expressions, no allocation per
   node, no hash maps, no unbounded recursion.
 - **Describe only the present.** Comments say what the code does and
@@ -204,7 +204,7 @@ The same checks run in continuous integration on every push to `main`.
 | Tables | the generated tables match a fresh run of the generator |
 | Wheel | a wheel is built, installed in a clean Python environment, imported, and used for one conversion |
 | Fuzz | each fuzz target runs for two minutes without a finding |
-| Benchmark gate | instruction counts stay within the limits in [Testing](04-testing.md#the-benchmark-gate) |
+| Benchmark gate | instruction counts stay within the limits in [Testing](07-testing.md#the-benchmark-gate) |
 | Wording | no tracked file contains wording that places the code in time, as listed in `xtask/banned-words.txt` |
 | Commit messages | no commit on the branch has a trailer or a line crediting a tool |
 
