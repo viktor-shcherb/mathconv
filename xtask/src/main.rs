@@ -1,5 +1,6 @@
 //! Project commands, run as `cargo xtask <command>`.
 
+mod check;
 mod tables;
 
 use std::path::{Path, PathBuf};
@@ -11,6 +12,7 @@ const USAGE: &str = "\
 usage: cargo xtask <command>
 
 commands:
+  check            run every check a change must pass
   bless <path>...  rewrite the `expected` fields of the given test cases
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ";
@@ -19,6 +21,7 @@ fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let result = match arguments.split_first() {
         Some((command, rest)) => match (command.as_str(), rest) {
+            ("check", []) => check::run(),
             ("bless", paths) if !paths.is_empty() => bless(paths),
             ("tables", []) => tables::run(false),
             ("tables", [flag]) if flag == "--check" => tables::run(true),
@@ -40,6 +43,19 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
+}
+
+/// Runs a command in the repository root and fails unless it succeeds.
+fn run(program: &str, arguments: &[&str]) -> Result<(), Error> {
+    let status = Command::new(program)
+        .args(arguments)
+        .current_dir(root())
+        .status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("`{program} {}` failed", arguments.join(" ")).into())
+    }
 }
 
 /// Rewrites the `expected` fields of the cases under the given paths.
