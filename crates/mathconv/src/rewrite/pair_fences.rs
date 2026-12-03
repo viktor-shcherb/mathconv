@@ -83,7 +83,7 @@ fn closes(open: Family, close: Family) -> bool {
 
 fn applies(tree: &Tree, context: &Context) -> bool {
     tree.ids()
-        .any(|id| delimiter(tree, id, context.texts).is_some())
+        .any(|id| delimiter(tree, id, context.texts()).is_some())
 }
 
 fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
@@ -95,13 +95,13 @@ fn visit(tree: &Tree, id: NodeId, context: &mut Context) -> Action {
         Kind::Token(token) => match mark(context.marks, id) {
             Mark::Opens(close) => Action::Enclose {
                 node: Kind::Fence {
-                    stretchy: stretchy(tree, id, true, context.texts)
-                        && stretchy(tree, close, false, context.texts),
+                    stretchy: stretchy(tree, id, true, context.texts())
+                        && stretchy(tree, close, false, context.texts()),
                 },
                 close,
             },
             Mark::Lone(form) => Action::Replace(Kind::Token(Token {
-                class: Class::Operator(operator_in(context.texts.get(token.text), form, token)),
+                class: Class::Operator(operator_in(context.texts().get(token.text), form, token)),
                 ..token
             })),
             _ => Action::Keep,
@@ -155,8 +155,16 @@ enum Previous {
 /// follows an operand, and is otherwise lone. Open delimiters left on
 /// the stack at the end of the row stay as written.
 fn scan(tree: &Tree, row: NodeId, context: &mut Context) {
-    let texts = context.texts;
-    let marks = &mut *context.marks;
+    let Context {
+        input,
+        scratch,
+        marks,
+        ..
+    } = &mut *context;
+    let texts = Texts {
+        input,
+        scratch: scratch.as_str(),
+    };
     let size = usize::try_from(tree.next_id()).unwrap_or(0);
     if marks.len() < size {
         marks.resize(size, Mark::None);
@@ -231,8 +239,16 @@ fn pop(marks: &mut [Mark], open: NodeId, close: NodeId) -> NodeId {
 /// writers set apart as a bar between items, and prefix or postfix
 /// otherwise.
 fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
-    let texts = context.texts;
-    let marks = &mut *context.marks;
+    let Context {
+        input,
+        scratch,
+        marks,
+        ..
+    } = &mut *context;
+    let texts = Texts {
+        input,
+        scratch: scratch.as_str(),
+    };
     let mut previous: Option<NodeId> = None;
     let mut children = tree.children(row).peekable();
     while let Some(id) = children.next() {
@@ -322,5 +338,6 @@ fn operator_in(text: &str, form: Form, token: Token) -> Operator {
         properties,
         space_before,
         space_after,
+        form_fixed: false,
     }
 }

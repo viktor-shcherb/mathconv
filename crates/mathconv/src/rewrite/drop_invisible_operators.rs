@@ -26,7 +26,7 @@ fn is_invisible(tree: &Tree, id: NodeId, context: &Context) -> bool {
     let Kind::Token(token) = tree.kind(id) else {
         return false;
     };
-    let text = context.texts.get(token.text);
+    let text = context.texts().get(token.text);
     matches!(token.class, Class::Operator(_))
         && !text.is_empty()
         && text.chars().all(|c| matches!(c, '\u{2061}'..='\u{2064}'))

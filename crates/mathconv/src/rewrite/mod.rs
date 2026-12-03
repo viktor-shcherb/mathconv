@@ -18,10 +18,12 @@ mod unwrap_single_line_tables;
 pub use pair_fences::Mark;
 
 use crate::ledger::Ledger;
+use crate::tables;
 use crate::tree::{
     Children, Class, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TextRef, Texts,
 };
 use crate::tree::{Token, Tree, Variant};
+use std::ops::Range;
 
 /// What a rule does with one node.
 pub enum Action {
@@ -34,9 +36,15 @@ pub enum Action {
     /// Copy the node as this kind, with its children walked as usual.
     Replace(Kind),
     /// Leave the node out and walk its children in its place. Allowed in a
-    /// row, or where the node has exactly one child; elsewhere the node is
-    /// kept.
+    /// row, or where the node has exactly one child and any node may
+    /// stand; elsewhere the node is kept. Operators among the children
+    /// take the forms their new positions in the row give them.
     Unwrap,
+    /// Replace the node and the siblings after it that come before node
+    /// `until` by one node of this kind. Only the siblings in
+    /// [`Neighbours::after`] can be joined.
+    #[cfg_attr(not(test), expect(dead_code, reason = "rules that join items use it"))]
+    Join { kind: Kind, until: NodeId },
     /// Make the node the opening delimiter of a new node of kind `node`,
     /// whose content is a row of the siblings between this node and its
     /// later sibling `close`, and whose closing delimiter is `close`.
@@ -46,9 +54,27 @@ pub enum Action {
     Enclose { node: Kind, close: NodeId },
 }
 
+/// The siblings of the visited node in its row. Both are empty where the
+/// node does not stand in a row.
+#[derive(Clone, Debug, Default)]
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "rules that read neighbours use it")
+)]
+pub struct Neighbours {
+    /// The sibling directly before the node.
+    pub before: Option<NodeId>,
+    /// The nodes after the node: the indices from the next sibling to the
+    /// end of the row.
+    pub after: Range<NodeId>,
+}
+
 /// What a rule sees besides the tree.
 pub struct Context<'a> {
-    pub texts: Texts<'a>,
+    pub input: &'a str,
+    /// Text that differs from the input. A rule that makes new text
+    /// appends it here.
+    pub scratch: &'a mut String,
     /// Where the walker marks the characters a rule removes. A rule that
     /// changes the text of a node it keeps marks the removed characters
     /// itself.
@@ -57,6 +83,17 @@ pub struct Context<'a> {
     /// use to pass what it found in one node to the nodes after it. It
     /// is empty when a rule starts.
     pub marks: &'a mut Vec<Mark>,
+    /// Where the visited node stands.
+    pub neighbours: Neighbours,
+}
+
+impl Context<'_> {
+    pub fn texts(&self) -> Texts<'_> {
+        Texts {
+            input: self.input,
+            scratch: self.scratch,
+        }
+    }
 }
 
 /// One rewrite rule.
@@ -83,15 +120,18 @@ pub fn rewrite(
     tree: &mut Tree,
     spare: &mut Tree,
     marks: &mut Vec<Mark>,
-    texts: Texts,
+    input: &str,
+    scratch: &mut String,
     ledger: &mut Ledger,
 ) {
     spare.reserve_like(tree);
     tree.reserve_like(spare);
     let mut context = Context {
-        texts,
+        input,
+        scratch,
         ledger,
         marks,
+        neighbours: Neighbours::default(),
     };
     for rule in RULES {
         let Some(root) = tree.root() else {
@@ -107,6 +147,7 @@ pub fn rewrite(
             from: tree,
             out: spare,
             context: &mut context,
+            spliced: false,
         };
         walk.root(root);
         std::mem::swap(tree, spare);
@@ -118,33 +159,77 @@ struct Walk<'a, 'b> {
     from: &'a Tree,
     out: &'a mut Tree,
     context: &'a mut Context<'b>,
+    /// Whether children were unwrapped into the node being copied.
+    spliced: bool,
 }
 
 /// The siblings of a node that a walk has not reached yet, with each
 /// one's position. The walker takes nodes from it one by one; an action
-/// that encloses siblings takes the ones it encloses.
-type Siblings<'a> = std::iter::Peekable<std::iter::Enumerate<Children<'a>>>;
+/// that encloses or joins siblings takes the ones it uses.
+struct Siblings<'a> {
+    items: std::iter::Peekable<std::iter::Enumerate<Children<'a>>>,
+    /// The sibling taken before the last one.
+    previous: Option<NodeId>,
+    /// The sibling taken last.
+    current: Option<NodeId>,
+    /// The end index of the parent.
+    end: NodeId,
+}
+
+impl<'a> Siblings<'a> {
+    fn of(tree: &'a Tree, parent: NodeId) -> Self {
+        Self {
+            items: tree.children(parent).enumerate().peekable(),
+            previous: None,
+            current: None,
+            end: tree.end(parent),
+        }
+    }
+
+    fn peek(&mut self) -> Option<&(usize, NodeId)> {
+        self.items.peek()
+    }
+
+    fn next(&mut self) -> Option<(usize, NodeId)> {
+        let item = self.items.next()?;
+        self.previous = self.current;
+        self.current = Some(item.1);
+        Some(item)
+    }
+
+    fn next_if(
+        &mut self,
+        matches: impl FnOnce(&(usize, NodeId)) -> bool,
+    ) -> Option<(usize, NodeId)> {
+        let item = *self.items.peek()?;
+        if matches(&item) { self.next() } else { None }
+    }
+}
 
 impl<'a> Walk<'a, '_> {
     /// Walks the root of the tree, which has no siblings.
     fn root(&mut self, id: NodeId) {
-        let mut none = self.from.children(NodeId::MAX).enumerate().peekable();
-        self.node(id, Slot::Fixed, &mut none);
+        let mut none = Siblings::of(self.from, NodeId::MAX);
+        self.node(id, Slot::Row, &mut none);
     }
 
     /// Walks node `id`, which stands in `slot` before the nodes of
     /// `siblings`.
     fn node(&mut self, id: NodeId, slot: Slot, siblings: &mut Siblings<'a>) {
         let kind = self.from.kind(id);
+        self.context.neighbours = if slot == Slot::Item {
+            let end = siblings.end;
+            Neighbours {
+                before: siblings.previous,
+                after: siblings.peek().map_or(end, |&(_, next)| next)..end,
+            }
+        } else {
+            Neighbours::default()
+        };
         match (self.rule.visit)(self.from, id, self.context) {
             Action::Keep => self.copy(id, kind),
             Action::Replace(replacement) => {
-                if text_of(kind) != text_of(replacement) {
-                    self.remove(id);
-                    if let Some(text) = text_of(replacement) {
-                        self.context.ledger.enter(text, self.context.texts);
-                    }
-                }
+                self.replace_text(id, kind, replacement);
                 self.copy(id, replacement);
             }
             Action::Drop => {
@@ -157,14 +242,31 @@ impl<'a> Walk<'a, '_> {
                 }
                 let mut children = self.from.children(id);
                 let single = children.next().is_some() && children.next().is_none();
-                if slot == Slot::Item || single {
-                    let mut inner = self.from.children(id).enumerate().peekable();
+                if slot.can_unwrap(single) {
+                    self.spliced |= slot == Slot::Item;
+                    let mut inner = Siblings::of(self.from, id);
                     while let Some((_, child)) = inner.next() {
                         self.node(child, slot, &mut inner);
                     }
                 } else {
                     self.copy(id, kind);
                 }
+            }
+            Action::Join {
+                kind: joined,
+                until,
+            } => {
+                self.replace_text(id, kind, joined);
+                if slot == Slot::Item {
+                    while let Some(&(_, next)) = siblings.peek() {
+                        if next >= until {
+                            break;
+                        }
+                        siblings.next();
+                        self.remove(next);
+                    }
+                }
+                self.copy(id, joined);
             }
             Action::Enclose { node, close } => {
                 if slot == Slot::Item {
@@ -176,6 +278,27 @@ impl<'a> Walk<'a, '_> {
         }
     }
 
+    /// Marks the text of node `id` as removed and enters the text of its
+    /// replacement, when they differ.
+    fn replace_text(&mut self, id: NodeId, kind: Kind, replacement: Kind) {
+        if text_of(kind) != text_of(replacement) {
+            self.remove(id);
+            if let Some(text) = text_of(replacement) {
+                let Context {
+                    input,
+                    scratch,
+                    ledger,
+                    ..
+                } = &mut *self.context;
+                let texts = Texts {
+                    input,
+                    scratch: scratch.as_str(),
+                };
+                ledger.enter(text, texts);
+            }
+        }
+    }
+
     /// Writes `node` around the siblings from `open` to `close`, which
     /// are the first and last of its delimiters.
     fn enclose(&mut self, open: NodeId, node: Kind, close: NodeId, siblings: &mut Siblings<'a>) {
@@ -183,6 +306,7 @@ impl<'a> Walk<'a, '_> {
         let open_kind = self.from.kind(open);
         self.copy(open, open_kind);
         let content = self.out.open(Kind::Row);
+        let outer = std::mem::take(&mut self.spliced);
         while let Some(&(_, next)) = siblings.peek() {
             if next == close {
                 break;
@@ -191,6 +315,10 @@ impl<'a> Walk<'a, '_> {
             self.node(next, Slot::Item, siblings);
         }
         self.out.close(content);
+        if self.spliced {
+            self.settle_forms(content);
+        }
+        self.spliced = outer;
         if siblings.next_if(|&(_, next)| next == close).is_some() {
             let close_kind = self.from.kind(close);
             self.copy(close, close_kind);
@@ -203,22 +331,77 @@ impl<'a> Walk<'a, '_> {
     /// Copies node `id` as `kind` and walks its children.
     fn copy(&mut self, id: NodeId, kind: Kind) {
         let copied = self.out.open_from(self.from, kind);
-        let mut children = self.from.children(id).enumerate().peekable();
+        let outer = std::mem::take(&mut self.spliced);
+        let mut children = Siblings::of(self.from, id);
         while let Some((index, child)) = children.next() {
-            let slot = kind.slot(index, children.peek().is_none());
-            self.node(child, slot, &mut children);
+            let last = children.peek().is_none();
+            self.node(child, kind.slot(index, last), &mut children);
         }
         self.out.close(copied);
+        if self.spliced && matches!(kind, Kind::Row | Kind::Unknown) {
+            self.settle_forms(copied);
+        }
+        self.spliced = outer;
+    }
+
+    /// Gives the operators among the items of a row the forms their
+    /// positions give them: the only item is infix, the first of several
+    /// prefix, the last postfix, any other infix. An operator whose form
+    /// the markup states keeps it.
+    fn settle_forms(&mut self, row: NodeId) {
+        let end = self.out.end(row);
+        let mut count = 0_usize;
+        let mut id = row.saturating_add(1);
+        while id < end {
+            count += 1;
+            id = self.out.end(id).max(id.saturating_add(1));
+        }
+        let mut index = 0_usize;
+        let mut id = row.saturating_add(1);
+        while id < end {
+            if let Kind::Token(token) = self.out.kind(id)
+                && let Class::Operator(operator) = token.class
+                && !operator.form_fixed
+            {
+                let form = match (index, count) {
+                    (_, 1) => Form::Infix,
+                    (0, _) => Form::Prefix,
+                    (i, n) if i + 1 == n => Form::Postfix,
+                    _ => Form::Infix,
+                };
+                if form != operator.form {
+                    let text = self.context.texts().get(token.text);
+                    let operator = tables::operator_in_form(operator, text, form);
+                    self.out.replace(
+                        id,
+                        Kind::Token(Token {
+                            class: Class::Operator(operator),
+                            ..token
+                        }),
+                    );
+                }
+            }
+            index += 1;
+            id = self.out.end(id).max(id.saturating_add(1));
+        }
     }
 
     /// Marks the characters of node `id` and of the nodes inside it as
     /// removed by the rule.
     fn remove(&mut self, id: NodeId) {
+        let Context {
+            input,
+            scratch,
+            ledger,
+            ..
+        } = &mut *self.context;
+        let texts = Texts {
+            input,
+            scratch: scratch.as_str(),
+        };
         for node in self.from.subtree(id) {
             if let Some(text) = text_of(self.from.kind(node)) {
-                self.context
-                    .ledger
-                    .removed(self.rule.name, text, self.context.texts);
+                ledger.removed(self.rule.name, text, texts);
             }
         }
     }
@@ -244,7 +427,7 @@ impl<'a> Walk<'a, '_> {
                     variant: Variant::Normal,
                 }));
             }
-            Slot::Fixed => {
+            Slot::Fixed | Slot::Row => {
                 self.out.leaf(Kind::Row);
             }
         }
@@ -312,16 +495,20 @@ mod tests {
         let mut out = Tree::default();
         let mut ledger = Ledger::default();
         let mut marks = Vec::new();
+        let mut scratch = String::new();
         let mut context = Context {
-            texts: texts(),
+            input: INPUT,
+            scratch: &mut scratch,
             ledger: &mut ledger,
             marks: &mut marks,
+            neighbours: Neighbours::default(),
         };
         let mut walk = Walk {
             rule,
             from: tree,
             out: &mut out,
             context: &mut context,
+            spliced: false,
         };
         walk.root(0);
         out
@@ -440,6 +627,72 @@ mod tests {
         };
         let out = run(&rule, &run_of_tokens());
         assert_eq!(shape_of(&out), "row(fence(x row(y z y )  ) )");
+    }
+
+    #[test]
+    fn joining_replaces_the_following_siblings() {
+        // Visits the first token of the row below: joins the next two
+        // siblings into it, reading them from the siblings of the node.
+        let rule = Rule {
+            name: "join",
+            applies: |_, _| true,
+            visit: |tree, id, context| {
+                let after = context.neighbours.after.clone();
+                assert_eq!(context.neighbours.before.is_some(), id > 1);
+                if id == 1 && named(tree, id, "x") && after.len() == 2 {
+                    Action::Join {
+                        kind: token(TextRef::input(0, 3)),
+                        until: after.end,
+                    }
+                } else {
+                    Action::Keep
+                }
+            },
+        };
+        let mut tree = Tree::default();
+        let row = tree.open(Kind::Row);
+        tree.leaf(token(TextRef::input(0, 1)));
+        tree.leaf(token(TextRef::input(1, 2)));
+        tree.leaf(token(TextRef::input(2, 3)));
+        tree.close(row);
+        let out = run(&rule, &tree);
+        assert_eq!(shape_of(&out), "row(xyz )");
+    }
+
+    #[test]
+    fn unwrapping_settles_the_forms_of_operators() {
+        let operator = |form| {
+            Kind::Token(Token {
+                class: Class::Operator(tables::dictionary_operator("x", form)),
+                text: TextRef::input(0, 1),
+                variant: Variant::Normal,
+            })
+        };
+        let rule = Rule {
+            name: "unwrap",
+            applies: |_, _| true,
+            visit: |tree, id, _| match tree.kind(id) {
+                Kind::Row if id != 0 => Action::Unwrap,
+                _ => Action::Keep,
+            },
+        };
+        let mut tree = Tree::default();
+        let row = tree.open(Kind::Row);
+        tree.leaf(token(TextRef::input(1, 2)));
+        let inner = tree.open(Kind::Row);
+        tree.leaf(operator(Form::Prefix));
+        tree.leaf(token(TextRef::input(1, 2)));
+        tree.close(inner);
+        tree.close(row);
+        let out = run(&rule, &tree);
+        let Kind::Token(Token {
+            class: Class::Operator(operator),
+            ..
+        }) = out.kind(2)
+        else {
+            panic!("an operator");
+        };
+        assert_eq!(operator.form, Form::Infix);
     }
 
     #[test]

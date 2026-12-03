@@ -25,8 +25,20 @@ pub enum Slot {
     Item,
     /// A delimiter of a fence: removing it leaves an empty delimiter.
     Delimiter,
-    /// Any other position: removing the node leaves an empty row.
+    /// Any other position where any node may stand: removing the node
+    /// leaves an empty row.
     Fixed,
+    /// A position that needs a row, such as the root, the content of a
+    /// fence and a table cell: removing the node leaves an empty row.
+    Row,
+}
+
+impl Slot {
+    /// Whether a row standing here may be replaced by its children, given
+    /// whether it has exactly one.
+    pub fn can_unwrap(self, single_child: bool) -> bool {
+        self == Slot::Item || (self == Slot::Fixed && single_child)
+    }
 }
 
 impl Kind {
@@ -36,6 +48,7 @@ impl Kind {
         match self {
             Kind::Row | Kind::Unknown => Slot::Item,
             Kind::Fence { .. } if index == 0 || last => Slot::Delimiter,
+            Kind::Fence { .. } | Kind::Table { .. } => Slot::Row,
             _ => Slot::Fixed,
         }
     }
@@ -255,7 +268,8 @@ impl Tree {
             .copied()
     }
 
-    fn end(&self, id: NodeId) -> NodeId {
+    /// The index just past the last descendant of node `id`.
+    pub fn end(&self, id: NodeId) -> NodeId {
         self.node(id).map_or(id, |node| node.end)
     }
 

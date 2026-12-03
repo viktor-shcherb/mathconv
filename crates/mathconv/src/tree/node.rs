@@ -229,6 +229,11 @@ impl OperatorProperties {
         Self(self.0 | other.0)
     }
 
+    /// The properties in which the two sets differ.
+    pub const fn differing(self, other: Self) -> Self {
+        Self(self.0 ^ other.0)
+    }
+
     pub const fn contains(self, property: Self) -> bool {
         self.0 & property.0 == property.0
     }

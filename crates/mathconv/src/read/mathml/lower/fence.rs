@@ -61,6 +61,7 @@ impl Lowering<'_> {
             properties: OperatorProperties::STRETCHY.union(OperatorProperties::FENCE),
             space_before: 0,
             space_after: 0,
+            form_fixed: false,
         };
         self.leaf(Kind::Token(Token {
             class: Class::Operator(operator),

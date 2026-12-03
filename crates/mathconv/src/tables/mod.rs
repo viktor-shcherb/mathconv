@@ -121,6 +121,19 @@ pub fn dictionary_operator(text: &str, form: Form) -> Operator {
     }
 }
 
+/// An operator moved to another form: the dictionary entry of the new
+/// form, with the property attributes that set the operator's properties
+/// away from the entry of its old form kept.
+pub fn operator_in_form(operator: Operator, text: &str, form: Form) -> Operator {
+    let before = dictionary_operator(text, operator.form);
+    let after = dictionary_operator(text, form);
+    let set_by_markup = operator.properties.differing(before.properties);
+    Operator {
+        properties: after.properties.differing(set_by_markup),
+        ..after
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
