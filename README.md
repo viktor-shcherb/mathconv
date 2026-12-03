@@ -1,4 +1,9 @@
-# mathconv
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/viktor-shcherb/mathconv/main/site/logo/lockup-dark.svg">
+    <img alt="mathconv" src="https://raw.githubusercontent.com/viktor-shcherb/mathconv/main/site/logo/lockup-light.svg" width="186" height="48">
+  </picture>
+</h1>
 
 mathconv converts math formulas from MathML, the markup that web pages,
 e-books and journal articles use for mathematics, into LaTeX, the
@@ -20,7 +25,8 @@ becomes `\sqrt{x^2 + 1}` in LaTeX and `sqrt(x^2 + 1)` as text.
 mathconv is made for converting formulas in bulk: preparing text for
 training language models, search indexing, accessibility tools,
 migrating documents, and any other work where formulas taken from web
-pages, articles or e-books need to become LaTeX.
+pages, articles or e-books need to become LaTeX. Try it in the browser
+at [mathconv.dev](https://mathconv.dev/).
 
 - **One style:** a formula gives the same LaTeX whichever tool wrote its MathML.
 - **Renders:** KaTeX and MathJax, the common web renderers, accept every output.

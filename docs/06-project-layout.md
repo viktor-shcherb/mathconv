@@ -66,7 +66,7 @@ mathconv/
 ├── CHANGELOG.md               the release notes of every released version
 ├── changes/                   change fragments: the release notes of the next version
 ├── LICENSE                    MIT licence of mathconv
-├── NOTICE                     W3C Software Notice for data derived from unicode.xml
+├── NOTICE                     notices of third-party material: unicode.xml data, the website's fonts and renderers
 ├── docs/                      these documents
 ├── crates/
 │   ├── mathconv/              the engine crate
@@ -94,8 +94,11 @@ mathconv/
 │   │   └── tests/
 │   │       ├── cases.rs            the test case runner
 │   │       └── arbitrary_input.rs  conversion checks on random, broken and long input
-│   └── mathconv-python/       the binding crate: Python and engine types, GIL handling
-│       └── src/lib.rs
+│   ├── mathconv-python/       the Python binding crate: Python and engine types, GIL handling
+│   │   └── src/lib.rs
+│   └── mathconv-wasm/         the WebAssembly binding crate, for JavaScript in browsers and Node.js
+│       ├── src/lib.rs
+│       └── tests/binding.mjs  converts formulas through the built module under Node.js
 ├── python/
 │   └── mathconv/
 │       ├── __init__.py        re-exports the compiled module
@@ -121,9 +124,17 @@ mathconv/
 │       ├── visual.mjs         flattens MathJax's SVG into primitives and pairs those of two drawings
 │       ├── package.json       the pinned KaTeX and MathJax versions
 │       └── package-lock.json
+├── site/                      the website at mathconv.dev: pages, styles, playground scripts, fonts and logo
+│   ├── index.html             the home page, with placeholders that cargo xtask site fills
+│   ├── playground.js          the playground: conversion, rendering, status, sharing and reports
+│   ├── sanitize.js            rebuilds pasted MathML from an allowlist for the browser to draw
+│   ├── share.js               the playground state in the URL fragment
+│   ├── examples.js            the formulas of the examples menu
+│   ├── fonts/                 IBM Plex Sans and JetBrains Mono, Latin subsets as WOFF2
+│   └── logo/                  the mark, the lockup with the wordmark in outlines, and the icons
 ├── xtask/                     project commands, run as cargo xtask <command>
 └── .github/
-    └── workflows/             continuous integration: checks, wheels and throughput, CodSpeed benchmarks, fuzzing and daily fuzzing
+    └── workflows/             continuous integration: checks, wheels and throughput, CodSpeed benchmarks, fuzzing, daily fuzzing and the website
 ```
 
 Unit tests live in the Rust module they test. Each dependency of the
@@ -144,6 +155,7 @@ The commands in `xtask/` are:
 | `release` | cuts a release on `dev`, as [Releasing](../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](07-testing.md#fuzzing) |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
+| `site`   | builds the website into `target/site`, as [Website](#website) describes; with `--serve`, serves it on a local port |
 
 ## Generated tables
 
@@ -193,6 +205,10 @@ this and is skipped; where the `CI` variable is set, it fails instead.
 Software Notice and License that covers the data derived from
 `unicode.xml` and names its source. `NOTICE` and the generated tables
 change together, and every package ships both `LICENSE` and `NOTICE`.
+`NOTICE` also names the fonts of the website, with their SIL Open Font
+License, and the renderers it copies from the render check, whose
+licence files the build copies next to them; the website serves
+`NOTICE` as `NOTICE.txt`.
 
 ## Packaging
 
@@ -222,3 +238,47 @@ first verifies the tag against the tree, and after the tests it uploads
 the files to PyPI through trusted publishing, which needs no stored
 token, and creates the GitHub Release. [Releasing](../RELEASING.md)
 describes the release steps.
+
+## Website
+
+The website at [mathconv.dev](https://mathconv.dev/) is static: HTML,
+CSS and JavaScript modules in `site/`, with no framework and no build
+step beyond `cargo xtask site`. Its addresses are relative, so it works
+at the root of a domain and under a path.
+
+`cargo xtask site` writes the site into `target/site`:
+
+- `pkg/` holds the WebAssembly build of the converter. The binding crate
+  is built with the `wasm` profile of the workspace, which optimises for
+  size, and **wasm-bindgen** writes the module and its JavaScript glue.
+  `crates/mathconv-wasm/tests/binding.mjs` then converts formulas through
+  them under Node.js. The binding offers the interface of the Python
+  package: `convert`, and a `Converter` with `convert`, `result` and their
+  batch forms. Formats and options are parsed by name in the engine, by
+  `Converter::from_names`, which both bindings and the test case runner
+  call.
+- `vendor/` holds KaTeX, MathJax and MathJax's font, copied from the
+  render check's installed packages, so the playground renders with the
+  versions the render check pins and makes no request to another host.
+- The placeholders of `index.html`, `404.html` and `llms.txt` are filled
+  from the tree: the version, the commit, the install line and the
+  Python examples of the README, the coverage table between its marker
+  comments, and the speed of `bench/throughput.json`, worded as the
+  README words it.
+
+The playground converts on every change in the browser. It shows the
+LaTeX output rendered by KaTeX or MathJax, in the mode the result's
+`display` flag gives, next to the browser's own drawing of the input.
+The input is drawn from a copy that `site/sanitize.js` rebuilds: the
+input is parsed by `DOMParser` into an inert document, and only MathML
+elements from an allowlist, with attributes from an allowlist, and text
+are copied into the page; annotations and the raw-text elements of HTML
+are dropped. A Content Security Policy in the page allows scripts, styles,
+fonts and connections from the site's own origin only, as a second
+barrier. The state of the playground travels in the URL fragment, as
+JSON compressed with raw DEFLATE when that is shorter.
+
+The `pages` workflow builds the site on every push to `main`, which
+moves only at releases, and on manual dispatch, and deploys it to GitHub
+Pages. The `check` workflow builds it on every push and pull request as
+part of `cargo xtask check`.

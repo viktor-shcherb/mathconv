@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Page not found · mathconv</title>
+<!-- This page is served for every missing address at any depth, so it
+     loads nothing and links to the site by its full address. -->
+<style>
+:root { --bg: #f3f4f6; --sf: #ffffff; --tx: #11161c; --mu: #5b6672; --ac: #0a7c72; --ln: #d9dde3; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c0f13; --sf: #141920; --tx: #e2e7ee; --mu: #8792a1; --ac: #35c9b0; --ln: #252c36; }
+}
+body { margin: 0; background: var(--bg); color: var(--tx); font: 400 15px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+header { display: flex; align-items: center; min-height: 56px; padding: 10px 24px; border-bottom: 1px solid var(--ln); background: var(--sf); }
+header a { display: inline-flex; color: var(--tx); }
+main { margin: 48px 24px; max-width: 60ch; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+p { color: var(--mu); }
+a { color: var(--ac); }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+@media (max-width: 600px) { header { padding: 10px 16px; } main { margin: 32px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="https://mathconv.dev/" aria-label="mathconv home">
+    {{logo}}
+  </a>
+</header>
+<main>
+  <h1>Page not found</h1>
+  <p>There is no page at this address. The playground and the documentation start on the <a href="https://mathconv.dev/">home page</a>.</p>
+</main>
+</body>
+</html>

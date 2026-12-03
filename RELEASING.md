@@ -43,6 +43,11 @@ builds the package.
 
 ## What a release publishes
 
+Moving `main` to the release commit starts the `pages` workflow, which
+builds the website from that commit with `cargo xtask site` and
+publishes it at [mathconv.dev](https://mathconv.dev/), so the
+playground always runs the latest release.
+
 Pushing the tag `v<version>` starts the `wheels` workflow, which runs
 these jobs in this order:
 

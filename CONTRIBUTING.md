@@ -59,6 +59,16 @@ You need:
 - [Node.js](https://nodejs.org/), the current LTS release, which runs
   the render check. Install it with your package manager, for example
   `brew install node`;
+- for the website check, the WebAssembly target of Rust and
+  **wasm-bindgen**, which generates the JavaScript glue of the
+  WebAssembly module, at the version that `Cargo.lock` pins
+  (`cargo xtask site` names it when it differs):
+
+  ```sh
+  rustup target add wasm32-unknown-unknown
+  cargo install wasm-bindgen-cli --version 0.2.130 --locked
+  ```
+
 - to run the fuzz targets, a nightly Rust toolchain and
   [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html), which
   work on Linux and macOS:
@@ -148,6 +158,7 @@ which runs them on every pull request and on every commit of `dev` and
 | Speed            | the speed sentence of the README matches `bench/throughput.json`, the committed [throughput measurement](docs/07-testing.md#throughput) |
 | Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
+| Site             | `cargo xtask site`: the WebAssembly module is built, converts a few formulas under Node.js through its JavaScript interface, and the website is assembled |
 | Fuzz             | `cargo xtask fuzz`: each fuzz target runs for a bounded time without a finding; continuous integration runs it for two minutes per target, and `cargo xtask check` leaves it out |
 | Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate), against the base commit and against the last release; formulas whose output changes are reported |
 | Benchmarks       | the Python benchmarks of `bench/python` run once against the built wheel; the `codspeed` workflow also builds and runs the Rust benchmarks and uploads both to [CodSpeed](docs/07-testing.md#continuous-benchmarking) |

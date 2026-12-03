@@ -577,6 +577,15 @@ is a statement followed by its value in a comment, as in
 followed by `:` and an explanation. The test fails when a statement
 gives another value, so the documents cannot drift from the engine.
 
+## The WebAssembly binding
+
+`crates/mathconv-wasm/tests/binding.mjs` loads the WebAssembly module
+that `cargo xtask site` builds, as the website loads it, and checks
+under Node.js that formulas convert through its JavaScript interface:
+the output, the display flag, where the output was taken from, the
+fallbacks, the options and the errors of a wrong configuration.
+`cargo xtask check` runs it as part of building the site.
+
 ## Fuzzing
 
 Fuzzing runs the conversion checks that need no renderer on large

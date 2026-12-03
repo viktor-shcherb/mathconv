@@ -10,8 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile default
+      - run: rustup toolchain install stable --profile default --target wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      # wasm-bindgen must match the version of the crate in Cargo.lock.
+      - name: Install wasm-bindgen
+        run: cargo install wasm-bindgen-cli --locked --version "$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)"
       - uses: astral-sh/setup-uv@v10.4.1
       - uses: actions/setup-node@v7
         with:

@@ -8,6 +8,7 @@ mod fuzz;
 mod python;
 mod release;
 mod render;
+mod site;
 mod tables;
 mod throughput;
 
@@ -52,7 +53,11 @@ commands:
                    write the speed sentence of the README from
                    bench/throughput.json
   tables [--check] regenerate the tables from the pinned unicode.xml;
-                   with --check, fail if the committed tables differ";
+                   with --check, fail if the committed tables differ
+  site [--serve [port]]
+                   build the website into target/site, with the WebAssembly
+                   module and its test; with --serve, serve it locally
+                   (default port 8000)";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -68,6 +73,7 @@ fn main() -> ExitCode {
             ("release", arguments) => release::run(arguments),
             ("fuzz", arguments) => fuzz::run(arguments),
             ("throughput", arguments) => throughput::run(arguments),
+            ("site", arguments) => site::run(arguments),
             ("tables", []) => tables::run(false),
             ("tables", [flag]) if flag == "--check" => tables::run(true),
             _ => Err(USAGE.into()),

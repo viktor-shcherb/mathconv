@@ -160,6 +160,13 @@ fn tree_version() -> Result<Version, Error> {
     Version::from_cargo(quoted(line))
 }
 
+/// The version of the tree in the form Python writes it, and whether it
+/// is a pre-release or development version.
+pub fn published_version() -> Result<(String, bool), Error> {
+    let version = tree_version()?;
+    Ok((version.to_string(), version.pre.is_some() || version.dev))
+}
+
 /// The line `version = "..."` of `[workspace.package]`.
 fn version_line(manifest: &str) -> Option<&str> {
     let mut in_section = false;

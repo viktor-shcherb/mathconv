@@ -453,6 +453,16 @@ fn readme_sentence(throughput: &Throughput) -> Result<String, Error> {
     ))
 }
 
+/// The speed that the website states, as the README rounds it: the
+/// typical formulas a second through `Converter.convert_batch`, with the
+/// day of the measurement and the address of the document that
+/// describes it.
+pub fn site_figure() -> Result<(String, String, &'static str), Error> {
+    let throughput = committed()?;
+    let (batch, _) = headline(&throughput)?;
+    Ok((rounded(batch), throughput.date, DOCUMENT))
+}
+
 /// The paragraph of the release notes that states the measured speed.
 pub fn release_notes_paragraph() -> Result<String, Error> {
     let throughput = committed()?;
