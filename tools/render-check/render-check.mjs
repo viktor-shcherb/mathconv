@@ -1,0 +1,175 @@
+// Runs KaTeX and MathJax on LaTeX strings.
+//
+// Standard input holds one JSON object per line and standard output
+// answers each line with one JSON object, in the same order. Requests:
+//
+//   {"tex": "x^2", "display": false}
+//       {"katex": null, "mathjax": null}: each renderer's error message,
+//       or null when it accepts the string.
+//   {"compare": ["x^2", "x^{2}"], "display": false}
+//       {"same": true}: whether KaTeX renders both strings to the same
+//       MathML once reduced to element names and text; "error" holds
+//       the message when a string is rejected.
+//   {"command": "\\leq"}
+//       {"katex": true, "mathjax": true}: whether each renderer defines
+//       the control sequence in math mode.
+//   {"operator": "sin"}
+//       {"katex": true, "mathjax": true}: whether each renderer defines
+//       the control sequence as an operator that renders its name.
+//   {"versions": true}
+//       {"katex": "0.19.1", "mathjax": "4.1.3"}
+
+import { createInterface } from "node:readline";
+import { createRequire } from "node:module";
+
+import katex from "katex";
+import { init } from "@mathjax/src";
+import { handleRetriesFor } from "@mathjax/src/js/util/Retries.js";
+import { STATE } from "@mathjax/src/js/core/MathItem.js";
+import { SerializedMmlVisitor } from "@mathjax/src/js/core/MmlTree/SerializedMmlVisitor.js";
+
+const require = createRequire(import.meta.url);
+const version = (name) => require(`${name}/package.json`).version;
+
+// KaTeX rejects everything it would only approximate.
+function katexOptions(display, output) {
+  return {
+    displayMode: display,
+    throwOnError: true,
+    strict: "error",
+    trust: false,
+    output,
+  };
+}
+
+// MathJax reads TeX with its default packages plus `textmacros`, minus
+// `noundefined`, which would turn an undefined control sequence into red
+// text instead of an error. Errors are thrown, not drawn.
+const MathJax = await init({
+  loader: { versionWarnings: false, load: ["input/tex", "adaptors/liteDOM", "[tex]/textmacros"] },
+  tex: {
+    packages: { "[+]": ["textmacros"], "[-]": ["noundefined"] },
+    formatError(_jax, error) {
+      throw error;
+    },
+  },
+});
+const document = MathJax.startup.document;
+const texInput = document.inputJax[0];
+const serializer = new SerializedMmlVisitor();
+
+// Converts with MathJax; the first use of an autoloaded extension needs
+// an asynchronous load, which handleRetriesFor waits for.
+async function mathjaxTree(tex, display) {
+  texInput.reset();
+  return handleRetriesFor(() =>
+    document.convert(tex, { display, end: STATE.CONVERT }),
+  );
+}
+
+// The first line of an error, without the underlining that KaTeX adds to
+// the part of the input it quotes.
+function message(error) {
+  return String(error?.message ?? error)
+    .split("\n")[0]
+    .replaceAll("\u0332", "");
+}
+
+async function mathjaxError(tex, display) {
+  try {
+    await mathjaxTree(tex, display);
+    return null;
+  } catch (error) {
+    return message(error);
+  }
+}
+
+function katexError(tex, display) {
+  try {
+    katex.renderToString(tex, katexOptions(display, "htmlAndMathml"));
+    return null;
+  } catch (error) {
+    return message(error);
+  }
+}
+
+// KaTeX's MathML without attributes and without the annotation that
+// repeats the TeX source.
+function reduced(tex, display) {
+  return katex
+    .renderToString(tex, katexOptions(display, "mathml"))
+    .replace(/<annotation[\s\S]*?<\/annotation>/g, "")
+    .replace(/<(\/?)([A-Za-z][A-Za-z0-9]*)[^>]*>/g, "<$1$2>");
+}
+
+function compare([first, second], display) {
+  try {
+    return { same: reduced(first, display) === reduced(second, display) };
+  } catch (error) {
+    return { same: false, error: message(error) };
+  }
+}
+
+const undefinedSequence = /^Undefined control sequence/;
+
+async function defines(command) {
+  const katexMessage = katexError(command, false);
+  const mathjaxMessage = await mathjaxError(command, false);
+  return {
+    katex: !undefinedSequence.test(katexMessage ?? ""),
+    mathjax: !undefinedSequence.test(mathjaxMessage ?? ""),
+  };
+}
+
+async function operator(name) {
+  const tex = `\\${name} x`;
+  let katexAccepts = false;
+  try {
+    katexAccepts = reduced(tex, false).includes(`>${name}<`);
+  } catch {}
+  let mathjaxAccepts = false;
+  try {
+    mathjaxAccepts = serializer.visitTree(await mathjaxTree(tex, false)).includes(`>${name}<`);
+  } catch {}
+  return { katex: katexAccepts, mathjax: mathjaxAccepts };
+}
+
+async function answer(request) {
+  const display = request.display === true;
+  if ("tex" in request) {
+    return {
+      katex: katexError(request.tex, display),
+      mathjax: await mathjaxError(request.tex, display),
+    };
+  }
+  if ("compare" in request) return compare(request.compare, display);
+  if ("command" in request) return defines(request.command);
+  if ("operator" in request) return operator(request.operator);
+  if ("versions" in request) {
+    return { katex: version("katex"), mathjax: version("@mathjax/src") };
+  }
+  throw new Error("unknown request");
+}
+
+const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
+let pending = [];
+async function flush() {
+  if (pending.length === 0) return;
+  const text = pending.join("");
+  pending = [];
+  if (!process.stdout.write(text)) {
+    await new Promise((resolve) => process.stdout.once("drain", resolve));
+  }
+}
+for await (const line of lines) {
+  if (line.trim() === "") continue;
+  let response;
+  try {
+    response = await answer(JSON.parse(line));
+  } catch (error) {
+    response = { failure: message(error) };
+  }
+  pending.push(JSON.stringify(response) + "\n");
+  if (pending.length >= 1000) await flush();
+}
+await flush();
