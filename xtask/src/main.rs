@@ -22,10 +22,12 @@ commands:
   check            run every check a change must pass
   render           check the LaTeX outputs with KaTeX and MathJax
   bless <path>...  rewrite the `expected` fields of the given test cases
-  eval [--check | --split <dev|test> | --corpus <path>] [--report]
+  eval [--check | --verify-cache | --split <dev|test> | --corpus <path>] [--report]
                    evaluate the pinned evaluation sample and write the
                    coverage table of the README; with --check, fail if the
-                   table differs; with --split, print the scorecard of a
+                   table differs; with --verify-cache, render a random
+                   sample of the cached renderer answers again and fail on
+                   any difference; with --split, print the scorecard of a
                    whole split of the corpus; with --corpus, print the
                    scorecard of a local corpus file or of the .jsonl and
                    .jsonl.gz files of a directory; with --report, also write
@@ -79,6 +81,7 @@ fn evaluate(arguments: &[String]) -> Result<(), Error> {
     let mode = match arguments[..] {
         [] => eval::Mode::Update,
         ["--check"] if !report => eval::Mode::Check,
+        ["--verify-cache"] if !report => return eval::verify_cache(),
         ["--split", name] => match eval::Split::named(name) {
             Some(split) => eval::Mode::Split(split),
             None => return Err(format!("unknown split `{name}`; use dev or test").into()),

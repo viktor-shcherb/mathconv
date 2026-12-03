@@ -1,9 +1,9 @@
 //! Answers of the render check, kept between runs, and the table of the
 //! last evaluation.
 //!
-//! The render check is deterministic, so an answer depends only on its
-//! request, on the renderer versions and on the settings in
-//! `render-check.mjs`. The cache is a JSON Lines file in `target/eval/`
+//! The render check answers each request on its own, so an answer
+//! depends only on its request, on the renderer versions and on the
+//! sources of the render check. The cache is a JSON Lines file in `target/eval/`
 //! whose name holds a digest of the last two; a request is looked up
 //! by the digest of its text.
 
@@ -22,6 +22,8 @@ const KEY_DIGITS: usize = 32;
 
 pub struct RenderCache {
     answers: HashMap<String, Value>,
+    /// The request of each key, to render it again.
+    requests: HashMap<String, Value>,
     writer: BufWriter<File>,
     /// Render checks started so far; large batches are shared among them.
     renderers: Vec<Renderer>,
@@ -69,6 +71,7 @@ impl RenderCache {
         }
         let path = directory.join(name);
         let mut answers = HashMap::new();
+        let mut requests = HashMap::new();
         if let Ok(file) = File::open(&path) {
             for line in BufReader::new(file).lines() {
                 // A line cut short by an interrupted run is ignored.
@@ -76,12 +79,14 @@ impl RenderCache {
                     && let (Some(key), answer) = (entry["k"].as_str(), &entry["a"])
                 {
                     answers.insert(key.to_owned(), answer.clone());
+                    requests.insert(key.to_owned(), entry["r"].clone());
                 }
             }
         }
         let writer = BufWriter::new(File::options().create(true).append(true).open(path)?);
         Ok(Self {
             answers,
+            requests,
             writer,
             renderers: Vec::new(),
         })
@@ -110,7 +115,13 @@ impl RenderCache {
             let answers = self.render(&batch)?;
             for (&index, answer) in missing.iter().zip(answers) {
                 let key = keys.get(index).ok_or("missing key")?;
-                writeln!(self.writer, "{}", json!({ "k": key, "a": answer }))?;
+                let request = requests.get(index).ok_or("missing request")?;
+                writeln!(
+                    self.writer,
+                    "{}",
+                    json!({ "k": key, "r": request, "a": answer })
+                )?;
+                self.requests.insert(key.clone(), request.clone());
                 self.answers.insert(key.clone(), answer);
             }
             self.writer.flush()?;
@@ -123,6 +134,51 @@ impl RenderCache {
                     .ok_or_else(|| "missing answer".into())
             })
             .collect()
+    }
+
+    /// Renders a random sample of the cached requests in a new render
+    /// check and fails unless every answer equals the cached one.
+    pub fn verify(&self, count: usize) -> Result<(), Error> {
+        let mut keys: Vec<&String> = self.requests.keys().collect();
+        keys.sort();
+        // A sample that differs between runs, so that repeated runs
+        // cover the cache.
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)?
+            .as_nanos();
+        let mut state = u64::try_from(nanos % u128::from(u64::MAX))? | 1;
+        let mut sample = Vec::new();
+        while sample.len() < count && !keys.is_empty() {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            sample.push(keys.swap_remove(usize::try_from(state % keys.len() as u64)?));
+        }
+        let requests: Vec<Value> = sample
+            .iter()
+            .map(|key| self.requests[*key].clone())
+            .collect();
+        let fresh = render::ask(&requests)?;
+        let mut different = 0;
+        for ((key, request), answer) in sample.iter().zip(&requests).zip(&fresh) {
+            if answer != &self.answers[*key] {
+                different += 1;
+                eprintln!(
+                    "cache: {request}\n  cached: {}\n  fresh:  {answer}",
+                    self.answers[*key]
+                );
+            }
+        }
+        eprintln!(
+            "cache: {} of {} cached answers rendered again, {different} differ",
+            sample.len(),
+            self.answers.len()
+        );
+        if different == 0 {
+            Ok(())
+        } else {
+            Err(format!("{different} cached answers differ from a fresh render").into())
+        }
     }
 
     /// The answers of the render check to the requests, in order. A

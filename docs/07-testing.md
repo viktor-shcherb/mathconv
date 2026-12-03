@@ -144,6 +144,22 @@ pinned in `tools/render-check/package.json` and its lock file, and the
 settings live in `tools/render-check/render-check.mjs`. Carried TeX is
 returned as its author wrote it and is not checked.
 
+**Isolation.** The answer to a string depends on that string alone, not
+on the strings the same process handled before it. A reference TeX can
+define macros, environments and delimiters (`\newcommand`, `\def`,
+`\let`, `\DeclareMathOperator`), load extensions with `\require`, set
+labels and tags, or fail to parse, and MathJax keeps all of that in its
+TeX input jax. The render check therefore creates a new jax, with the
+configured options, for every string it draws or converts, so a
+definition lives only as long as its own request. KaTeX reads a fresh
+macro table for each call. The check of `cargo xtask render`, which
+`cargo xtask check` runs, begins with strings that leave state behind (a
+redefined `\|`, a global macro, a label, a tag, an extension, a parse
+error) and strings that depend on it, and sends them in reversed order,
+in batches of uneven size and to two processes at once. It fails
+unless every answer is the same everywhere and a string that nothing
+defines is rejected.
+
 `cargo xtask render` runs the check on the LaTeX output of every test
 case that has a LaTeX target, with the delimiters left off, and on every
 output shown in the examples of [LaTeX output style](04-latex-style.md). It
@@ -459,8 +475,8 @@ that appears in many unrelated formulas is a systematic difference.
 
 Rendering is the slowest part of the evaluation. Answers are kept in
 `target/eval/render-cache-<digest>.jsonl`, keyed by the digest of the
-request, which holds the output, the reference and the display flag.
-The digest in the file name covers the KaTeX and MathJax versions and
+request, which holds the output, the reference and the display flag; each
+entry also keeps the request itself. The digest in the file name covers the KaTeX and MathJax versions and
 the `.mjs` files of the render check, so a new renderer or new settings
 start a new cache and delete the old one. A request that is not cached
 goes to the render check; a large batch is shared among up to four
@@ -469,6 +485,16 @@ process. With a warm cache the evaluation does not start Node.js.
 Node.js and the packages of the render check must still be installed,
 and their absence is an error with installation instructions, as for
 `cargo xtask render`.
+
+Because the render check answers each request in isolation, a cached
+answer equals a fresh one. `cargo xtask eval --verify-cache` renders a
+random sample of 1,000 cached requests again in a new render check and
+fails, listing each request with both answers, on any difference. To
+clear the cache, delete `target/eval/`, which also holds the kept table;
+the next evaluation renders everything again. The workflow of the
+continuous integration deletes `target/eval/` before `cargo xtask check`,
+so that the coverage check there renders every output and reads no
+earlier answer.
 
 The table of the pinned evaluation sample is kept too, in
 `target/eval/table-<digest>.md`. Its digest covers every input of the

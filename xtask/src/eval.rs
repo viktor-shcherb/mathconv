@@ -203,6 +203,18 @@ pub fn run(mode: &Mode, report: bool) -> Result<(), Error> {
     }
 }
 
+/// Cached answers that [`verify_cache`] renders again.
+const VERIFIED: usize = 1000;
+
+/// Renders a random sample of the cached answers again in a new render
+/// check and fails on any difference.
+pub fn verify_cache() -> Result<(), Error> {
+    let cache = RenderCache::open()?;
+    let result = cache.verify(VERIFIED);
+    cache.finish()?;
+    result
+}
+
 /// Fails unless the README holds the table.
 fn matches_readme(table: &str) -> Result<(), Error> {
     let text = std::fs::read_to_string(root().join(README))?;

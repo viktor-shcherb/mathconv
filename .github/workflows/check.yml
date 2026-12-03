@@ -19,6 +19,9 @@ jobs:
           cache: npm
           cache-dependency-path: tools/render-check/package-lock.json
       - run: npm ci --prefix tools/render-check
+      # The coverage check renders every output instead of reading answers
+      # that an earlier run left in the restored build directory.
+      - run: rm -rf target/eval
       - run: cargo xtask check
 
   # Compares the instructions of the tree with those of its base commit.
