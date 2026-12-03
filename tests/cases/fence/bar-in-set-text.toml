@@ -1,0 +1,5 @@
+input = '''<math><mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo></math>'''
+expected = '''{x | x > 0}'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"
+target = "text"

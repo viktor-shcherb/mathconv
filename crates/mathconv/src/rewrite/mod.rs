@@ -12,6 +12,9 @@
 //! tree when applied to its own output, and produces a valid tree.
 
 mod drop_invisible_operators;
+mod pair_fences;
+
+pub use pair_fences::Mark;
 
 use crate::ledger::Ledger;
 use crate::tree::{
@@ -28,10 +31,6 @@ pub enum Action {
     /// fence, an empty row elsewhere.
     Drop,
     /// Copy the node as this kind, with its children walked as usual.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "rules that rename nodes use it")
-    )]
     Replace(Kind),
     /// Leave the node out and walk its children in its place. Allowed in a
     /// row, or where the node has exactly one child; elsewhere the node is
@@ -47,10 +46,6 @@ pub enum Action {
     /// The siblings between are walked as usual, so rules inside them
     /// apply. Allowed where the node is an item of a row; elsewhere the
     /// node is kept. `close` must be a later sibling.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "rules that pair siblings use it")
-    )]
     Enclose { node: Kind, close: NodeId },
 }
 
@@ -61,6 +56,10 @@ pub struct Context<'a> {
     /// changes the text of a node it keeps marks the removed characters
     /// itself.
     pub ledger: &'a mut Ledger,
+    /// A mark for each node of the tree being walked, which a rule may
+    /// use to pass what it found in one node to the nodes after it. It
+    /// is empty when a rule starts.
+    pub marks: &'a mut Vec<Mark>,
 }
 
 /// One rewrite rule.
@@ -76,13 +75,23 @@ pub struct Rule {
 
 /// The rules in the order they run. This list is the only place that
 /// states the order.
-const RULES: &[Rule] = &[drop_invisible_operators::RULE];
+const RULES: &[Rule] = &[drop_invisible_operators::RULE, pair_fences::RULE];
 
 /// Applies every rule to `tree`, using `spare` as the second tree.
-pub fn rewrite(tree: &mut Tree, spare: &mut Tree, texts: Texts, ledger: &mut Ledger) {
+pub fn rewrite(
+    tree: &mut Tree,
+    spare: &mut Tree,
+    marks: &mut Vec<Mark>,
+    texts: Texts,
+    ledger: &mut Ledger,
+) {
     spare.reserve_like(tree);
     tree.reserve_like(spare);
-    let mut context = Context { texts, ledger };
+    let mut context = Context {
+        texts,
+        ledger,
+        marks,
+    };
     for rule in RULES {
         let Some(root) = tree.root() else {
             return;
@@ -91,6 +100,7 @@ pub fn rewrite(tree: &mut Tree, spare: &mut Tree, texts: Texts, ledger: &mut Led
             continue;
         }
         spare.clear();
+        context.marks.clear();
         let mut walk = Walk {
             rule,
             from: tree,
@@ -299,9 +309,11 @@ mod tests {
     fn run(rule: &Rule, tree: &Tree) -> Tree {
         let mut out = Tree::default();
         let mut ledger = Ledger::default();
+        let mut marks = Vec::new();
         let mut context = Context {
             texts: texts(),
             ledger: &mut ledger,
+            marks: &mut marks,
         };
         let mut walk = Walk {
             rule,

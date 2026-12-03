@@ -217,6 +217,7 @@ impl Converter {
             tree,
             spare,
             scratch,
+            marks,
             fallbacks,
             output,
             ledger,
@@ -238,7 +239,7 @@ impl Converter {
             return (parsed.display, taken_from);
         }
         read::mathml::lower(input, document, tree, scratch, fallbacks, ledger);
-        rewrite::rewrite(tree, spare, Texts { input, scratch }, ledger);
+        rewrite::rewrite(tree, spare, marks, Texts { input, scratch }, ledger);
         let texts = Texts { input, scratch };
         match self.target {
             Target::Latex(options) => {

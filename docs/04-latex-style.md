@@ -20,7 +20,7 @@ without delimiters, except where the rule is about them.
 | L    | Letters and names          | letter styles, identifiers and function names |
 | F    | Fractions and roots        | `\frac`, `\binom`, `\genfrac`, `\sqrt` |
 | U    | Under and over             | limits, accents, braces and arrows set below or above |
-| B    | Brackets                   | fences, `\left` and `\right`, vertical bars |
+| B    | Brackets                   | fences, `\left` and `\right`, vertical bars, intervals |
 | T    | Text                       | `\text` and its contents |
 | M    | Matrices and tables        | environments, cells and rows |
 | E    | Enclosures                 | boxes, strikes and lines around content |
@@ -437,13 +437,25 @@ Each delimiter is written by rules C1 to C3; the double bar `‖` is
 
 ### B4. A lone bar between items is `\mid`
 
-A vertical bar that the rewrite stage left without a partner is
-written `\mid` in infix form and `|` otherwise.
+A vertical bar that the rewrite stage left without a partner and set
+between two items is written `\mid`. A lone bar at the start or end of
+a group is written `|`.
 
 ```
 input:  <mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo>
 output: \{x \mid x > 0\}
 ```
+
+### B5. Brackets of different kinds are written as they are
+
+A fence may have different brackets on its two sides, as a half-open
+interval has. Brackets that pair with nothing are written as ordinary
+characters.
+
+| Input                                                              | Output   |
+|--------------------------------------------------------------------|----------|
+| `<mo>[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo>`               | `[a, b)` |
+| `<mo>]</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>[</mo>`               | `]a, b[` |
 
 ## Text
 

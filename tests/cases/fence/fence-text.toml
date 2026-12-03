@@ -1,0 +1,5 @@
+input = '''<math><mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo></math>'''
+expected = '''(a + b)'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"
+target = "text"

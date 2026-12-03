@@ -1,0 +1,4 @@
+input = '''<math><mo>(</mo><mo>∑</mo><mi>a</mi><mo>)</mo></math>'''
+expected = '''\left(\sum a\right)'''
+tags = ["fence", "rule:pair-fences"]
+origin = "hand-written"

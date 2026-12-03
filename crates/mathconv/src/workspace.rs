@@ -18,6 +18,8 @@ pub struct Workspace {
     /// Text that differs from the input: decoded entities, joined and
     /// collapsed text.
     pub(crate) scratch: String,
+    /// The marks that rewrite rules leave on nodes.
+    pub(crate) marks: Vec<crate::rewrite::Mark>,
     pub(crate) fallbacks: Vec<Recorded>,
     pub(crate) output: String,
     pub(crate) ledger: Ledger,
@@ -32,6 +34,7 @@ impl Workspace {
         self.tree.clear();
         self.spare.clear();
         self.scratch.clear();
+        self.marks.clear();
         self.fallbacks.clear();
         self.output.clear();
         self.ledger.clear();

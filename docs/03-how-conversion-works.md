@@ -367,13 +367,26 @@ The rules run in this order:
 3. **Drop invisible operators.** Tokens holding only invisible
    operators are removed. This runs after function names are
    recognised, because recognition reads function application.
-4. **Pair fences.** In a row, a fence operator that opens and a later
-   one that closes become a `Fence` around the nodes between them.
-   Vertical bars open and close with the same character, so they pair
-   by position, left to right: a bar at the start of a row or after an
-   operator opens; any other bar closes the nearest open bar. A bar
-   that closes nothing, or that opens and is never closed, stays a lone
-   bar.
+4. **Pair fences.** In a row, an opening bracket operator and the
+   closing one after it become a `Fence` around the nodes between them.
+   The brackets are `(` `)`, `[` `]`, `{` `}`, `⟨` `⟩`, `⌈` `⌉` and
+   `⌊` `⌋`. A closing bracket pairs with the nearest open one that it
+   can close: the same kind, or, for round and square brackets, either
+   of the two, so that the half-open intervals `[a, b)` and `(a, b]`
+   pair. A closing bracket that cannot close the nearest open one, and
+   an opening bracket that is never closed, stay as written, as does
+   the reversed interval `]a, b[`. The fence stretches when both
+   brackets do.
+
+   The vertical bars `|` and `‖` open and close with the same
+   character. A bar opens at the start of a row or after an operator
+   other than a closing bracket. After anything else it closes the open
+   bar of its own kind, when the nearest open delimiter is one, and
+   otherwise stays a lone bar; a bar that opens and is never closed
+   stays a lone bar too. A lone bar gets the form its place gives it:
+   infix between two items, postfix after an item at the end of a
+   group, and prefix elsewhere. The writers set a bar in infix form
+   apart as a bar between items.
 
 ## The writers
 
