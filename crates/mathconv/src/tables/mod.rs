@@ -221,14 +221,8 @@ pub struct OperatorEntry {
 /// lists the operator only in other forms, the entry of the first of
 /// infix, postfix and prefix that it lists applies.
 pub fn operator(text: &str, form: Form) -> Option<OperatorEntry> {
-    let start = operators::OPERATORS
-        .partition_point(|(known, ..)| compare(known, text) == std::cmp::Ordering::Less);
-    let entries = operators::OPERATORS
-        .get(start..)?
-        .iter()
-        .take_while(|(known, ..)| *known == text);
     let mut chosen = None;
-    for (_, known_form, before, after, properties) in entries {
+    for (_, known_form, before, after, properties) in entries(text) {
         let rank = if *known_form == form {
             0
         } else {
@@ -301,16 +295,24 @@ impl Forms {
 
 /// The forms in which the dictionary lists an operator.
 pub fn forms(text: &str) -> Forms {
-    let start = operators::OPERATORS
-        .partition_point(|(known, ..)| compare(known, text) == std::cmp::Ordering::Less);
     Forms(
-        operators::OPERATORS
-            .get(start..)
-            .into_iter()
-            .flatten()
-            .take_while(|(known, ..)| *known == text)
+        entries(text)
+            .iter()
             .fold(0, |forms, (_, form, ..)| forms | Forms::bit(*form)),
     )
+}
+
+/// The entries of the operator dictionary for an operator, one for each
+/// form that it lists.
+fn entries(text: &str) -> &'static [(&'static str, Form, u8, u8, OperatorProperties)] {
+    let table = operators::OPERATORS;
+    let start = table.partition_point(|(known, ..)| compare(known, text).is_lt());
+    let rest = table.get(start..).unwrap_or(&[]);
+    let len = rest
+        .iter()
+        .take_while(|(known, ..)| compare(known, text).is_eq())
+        .count();
+    rest.get(..len).unwrap_or(&[])
 }
 
 /// The operator dictionary entry for an operator in a form.
