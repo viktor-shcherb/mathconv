@@ -662,6 +662,15 @@ table.figures .l { text-align: left; }
 .doc h1 { font-size: 32px; }
 .doc > .lede { margin-bottom: 28px; }
 
+.release-note {
+  padding: 10px 14px;
+  border: 1px solid var(--ln);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  background: var(--sf);
+  font-size: 14px;
+}
+
 .crumbs { font-size: 13px; color: var(--mu); margin: 0 0 10px; }
 .crumbs a { color: var(--mu); }
 
@@ -886,6 +895,27 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
   color: var(--tx);
   background: var(--sub);
 }
+
+/* The Python and JavaScript samples: a switch made of radio buttons,
+   which needs no script. */
+.langs { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.langs input { position: absolute; opacity: 0; pointer-events: none; }
+.langs label {
+  padding: 4px 12px;
+  font: 500 13px/1.4 var(--sans);
+  color: var(--mu);
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+}
+.langs input:checked + label { color: var(--tx); background: var(--sf); border-color: var(--ln); }
+.langs input:focus-visible + label { outline: 2px solid var(--ac); outline-offset: -2px; }
+.lang { display: none; flex: 0 0 100%; min-width: 0; margin-top: -1px; }
+#lang-python:checked ~ .lang-python, #lang-javascript:checked ~ .lang-javascript { display: block; }
+.lang .block { border-top-left-radius: 0; }
+
+.insts { display: flex; flex-direction: column; gap: 8px; }
 
 /* Footer */
 

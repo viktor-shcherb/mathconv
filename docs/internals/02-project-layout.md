@@ -322,7 +322,12 @@ the npm package there, as [Packaging](#packaging) describes, into
 `pkg/`: a binding that does not fit the released engine fails the
 build. The pages import the package's `index.js` and convert through
 its public JavaScript API. `cargo xtask site --working-tree` builds the
-package from the working tree instead, for development.
+package from the working tree instead, for development. When the
+tree of the release holds the npm package, the pages also offer it: its
+install line, JavaScript usage on the home page and the conversion
+pages, and a link in the footer and in `llms.txt`. Until then, the pages
+leave it out, and the documentation page about the npm package says
+that the release lacks it.
 
 Every output that a page shows, the examples of the conversion pages
 and the outputs of the Python calls, is converted at build time by the

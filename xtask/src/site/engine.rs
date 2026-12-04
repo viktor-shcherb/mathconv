@@ -55,6 +55,9 @@ pub struct Engine {
     pub pkg: PathBuf,
     /// The size of the WebAssembly module, gzipped.
     pub gzipped: usize,
+    /// The name of the npm package when the release ships one, which the
+    /// site then offers next to the Python package.
+    pub npm: Option<String>,
 }
 
 /// A conversion or a rendering for the pages.
@@ -92,7 +95,7 @@ impl Engine {
     /// Prepares the tree of the chosen engine and builds its npm package
     /// into `pkg`.
     pub fn build(choice: Choice, pkg: &Path) -> Result<Engine, Error> {
-        let (tree, target_dir, commit) = match choice {
+        let (tree, target_dir, commit, manifest) = match choice {
             Choice::Pinned => {
                 let tag = pinned_tag()?;
                 let commit = commit_of(&tag)?;
@@ -104,9 +107,22 @@ impl Engine {
                     )
                     .into());
                 }
-                (tree, npm::target_dir().join("site-engine/target"), commit)
+                // The tree now holds the working tree's binding, so the
+                // tag itself tells whether the release has a package.
+                let manifest = tag_file(&tag, NPM_MANIFEST)?;
+                (
+                    tree,
+                    npm::target_dir().join("site-engine/target"),
+                    commit,
+                    manifest,
+                )
             }
-            Choice::WorkingTree => (root(), npm::target_dir(), commit_of("HEAD")?),
+            Choice::WorkingTree => (
+                root(),
+                npm::target_dir(),
+                commit_of("HEAD")?,
+                fs::read_to_string(root().join(NPM_MANIFEST)).ok(),
+            ),
         };
         npm::build_at(&tree, &target_dir, pkg)?;
         let bytes = fs::read(pkg.join(format!("{}_bg.wasm", npm::GLUE)))?;
@@ -116,6 +132,7 @@ impl Engine {
             tree,
             pkg: pkg.to_owned(),
             gzipped: npm::gzipped(&bytes)?,
+            npm: manifest.map(|text| package_name(&text)).transpose()?,
         };
         eprintln!(
             "site: the site runs mathconv {} ({})",
@@ -183,6 +200,32 @@ impl Engine {
     }
 }
 
+/// The manifest of the npm package, whose presence in a release means
+/// that the release ships the package.
+const NPM_MANIFEST: &str = "crates/mathconv-wasm/npm/package.json";
+
+/// The text of a file in the tree of `tag`, or `None` when it has none.
+fn tag_file(tag: &str, path: &str) -> Result<Option<String>, Error> {
+    let output = Command::new("git")
+        .args(["show", &format!("{tag}:{path}")])
+        .current_dir(root())
+        .output()?;
+    Ok(output
+        .status
+        .success()
+        .then(|| String::from_utf8_lossy(&output.stdout).into_owned()))
+}
+
+/// The `name` of a package manifest.
+fn package_name(manifest: &str) -> Result<String, Error> {
+    let value: serde_json::Value = serde_json::from_str(manifest)?;
+    value
+        .get("name")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| format!("{NPM_MANIFEST} has no name").into())
+}
+
 /// The tag that `site/engine-release` names.
 pub fn pinned_tag() -> Result<String, Error> {
     let text = fs::read_to_string(root().join(PIN))?;
@@ -247,4 +290,18 @@ fn extract(tag: &str) -> Result<PathBuf, Error> {
         super::copy_tree(&root().join(BINDING).join(part), &binding.join(part))?;
     }
     Ok(tree)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_package_name_comes_from_the_manifest() {
+        assert_eq!(
+            package_name(r#"{"name": "@mathconv/mathconv", "version": "{{version}}"}"#).unwrap(),
+            "@mathconv/mathconv"
+        );
+        assert!(package_name(r#"{"version": "1"}"#).is_err());
+    }
 }

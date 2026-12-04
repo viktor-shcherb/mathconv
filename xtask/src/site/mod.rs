@@ -189,6 +189,67 @@ pub fn install_line(command: &str) -> String {
     )
 }
 
+/// The install commands of the packages the release ships: the Python
+/// package, and the npm package when there is one.
+pub fn install_lines(site: &Context) -> String {
+    let mut html = install_line(&site.figures.install);
+    if let Some(package) = &site.engine.npm {
+        html.push_str(&install_line(&format!("npm install {package}")));
+    }
+    format!("<div class=\"insts\">{html}</div>")
+}
+
+/// The usage samples of the home page: the README's first Python example,
+/// and, when the release ships the npm package, the same conversions in
+/// JavaScript, behind a switch that needs no script.
+fn usage(site: &Context) -> Result<String, Error> {
+    let python = markdown::code_block(
+        site.figures
+            .usage
+            .first()
+            .ok_or("the README has no usage example")?,
+        "python",
+    );
+    let Some(package) = &site.engine.npm else {
+        return Ok(python);
+    };
+    let first = site.examples.first().ok_or("no examples")?;
+    let input = first.compact();
+    let requests: Vec<engine::Request> = ["latex", "text"]
+        .into_iter()
+        .map(|target| engine::Request::Convert {
+            input: input.clone(),
+            target: target.to_owned(),
+            options: serde_json::Value::Object(serde_json::Map::new()),
+        })
+        .collect();
+    let outputs = site.engine.convert(&requests)?;
+    let output = |index: usize| {
+        outputs.get(index).map_or_else(String::new, |converted| {
+            conversions::string_literal(&converted.output)
+        })
+    };
+    let javascript = markdown::code_block(
+        &format!(
+            "import {{ convert }} from \"{package}\";\n\nconst mathml = {};\nconvert(mathml);\n// {}\n\
+             convert(mathml, {{ target: \"text\" }});\n// {}\n",
+            conversions::string_literal(&input),
+            output(0),
+            output(1)
+        ),
+        "js",
+    );
+    Ok(format!(
+        "<div class=\"langs\">\
+         <input type=\"radio\" name=\"lang\" id=\"lang-python\" checked>\
+         <label for=\"lang-python\">Python</label>\
+         <input type=\"radio\" name=\"lang\" id=\"lang-javascript\">\
+         <label for=\"lang-javascript\">JavaScript</label>\
+         <div class=\"lang lang-python\">{python}</div>\
+         <div class=\"lang lang-javascript\">{javascript}</div></div>"
+    ))
+}
+
 fn home(site: &Context) -> Result<Page, Error> {
     let source = template::authored(
         &fs::read_to_string(root().join("site/pages/home.html"))?,
@@ -219,13 +280,12 @@ fn home(site: &Context) -> Result<Page, Error> {
             escape(&conversion.description)
         );
     }
-    let usage = site.figures.usage.first().ok_or("no usage example")?;
     let fill = [
-        ("install", install_line(&site.figures.install)),
+        ("install", install_lines(site)),
         ("converter", converter),
         ("facts", facts(site)?),
         ("conversions", cards),
-        ("usage", markdown::code_block(usage, "python")),
+        ("usage", usage(site)?),
         ("repository", REPOSITORY.to_owned()),
     ];
     let body = filled(&source.body, &fill, "site/pages/home.html")?;
@@ -440,6 +500,17 @@ fn llms(site: &Context, pages: &[Page]) -> Result<String, Error> {
         &[
             ("version", site.engine.version.clone()),
             ("install", site.figures.install.clone()),
+            (
+                "npm",
+                site.engine.npm.as_ref().map_or_else(String::new, |package| {
+                    format!(
+                        "\n\nJavaScript: `npm install {package}` (Node.js 22.12 and later, bundlers \
+                         and browsers that load ES modules) gives the same converter with the same \
+                         options as `convert(text, options)` and `new Converter(options)`, whose \
+                         `convertBatch` and `resultBatch` convert lists."
+                    )
+                }),
+            ),
             ("pages", list.trim_end().to_owned()),
             ("docs", docs.trim_end().to_owned()),
         ],

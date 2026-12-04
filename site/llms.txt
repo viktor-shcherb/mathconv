@@ -2,7 +2,7 @@
 
 > mathconv converts math formulas from MathML into LaTeX or plain text, in one consistent style that KaTeX and MathJax render. It is a Python package with its core written in Rust, made for converting formulas in bulk. The converter on this site is version {{version}}.
 
-Install: `{{install}}` (Python 3.10 or later; prebuilt wheels for Linux, macOS and Windows).
+Install: `{{install}}` (Python 3.10 or later; prebuilt wheels for Linux, macOS and Windows).{{npm}}
 
 Python API:
 

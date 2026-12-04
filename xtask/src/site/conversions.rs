@@ -7,9 +7,11 @@
 //! file, `site/conversions/<source>-to-<target>.md`: front matter with the
 //! title, the meta description, the names of the formats and the examples
 //! to show, then Markdown whose first paragraph is the lead. Lines that
-//! hold only `{{examples}}`, `{{python}}` or `{{figures}}` receive the
-//! worked examples, the Python usage and the measured figures, all
-//! generated with the engine of the site.
+//! hold only `{{examples}}`, `{{python}}`, `{{javascript}}` or
+//! `{{figures}}` receive the worked examples, the Python usage, the
+//! JavaScript section and the measured figures, all generated with the
+//! engine of the site. The JavaScript section, with its heading, appears
+//! only when the release the site runs ships the npm package.
 
 use std::fmt::Write as _;
 use std::fs;
@@ -28,7 +30,7 @@ use super::markdown;
 use super::template::{self, Page, Width, escape, root_of};
 
 /// The placeholders a conversion page fills, each on a line of its own.
-const SECTIONS: [&str; 3] = ["examples", "python", "figures"];
+const SECTIONS: [&str; 4] = ["examples", "python", "javascript", "figures"];
 
 pub struct Conversion {
     pub source: String,
@@ -240,33 +242,7 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
         shown: shown.clone(),
     }
     .html(site, &root)?;
-    let generated = [
-        ("examples", worked_examples(site, conversion, &shown)?),
-        ("python", python(site, conversion, &shown)?),
-        ("figures", figures(site, conversion, &root)?),
-    ];
-    let mut body = String::new();
-    let mut headings = Vec::new();
-    let mut chunk = String::new();
-    let mut link = |url: &str| content_link(site, url, &root);
-    for line in conversion.body.lines() {
-        if let Some((_, html)) = generated
-            .iter()
-            .find(|(name, _)| line == format!("{{{{{name}}}}}"))
-        {
-            let rendered = markdown::render(&chunk, &mut link)?;
-            body.push_str(&rendered.html);
-            headings.extend(rendered.headings);
-            body.push_str(html);
-            chunk.clear();
-        } else {
-            chunk.push_str(line);
-            chunk.push('\n');
-        }
-    }
-    let rendered = markdown::render(&chunk, &mut link)?;
-    body.push_str(&rendered.html);
-    headings.extend(rendered.headings);
+    let (body, headings) = article(site, conversion, &shown, &root)?;
     let mut outline = String::new();
     for heading in headings.iter().filter(|heading| heading.level == 2) {
         let _ = write!(
@@ -292,7 +268,7 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
          </aside>\n</div>\n",
         title = escape(&conversion.title),
         lede = markdown::inline(&conversion.lede)?,
-        install = super::install_line(&site.figures.install),
+        install = super::install_lines(site),
         rate = rounded(speed.typical_batch),
     );
     let url = format!("{}{path}", site.url);
@@ -320,6 +296,52 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
         indexed: true,
         article: true,
     })
+}
+
+/// The article of a conversion page: its content with the generated
+/// sections in place, and its headings.
+fn article(
+    site: &Context,
+    conversion: &Conversion,
+    shown: &[&Example],
+    root: &str,
+) -> Result<(String, Vec<markdown::Heading>), Error> {
+    let samples = Samples::new(site, conversion, shown)?;
+    let generated = [
+        ("examples", worked_examples(site, conversion, shown)?),
+        ("python", samples.python()?),
+        ("figures", figures(site, conversion, root)?),
+    ];
+    // The JavaScript section is Markdown, with its own heading.
+    let javascript = match &site.engine.npm {
+        Some(package) => samples.javascript(package)?,
+        None => String::new(),
+    };
+    let mut body = String::new();
+    let mut headings = Vec::new();
+    let mut chunk = String::new();
+    let mut link = |url: &str| content_link(site, url, root);
+    for line in conversion.body.lines() {
+        if line == "{{javascript}}" {
+            chunk.push_str(&javascript);
+        } else if let Some((_, html)) = generated
+            .iter()
+            .find(|(name, _)| line == format!("{{{{{name}}}}}"))
+        {
+            let rendered = markdown::render(&chunk, &mut link)?;
+            body.push_str(&rendered.html);
+            headings.extend(rendered.headings);
+            body.push_str(html);
+            chunk.clear();
+        } else {
+            chunk.push_str(line);
+            chunk.push('\n');
+        }
+    }
+    let rendered = markdown::render(&chunk, &mut link)?;
+    body.push_str(&rendered.html);
+    headings.extend(rendered.headings);
+    Ok((body, headings))
 }
 
 /// A link of the content from the page: a documentation file by its path
@@ -389,54 +411,114 @@ fn worked_examples(
     Ok(html)
 }
 
-/// Python usage with the two shortest examples, and the outputs the
-/// engine gives them.
-fn python(site: &Context, conversion: &Conversion, shown: &[&Example]) -> Result<String, Error> {
-    let mut short: Vec<&&Example> = shown.iter().collect();
-    short.sort_by_key(|example| example.compact().len());
-    let chosen: Vec<&Example> = short.into_iter().take(2).copied().collect();
-    let target = &conversion.target;
-    let requests: Vec<Request> = chosen
-        .iter()
-        .map(|example| Request::Convert {
-            input: example.compact(),
-            target: target.clone(),
-            options: Value::Object(Map::new()),
-        })
-        .collect();
-    let converted = site.engine.convert(&requests)?;
-    let arguments = if conversion.source == "mathml" {
-        format!("target=\"{target}\"")
-    } else {
-        format!("source=\"{}\", target=\"{target}\"", conversion.source)
-    };
-    let first = chosen.first().ok_or("no example")?;
-    let mut single = format!(
-        "import mathconv\n\n{source} = {}\nmathconv.convert({source}, {arguments})\n# {}\n",
-        python_string(&first.compact()),
-        python_string(&converted.first().ok_or("no conversion")?.output),
-        source = conversion.source,
-    );
-    let mut batch = format!("converter = mathconv.Converter({arguments})\nformulas = [\n");
-    for example in &chosen {
-        let _ = writeln!(batch, "    {},", python_string(&example.compact()));
-    }
-    let outputs: Vec<String> = converted.iter().map(|c| python_string(&c.output)).collect();
-    let _ = write!(
-        batch,
-        "]\nconverter.convert_batch(formulas)\n# [{}]\n",
-        outputs.join(", ")
-    );
-    single.push('\n');
-    single.push_str(&batch);
-    Ok(format!(
-        "<pre class=\"block\"><code class=\"language-python\">{}</code></pre>\n",
-        super::highlight::highlight(&single, "python")
-    ))
+/// The two shortest examples of a page on one line each, with the outputs
+/// the engine gives them, for the code samples.
+struct Samples<'a> {
+    inputs: Vec<String>,
+    outputs: Vec<String>,
+    conversion: &'a Conversion,
 }
 
-/// A Python string literal as `repr` writes it.
-pub fn python_string(text: &str) -> String {
+impl<'a> Samples<'a> {
+    fn new(site: &Context, conversion: &'a Conversion, shown: &[&Example]) -> Result<Self, Error> {
+        let mut short: Vec<String> = shown.iter().map(|example| example.compact()).collect();
+        short.sort_by_key(String::len);
+        short.truncate(2);
+        let requests: Vec<Request> = short
+            .iter()
+            .map(|input| Request::Convert {
+                input: input.clone(),
+                target: conversion.target.clone(),
+                options: Value::Object(Map::new()),
+            })
+            .collect();
+        let outputs = site
+            .engine
+            .convert(&requests)?
+            .into_iter()
+            .map(|converted| converted.output)
+            .collect();
+        Ok(Samples {
+            inputs: short,
+            outputs,
+            conversion,
+        })
+    }
+
+    fn first(&self) -> Result<(&str, &str), Error> {
+        Ok((
+            self.inputs.first().ok_or("no example")?,
+            self.outputs.first().ok_or("no conversion")?,
+        ))
+    }
+
+    /// Python usage: one formula, then a batch.
+    fn python(&self) -> Result<String, Error> {
+        let (source, target) = (&self.conversion.source, &self.conversion.target);
+        let arguments = if source == "mathml" {
+            format!("target=\"{target}\"")
+        } else {
+            format!("source=\"{source}\", target=\"{target}\"")
+        };
+        let (input, output) = self.first()?;
+        let mut code = format!(
+            "import mathconv\n\n{source} = {}\nmathconv.convert({source}, {arguments})\n# {}\n\n\
+             converter = mathconv.Converter({arguments})\nformulas = [\n",
+            string_literal(input),
+            string_literal(output),
+        );
+        for input in &self.inputs {
+            let _ = writeln!(code, "    {},", string_literal(input));
+        }
+        let outputs: Vec<String> = self.outputs.iter().map(|o| string_literal(o)).collect();
+        let _ = write!(
+            code,
+            "]\nconverter.convert_batch(formulas)\n# [{}]\n",
+            outputs.join(", ")
+        );
+        Ok(markdown::code_block(&code, "python"))
+    }
+
+    /// JavaScript usage with the npm package `package`, as Markdown with
+    /// its heading, since the section exists only when the release ships
+    /// the package.
+    fn javascript(&self, package: &str) -> Result<String, Error> {
+        let (source, target) = (&self.conversion.source, &self.conversion.target);
+        let options = if source == "mathml" {
+            format!("{{ target: \"{target}\" }}")
+        } else {
+            format!("{{ source: \"{source}\", target: \"{target}\" }}")
+        };
+        let (input, output) = self.first()?;
+        let mut code = format!(
+            "import {{ Converter, convert }} from \"{package}\";\n\n\
+             const {source} = {};\nconvert({source}, {options});\n// {}\n\n\
+             const converter = new Converter({options});\nconverter.convertBatch([\n",
+            string_literal(input),
+            string_literal(output),
+        );
+        for input in &self.inputs {
+            let _ = writeln!(code, "  {},", string_literal(input));
+        }
+        let outputs: Vec<String> = self.outputs.iter().map(|o| string_literal(o)).collect();
+        let _ = writeln!(code, "]);\n// [{}]", outputs.join(", "));
+        Ok(format!(
+            "## In JavaScript\n\n\
+             The npm package [`{package}`](https://www.npmjs.com/package/{package}) is the same \
+             engine compiled to WebAssembly, with the options of the Python package. It works in \
+             Node.js 22.12 and later, in bundlers such as webpack, Vite and esbuild, and in browsers \
+             that load ES modules. Node.js loads the module when the package is imported; elsewhere, \
+             call `await init()` once before the first conversion.\n\n\
+             ```sh\nnpm install {package}\n```\n\n```js\n{code}```\n\n\
+             The [JavaScript API reference](docs/guide/03-javascript-api.md) covers loading the \
+             module and every call.\n\n"
+        ))
+    }
+}
+
+/// A string literal as Python's `repr` writes it, which JavaScript reads
+/// as the same string.
+pub fn string_literal(text: &str) -> String {
     let quote = if text.contains('\'') && !text.contains('"') {
         '"'
     } else {
@@ -517,17 +599,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn python_strings_are_written_as_repr_writes_them() {
-        assert_eq!(python_string("\\frac{a}{b}"), "'\\\\frac{a}{b}'");
-        assert_eq!(python_string("it's"), "\"it's\"");
-        assert_eq!(python_string("'\""), "'\\'\"'");
-        assert_eq!(python_string("a\nb"), "'a\\nb'");
+    fn string_literals_are_written_as_repr_writes_them() {
+        assert_eq!(string_literal("\\frac{a}{b}"), "'\\\\frac{a}{b}'");
+        assert_eq!(string_literal("it's"), "\"it's\"");
+        assert_eq!(string_literal("'\""), "'\\'\"'");
+        assert_eq!(string_literal("a\nb"), "'a\\nb'");
     }
 
     #[test]
     fn content_files_need_their_sections() {
         let text = "---\ntitle: A to B\ndescription: D\ninput: A\noutput: B\nexamples: x y\n---\n\
-                    Lead.\n\n## Examples\n\n{{examples}}\n\n{{python}}\n\n{{figures}}\n";
+                    Lead.\n\n## Examples\n\n{{examples}}\n\n{{python}}\n\n{{javascript}}\n\n{{figures}}\n";
         let conversion = parse("a", "b", text).unwrap();
         assert_eq!(conversion.path(), "a-to-b/");
         assert_eq!(conversion.lede, "Lead.");

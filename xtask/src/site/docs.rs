@@ -38,6 +38,10 @@ const SECTIONS: [(&str, &str, &str); 2] = [
 /// close the guide.
 const SUBHEADINGS: [(&str, &str, &str); 1] = [("guide", "concepts", "Reference")];
 
+/// The pages about the npm package: section and slug. While the release
+/// the site runs does not ship the package, they say so.
+const NPM_PAGES: [(&str, &str); 1] = [("guide", "javascript-api")];
+
 /// The index of the documentation for readers on GitHub; the site has
 /// its own, at `/docs/`.
 const INDEX: &str = "README.md";
@@ -136,6 +140,16 @@ impl Docs {
                 about,
                 pages,
             });
+        }
+        for (key, slug) in NPM_PAGES {
+            if !sections.iter().any(|section| {
+                section.key == key && section.pages.iter().any(|doc| doc.slug == slug)
+            }) {
+                return Err(format!(
+                    "the page docs/{key}/NN-{slug}.md about the npm package is missing"
+                )
+                .into());
+            }
         }
         for (key, slug, subheading) in SUBHEADINGS {
             let found = sections.iter().any(|section| {
@@ -338,7 +352,7 @@ impl Docs {
             "<div class=\"docs\">\n<article class=\"doc\">\n\
              <nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"{root}docs/\">Docs</a> \
              <span aria-hidden=\"true\">/</span> <a href=\"{root}docs/#{key}\">{section}</a></nav>\n\
-             <h1>{title}</h1>\n<p class=\"lede\">{summary}</p>\n{body}\
+             <h1>{title}</h1>\n<p class=\"lede\">{summary}</p>\n{note}{body}\
              <nav class=\"pager\" aria-label=\"Previous and next page\">{pager}</nav>\n\
              <p class=\"edit\"><a href=\"{REPOSITORY}/edit/dev/{source}\">Edit this page on GitHub</a></p>\n\
              </article>\n{sidebar}\n{outline}</div>\n",
@@ -349,6 +363,7 @@ impl Docs {
             source = doc.source,
             sidebar = self.sidebar(site, &root, &path),
             outline = outline(&rendered.headings),
+            note = release_note(site, doc),
         );
         let url = format!("{}{path}", site.url);
         let head = template::structured_data(&serde_json::json!({
@@ -421,6 +436,22 @@ impl Docs {
             return Err(format!("{}: the link {url} names a missing file", doc.source).into());
         };
         Ok(format!("{REPOSITORY}/{kind}/{commit}/{resolved}{fragment}"))
+    }
+}
+
+/// A note on a page whose subject the release the site runs lacks.
+fn release_note(site: &Context, doc: &Doc) -> String {
+    let about_npm = NPM_PAGES
+        .iter()
+        .any(|(key, slug)| *key == doc.section && *slug == doc.slug);
+    if about_npm && site.engine.npm.is_none() {
+        format!(
+            "<p class=\"release-note\">The npm package is not part of mathconv {}, the release \
+             this site runs; this page describes the development version.</p>\n",
+            escape(&site.engine.version)
+        )
+    } else {
+        String::new()
     }
 }
 

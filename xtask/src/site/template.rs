@@ -272,6 +272,13 @@ fn footer(site: &Context, root: &str) -> String {
         "<li><a href=\"{root}benchmarks/\">Benchmarks</a></li>\
          <li><a href=\"https://pypi.org/project/mathconv/\">mathconv on PyPI</a></li>"
     );
+    if let Some(package) = &site.engine.npm {
+        let _ = write!(
+            tools,
+            "<li><a href=\"https://www.npmjs.com/package/{package}\">{} on npm</a></li>",
+            escape(package)
+        );
+    }
     let mut docs = format!("<li><a href=\"{root}docs/\">Documentation</a></li>");
     for section in &site.docs.sections {
         if let Some(first) = section.pages.first() {

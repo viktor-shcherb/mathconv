@@ -38,6 +38,8 @@ Install the package with `pip install --pre mathconv`; it has prebuilt wheels fo
 
 The `delimiters` option wraps each formula in `$…$` or `\(…\)`, in the display form for display formulas. `prefer_carried_tex` returns the TeX a formula already carries in an annotation or `alttext` instead of converting the markup, and `drop_labels` leaves out equation numbers. `Converter.result` also returns the display flag and the list of anything that could not be converted. The [conversion options](docs/guide/04-options.md) and the [Python API reference](docs/guide/02-python-api.md) cover the details.
 
+{{javascript}}
+
 ## Coverage and speed
 
 {{figures}}
