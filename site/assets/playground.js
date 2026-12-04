@@ -6,7 +6,7 @@ import { confirm, copy } from "./copy.js";
 import { converter, engineOptions, ready, renderable } from "./engine.js";
 import { EXAMPLES } from "./examples.js";
 import { renderLatex, renderNative } from "./render.js";
-import { decode, encode } from "./share.js";
+import { LIMIT, decode, link } from "./share.js";
 
 const REPOSITORY = "https://github.com/viktor-shcherb/mathconv";
 const DEFAULTS = {
@@ -16,8 +16,8 @@ const DEFAULTS = {
   drop_labels: false,
   renderer: "katex",
 };
-/** Input that a report link carries in full; longer input is cut. */
-const REPORT_INPUT = 6000;
+/** The longest playground link that a report carries. */
+const REPORT_LINK = 4000;
 
 const $ = (id) => document.getElementById(id);
 const form = $("options");
@@ -117,7 +117,7 @@ function convert() {
   };
   output.textContent = result.output;
   showStatus(latest);
-  updateReport(latest);
+  updateReport();
   const { tex, display } = renderable(text, chosen);
   const which = renderer();
   $("render-caption").textContent = `LaTeX output, ${display ? "display" : "inline"} mode`;
@@ -230,10 +230,53 @@ function state() {
   return { input: input.value, ...options(), renderer: renderer() };
 }
 
-$("share").addEventListener("click", async () => {
-  const fragment = await encode(state());
-  history.replaceState(null, "", fragment);
-  confirm($("share"), (await copy(location.href)) ? "Link copied" : "Copying failed");
+/** The address of the playground, without a state. */
+function page() {
+  return location.href.split("#")[0];
+}
+
+const share = $("share");
+const shareBox = $("share-box");
+const shareMessage = $("share-message");
+const shareUrl = $("share-url");
+
+/** Shows `message`, and `url` selected for copying by hand, under the share button. */
+function showShareBox(message, url) {
+  shareMessage.textContent = message;
+  shareUrl.hidden = !url;
+  shareUrl.value = url ?? "";
+  const place = share.getBoundingClientRect();
+  shareBox.style.top = `${Math.round(place.bottom + 8)}px`;
+  shareBox.style.right = `${Math.max(16, Math.round(document.documentElement.clientWidth - place.right))}px`;
+  if (shareBox.showPopover) {
+    shareBox.showPopover();
+  } else {
+    shareBox.hidden = false;
+  }
+  if (url) {
+    shareUrl.focus();
+    shareUrl.select();
+  }
+}
+
+// Share copies a link that reproduces the playground and puts it in the
+// address bar, so that reloading keeps the state.
+share.addEventListener("click", async () => {
+  const url = await link(state(), page());
+  if (!url) {
+    confirm(share, "Too long to share");
+    showShareBox(
+      `This input is too long to share as a link: links stay under ${LIMIT.toLocaleString("en")} characters. ` +
+        "Shorten the input, or share it as a file.",
+    );
+    return;
+  }
+  history.replaceState(null, "", url);
+  if (await copy(url)) {
+    confirm(share, "Link copied");
+  } else {
+    showShareBox("Copy this link to share the playground as it is:", url);
+  }
 });
 
 function optionLine(chosen) {
@@ -245,30 +288,53 @@ function optionLine(chosen) {
   return parts.join(", ");
 }
 
-function updateReport(result) {
-  const cut = result.text.length > REPORT_INPUT;
-  const shown = cut ? `${result.text.slice(0, REPORT_INPUT)}\n<!-- input cut; the full input is in the playground link -->` : result.text;
-  const parameters = new URLSearchParams({
-    template: "wrong-conversion.yml",
-    input: `${shown}\n\n<!-- options: ${optionLine(result.chosen)} -->`,
-    output: result.output,
-    version: `${version} (playground, commit ${commit})`,
-  });
-  $("report").href = `${REPOSITORY}/issues/new?${parameters}`;
+/**
+ * The address of a new issue that reports `result`, with the playground
+ * link when there is one. GitHub refuses long addresses, so the input and
+ * the output are cut, the longer first, until the address fits.
+ */
+function reportAddress(result, playground) {
+  let text = result.text;
+  let converted = result.output;
+  let cut = false;
+  for (;;) {
+    const notes = [`options: ${optionLine(result.chosen)}`];
+    if (playground) {
+      notes.push(`playground: ${playground}`);
+    }
+    if (cut) {
+      notes.push(playground ? "cut to fit; the playground link has everything" : "cut to fit");
+    }
+    const parameters = new URLSearchParams({
+      template: "wrong-conversion.yml",
+      input: `${text}\n\n${notes.map((note) => `<!-- ${note} -->`).join("\n")}`,
+      output: converted,
+      version: `${version} (playground, commit ${commit})`,
+    });
+    const address = `${REPOSITORY}/issues/new?${parameters}`;
+    if (address.length <= LIMIT || (text.length === 0 && converted.length === 0)) {
+      return address;
+    }
+    cut = true;
+    if (text.length >= converted.length) {
+      text = text.slice(0, Math.floor(text.length * 0.8));
+    } else {
+      converted = converted.slice(0, Math.floor(converted.length * 0.8));
+    }
+  }
 }
 
-// The report link carries the playground link, made when it is used.
-$("report").addEventListener("click", async (event) => {
-  if (!latest) {
-    return;
+let reportTicket = 0;
+
+/** Points the report link at an issue about the latest result. */
+async function updateReport() {
+  const mine = ++reportTicket;
+  const result = latest;
+  const url = await link(state(), page());
+  if (mine === reportTicket) {
+    $("report").href = reportAddress(result, url && url.length <= REPORT_LINK ? url : null);
   }
-  event.preventDefault();
-  const link = new URL(await encode(state()), location.href).href;
-  const url = new URL($("report").href);
-  const text = url.searchParams.get("input");
-  url.searchParams.set("input", `${text}\n<!-- playground: ${link} -->`);
-  window.open(url.href, "_blank", "noopener");
-});
+}
 
 // Start
 

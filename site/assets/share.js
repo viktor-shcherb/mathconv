@@ -1,10 +1,17 @@
-// The playground state in the URL fragment, so that a link reproduces it.
+// The playground state in a link, so that the link reproduces it.
 //
-// The fragment is `#s=` followed by a kind letter and the state as
-// base64url: `j` for the JSON text, `z` for the JSON text compressed with
-// raw DEFLATE. The shorter of the two is used.
+// The state travels in the URL fragment of the playground: `#s=`, a kind
+// letter and the state's JSON as base64url, `j` for the JSON text and `z`
+// for the JSON text compressed with raw DEFLATE. The shorter of the two
+// is used.
 
 const PREFIX = "#s=";
+
+/**
+ * The longest link the site makes, in characters. Links of this length
+ * survive chat programs, mail and the address bars of every browser.
+ */
+export const LIMIT = 8000;
 
 function toBase64Url(bytes) {
   let binary = "";
@@ -36,6 +43,16 @@ export async function encode(state) {
 }
 
 /**
+ * The link to the playground at `page` that reproduces `state`, or
+ * `null` when it would be longer than `LIMIT`.
+ */
+export async function link(state, page) {
+  const url = new URL(page);
+  url.hash = await encode(state);
+  return url.href.length <= LIMIT ? url.href : null;
+}
+
+/**
  * The state held by a fragment, `null` when the fragment holds none, or
  * an `Error` when it cannot be read.
  */
@@ -51,8 +68,8 @@ export async function decode(fragment) {
     } else if (kind !== "j") {
       throw new Error(`unknown kind ${kind}`);
     }
-    const state = JSON.parse(new TextDecoder().decode(bytes));
-    if (typeof state !== "object" || state === null) {
+    const state = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (typeof state !== "object" || state === null || Array.isArray(state)) {
       throw new Error("not an object");
     }
     return state;

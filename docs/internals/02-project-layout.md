@@ -361,10 +361,14 @@ are copied into the page; annotations and the raw-text elements of HTML
 are dropped. A Content Security Policy in every page allows scripts,
 styles, fonts and connections from the site's own origin only, as a
 second barrier, and KaTeX runs with `trust: false` and MathJax with its
-safe extension. The state of the playground travels in the URL fragment
-of `/playground/`, as JSON compressed with raw DEFLATE when that is
-shorter; the home page forwards a fragment of that form to the
-playground.
+safe extension. The state of the playground, its input, options and
+renderer, travels in the URL fragment of `/playground/`, as JSON
+compressed with raw DEFLATE when that is shorter; the home page forwards
+a fragment of that form to the playground. Share copies such a link and
+puts it in the address bar, and the report button opens a GitHub issue
+with the input, the output, the options, the version and the link. Links
+stay under 8,000 characters: a longer input cannot be shared, and a
+report cuts the input and the output until its address fits.
 
 The site is released apart from the package: the `pages` workflow,
 started by hand on `dev`, builds it and deploys it to GitHub Pages, as

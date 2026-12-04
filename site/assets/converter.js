@@ -7,7 +7,7 @@ import "./copy.js";
 import { converter, engineOptions, ready, renderable } from "./engine.js";
 import { EXAMPLES } from "./examples.js";
 import { renderLatex } from "./render.js";
-import { encode } from "./share.js";
+import { link } from "./share.js";
 
 function wire(section) {
   const target = section.dataset.target;
@@ -52,11 +52,12 @@ function wire(section) {
     });
   }
 
-  // The playground opens with this input and target.
+  // The playground opens with this input and target, or with its own
+  // start when the input is too long for a link.
   open.addEventListener("click", async (event) => {
     event.preventDefault();
-    location.href = new URL(open.getAttribute("href"), location.href).href.split("#")[0] +
-      (await encode({ input: input.value, target }));
+    const page = new URL(open.getAttribute("href"), location.href).href;
+    location.href = (await link({ input: input.value, target }, page)) ?? page;
   });
 }
 
