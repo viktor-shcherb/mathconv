@@ -45,8 +45,8 @@ published. mathconv is in early development: until 1.0, output and API
 can change between releases, so pin a version if you need reproducible
 output ([changelog](https://github.com/viktor-shcherb/mathconv/blob/main/CHANGELOG.md)).
 
-For JavaScript and TypeScript, in Node.js, Deno, Bun, bundlers and
-browsers, mathconv is on npm as a WebAssembly build with the same
+For JavaScript and TypeScript, in Node.js, bundlers and browsers,
+mathconv is on npm as a WebAssembly build with the same
 output ([JavaScript API](https://mathconv.dev/docs/guide/javascript-api/)):
 
 ```sh

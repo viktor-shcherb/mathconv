@@ -259,14 +259,15 @@ times and each string is copied once in each direction. Formats and
 options are parsed by name in the engine, by `Converter::from_names`,
 which both bindings and the test case runner call.
 
-The `exports` map of `package.json` gives Node.js, Deno and Bun the
-entry `node.js`, which reads the module from disk and instantiates it
-synchronously on import; `require` loads the same ES module. Every
-other environment gets `index.js`, where `init` fetches the module from
-next to the glue, the address that bundlers and browsers resolve. The
-package's version is the version of the tree as a semantic version,
-`0.1.0-alpha.4` for `0.1.0a4`, which `cargo xtask npm` writes into
-`package.json` and the module.
+The `exports` map of `package.json` gives Node.js, and other runtimes
+that follow the `node` export condition, the entry `node.js`, which
+reads the module from disk and instantiates it synchronously on import;
+`require` loads the same ES module. Every other environment gets
+`index.js`, where `init` fetches the module from next to the glue, the
+address that bundlers and browsers resolve. The package's version is the
+version of the tree as a semantic version, `0.1.0-alpha.4` for
+`0.1.0a4`, which `cargo xtask npm` writes into `package.json` and the
+module.
 
 `cargo xtask npm` builds the package into `target/npm/mathconv`, packs
 it with `npm pack`, installs the tarball next to the tests in

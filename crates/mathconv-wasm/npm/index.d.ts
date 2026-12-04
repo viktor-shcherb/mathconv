@@ -18,7 +18,7 @@ export type ModuleSource =
 /**
  * Loads the WebAssembly module, by default from its file next to the
  * package's JavaScript. Call it once before converting; later calls do
- * nothing. In Node.js, Deno and Bun the module is loaded on import.
+ * nothing. In Node.js the module is loaded on import.
  */
 export function init(source?: ModuleSource): Promise<void>;
 

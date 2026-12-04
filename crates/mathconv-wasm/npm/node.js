@@ -1,5 +1,5 @@
-// The entry of the package in Node.js, Deno and Bun: it loads the
-// WebAssembly module synchronously on import, so `init` is not needed.
+// The entry of the package under the `node` export condition: it loads
+// the WebAssembly module synchronously on import, so `init` is not needed.
 
 import { readFileSync } from "node:fs";
 import { initSync } from "./index.js";

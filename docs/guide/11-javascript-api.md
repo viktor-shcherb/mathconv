@@ -17,20 +17,21 @@ here too.
 npm install mathconv
 ```
 
-The package works in Node.js 22.12 and later, Deno, Bun, bundlers such
-as webpack, Vite and esbuild, and browsers that load ES modules. The
-installed version is the export `version`, the version of the Python
-package written as a semantic version: `0.1.0-alpha.4` for `0.1.0a4`.
+The package works in Node.js 22.12 and later, bundlers such as webpack,
+Vite and esbuild, and browsers that load ES modules. Other runtimes that
+follow the `node` export condition are expected to work but are not
+tested. The installed version is the export `version`, the version of
+the Python package written as a semantic version: `0.1.0-alpha.4` for
+`0.1.0a4`.
 
 ## Loading the module
 
 The WebAssembly module has to be loaded before the first conversion. A
 call before that throws an `Error` that says so.
 
-In Node.js, Deno and Bun, the package's entry for these runtimes reads
-the module from disk and instantiates it synchronously when the package
-is imported, so conversions work straight away. `require("mathconv")`
-loads the same module from CommonJS.
+In Node.js, the package reads the module from disk and instantiates it
+synchronously when it is imported, so conversions work straight away.
+`require("mathconv")` loads the same module from CommonJS.
 
 Everywhere else, call `init` once and await it:
 
