@@ -233,12 +233,14 @@ jobs:
         with:
           deno-version: v2.9.8
       # npm installs the tarball into node_modules; Deno resolves
-      # `@mathconv/mathconv` from there and needs to read only the repository.
+      # `@mathconv/mathconv` from there and needs to read only the
+      # repository. The tests are not type-checked here: `tsc` checks the
+      # declarations in the `npm` job, and Deno would need `@types/node`.
       - name: Install the package and run the tests
         working-directory: crates/mathconv-wasm/tests
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund --omit=dev "$GITHUB_WORKSPACE"/dist/mathconv-mathconv-*.tgz
-          deno test --node-modules-dir=manual --allow-read="$GITHUB_WORKSPACE" \
+          deno test --no-check --node-modules-dir=manual --allow-read="$GITHUB_WORKSPACE" \
             api.test.js init.test.js documents.test.js package.test.js
 
   # Measures the formulas converted per second by the Rust core and by the
