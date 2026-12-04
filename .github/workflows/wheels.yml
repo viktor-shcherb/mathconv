@@ -216,6 +216,31 @@ jobs:
           npm install --no-save --no-audit --no-fund "$GITHUB_WORKSPACE"/dist/mathconv-*.tgz
           npm test
 
+  # Runs the API tests of the npm package under Deno, which is not a
+  # supported runtime, so a failure here blocks nothing.
+  npm-test-deno:
+    name: npm test on Deno
+    needs: npm
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: dist
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.8
+      # npm installs the tarball into node_modules; Deno resolves
+      # `mathconv` from there and needs to read only the repository.
+      - name: Install the package and run the tests
+        working-directory: crates/mathconv-wasm/tests
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund --omit=dev "$GITHUB_WORKSPACE"/dist/mathconv-*.tgz
+          deno test --node-modules-dir=manual --allow-read="$GITHUB_WORKSPACE" \
+            api.test.js init.test.js documents.test.js package.test.js
+
   # Measures the formulas converted per second by the Rust core and by the
   # Linux wheel on a GitHub-hosted runner, and uploads the measurement. A
   # release commits the measurement of the commit it releases as
