@@ -15,7 +15,7 @@ use std::process::Command;
 use flate2::Compression;
 use flate2::write::GzEncoder;
 
-use crate::{Error, release, root, run as run_command};
+use crate::{Error, release, root};
 
 /// Where the package is built, relative to the repository root.
 const OUT: &str = "target/npm";
@@ -37,7 +37,7 @@ const TEMPLATES: [&str; 2] = ["package.json", "index.js"];
 const TESTS: &str = "crates/mathconv-wasm/tests";
 /// The name wasm-bindgen gives the glue, which writes
 /// `mathconv_glue.js` and `mathconv_glue_bg.wasm`.
-const GLUE: &str = "mathconv_glue";
+pub const GLUE: &str = "mathconv_glue";
 const WASM_TARGET: &str = "wasm32-unknown-unknown";
 
 const USAGE: &str = "usage: cargo xtask npm [--dist-tag]";
@@ -87,18 +87,26 @@ pub fn check() -> Result<(), Error> {
     Ok(())
 }
 
-/// Builds the package into `target/npm/mathconv` and returns the
-/// directory. The website serves the same files.
+/// Builds the package of the working tree into `target/npm/mathconv` and
+/// returns the directory.
 pub fn build() -> Result<PathBuf, Error> {
     let package = root().join(OUT).join(PACKAGE);
+    build_at(&root(), &target_dir(), &package)?;
+    Ok(package)
+}
+
+/// Builds the package of the tree at `tree` into `package`, with build
+/// output in `target_dir`. The website builds the package of the release
+/// it runs this way.
+pub fn build_at(tree: &Path, target_dir: &Path, package: &Path) -> Result<(), Error> {
     if package.exists() {
-        fs::remove_dir_all(&package)?;
+        fs::remove_dir_all(package)?;
     }
-    fs::create_dir_all(&package)?;
-    webassembly(&package)?;
-    let version = release::npm_version()?;
+    fs::create_dir_all(package)?;
+    webassembly(tree, target_dir, package)?;
+    let version = release::npm_version(tree)?;
     for file in SOURCE_FILES {
-        let text = fs::read_to_string(root().join(SOURCES).join(file))?;
+        let text = fs::read_to_string(tree.join(SOURCES).join(file))?;
         let text = if TEMPLATES.contains(&file) {
             if !text.contains("{{version}}") {
                 return Err(format!("{SOURCES}/{file} has no {{{{version}}}} placeholder").into());
@@ -110,7 +118,7 @@ pub fn build() -> Result<PathBuf, Error> {
         fs::write(package.join(file), text)?;
     }
     for file in ["LICENSE", "NOTICE"] {
-        fs::copy(root().join(file), package.join(file))?;
+        fs::copy(tree.join(file), package.join(file))?;
     }
     let bytes = fs::read(package.join(format!("{GLUE}_bg.wasm")))?;
     eprintln!(
@@ -119,7 +127,7 @@ pub fn build() -> Result<PathBuf, Error> {
         bytes.len(),
         gzipped(&bytes)?
     );
-    Ok(package)
+    Ok(())
 }
 
 /// Packs the package into a tarball in `out` with `npm pack` and returns
@@ -151,13 +159,39 @@ fn pack(package: &Path, out: &Path) -> Result<PathBuf, Error> {
 }
 
 /// The directory of build output for a target and profile.
-fn target_dir() -> PathBuf {
+pub fn target_dir() -> PathBuf {
     std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root().join("target"), PathBuf::from)
 }
 
-/// Builds the WebAssembly module and its JavaScript glue into `package`.
-fn webassembly(package: &Path) -> Result<(), Error> {
-    let wanted = locked_version("wasm-bindgen")?;
+/// Builds the WebAssembly module of the tree at `tree` and its JavaScript
+/// glue into `package`.
+fn webassembly(tree: &Path, target_dir: &Path, package: &Path) -> Result<(), Error> {
+    let status = Command::new("cargo")
+        .args([
+            "build",
+            "--quiet",
+            "--profile",
+            "wasm",
+            "--target",
+            WASM_TARGET,
+            "--package",
+            "mathconv-wasm",
+            "--manifest-path",
+        ])
+        .arg(tree.join("Cargo.toml"))
+        .env("CARGO_TARGET_DIR", target_dir)
+        .status()?;
+    if !status.success() {
+        return Err(format!(
+            "building the binding against the engine in {} failed; the package needs the \
+             target: `rustup target add {WASM_TARGET}`",
+            tree.display()
+        )
+        .into());
+    }
+    // The build has settled the lock file of the tree, whose wasm-bindgen
+    // the command-line tool must match.
+    let wanted = locked_version(tree, "wasm-bindgen")?;
     let installed = Command::new("wasm-bindgen")
         .arg("--version")
         .output()
@@ -171,25 +205,7 @@ fn webassembly(package: &Path) -> Result<(), Error> {
         )
         .into());
     }
-    run_command(
-        "cargo",
-        &[
-            "build",
-            "--quiet",
-            "--profile",
-            "wasm",
-            "--target",
-            WASM_TARGET,
-            "--package",
-            "mathconv-wasm",
-        ],
-    )
-    .map_err(|error| {
-        format!("{error}; the package needs the target: `rustup target add {WASM_TARGET}`")
-    })?;
-    let module = target_dir()
-        .join(WASM_TARGET)
-        .join("wasm/mathconv_wasm.wasm");
+    let module = target_dir.join(WASM_TARGET).join("wasm/mathconv_wasm.wasm");
     let status = Command::new("wasm-bindgen")
         .args([
             "--target",
@@ -235,9 +251,9 @@ fn shrink(module: &Path) -> Result<(), Error> {
     Ok(())
 }
 
-/// The version of a package in `Cargo.lock`.
-fn locked_version(package: &str) -> Result<String, Error> {
-    let lock = fs::read_to_string(root().join("Cargo.lock"))?;
+/// The version of a package in the `Cargo.lock` of the tree at `tree`.
+fn locked_version(tree: &Path, package: &str) -> Result<String, Error> {
+    let lock = fs::read_to_string(tree.join("Cargo.lock"))?;
     let entry = format!("name = \"{package}\"\nversion = \"");
     let start = lock
         .find(&entry)
@@ -248,7 +264,7 @@ fn locked_version(package: &str) -> Result<String, Error> {
 }
 
 /// The size of `bytes` compressed with gzip at its highest level.
-fn gzipped(bytes: &[u8]) -> Result<usize, Error> {
+pub fn gzipped(bytes: &[u8]) -> Result<usize, Error> {
     let mut encoder = GzEncoder::new(Vec::new(), Compression::best());
     encoder.write_all(bytes)?;
     Ok(encoder.finish()?.len())

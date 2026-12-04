@@ -19,7 +19,7 @@ const STEPS: &[(&str, Step)] = &[
     ("coverage", || eval::run(&eval::Mode::Check, false)),
     ("speed", throughput::check_readme),
     ("npm package", npm::check),
-    ("site", || site::build().map(|_| ())),
+    ("site", || site::build(site::Choice::Pinned).map(|_| ())),
 ];
 
 /// Runs every step and reports each failure; fails if any step failed.

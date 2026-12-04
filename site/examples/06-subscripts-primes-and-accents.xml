@@ -1,0 +1,10 @@
+<!-- name: Subscripts, primes and accents -->
+<math>
+  <msubsup><mi>x</mi><mi>i</mi><mo>&prime;</mo></msubsup>
+  <mo>+</mo>
+  <msub><mi>y</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub>
+  <mo>=</mo>
+  <mover><mi>v</mi><mo>&rarr;</mo></mover>
+  <mo>&sdot;</mo>
+  <mover><mi>n</mi><mo>^</mo></mover>
+</math>

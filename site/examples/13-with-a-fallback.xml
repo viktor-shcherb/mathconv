@@ -1,0 +1,11 @@
+<!-- name: With a fallback -->
+<math>
+  <mi>n</mi>
+  <mo>=</mo>
+  <mstack>
+    <mn>123</mn>
+    <msrow><mo>+</mo><mn>456</mn></msrow>
+    <msline/>
+    <mn>579</mn>
+  </mstack>
+</math>

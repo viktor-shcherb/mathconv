@@ -1,0 +1,13 @@
+<!-- name: Numbered equations -->
+<math display="block">
+  <mtable>
+    <mlabeledtr>
+      <mtd><mtext>(1)</mtext></mtd>
+      <mtd><mi>a</mi><mo>+</mo><mi>b</mi><mo>=</mo><mi>c</mi></mtd>
+    </mlabeledtr>
+    <mlabeledtr>
+      <mtd><mtext>(2)</mtext></mtd>
+      <mtd><mi>c</mi><mo>&minus;</mo><mi>b</mi><mo>=</mo><mi>a</mi></mtd>
+    </mlabeledtr>
+  </mtable>
+</math>

@@ -1,11 +1,22 @@
-// Applies the chosen colour theme before the page is drawn, and wires the
-// theme button. Without a choice the page follows the system setting.
+// Runs in the head of every page before it is drawn: applies the chosen
+// colour theme, marks the page as scripted so that controls which need
+// JavaScript show, forwards playground links of the home page to the
+// playground, and wires the theme button. Without a choice the page
+// follows the system setting.
 
 (function () {
   "use strict";
   var key = "mathconv-theme";
   var root = document.documentElement;
   var query = window.matchMedia("(prefers-color-scheme: dark)");
+
+  // A playground state in the fragment of the home page belongs to the
+  // playground.
+  if (root.dataset.page === "home" && window.location.hash.indexOf("#s=") === 0) {
+    window.location.replace("playground/" + window.location.hash);
+  }
+
+  root.classList.add("js");
 
   function stored() {
     try {

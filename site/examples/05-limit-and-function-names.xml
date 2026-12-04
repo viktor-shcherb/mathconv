@@ -1,0 +1,13 @@
+<!-- name: Limit and function names -->
+<math>
+  <munder>
+    <mo movablelimits="true">lim</mo>
+    <mrow><mi>x</mi><mo>&rarr;</mo><mn>0</mn></mrow>
+  </munder>
+  <mfrac>
+    <mrow><mi>sin</mi><mo>&ApplyFunction;</mo><mi>x</mi></mrow>
+    <mi>x</mi>
+  </mfrac>
+  <mo>=</mo>
+  <mn>1</mn>
+</math>

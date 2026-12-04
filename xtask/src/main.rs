@@ -60,9 +60,12 @@ commands:
                    of the tree is published under
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ
-  site [--serve [port]]
-                   build the website into target/site, with the npm package;
-                   with --serve, serve it locally (default port 8000)";
+  site [--working-tree] [--serve [port]]
+                   build the website into target/site, with the npm package
+                   built against the engine of the release that
+                   site/engine-release names; with --working-tree, against
+                   the engine of the working tree instead; with --serve, serve
+                   it locally (default port 8000)";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();

@@ -1,0 +1,16 @@
+<!-- name: Integral -->
+<math display="block">
+  <msubsup>
+    <mo>&int;</mo>
+    <mn>0</mn>
+    <mi>&infin;</mi>
+  </msubsup>
+  <msup>
+    <mi>e</mi>
+    <mrow><mo>&minus;</mo><msup><mi>x</mi><mn>2</mn></msup></mrow>
+  </msup>
+  <mspace width="0.167em"/>
+  <mi>d</mi><mi>x</mi>
+  <mo>=</mo>
+  <mfrac><msqrt><mi>&pi;</mi></msqrt><mn>2</mn></mfrac>
+</math>

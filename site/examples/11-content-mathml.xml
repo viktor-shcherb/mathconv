@@ -1,0 +1,14 @@
+<!-- name: Content MathML -->
+<math>
+  <apply><eq/>
+    <apply><power/>
+      <apply><plus/><ci>a</ci><ci>b</ci></apply>
+      <cn>2</cn>
+    </apply>
+    <apply><plus/>
+      <apply><power/><ci>a</ci><cn>2</cn></apply>
+      <apply><times/><cn>2</cn><ci>a</ci><ci>b</ci></apply>
+      <apply><power/><ci>b</ci><cn>2</cn></apply>
+    </apply>
+  </apply>
+</math>

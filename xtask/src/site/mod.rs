@@ -1,0 +1,520 @@
+//! `cargo xtask site`: builds the website into `target/site`.
+//!
+//! The site is generated from `site/`: the shared layout
+//! `site/layout.html`, the authored pages of `site/pages/`, a page for each
+//! conversion from `site/conversions/`, the documentation of `docs/`, the
+//! example formulas of `site/examples/`, and the files of `site/assets/`,
+//! which are copied as they are. The engine the site runs, its
+//! WebAssembly build in `pkg/`, and the figures the site states come from
+//! the release named in `site/engine-release`, as [`engine`] describes.
+//! KaTeX, MathJax and MathJax's font are copied into `vendor/` from the
+//! render check's pinned packages. The build ends by checking every
+//! internal link of the result. With `--serve`, the built site is also
+//! served on a local port.
+
+mod conversions;
+mod docs;
+mod engine;
+mod examples;
+mod figures;
+mod highlight;
+mod links;
+mod markdown;
+mod serve;
+mod template;
+
+use std::fmt::Write as _;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use crate::throughput::rounded;
+use crate::{Error, root};
+
+pub use engine::Choice;
+
+use conversions::{Conversion, Widget};
+use docs::Docs;
+use engine::Engine;
+use examples::Example;
+use figures::Figures;
+use template::{Page, Width, escape, filled};
+
+/// Where the site is built, relative to the repository root.
+const OUT: &str = "target/site";
+const SOURCE: &str = "site";
+/// The file that names the release the site runs.
+pub const PIN: &str = "site/engine-release";
+/// The installed packages of the render check, with the pinned renderers.
+const MODULES: &str = "tools/render-check/node_modules";
+pub const REPOSITORY: &str = "https://github.com/viktor-shcherb/mathconv";
+const PORT: u16 = 8000;
+
+/// Files copied from the render check's packages: source and destination
+/// under `vendor/`. A directory is copied whole.
+const VENDORED: &[(&str, &str)] = &[
+    ("katex/dist/katex.min.js", "katex/katex.min.js"),
+    ("katex/dist/katex.min.css", "katex/katex.min.css"),
+    ("katex/LICENSE", "katex/LICENSE"),
+    ("@mathjax/src/bundle/tex-chtml.js", "mathjax/tex-chtml.js"),
+    (
+        "@mathjax/src/bundle/input/tex/extensions",
+        "mathjax/input/tex/extensions",
+    ),
+    ("@mathjax/src/bundle/ui/safe.js", "mathjax/ui/safe.js"),
+    ("@mathjax/src/LICENSE", "mathjax/LICENSE"),
+    (
+        "@mathjax/mathjax-newcm-font/chtml",
+        "mathjax-newcm-font/chtml",
+    ),
+];
+
+const USAGE: &str = "usage: cargo xtask site [--working-tree] [--serve [port]]";
+
+/// `cargo xtask site [--working-tree] [--serve [port]]`.
+pub fn run(arguments: &[String]) -> Result<(), Error> {
+    let mut choice = Choice::Pinned;
+    let mut port = None;
+    let mut rest = arguments.iter();
+    while let Some(argument) = rest.next() {
+        match argument.as_str() {
+            "--working-tree" => choice = Choice::WorkingTree,
+            "--serve" => {
+                port = Some(PORT);
+                if let Some(next) = rest.as_slice().first()
+                    && !next.starts_with("--")
+                {
+                    port = Some(next.parse()?);
+                    rest.next();
+                }
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+    let out = build(choice)?;
+    match port {
+        Some(port) => serve::serve(&out, port),
+        None => Ok(()),
+    }
+}
+
+/// What the pages are made from.
+pub struct Context {
+    /// The address of the site, ending in `/`.
+    pub url: String,
+    /// The repository root and its commit, which the documentation
+    /// describes and links to.
+    pub root: PathBuf,
+    pub commit: String,
+    pub engine: Engine,
+    pub figures: Figures,
+    pub examples: Vec<Example>,
+    pub conversions: Vec<Conversion>,
+    pub docs: Docs,
+    layout: String,
+    logo: String,
+}
+
+/// Builds the site with the chosen engine and returns its directory. This
+/// is the `site` step of `cargo xtask check`, which also tests the
+/// WebAssembly module.
+pub fn build(choice: Choice) -> Result<PathBuf, Error> {
+    let root = root();
+    let source = root.join(SOURCE);
+    let out = root.join(OUT);
+    if out.exists() {
+        fs::remove_dir_all(&out)?;
+    }
+    fs::create_dir_all(&out)?;
+    let engine = Engine::build(choice, &out.join("pkg"))?;
+    copy_tree(&source.join("assets"), &out)?;
+    fs::copy(root.join("NOTICE"), out.join("NOTICE.txt"))?;
+    vendor(&out.join("vendor"))?;
+
+    let examples = examples::load(&source.join("examples"))?;
+    fs::write(out.join("examples.js"), examples::module(&examples))?;
+    let figures = Figures::read(&engine.tree)?;
+    let conversions = conversions::load(&source.join("conversions"), &figures.conversions()?)?;
+    let cname = fs::read_to_string(source.join("assets/CNAME"))?;
+    let site = Context {
+        url: format!("https://{}/", cname.trim()),
+        commit: git_commit(&root)?,
+        docs: Docs::load(&root)?,
+        root,
+        engine,
+        figures,
+        examples,
+        conversions,
+        layout: fs::read_to_string(source.join("layout.html"))?,
+        logo: logo(&source)?,
+    };
+
+    let mut pages = vec![home(&site)?, playground(&site)?];
+    for conversion in &site.conversions {
+        pages.push(conversions::page(&site, conversion)?);
+    }
+    pages.push(benchmarks(&site)?);
+    pages.extend(site.docs.render(&site)?);
+    pages.push(not_found(&site)?);
+    for page in &pages {
+        let file = out.join(page.file());
+        if let Some(parent) = file.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(file, template::render(&site, page)?)?;
+    }
+    fs::write(out.join("sitemap.xml"), sitemap(&site, &pages))?;
+    fs::write(out.join("llms.txt"), llms(&site, &pages)?)?;
+    let readme = fs::read_to_string(site.root.join("README.md"))?;
+    links::check(&out, &site.url, &readme)?;
+    eprintln!("site: built {} pages into {}", pages.len(), out.display());
+    Ok(out)
+}
+
+/// An authored page of `site/pages/`, with its placeholders filled.
+fn authored(name: &str, fill: &[(&str, String)]) -> Result<template::Authored, Error> {
+    let source = format!("site/pages/{name}");
+    let text = fs::read_to_string(root().join(&source))?;
+    let mut page = template::authored(&text, &source)?;
+    page.body = filled(&page.body, fill, &source)?;
+    Ok(page)
+}
+
+/// The install command with its copy button.
+pub fn install_line(command: &str) -> String {
+    format!(
+        "<div class=\"inst\"><span class=\"p\" aria-hidden=\"true\">$</span><code>{command}</code>\
+         <button type=\"button\" class=\"cp js-only\" data-copy=\"{command}\">copy</button></div>",
+        command = escape(command)
+    )
+}
+
+fn home(site: &Context) -> Result<Page, Error> {
+    let source = template::authored(
+        &fs::read_to_string(root().join("site/pages/home.html"))?,
+        "site/pages/home.html",
+    )?;
+    let shown: Vec<&Example> = source
+        .field("examples")
+        .ok_or("site/pages/home.html: no `examples` in the metadata")?
+        .split_whitespace()
+        .map(|slug| examples::find(&site.examples, slug))
+        .collect::<Result<_, _>>()?;
+    let converter = Widget {
+        id: "try",
+        heading: "Try it",
+        target: "latex",
+        input: "MathML",
+        output: "LaTeX",
+        shown,
+    }
+    .html(site, "")?;
+    let mut cards = String::new();
+    for conversion in &site.conversions {
+        let _ = write!(
+            cards,
+            "<li><a href=\"{}\"><span class=\"card-t\">{}</span><span>{}</span></a></li>",
+            conversion.path(),
+            escape(&conversion.title),
+            escape(&conversion.description)
+        );
+    }
+    let usage = site.figures.usage.first().ok_or("no usage example")?;
+    let fill = [
+        ("install", install_line(&site.figures.install)),
+        ("converter", converter),
+        ("facts", facts(site)?),
+        ("conversions", cards),
+        ("usage", markdown::code_block(usage, "python")),
+        ("repository", REPOSITORY.to_owned()),
+    ];
+    let body = filled(&source.body, &fill, "site/pages/home.html")?;
+    let head = format!(
+        "<link rel=\"stylesheet\" href=\"vendor/katex/katex.min.css\">\n\
+         <script type=\"module\" src=\"converter.js\"></script>\n{}",
+        template::structured_data(&serde_json::json!({
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "SoftwareApplication",
+                    "name": "mathconv",
+                    "url": site.url,
+                    "description": source.description,
+                    "applicationCategory": "DeveloperApplication",
+                    "operatingSystem": "Linux, macOS, Windows",
+                    "softwareVersion": site.engine.version,
+                    "license": "https://opensource.org/licenses/MIT",
+                    "downloadUrl": "https://pypi.org/project/mathconv/",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                },
+                {
+                    "@type": "SoftwareSourceCode",
+                    "name": "mathconv",
+                    "codeRepository": REPOSITORY,
+                    "programmingLanguage": ["Rust", "Python"],
+                    "license": "https://opensource.org/licenses/MIT",
+                },
+            ],
+        }))
+    );
+    Ok(Page {
+        path: String::new(),
+        title: source.title,
+        description: source.description,
+        width: source.width,
+        section: String::new(),
+        head,
+        main: body,
+        indexed: true,
+    })
+}
+
+/// The headline figures of the home page, each linking to what backs it.
+fn facts(site: &Context) -> Result<String, Error> {
+    let figures = &site.figures;
+    let latex = |column| figures.cell("mathml", "latex", column);
+    let (katex, mathjax) = (latex("Accepted by KaTeX")?, latex("Accepted by MathJax")?);
+    let renders = if katex == mathjax {
+        format!("{katex} render in KaTeX and MathJax")
+    } else {
+        format!("{katex} render in KaTeX, {mathjax} in MathJax")
+    };
+    let speed = figures.speed("mathml", "latex")?;
+    let kilobytes = site.engine.gzipped.div_ceil(1000);
+    Ok(format!(
+        "<li><a href=\"benchmarks/#coverage\"><span class=\"fact-k\">Coverage</span>\
+         <span class=\"fact-n\">{converted}</span><span class=\"fact-t\">of {formulas} held-out \
+         formulas fully converted to LaTeX; {renders}</span></a></li>\
+         <li><a href=\"benchmarks/#throughput\"><span class=\"fact-k\">Speed</span>\
+         <span class=\"fact-n\">{rate}</span><span class=\"fact-t\">typical formulas a second \
+         through <code>convert_batch</code>, on one core</span></a></li>\
+         <li><a href=\"playground/\"><span class=\"fact-k\">Size</span>\
+         <span class=\"fact-n\">{kilobytes} kB</span><span class=\"fact-t\">the whole converter as \
+         gzipped WebAssembly, running in the playground</span></a></li>\
+         <li><a href=\"{REPOSITORY}/blob/main/LICENSE\"><span class=\"fact-k\">Licence</span>\
+         <span class=\"fact-n\">MIT</span><span class=\"fact-t\">open source, a Rust core with \
+         Python wheels for Linux, macOS and Windows</span></a></li>",
+        converted = escape(latex("Fully converted")?),
+        formulas = escape(latex("Formulas")?),
+        renders = escape(&renders),
+        rate = rounded(speed.typical_batch),
+    ))
+}
+
+fn playground(site: &Context) -> Result<Page, Error> {
+    let first = site.examples.first().ok_or("no examples")?;
+    let converted = site
+        .engine
+        .convert(&[conversions::request(first, "latex")])?
+        .pop()
+        .ok_or("no conversion")?;
+    let rendered = site
+        .engine
+        .katex(&[(converted.output.clone(), converted.display)])?
+        .pop()
+        .unwrap_or_default();
+    let mut options = String::new();
+    for example in &site.examples {
+        let _ = write!(
+            options,
+            "<option value=\"{}\">{}</option>",
+            escape(&example.slug),
+            escape(&example.name)
+        );
+    }
+    let page = authored(
+        "playground.html",
+        &[
+            ("root", "../".to_owned()),
+            ("input", escape(&first.mathml)),
+            ("output", escape(&converted.output)),
+            ("rendered", rendered),
+            ("examples", options),
+        ],
+    )?;
+    Ok(Page {
+        path: "playground/".to_owned(),
+        title: page.title,
+        description: page.description,
+        width: page.width,
+        section: "playground/".to_owned(),
+        head: "<link rel=\"stylesheet\" href=\"../vendor/katex/katex.min.css\">\n\
+               <link rel=\"modulepreload\" href=\"../pkg/index.js\">\n\
+               <script type=\"module\" src=\"../playground.js\"></script>\n"
+            .to_owned(),
+        main: page.body,
+        indexed: true,
+    })
+}
+
+fn benchmarks(site: &Context) -> Result<Page, Error> {
+    let root = "../";
+    let page = authored(
+        "benchmarks.html",
+        &[
+            ("root", root.to_owned()),
+            ("version", escape(&site.engine.version)),
+            ("coverage", site.figures.coverage_html()?),
+            ("throughput", site.figures.throughput_html()?),
+            (
+                "coverage_method",
+                site.docs.anchor(root, "corpus-evaluation")?,
+            ),
+            ("throughput_method", site.docs.anchor(root, "throughput")?),
+            (
+                "speed",
+                rounded(site.figures.speed("mathml", "latex")?.typical_batch),
+            ),
+        ],
+    )?;
+    Ok(Page {
+        path: "benchmarks/".to_owned(),
+        title: page.title,
+        description: page.description,
+        width: page.width,
+        section: "benchmarks/".to_owned(),
+        head: String::new(),
+        main: page.body,
+        indexed: true,
+    })
+}
+
+fn not_found(_site: &Context) -> Result<Page, Error> {
+    let page = authored("404.html", &[("root", "/".to_owned())])?;
+    Ok(Page {
+        path: "404.html".to_owned(),
+        title: page.title,
+        description: page.description,
+        width: Width::Read,
+        section: String::new(),
+        head: String::new(),
+        main: page.body,
+        indexed: false,
+    })
+}
+
+/// The sitemap: every page that may be indexed.
+fn sitemap(site: &Context, pages: &[Page]) -> String {
+    let mut xml = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+         <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
+    );
+    for page in pages.iter().filter(|page| page.indexed) {
+        let _ = writeln!(xml, "  <url><loc>{}{}</loc></url>", site.url, page.path);
+    }
+    xml.push_str("</urlset>\n");
+    xml
+}
+
+/// `llms.txt`: the summary of `site/llms.txt` followed by the pages.
+fn llms(site: &Context, pages: &[Page]) -> Result<String, Error> {
+    let text = fs::read_to_string(root().join("site/llms.txt"))?;
+    let mut list = String::new();
+    for page in pages
+        .iter()
+        .filter(|page| page.indexed && !page.path.starts_with("docs/"))
+    {
+        let _ = writeln!(
+            list,
+            "- [{}]({}{}): {}",
+            page.title, site.url, page.path, page.description
+        );
+    }
+    let mut docs = String::new();
+    for page in pages
+        .iter()
+        .filter(|page| page.indexed && page.path.starts_with("docs/"))
+    {
+        let _ = writeln!(
+            docs,
+            "- [{}]({}{}): {}",
+            page.title, site.url, page.path, page.description
+        );
+    }
+    filled(
+        &text,
+        &[
+            ("version", site.engine.version.clone()),
+            ("install", site.figures.install.clone()),
+            ("pages", list.trim_end().to_owned()),
+            ("docs", docs.trim_end().to_owned()),
+        ],
+        "site/llms.txt",
+    )
+}
+
+/// The full commit of a repository's `HEAD`.
+fn git_commit(root: &Path) -> Result<String, Error> {
+    let output = Command::new("git")
+        .args(["rev-parse", "HEAD"])
+        .current_dir(root)
+        .output()?;
+    if !output.status.success() {
+        return Err("`git rev-parse HEAD` failed".into());
+    }
+    Ok(String::from_utf8(output.stdout)?.trim().to_owned())
+}
+
+/// Copies the files under `from` into `to`, creating directories.
+pub fn copy_tree(from: &Path, to: &Path) -> Result<(), Error> {
+    if from.is_file() {
+        if let Some(parent) = to.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::copy(from, to)?;
+        return Ok(());
+    }
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        copy_tree(&entry.path(), &to.join(entry.file_name()))?;
+    }
+    Ok(())
+}
+
+/// Copies the renderers from the render check's packages.
+fn vendor(vendor: &Path) -> Result<(), Error> {
+    let modules = root().join(MODULES);
+    if !modules.exists() {
+        return Err(format!(
+            "{MODULES} is missing; install the render check with `npm ci --prefix tools/render-check`"
+        )
+        .into());
+    }
+    for (from, to) in VENDORED {
+        copy_tree(&modules.join(from), &vendor.join(to))
+            .map_err(|error| format!("cannot copy {from}: {error}"))?;
+    }
+    // KaTeX's fonts in the format every current browser loads first.
+    let fonts = modules.join("katex/dist/fonts");
+    fs::create_dir_all(vendor.join("katex/fonts"))?;
+    for entry in fs::read_dir(&fonts)? {
+        let path = entry?.path();
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "woff2")
+            && let Some(name) = path.file_name()
+        {
+            fs::copy(&path, vendor.join("katex/fonts").join(name))?;
+        }
+    }
+    Ok(())
+}
+
+/// The lockup as inline SVG for the page header, drawn in the text colour.
+fn logo(source: &Path) -> Result<String, Error> {
+    let svg = fs::read_to_string(source.join("assets/logo/lockup.svg"))?;
+    let style = svg
+        .find("<style>")
+        .zip(svg.find("</style>"))
+        .ok_or("logo/lockup.svg has no style element")?;
+    let without_style = format!(
+        "{}{}",
+        svg.get(..style.0).unwrap_or_default(),
+        svg.get(style.1 + "</style>".len()..).unwrap_or_default()
+    );
+    Ok(without_style.trim().replace(
+        "width=\"248\" height=\"64\" role=\"img\"><title>mathconv</title>",
+        "width=\"94\" height=\"24\" aria-hidden=\"true\" focusable=\"false\">",
+    ))
+}

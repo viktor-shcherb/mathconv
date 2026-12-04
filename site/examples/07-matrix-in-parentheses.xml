@@ -1,0 +1,13 @@
+<!-- name: Matrix in parentheses -->
+<math display="block">
+  <mi>A</mi>
+  <mo>=</mo>
+  <mrow>
+    <mo>(</mo>
+    <mtable>
+      <mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr>
+      <mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr>
+    </mtable>
+    <mo>)</mo>
+  </mrow>
+</math>

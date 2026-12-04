@@ -2,9 +2,10 @@
 // mathconv on every change and shows the output, the rendered LaTeX, the
 // browser's own drawing of the input and the details of the result.
 
-import { Converter, init } from "./pkg/index.js";
+import { copyText } from "./copy.js";
+import { converter, engineOptions, ready, renderable } from "./engine.js";
 import { EXAMPLES } from "./examples.js";
-import { safeMath } from "./sanitize.js";
+import { renderLatex, renderNative } from "./render.js";
 import { decode, encode } from "./share.js";
 
 const REPOSITORY = "https://github.com/viktor-shcherb/mathconv";
@@ -71,25 +72,6 @@ function syncControls() {
   $("output-title").textContent = latex ? "Output · LaTeX" : "Output · text";
 }
 
-/** The engine options of a converter: only those its formats take. */
-function engineOptions(chosen, target) {
-  const result = { drop_labels: chosen.drop_labels };
-  if (target === "latex") {
-    result.prefer_carried_tex = chosen.prefer_carried_tex;
-  }
-  return result;
-}
-
-const converters = new Map();
-
-function converter(target, engine) {
-  const key = target + JSON.stringify(engine);
-  if (!converters.has(key)) {
-    converters.set(key, new Converter({ target, ...engine }));
-  }
-  return converters.get(key);
-}
-
 // Conversion
 
 /** Mean time of one conversion, from repeated runs over about 4 ms. */
@@ -117,15 +99,12 @@ function formatTime(milliseconds) {
 }
 
 let latest = null;
+let renderTicket = 0;
 
 function convert() {
   const chosen = options();
   const text = input.value;
-  const engine = engineOptions(chosen, chosen.target);
-  if (chosen.target === "latex") {
-    engine.delimiters = chosen.delimiters;
-  }
-  const main = converter(chosen.target, engine);
+  const main = converter(chosen.target, engineOptions(chosen, chosen.target));
   const result = main.result(text);
   latest = {
     text,
@@ -139,10 +118,13 @@ function convert() {
   output.textContent = result.output;
   showStatus(latest);
   updateReport(latest);
-  // The renderers take the LaTeX body, without delimiters.
-  const body = converter("latex", { ...engineOptions(chosen, "latex"), delimiters: "none" }).result(text);
-  renderLatex(body.output, body.display);
-  renderNative(text);
+  const { tex, display } = renderable(text, chosen);
+  const which = renderer();
+  $("render-caption").textContent =
+    `LaTeX output, ${which === "katex" ? "KaTeX" : "MathJax"}, ${display ? "display" : "inline"} mode`;
+  const ticket = ++renderTicket;
+  renderLatex(rendered, tex, display, which, () => ticket === renderTicket);
+  renderNative(native, text);
 }
 
 function showStatus(result) {
@@ -175,132 +157,6 @@ fallbackButton.addEventListener("click", () => {
   fallbackButton.setAttribute("aria-expanded", String(open));
 });
 
-// Rendering
-
-function loadScript(source) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = source;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error(`cannot load ${source}`));
-    document.head.append(script);
-  });
-}
-
-let katexReady = null;
-
-function katexLoaded() {
-  katexReady ??= loadScript("vendor/katex/katex.min.js");
-  return katexReady;
-}
-
-// KaTeX in strict mode, as the render check runs it: everything KaTeX
-// would only approximate is an error, except a character it does not
-// know inside text.
-function strict(code, message) {
-  const unknownInText =
-    code === "unknownSymbol" ||
-    (code === "symbolNotInFont" && message.endsWith("and mode 'text'"));
-  return unknownInText ? "ignore" : "error";
-}
-
-let mathjaxReady = null;
-
-function mathjaxLoaded() {
-  if (!mathjaxReady) {
-    const base = new URL("vendor/", document.baseURI).href;
-    window.MathJax = {
-      loader: {
-        versionWarnings: false,
-        paths: { mathjax: `${base}mathjax`, fonts: base },
-        load: ["[tex]/textmacros", "ui/safe"],
-      },
-      tex: {
-        packages: { "[+]": ["textmacros"], "[-]": ["noundefined", "require"] },
-        formatError(_jax, error) {
-          throw error;
-        },
-      },
-      // No context menu and no accessibility extensions, which would
-      // start a speech worker.
-      options: {
-        enableMenu: false,
-        menuOptions: {
-          settings: { enrich: false, speech: false, braille: false, collapsible: false },
-        },
-      },
-      startup: { typeset: false },
-    };
-    mathjaxReady = loadScript("vendor/mathjax/tex-chtml.js").then(() => window.MathJax.startup.promise);
-  }
-  return mathjaxReady;
-}
-
-let renderTicket = 0;
-
-function showError(error) {
-  const message = document.createElement("span");
-  message.className = "error";
-  message.textContent = String(error.message ?? error).split("\n")[0];
-  rendered.replaceChildren(message);
-}
-
-async function renderLatex(tex, display) {
-  const ticket = ++renderTicket;
-  const which = renderer();
-  $("render-caption").textContent =
-    `LaTeX output, ${which === "katex" ? "KaTeX" : "MathJax"}, ${display ? "display" : "inline"} mode`;
-  if (tex === "") {
-    rendered.replaceChildren();
-    return;
-  }
-  try {
-    if (which === "katex") {
-      await katexLoaded();
-      if (ticket !== renderTicket) {
-        return;
-      }
-      const target = document.createElement("span");
-      window.katex.render(tex, target, { displayMode: display, throwOnError: true, strict, trust: false });
-      rendered.replaceChildren(target);
-    } else {
-      rendered.replaceChildren(Object.assign(document.createElement("span"), { textContent: "loading MathJax…" }));
-      await mathjaxLoaded();
-      const { MathJax } = window;
-      const node = await MathJax.tex2chtmlPromise(tex, { display });
-      if (ticket !== renderTicket) {
-        return;
-      }
-      rendered.replaceChildren(node);
-      MathJax.startup.document.clear();
-      MathJax.startup.document.updateDocument();
-    }
-  } catch (error) {
-    if (ticket === renderTicket) {
-      showError(error);
-    }
-  }
-}
-
-function renderNative(text) {
-  const safe = safeMath(text, document);
-  if (!safe) {
-    native.replaceChildren();
-    return;
-  }
-  const nodes = [safe.element];
-  if (safe.content) {
-    const note = document.createElement("span");
-    note.className = "error";
-    note.textContent = "Browsers draw presentation markup only; content markup shows as its text.";
-    nodes.push(note);
-    native.style.flexDirection = "column";
-  } else {
-    native.style.flexDirection = "";
-  }
-  native.replaceChildren(...nodes);
-}
-
 // Input editor
 
 function updateGutter() {
@@ -325,26 +181,30 @@ input.addEventListener("input", () => {
 
 // Examples
 
-for (const [index, entry] of EXAMPLES.entries()) {
-  example.append(new Option(entry.name, String(index)));
+for (const entry of EXAMPLES) {
+  example.append(new Option(entry.name, entry.slug));
 }
 
 function syncExample() {
-  const index = EXAMPLES.findIndex((entry) => entry.mathml === input.value);
-  example.value = index < 0 ? "" : String(index);
+  const entry = EXAMPLES.find((candidate) => candidate.mathml === input.value);
+  example.value = entry ? entry.slug : "";
 }
 
-example.addEventListener("change", () => {
-  const entry = EXAMPLES[Number(example.value)];
-  if (!example.value || !entry) {
-    return;
-  }
+function showExample(entry) {
   input.value = entry.mathml;
   if (entry.options) {
     setOptions({ ...options(), renderer: renderer(), ...entry.options });
   }
   updateGutter();
+  syncExample();
   convert();
+}
+
+example.addEventListener("change", () => {
+  const entry = EXAMPLES.find((candidate) => candidate.slug === example.value);
+  if (entry) {
+    showExample(entry);
+  }
 });
 
 form.addEventListener("change", (event) => {
@@ -364,26 +224,6 @@ document.querySelectorAll('input[name="renderer"]').forEach((radio) =>
 );
 
 form.addEventListener("submit", (event) => event.preventDefault());
-
-// Copying
-
-async function copyText(button, text) {
-  const label = button.textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-    button.textContent = "copied";
-  } catch {
-    button.textContent = "copy failed";
-  }
-  setTimeout(() => {
-    button.textContent = label;
-  }, 1500);
-}
-
-for (const button of document.querySelectorAll("button[data-copy]")) {
-  button.addEventListener("click", () => copyText(button, button.dataset.copy));
-}
-$("copy-output").addEventListener("click", () => copyText($("copy-output"), output.textContent));
 
 // Sharing and reporting
 
@@ -461,9 +301,8 @@ document.addEventListener("themechange", () => {
   }
 });
 
-await init();
+await ready();
 if (!(await restore())) {
-  input.value = EXAMPLES[0].mathml;
   setOptions(DEFAULTS);
 }
 updateGutter();

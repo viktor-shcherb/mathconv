@@ -1,0 +1,11 @@
+<!-- name: Carried TeX -->
+<!-- options: target=latex prefer_carried_tex=true -->
+<math alttext="E = mc^2">
+  <semantics>
+    <mrow>
+      <mi>E</mi><mo>=</mo><mi>m</mi>
+      <msup><mi>c</mi><mn>2</mn></msup>
+    </mrow>
+    <annotation encoding="application/x-tex">E = mc^{2}</annotation>
+  </semantics>
+</math>

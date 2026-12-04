@@ -1,0 +1,11 @@
+<!-- name: Fenced binomial -->
+<math>
+  <mfenced>
+    <mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac>
+  </mfenced>
+  <mo>=</mo>
+  <mfrac>
+    <mrow><mi>n</mi><mo>!</mo></mrow>
+    <mrow><mi>k</mi><mo>!</mo><mo>(</mo><mi>n</mi><mo>&minus;</mo><mi>k</mi><mo>)</mo><mo>!</mo></mrow>
+  </mfrac>
+</math>

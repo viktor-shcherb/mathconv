@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-page="{{page}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{robots}}<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mathconv">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{site}}social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The mathconv logo: an XML angle bracket and a TeX brace around a dot">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="{{root}}logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{root}}favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="{{root}}logo/apple-touch-icon.png">
+<link rel="preload" href="{{root}}fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{root}}fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}style.css">
+<script src="{{root}}site.js"></script>
+{{head}}</head>
+<body class="{{width}}" data-version="{{version}}" data-commit="{{commit}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <div class="bar">
+    <a class="brand" href="{{root}}" aria-label="mathconv home">
+      {{logo}}
+    </a>
+    <a class="ver" href="https://github.com/viktor-shcherb/mathconv/blob/main/CHANGELOG.md" title="The converter on this site is mathconv {{version}}; changelog">{{version}}</a>
+    <nav class="site-nav" aria-label="Site">{{nav}}</nav>
+    <button type="button" class="theme js-only" id="theme" aria-label="Switch colour theme"><span aria-hidden="true"></span></button>
+  </div>
+</header>
+<main id="main">
+{{main}}</main>
+<footer class="foot">
+{{footer}}
+</footer>
+</body>
+</html>

@@ -1,7 +1,7 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/viktor-shcherb/mathconv/main/site/logo/lockup-dark.svg">
-    <img alt="mathconv" src="https://raw.githubusercontent.com/viktor-shcherb/mathconv/main/site/logo/lockup-light.svg" width="186" height="48">
+    <source media="(prefers-color-scheme: dark)" srcset="https://mathconv.dev/logo/lockup-dark.svg">
+    <img alt="mathconv" src="https://mathconv.dev/logo/lockup-light.svg" width="186" height="48">
   </picture>
 </h1>
 

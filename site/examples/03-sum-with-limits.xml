@@ -1,0 +1,18 @@
+<!-- name: Sum with limits -->
+<math display="block">
+  <munderover>
+    <mo>&sum;</mo>
+    <mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow>
+    <mi>n</mi>
+  </munderover>
+  <msup><mi>k</mi><mn>2</mn></msup>
+  <mo>=</mo>
+  <mfrac>
+    <mrow>
+      <mi>n</mi>
+      <mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo>
+      <mo>(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo>
+    </mrow>
+    <mn>6</mn>
+  </mfrac>
+</math>

@@ -89,6 +89,12 @@ You need:
   cargo install wasm-bindgen-cli --version 0.2.130 --locked
   ```
 
+  The website runs the engine of a release, so the check needs the tag
+  that `site/engine-release` names in your clone; `git fetch upstream
+  --tags` brings it. While you work on the site, `cargo xtask site
+  --working-tree --serve` builds it with the engine of your working tree
+  and serves it locally.
+
 - optionally, [binaryen](https://github.com/WebAssembly/binaryen),
   for example with `brew install binaryen`. The package build optimises
   the WebAssembly module for size with its `wasm-opt`, and without it
@@ -184,7 +190,7 @@ which runs them on every pull request and on every commit of `dev` and
 | Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | npm package      | `cargo xtask npm`: the npm package is built and packed, and its tests and the check of its TypeScript declarations run against the installed tarball |
-| Site             | `cargo xtask site`: the website is assembled around the npm package |
+| Site             | `cargo xtask site`: the npm package is built against the engine of the release the website runs, converts the formulas the pages show under Node.js, and the website is generated, with every internal link checked |
 | Fuzz             | `cargo xtask fuzz`: each fuzz target runs for a bounded time without a finding; continuous integration runs it for two minutes per target, and `cargo xtask check` leaves it out |
 | Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/internals/04-benchmarks.md#the-benchmark-gate), against the base commit and against the last release; formulas whose output changes are reported |
 | Benchmarks       | the Python benchmarks of `bench/python` run once against the built wheel; the `codspeed` workflow also builds and runs the Rust benchmarks and uploads both to [CodSpeed](docs/internals/04-benchmarks.md#continuous-benchmarking) |

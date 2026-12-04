@@ -1,0 +1,84 @@
+<!--
+title: Playground: convert MathML to LaTeX or text in the browser · mathconv
+description: Paste MathML and see the LaTeX or plain text that mathconv
+  writes, rendered by KaTeX or MathJax next to the browser's own drawing,
+  with every option. The converter runs in your browser; share a link to
+  any input.
+width: tool
+-->
+<div class="tool-head">
+  <h1>Playground</h1>
+  <p>Paste MathML to see what mathconv writes. Everything runs in your browser.</p>
+</div>
+<noscript><p class="noscript">The playground needs JavaScript to convert. Below is the first example as it converts; the <a href="{{root}}docs/">documentation</a> reads without JavaScript.</p></noscript>
+
+<section class="tool" id="playground" aria-labelledby="playground-title">
+  <h2 class="sr" id="playground-title">Converter</h2>
+  <form class="tbar" id="options" aria-label="Conversion options">
+    <fieldset class="opt-group">
+      <legend>target</legend>
+      <div class="opt">
+        <label><input type="radio" name="target" value="latex" checked><span>latex</span></label>
+        <label><input type="radio" name="target" value="text"><span>text</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="opt-group" data-for="latex">
+      <legend>delimiters</legend>
+      <div class="opt">
+        <label><input type="radio" name="delimiters" value="none" checked><span>none</span></label>
+        <label><input type="radio" name="delimiters" value="dollar"><span>dollar</span></label>
+        <label><input type="radio" name="delimiters" value="paren"><span>paren</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="opt-group">
+      <legend>options</legend>
+      <div class="opt">
+        <label data-for="latex"><input type="checkbox" name="prefer_carried_tex"><span>prefer_carried_tex</span></label>
+        <label><input type="checkbox" name="drop_labels"><span>drop_labels</span></label>
+      </div>
+    </fieldset>
+    <label class="example">example
+      <select id="example"><option value="">custom input</option>{{examples}}</select>
+    </label>
+    <span class="sp"></span>
+    <button type="button" id="share" class="link js-only">share</button>
+    <a id="report" class="link" href="https://github.com/viktor-shcherb/mathconv/issues/new?template=wrong-conversion.yml">report a wrong conversion</a>
+  </form>
+
+  <div class="cols">
+    <div class="col col-input">
+      <div class="ch"><label for="input">Input · MathML</label><em id="lines"></em></div>
+      <div class="code">
+        <div class="ln" id="gutter" aria-hidden="true"></div>
+        <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="status">{{input}}</textarea>
+      </div>
+    </div>
+    <div class="col col-output">
+      <div class="ch"><span id="output-title">Output · LaTeX</span><button type="button" class="cp js-only" data-copy-from="output">copy</button></div>
+      <pre class="outc" id="output" aria-labelledby="output-title" aria-live="polite" tabindex="0">{{output}}</pre>
+    </div>
+    <div class="col col-latex">
+      <div class="ch">
+        <span id="render-caption">LaTeX output, KaTeX</span>
+        <span class="opt small" role="group" aria-label="Renderer">
+          <label><input type="radio" name="renderer" value="katex" checked><span>KaTeX</span></label>
+          <label><input type="radio" name="renderer" value="mathjax"><span>MathJax</span></label>
+        </span>
+      </div>
+      <div class="render"><div class="math" id="rendered">{{rendered}}</div></div>
+    </div>
+    <div class="col col-native">
+      <div class="ch"><span>Input MathML, as this browser draws it</span></div>
+      <div class="render"><div class="math" id="native"></div></div>
+    </div>
+  </div>
+
+  <div class="status" id="status" role="status">
+    <span id="state"></span>
+    <button type="button" class="link" id="fallbacks" aria-expanded="false" aria-controls="fallback-list"></button>
+    <span id="taken"></span>
+    <span id="mode"></span>
+    <span id="time"></span>
+  </div>
+  <ol class="fallback-list" id="fallback-list" hidden></ol>
+</section>

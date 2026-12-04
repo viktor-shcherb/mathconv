@@ -386,7 +386,7 @@ fn markdown(throughput: &Throughput) -> String {
 
 /// A rate for a reader: two significant digits, in millions from a
 /// million on.
-fn rounded(rate: f64) -> String {
+pub fn rounded(rate: f64) -> String {
     if rate >= 1e6 {
         format!("{:.1} million", rate / 1e6)
     } else {
@@ -400,19 +400,29 @@ fn rounded(rate: f64) -> String {
 
 /// The committed measurement.
 pub fn committed() -> Result<Throughput, Error> {
-    let text = fs::read_to_string(root().join(FILE))
+    read(&root())
+}
+
+/// The measurement committed in the tree at `tree`.
+pub fn read(tree: &Path) -> Result<Throughput, Error> {
+    let text = fs::read_to_string(tree.join(FILE))
         .map_err(|error| format!("cannot read {FILE}: {error}"))?;
     Ok(serde_json::from_str(&text)?)
 }
 
 /// The files of typical formulas: the real formulas of up to 60
 /// elements, of which real documents are almost entirely made.
-const TYPICAL: [&str; 3] = ["tokens-small.txt", "scripts.txt", "rows.txt"];
+pub const TYPICAL: [&str; 3] = ["tokens-small.txt", "scripts.txt", "rows.txt"];
 
 /// The rate at which `engine` converts the typical formulas with `call`
-/// from MathML to LaTeX: all their formulas divided by the time the
-/// median rate of each file gives it.
-fn typical_rate(throughput: &Throughput, engine: &str, call: &str) -> Result<f64, Error> {
+/// for the pair of formats `pair`, such as `mathml-latex`: all their
+/// formulas divided by the time the median rate of each file gives it.
+pub fn typical_rate(
+    throughput: &Throughput,
+    engine: &str,
+    call: &str,
+    pair: &str,
+) -> Result<f64, Error> {
     let (formulas, seconds) =
         TYPICAL
             .iter()
@@ -421,10 +431,7 @@ fn typical_rate(throughput: &Throughput, engine: &str, call: &str) -> Result<f64
                     .measures
                     .iter()
                     .find(|m| {
-                        m.engine == engine
-                            && m.call == call
-                            && m.file == *file
-                            && m.pair == HEADLINE_PAIR
+                        m.engine == engine && m.call == call && m.file == *file && m.pair == pair
                     })
                     .ok_or_else(|| format!("{FILE} has no rate of {engine} {call} for {file}"))?;
                 let count = f64::from(rate.formulas);
@@ -433,15 +440,18 @@ fn typical_rate(throughput: &Throughput, engine: &str, call: &str) -> Result<f64
     Ok(formulas / seconds)
 }
 
-/// The rate over the whole set at which `engine` converts from MathML to
-/// LaTeX with `call`.
-fn whole_set_rate(throughput: &Throughput, engine: &str, call: &str) -> Result<f64, Error> {
+/// The rate over the whole set at which `engine` converts the pair of
+/// formats `pair` with `call`.
+pub fn whole_set_rate(
+    throughput: &Throughput,
+    engine: &str,
+    call: &str,
+    pair: &str,
+) -> Result<f64, Error> {
     throughput
         .measures
         .iter()
-        .find(|m| {
-            m.engine == engine && m.call == call && m.file == WHOLE_SET && m.pair == HEADLINE_PAIR
-        })
+        .find(|m| m.engine == engine && m.call == call && m.file == WHOLE_SET && m.pair == pair)
         .map(|m| m.median)
         .ok_or_else(|| format!("{FILE} has no rate of {engine} {call} over the whole set").into())
 }
@@ -450,8 +460,8 @@ fn whole_set_rate(throughput: &Throughput, engine: &str, call: &str) -> Result<f
 /// `Converter.convert_batch` and through the Rust core.
 fn headline(throughput: &Throughput) -> Result<(f64, f64), Error> {
     Ok((
-        typical_rate(throughput, "python", "convert_batch")?,
-        typical_rate(throughput, "rust", "convert")?,
+        typical_rate(throughput, "python", "convert_batch", HEADLINE_PAIR)?,
+        typical_rate(throughput, "rust", "convert", HEADLINE_PAIR)?,
     ))
 }
 
@@ -467,16 +477,6 @@ fn readme_sentence(throughput: &Throughput) -> Result<String, Error> {
     ))
 }
 
-/// The speed that the website states, as the README rounds it: the
-/// typical formulas a second through `Converter.convert_batch`, with the
-/// day of the measurement and the address of the document that
-/// describes it.
-pub fn site_figure() -> Result<(String, String, &'static str), Error> {
-    let throughput = committed()?;
-    let (batch, _) = headline(&throughput)?;
-    Ok((rounded(batch), throughput.date, DOCUMENT))
-}
-
 /// The paragraph of the release notes that states the measured speed.
 pub fn release_notes_paragraph() -> Result<String, Error> {
     let throughput = committed()?;
@@ -488,8 +488,18 @@ pub fn release_notes_paragraph() -> Result<String, Error> {
         throughput.runner,
         grouped(batch),
         grouped(core),
-        grouped(whole_set_rate(&throughput, "python", "convert_batch")?),
-        grouped(whole_set_rate(&throughput, "rust", "convert")?),
+        grouped(whole_set_rate(
+            &throughput,
+            "python",
+            "convert_batch",
+            HEADLINE_PAIR
+        )?),
+        grouped(whole_set_rate(
+            &throughput,
+            "rust",
+            "convert",
+            HEADLINE_PAIR
+        )?),
         short(&throughput.commit),
         throughput.date
     ))

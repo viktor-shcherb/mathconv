@@ -1,0 +1,14 @@
+<!-- name: Cases -->
+<math display="block">
+  <mrow>
+    <mo>|</mo><mi>x</mi><mo>|</mo>
+  </mrow>
+  <mo>=</mo>
+  <mrow>
+    <mo>{</mo>
+    <mtable columnalign="left">
+      <mtr><mtd><mi>x</mi></mtd><mtd><mtext>if&nbsp;</mtext><mi>x</mi><mo>&ge;</mo><mn>0</mn></mtd></mtr>
+      <mtr><mtd><mo>&minus;</mo><mi>x</mi></mtd><mtd><mtext>otherwise</mtext></mtd></mtr>
+    </mtable>
+  </mrow>
+</math>

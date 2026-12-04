@@ -179,21 +179,24 @@ impl fmt::Display for Version {
 
 /// The version of the tree, from `[workspace.package]` of the root manifest.
 fn tree_version() -> Result<Version, Error> {
-    let manifest = fs::read_to_string(root().join(MANIFEST))?;
+    version_at(&root())
+}
+
+/// The version of the tree at `tree`.
+fn version_at(tree: &Path) -> Result<Version, Error> {
+    let manifest = fs::read_to_string(tree.join(MANIFEST))?;
     let line = version_line(&manifest).ok_or("no version in [workspace.package]")?;
     Version::from_cargo(quoted(line))
 }
 
-/// The version of the tree in the form Python writes it, and whether it
-/// is a pre-release or development version.
-pub fn published_version() -> Result<(String, bool), Error> {
-    let version = tree_version()?;
-    Ok((version.to_string(), version.pre.is_some() || version.dev))
+/// The version of the tree at `tree` in the form Python writes it.
+pub fn published_version(tree: &Path) -> Result<String, Error> {
+    Ok(version_at(tree)?.to_string())
 }
 
-/// The version of the tree in the form of the npm package.
-pub fn npm_version() -> Result<String, Error> {
-    Ok(tree_version()?.npm())
+/// The version of the tree at `tree` in the form of the npm package.
+pub fn npm_version(tree: &Path) -> Result<String, Error> {
+    Ok(version_at(tree)?.npm())
 }
 
 /// The dist-tag that the npm package of the tree is published under:
