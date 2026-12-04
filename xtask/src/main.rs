@@ -5,6 +5,7 @@ mod check;
 mod download;
 mod eval;
 mod fuzz;
+mod npm;
 mod python;
 mod release;
 mod render;
@@ -42,22 +43,26 @@ commands:
   fuzz [--seconds <n>] [parse_and_convert | structured]
                    run the fuzz targets, each for n seconds (default 60);
                    fails on a finding and prints its reproducer
-  throughput [--runs <n>] [--python <interpreter>] [--runner <label>]
-             [--output <file>] [--summary <file>]
+  throughput [--runs <n>] [--python <interpreter>] [--node <package>]
+             [--runner <label>] [--output <file>] [--summary <file>]
                    measure the formulas converted per second by the Rust
-                   core and, with --python, by the wheel installed for that
-                   interpreter; writes a JSON file (default
+                   core, with --python by the wheel installed for that
+                   interpreter, and with --node by the npm package in that
+                   directory under Node.js; writes a JSON file (default
                    target/throughput.json) and appends a Markdown table to
                    the summary file
   throughput --readme
                    write the speed sentence of the README from
                    bench/throughput.json
+  npm [--dist-tag]
+                   build the npm package into target/npm, pack it and run its
+                   tests; with --dist-tag, print the dist-tag that the version
+                   of the tree is published under
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ
   site [--serve [port]]
-                   build the website into target/site, with the WebAssembly
-                   module and its test; with --serve, serve it locally
-                   (default port 8000)";
+                   build the website into target/site, with the npm package;
+                   with --serve, serve it locally (default port 8000)";
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -72,6 +77,7 @@ fn main() -> ExitCode {
             ("gate", [flag, revision]) if flag == "--base" => bench::gate(Some(revision)),
             ("release", arguments) => release::run(arguments),
             ("fuzz", arguments) => fuzz::run(arguments),
+            ("npm", arguments) => npm::run(arguments),
             ("throughput", arguments) => throughput::run(arguments),
             ("site", arguments) => site::run(arguments),
             ("tables", []) => tables::run(false),

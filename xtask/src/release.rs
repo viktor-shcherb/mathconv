@@ -118,6 +118,30 @@ impl Version {
         }
     }
 
+    /// The form of the npm package, a semantic version: `0.1.0-alpha.4`
+    /// for `0.1.0a4`, `0.1.0-beta.1`, `0.1.0-rc.1`, and `0.1.0-alpha.4.dev.0`
+    /// and `0.1.0-dev.0` for the development versions, which are never
+    /// published.
+    fn npm(self) -> String {
+        let mut parts = Vec::new();
+        if let Some((kind, n)) = self.pre {
+            let name = match kind {
+                Pre::Alpha => "alpha",
+                Pre::Beta => "beta",
+                Pre::Candidate => "rc",
+            };
+            parts.push(format!("{name}.{n}"));
+        }
+        if self.dev {
+            parts.push("dev.0".to_owned());
+        }
+        if parts.is_empty() {
+            self.base()
+        } else {
+            format!("{}-{}", self.base(), parts.join("."))
+        }
+    }
+
     fn base(self) -> String {
         let [major, minor, patch] = self.release;
         format!("{major}.{minor}.{patch}")
@@ -165,6 +189,37 @@ fn tree_version() -> Result<Version, Error> {
 pub fn published_version() -> Result<(String, bool), Error> {
     let version = tree_version()?;
     Ok((version.to_string(), version.pre.is_some() || version.dev))
+}
+
+/// The version of the tree in the form of the npm package.
+pub fn npm_version() -> Result<String, Error> {
+    Ok(tree_version()?.npm())
+}
+
+/// The dist-tag that the npm package of the tree is published under:
+/// `latest`, which `npm install mathconv` installs, for a release, and for
+/// a pre-release as long as the changelog has no release; `next` for a
+/// pre-release after the first release.
+pub fn npm_dist_tag() -> Result<&'static str, Error> {
+    let changelog = fs::read_to_string(root().join(CHANGELOG))?;
+    dist_tag(tree_version()?, &changelog)
+}
+
+fn dist_tag(version: Version, changelog: &str) -> Result<&'static str, Error> {
+    if version.dev {
+        return Err(format!("{version} is a development version and is not published").into());
+    }
+    let released = changelog
+        .lines()
+        .filter_map(heading_version)
+        .collect::<Result<Vec<Version>, Error>>()?
+        .iter()
+        .any(|released| released.pre.is_none());
+    Ok(if version.pre.is_none() || !released {
+        "latest"
+    } else {
+        "next"
+    })
 }
 
 /// The line `version = "..."` of `[workspace.package]`.
@@ -554,6 +609,31 @@ mod tests {
             assert_eq!(Version::from_cargo(cargo).unwrap(), version(python));
             assert_eq!(version(python).to_string(), python);
         }
+    }
+
+    #[test]
+    fn npm_versions_are_semantic_versions() {
+        for (python, npm) in [
+            ("0.1.0", "0.1.0"),
+            ("0.1.0a4", "0.1.0-alpha.4"),
+            ("1.2.3b12", "1.2.3-beta.12"),
+            ("0.1.0rc1", "0.1.0-rc.1"),
+            ("0.1.0.dev0", "0.1.0-dev.0"),
+            ("0.1.0a2.dev0", "0.1.0-alpha.2.dev.0"),
+        ] {
+            assert_eq!(version(python).npm(), npm);
+        }
+    }
+
+    #[test]
+    fn pre_releases_are_latest_until_the_first_release() {
+        let alphas = "# Changelog\n\n## 0.1.0a2 (2026-01-02)\n\n## 0.1.0a1 (2026-01-01)\n";
+        assert_eq!(dist_tag(version("0.1.0a2"), alphas).unwrap(), "latest");
+        let released = "# Changelog\n\n## 0.1.0 (2026-02-01)\n\n## 0.1.0a2 (2026-01-02)\n";
+        assert_eq!(dist_tag(version("0.1.0"), released).unwrap(), "latest");
+        assert_eq!(dist_tag(version("0.2.0b1"), released).unwrap(), "next");
+        assert_eq!(dist_tag(version("0.1.1"), released).unwrap(), "latest");
+        assert!(dist_tag(version("0.1.1.dev0"), released).is_err());
     }
 
     #[test]

@@ -99,9 +99,10 @@ mathconv/
 │   │       └── arbitrary_input.rs  conversion checks on random, broken and long input
 │   ├── mathconv-python/       the Python binding crate: Python and engine types, GIL handling
 │   │   └── src/lib.rs
-│   └── mathconv-wasm/         the WebAssembly binding crate, for JavaScript in browsers and Node.js
-│       ├── src/lib.rs
-│       └── tests/binding.mjs  converts formulas through the built module under Node.js
+│   └── mathconv-wasm/         the WebAssembly binding crate and the npm package
+│       ├── src/lib.rs         the exports that the package's JavaScript module calls
+│       ├── npm/               the package's JavaScript module and Node.js entry, TypeScript declarations, README and package.json
+│       └── tests/             tests of the installed package, run by node --test and tsc
 ├── python/
 │   └── mathconv/
 │       ├── __init__.py        re-exports the compiled module
@@ -114,6 +115,7 @@ mathconv/
 │   ├── src/                   the driver that cargo xtask bench and gate run, and the formula loader
 │   ├── benches/               the divan benchmarks that cargo bench and CodSpeed run
 │   ├── python/                the pytest-codspeed benchmarks and the throughput script of the installed package
+│   ├── js/                    the throughput script of the npm package
 │   ├── tests/                 the allocation test and the manifest check
 │   ├── formulas/              the benchmark set: formula files, manifest.toml, ATTRIBUTION.md
 │   └── throughput.json        the throughput measurement that the README states
@@ -153,11 +155,12 @@ The commands in `xtask/` are:
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas, and names the command for the CodSpeed benchmarks |
 | `gate`   | compares instruction counts of the working tree with its base commit and with the last release; see the [benchmark gate](04-benchmarks.md#the-benchmark-gate) |
-| `throughput` | measures the formulas converted per second by the Rust core and the installed wheel, as the [throughput job](04-benchmarks.md#throughput) does; with `--readme`, writes the speed sentence of the README from `bench/throughput.json` |
+| `throughput` | measures the formulas converted per second by the Rust core, the installed wheel and the npm package, as the [throughput job](04-benchmarks.md#throughput) does; with `--readme`, writes the speed sentence of the README from `bench/throughput.json` |
 | `eval`   | converts the pinned evaluation sample of the corpus, measures fallbacks, renderer acceptance and agreement with reference TeX, and writes the README coverage table; with `--check`, fails if the table is out of date; with `--split`, evaluates the whole development or test split; with `--corpus`, evaluates a local file or directory; with `--report`, also writes an HTML report of the outputs that look different from their reference |
 | `release` | cuts a release on `dev`, as [Releasing](../../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](03-testing.md#fuzzing) |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
+| `npm`    | builds the npm package into `target/npm`, packs it and runs its tests against the tarball, as [Packaging](#packaging) describes; with `--dist-tag`, prints the dist-tag the version of the tree is published under |
 | `site`   | builds the website into `target/site`, as [Website](#website) describes; with `--serve`, serves it on a local port |
 
 ## Generated tables
@@ -242,6 +245,41 @@ the files to PyPI through trusted publishing, which needs no stored
 token, and creates the GitHub Release. [Releasing](../../RELEASING.md)
 describes the release steps.
 
+The npm package is the binding crate `mathconv-wasm` built for
+WebAssembly with the `wasm` profile of the workspace, which optimises
+for size. **wasm-bindgen** writes the module and its JavaScript glue,
+and `wasm-opt -Oz` from **binaryen** shrinks the module further when it
+is installed; CI always installs it, so published modules are
+optimised. The JavaScript module in `crates/mathconv-wasm/npm/index.js`
+is the public interface and the only caller of the glue. It encodes the
+inputs of a call as UTF-8 directly into one buffer in WebAssembly
+memory, and the binding returns all outputs of the call in one string
+with their lengths, so a batch crosses the boundary a fixed number of
+times and each string is copied once in each direction. Formats and
+options are parsed by name in the engine, by `Converter::from_names`,
+which both bindings and the test case runner call.
+
+The `exports` map of `package.json` gives Node.js, Deno and Bun the
+entry `node.js`, which reads the module from disk and instantiates it
+synchronously on import; `require` loads the same ES module. Every
+other environment gets `index.js`, where `init` fetches the module from
+next to the glue, the address that bundlers and browsers resolve. The
+package's version is the version of the tree as a semantic version,
+`0.1.0-alpha.4` for `0.1.0a4`, which `cargo xtask npm` writes into
+`package.json` and the module.
+
+`cargo xtask npm` builds the package into `target/npm/mathconv`, packs
+it with `npm pack`, installs the tarball next to the tests in
+`crates/mathconv-wasm/tests` and runs them: the API under Node.js as an
+ES module and through `require`, the entry for browsers with explicit
+loading, the files and the manifest of the package, and the TypeScript
+declarations, which `tsc` checks against an example. The `wheels`
+workflow builds and tests the package with the current Node.js LTS
+release on every push and pull request, then tests the same tarball
+with every supported LTS release. For a tag, it publishes the tarball
+to npm through trusted publishing and attaches it to the GitHub
+Release.
+
 ## Website
 
 The website at [mathconv.dev](https://mathconv.dev/) is static: HTML,
@@ -251,17 +289,9 @@ at the root of a domain and under a path.
 
 `cargo xtask site` writes the site into `target/site`:
 
-- `pkg/` holds the WebAssembly build of the converter. The binding crate
-  is built with the `wasm` profile of the workspace, which optimises for
-  size, **wasm-bindgen** writes the module and its JavaScript glue, and
-  `wasm-opt -Oz` from binaryen shrinks the module further when it is
-  installed. CI always installs it, so the published module is optimised.
-  `crates/mathconv-wasm/tests/binding.mjs` then converts formulas through
-  them under Node.js. The binding offers the interface of the Python
-  package: `convert`, and a `Converter` with `convert`, `result` and their
-  batch forms. Formats and options are parsed by name in the engine, by
-  `Converter::from_names`, which both bindings and the test case runner
-  call.
+- `pkg/` holds the npm package, built as [Packaging](#packaging)
+  describes; the playground imports its `index.js` and converts through
+  the public JavaScript API.
 - `vendor/` holds KaTeX, MathJax and MathJax's font, copied from the
   render check's installed packages, so the playground renders with the
   versions the render check pins and makes no request to another host.

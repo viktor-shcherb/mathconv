@@ -16,6 +16,14 @@ Linux on x86_64 and aarch64 (with glibc or musl), macOS on x86_64 and
 arm64, and Windows on x86_64. On other platforms pip builds mathconv
 from the source distribution, which needs a Rust compiler.
 
+For JavaScript and TypeScript, mathconv is published on npm as a
+WebAssembly build that converts the same way;
+[JavaScript API reference](11-javascript-api.md) covers it:
+
+```sh
+npm install mathconv
+```
+
 mathconv is in early development. Until version 1.0, the output and
 the API can change between releases, so pin the version when you need
 reproducible output, and read the

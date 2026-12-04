@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "The tests of the npm package, run against the installed tarball",
+  "type": "module",
+  "scripts": {
+    "test": "node --test && tsc --project ."
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

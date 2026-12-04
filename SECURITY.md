@@ -35,7 +35,7 @@ If you do not have a GitHub account, write to
 A useful report includes:
 
 - the input that triggers the problem, reduced as far as you can;
-- the mathconv version, from `pip show mathconv`, or the commit;
+- the mathconv version, from `pip show mathconv` or `npm ls mathconv`, or the commit;
 - the call and options you used, or what you did in the playground;
 - what happened: the error, the time or memory taken, or what the
   page loaded or ran.

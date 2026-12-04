@@ -1,0 +1,62 @@
+# mathconv
+
+mathconv converts math formulas from MathML, the markup that web pages,
+e-books and journal articles use for mathematics, into LaTeX or plain
+text. This package is the WebAssembly build of its Rust core, with
+TypeScript declarations, for Node.js, Deno, Bun, bundlers and browsers.
+It converts a formula the same way as the Python package and the
+[playground](https://mathconv.dev/).
+
+## Installation
+
+```sh
+npm install mathconv
+```
+
+mathconv is in early development: until 1.0, output and API can change
+between releases, so pin a version if you need reproducible output.
+
+## Usage
+
+```js
+import { convert, Converter } from "mathconv";
+
+const mathml = "<math><msqrt><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></msqrt></math>";
+convert(mathml); // "\\sqrt{x^2 + 1}"
+convert(mathml, { target: "text" }); // "sqrt(x^2 + 1)"
+
+const converter = new Converter({ delimiters: "dollar" });
+converter.convertBatch(["<math><mi>a</mi></math>", '<math display="block"><mi>b</mi></math>']);
+// ["$a$", "$$b$$"]
+const result = converter.result("<math><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></math>");
+result.output; // "$E = mc^2$"
+result.fallbacks; // []: anything left unconverted would be listed here
+```
+
+In Node.js, Deno and Bun the WebAssembly module loads when the package
+is imported, and `require("mathconv")` works as well. In browsers and
+bundlers, load it once before converting:
+
+```js
+import { init, convert } from "mathconv";
+
+await init();
+```
+
+`init()` fetches the module from next to the package's JavaScript, which
+works with webpack, Vite and ES modules loaded directly in the browser.
+With other setups, such as esbuild, pass the address or the bytes of the
+module, which the package exports as `mathconv/mathconv.wasm`.
+
+## Documentation
+
+The [JavaScript API reference](https://mathconv.dev/docs/guide/javascript-api/)
+describes the API, its errors and loading the module in each
+environment, and [Conversion options](https://mathconv.dev/docs/guide/options/)
+the options. The [documentation](https://mathconv.dev/docs/) covers
+what mathconv does and how well, and what the output looks like.
+
+## Licence
+
+mathconv is released under the MIT licence. `NOTICE` covers the W3C
+data its symbol tables are generated from.

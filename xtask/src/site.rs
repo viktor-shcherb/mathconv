@@ -1,7 +1,7 @@
 //! `cargo xtask site`: builds the website into `target/site`.
 //!
 //! The site is the directory `site/` with its placeholders filled, the
-//! WebAssembly build of the converter in `pkg/`, and KaTeX, MathJax and
+//! npm package in `pkg/`, and KaTeX, MathJax and
 //! MathJax's font in `vendor/`, copied from the render check's pinned
 //! packages. The figures, the coverage table, the install line and the
 //! Python examples come from the README and from `bench/throughput.json`,
@@ -15,10 +15,7 @@ use std::net::{TcpListener, TcpStream};
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
-use flate2::Compression;
-use flate2::write::GzEncoder;
-
-use crate::{Error, release, root, run as run_command, throughput};
+use crate::{Error, npm, release, root, throughput};
 
 /// Where the site is built, relative to the repository root.
 const OUT: &str = "target/site";
@@ -26,7 +23,6 @@ const SOURCE: &str = "site";
 const README: &str = "README.md";
 /// The installed packages of the render check, with the pinned renderers.
 const MODULES: &str = "tools/render-check/node_modules";
-const WASM_TARGET: &str = "wasm32-unknown-unknown";
 /// The pages whose `{{name}}` placeholders the build fills.
 const TEMPLATES: [&str; 3] = ["index.html", "404.html", "llms.txt"];
 const PORT: u16 = 8000;
@@ -66,14 +62,14 @@ pub fn run(arguments: &[String]) -> Result<(), Error> {
 }
 
 /// Builds the site and returns its directory. This is the `site` step of
-/// `cargo xtask check`, which also tests the WebAssembly module.
+/// `cargo xtask check`.
 pub fn build() -> Result<PathBuf, Error> {
     let out = root().join(OUT);
     if out.exists() {
         fs::remove_dir_all(&out)?;
     }
     fs::create_dir_all(&out)?;
-    webassembly(&out.join("pkg"))?;
+    copy_tree(&npm::build()?, &out.join("pkg"))?;
     copy_tree(&root().join(SOURCE), &out)?;
     let fill = placeholders()?;
     for page in TEMPLATES {
@@ -84,123 +80,6 @@ pub fn build() -> Result<PathBuf, Error> {
     vendor(&out.join("vendor"))?;
     eprintln!("site: built {}", out.display());
     Ok(out)
-}
-
-/// The directory of build output for a target and profile.
-fn target_dir() -> PathBuf {
-    std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root().join("target"), PathBuf::from)
-}
-
-/// Builds the WebAssembly module and its JavaScript glue into `pkg`, then
-/// converts formulas through them under Node.js.
-fn webassembly(pkg: &Path) -> Result<(), Error> {
-    let wanted = locked_version("wasm-bindgen")?;
-    let installed = Command::new("wasm-bindgen")
-        .arg("--version")
-        .output()
-        .ok()
-        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned());
-    if installed.as_deref() != Some(&format!("wasm-bindgen {wanted}")) {
-        return Err(format!(
-            "the site needs wasm-bindgen {wanted}, found {}; install it with \
-             `cargo install wasm-bindgen-cli --version {wanted} --locked`",
-            installed.unwrap_or_else(|| "none".to_owned())
-        )
-        .into());
-    }
-    run_command(
-        "cargo",
-        &[
-            "build",
-            "--quiet",
-            "--profile",
-            "wasm",
-            "--target",
-            WASM_TARGET,
-            "--package",
-            "mathconv-wasm",
-        ],
-    )
-    .map_err(|error| {
-        format!("{error}; the site needs the target: `rustup target add {WASM_TARGET}`")
-    })?;
-    let module = target_dir()
-        .join(WASM_TARGET)
-        .join("wasm/mathconv_wasm.wasm");
-    let status = Command::new("wasm-bindgen")
-        .args([
-            "--target",
-            "web",
-            "--no-typescript",
-            "--out-name",
-            "mathconv",
-            "--out-dir",
-        ])
-        .arg(pkg)
-        .arg(&module)
-        .status()?;
-    if !status.success() {
-        return Err("wasm-bindgen failed".into());
-    }
-    shrink(&pkg.join("mathconv_bg.wasm"))?;
-    let test = root().join("crates/mathconv-wasm/tests/binding.mjs");
-    let status = Command::new("node").arg(test).arg(pkg).status()?;
-    if !status.success() {
-        return Err("the test of the WebAssembly module failed".into());
-    }
-    let bytes = fs::read(pkg.join("mathconv_bg.wasm"))?;
-    eprintln!(
-        "site: mathconv_bg.wasm is {} bytes, {} gzipped",
-        bytes.len(),
-        gzipped(&bytes)?
-    );
-    Ok(())
-}
-
-/// Optimises the module for size with `wasm-opt -Oz` from binaryen when
-/// it is installed. Without it the module stays as the compiler wrote it,
-/// which is larger but behaves the same.
-fn shrink(module: &Path) -> Result<(), Error> {
-    let Ok(version) = Command::new("wasm-opt").arg("--version").output() else {
-        eprintln!(
-            "site: wasm-opt not found, so the module is not optimised for size; \
-             install binaryen to optimise it"
-        );
-        return Ok(());
-    };
-    let status = Command::new("wasm-opt")
-        .arg("-Oz")
-        .arg(module)
-        .arg("-o")
-        .arg(module)
-        .status()?;
-    if !status.success() {
-        return Err("wasm-opt failed".into());
-    }
-    eprintln!(
-        "site: optimised the module with {}",
-        String::from_utf8_lossy(&version.stdout).trim()
-    );
-    Ok(())
-}
-
-/// The version of a package in `Cargo.lock`.
-fn locked_version(package: &str) -> Result<String, Error> {
-    let lock = fs::read_to_string(root().join("Cargo.lock"))?;
-    let entry = format!("name = \"{package}\"\nversion = \"");
-    let start = lock
-        .find(&entry)
-        .ok_or_else(|| format!("Cargo.lock has no package {package}"))?
-        + entry.len();
-    let rest = lock.get(start..).unwrap_or_default();
-    Ok(rest.split('"').next().unwrap_or_default().to_owned())
-}
-
-/// The size of `bytes` compressed with gzip at its highest level.
-fn gzipped(bytes: &[u8]) -> Result<usize, Error> {
-    let mut encoder = GzEncoder::new(Vec::new(), Compression::best());
-    encoder.write_all(bytes)?;
-    Ok(encoder.finish()?.len())
 }
 
 /// Copies the files under `from` into `to`, creating directories.

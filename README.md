@@ -8,7 +8,7 @@
 mathconv converts math formulas from MathML, the markup that web pages,
 e-books and journal articles use for mathematics, into LaTeX, the
 notation most people use to type mathematics, or into plain text. It is
-a Python package with its core written in Rust.
+a Python package and an npm package with its core written in Rust.
 
 ```xml
 <math>
@@ -44,6 +44,14 @@ macOS and Windows; `--pre` is needed while only pre-releases are
 published. mathconv is in early development: until 1.0, output and API
 can change between releases, so pin a version if you need reproducible
 output ([changelog](https://github.com/viktor-shcherb/mathconv/blob/main/CHANGELOG.md)).
+
+For JavaScript and TypeScript, in Node.js, Deno, Bun, bundlers and
+browsers, mathconv is on npm as a WebAssembly build with the same
+output ([JavaScript API](https://mathconv.dev/docs/guide/javascript-api/)):
+
+```sh
+npm install mathconv
+```
 
 ## Usage
 
@@ -94,6 +102,7 @@ The [documentation](https://mathconv.dev/docs/) covers:
 
 - [Getting started](https://mathconv.dev/docs/guide/getting-started/): installation and a first conversion.
 - [Python API reference](https://mathconv.dev/docs/guide/python-api/): the API, its errors and threads.
+- [JavaScript API reference](https://mathconv.dev/docs/guide/javascript-api/): the npm package and loading its WebAssembly module.
 - [Conversion options](https://mathconv.dev/docs/guide/options/): delimiters, equation labels and carried TeX.
 - [LaTeX output style](https://mathconv.dev/docs/guide/latex-style/): what the output looks like and why.
 - [Contributing](https://github.com/viktor-shcherb/mathconv/blob/main/CONTRIBUTING.md): reporting problems and changing the code.

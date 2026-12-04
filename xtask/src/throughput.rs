@@ -3,9 +3,10 @@
 //!
 //! The measurement runs in continuous integration on a GitHub-hosted
 //! runner: the benchmark driver, built in release mode, converts each file
-//! of the benchmark set in several runs, and so does the installed wheel
+//! of the benchmark set in several runs, and so do the installed wheel
 //! through `mathconv.convert`, one formula per call, and through
-//! `Converter.convert_batch`. The result is a small JSON file with the
+//! `Converter.convert_batch`, and the npm package under Node.js through
+//! `convert` and `Converter.convertBatch`. The result is a small JSON file with the
 //! median and the slowest and fastest run of each file and pair, and of
 //! the whole set, and a Markdown table for the job summary. A release
 //! commits the file of the commit it releases as `bench/throughput.json`,
@@ -36,8 +37,8 @@ const HEADLINE_PAIR: &str = "mathml-latex";
 const WHOLE_SET: &str = "all";
 
 const USAGE: &str = "\
-usage: cargo xtask throughput [--runs <n>] [--python <interpreter>] [--runner <label>]
-                              [--output <file>] [--summary <file>]
+usage: cargo xtask throughput [--runs <n>] [--python <interpreter>] [--node <package>]
+                              [--runner <label>] [--output <file>] [--summary <file>]
        cargo xtask throughput --readme";
 
 /// A measurement of the benchmark set.
@@ -57,7 +58,8 @@ pub struct Throughput {
 /// set, with one pair of formats.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Rate {
-    /// `rust` for the core, `python` for the installed package.
+    /// `rust` for the core, `python` for the installed wheel, `node` for
+    /// the npm package under Node.js.
     pub engine: String,
     /// The call: `convert` or `convert_batch`.
     pub call: String,
@@ -91,6 +93,7 @@ pub fn run(arguments: &[String]) -> Result<(), Error> {
     }
     let mut runs = RUNS;
     let mut python = None;
+    let mut node = None;
     let mut runner = String::from("this machine");
     let mut output = root().join("target/throughput.json");
     let mut summary = None;
@@ -100,6 +103,7 @@ pub fn run(arguments: &[String]) -> Result<(), Error> {
         match flag.as_str() {
             "--runs" => runs = value.parse().map_err(|_| USAGE)?,
             "--python" => python = Some(value.clone()),
+            "--node" => node = Some(value.clone()),
             "--runner" => runner.clone_from(value),
             "--output" => output = value.into(),
             "--summary" => summary = Some(value.clone()),
@@ -114,7 +118,17 @@ pub fn run(arguments: &[String]) -> Result<(), Error> {
     let driver = bench::build_driver()?;
     let mut timings = rust_timings(&driver, &formulas, runs)?;
     if let Some(python) = &python {
-        timings.extend(python_timings(python, &formulas, runs)?);
+        let script = root.join("bench/python/throughput.py");
+        let mut command = Command::new(python);
+        command.arg("-I").arg(script);
+        timings.extend(script_timings("python", command, &formulas, runs)?);
+    }
+    if let Some(package) = &node {
+        let mut command = Command::new("node");
+        command
+            .arg(root.join("bench/js/throughput.mjs"))
+            .arg(package);
+        timings.extend(script_timings("node", command, &formulas, runs)?);
     }
     let throughput = Throughput {
         commit: git(&root, &["rev-parse", "HEAD"])?,
@@ -159,9 +173,9 @@ fn rust_timings(driver: &Path, formulas: &Path, runs: usize) -> Result<Vec<Timin
     Ok(timings)
 }
 
-/// One line of `bench/python/throughput.py`.
+/// One line of the throughput scripts of the packages.
 #[derive(Deserialize)]
-struct PythonLine {
+struct ScriptLine {
     call: String,
     file: String,
     pair: String,
@@ -169,20 +183,19 @@ struct PythonLine {
     seconds: Vec<f64>,
 }
 
-/// The times of the installed package, measured by
-/// `bench/python/throughput.py` with the interpreter given.
-fn python_timings(python: &str, formulas: &Path, runs: usize) -> Result<Vec<Timing>, Error> {
-    let script = root().join("bench/python/throughput.py");
-    let result = Command::new(python)
-        .arg("-I")
-        .arg(&script)
-        .arg(runs.to_string())
-        .arg(formulas)
-        .output()?;
+/// The times of a package, measured by its throughput script, which
+/// `command` runs with the number of runs and the formula directory as
+/// its last arguments.
+fn script_timings(
+    engine: &'static str,
+    mut command: Command,
+    formulas: &Path,
+    runs: usize,
+) -> Result<Vec<Timing>, Error> {
+    let result = command.arg(runs.to_string()).arg(formulas).output()?;
     if !result.status.success() {
         return Err(format!(
-            "{} failed: {}",
-            script.display(),
+            "the throughput script of the {engine} package failed: {}",
             String::from_utf8_lossy(&result.stderr).trim()
         )
         .into());
@@ -190,9 +203,9 @@ fn python_timings(python: &str, formulas: &Path, runs: usize) -> Result<Vec<Timi
     String::from_utf8_lossy(&result.stdout)
         .lines()
         .map(|line| {
-            let line: PythonLine = serde_json::from_str(line)?;
+            let line: ScriptLine = serde_json::from_str(line)?;
             Ok(Timing {
-                engine: "python",
+                engine,
                 call: line.call,
                 file: line.file,
                 pair: line.pair,
@@ -287,10 +300,12 @@ fn with_processor(runner: &str) -> String {
 
 /// The ways of converting, in the order of the table: engine, call and
 /// the heading of its columns.
-const CALLS: [(&str, &str, &str); 3] = [
+const CALLS: [(&str, &str, &str); 5] = [
     ("rust", "convert", "Rust core"),
     ("python", "convert", "`mathconv.convert`"),
     ("python", "convert_batch", "`Converter.convert_batch`"),
+    ("node", "convert", "Node.js `convert`"),
+    ("node", "convert_batch", "Node.js `Converter.convertBatch`"),
 ];
 
 /// The Markdown table of a measurement, for the job summary.

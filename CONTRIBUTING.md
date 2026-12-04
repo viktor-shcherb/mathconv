@@ -23,7 +23,7 @@ A report is most useful when it includes:
 - the input, exactly as you passed it to mathconv;
 - the output you got;
 - the output you expected, or what is wrong with the output you got;
-- the mathconv version, from `pip show mathconv`;
+- the mathconv version, from `pip show mathconv` or `npm ls mathconv`;
 - the options you used, if any.
 
 If possible, reduce the input to the smallest formula that still shows
@@ -77,12 +77,12 @@ You need:
   runs the Python tools in isolated environments, so nothing is
   installed into your system Python;
 - [Node.js](https://nodejs.org/), the current LTS release, which runs
-  the render check. Install it with your package manager, for example
+  the render check and the tests of the npm package. Install it with your package manager, for example
   `brew install node`;
-- for the website check, the WebAssembly target of Rust and
-  **wasm-bindgen**, which generates the JavaScript glue of the
+- for the npm package and the website, the WebAssembly target of Rust
+  and **wasm-bindgen**, which generates the JavaScript glue of the
   WebAssembly module, at the version that `Cargo.lock` pins
-  (`cargo xtask site` names it when it differs):
+  (`cargo xtask npm` names it when it differs):
 
   ```sh
   rustup target add wasm32-unknown-unknown
@@ -90,9 +90,9 @@ You need:
   ```
 
 - optionally, [binaryen](https://github.com/WebAssembly/binaryen),
-  for example with `brew install binaryen`. The site build optimises the
-  WebAssembly module for size with its `wasm-opt`, and without it says
-  so and leaves the module unoptimised;
+  for example with `brew install binaryen`. The package build optimises
+  the WebAssembly module for size with its `wasm-opt`, and without it
+  says so and leaves the module unoptimised;
 
 - to run the fuzz targets, a nightly Rust toolchain and
   [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html), which
@@ -183,7 +183,8 @@ which runs them on every pull request and on every commit of `dev` and
 | Speed            | the speed sentence of the README matches `bench/throughput.json`, the committed [throughput measurement](docs/internals/04-benchmarks.md#throughput) |
 | Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
-| Site             | `cargo xtask site`: the WebAssembly module is built, converts a few formulas under Node.js through its JavaScript interface, and the website is assembled |
+| npm package      | `cargo xtask npm`: the npm package is built and packed, and its tests and the check of its TypeScript declarations run against the installed tarball |
+| Site             | `cargo xtask site`: the website is assembled around the npm package |
 | Fuzz             | `cargo xtask fuzz`: each fuzz target runs for a bounded time without a finding; continuous integration runs it for two minutes per target, and `cargo xtask check` leaves it out |
 | Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/internals/04-benchmarks.md#the-benchmark-gate), against the base commit and against the last release; formulas whose output changes are reported |
 | Benchmarks       | the Python benchmarks of `bench/python` run once against the built wheel; the `codspeed` workflow also builds and runs the Rust benchmarks and uploads both to [CodSpeed](docs/internals/04-benchmarks.md#continuous-benchmarking) |

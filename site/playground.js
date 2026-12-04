@@ -2,7 +2,7 @@
 // mathconv on every change and shows the output, the rendered LaTeX, the
 // browser's own drawing of the input and the details of the result.
 
-import init, { Converter } from "./pkg/mathconv.js";
+import { Converter, init } from "./pkg/index.js";
 import { EXAMPLES } from "./examples.js";
 import { safeMath } from "./sanitize.js";
 import { decode, encode } from "./share.js";
@@ -85,7 +85,7 @@ const converters = new Map();
 function converter(target, engine) {
   const key = target + JSON.stringify(engine);
   if (!converters.has(key)) {
-    converters.set(key, new Converter("mathml", target, engine));
+    converters.set(key, new Converter({ target, ...engine }));
   }
   return converters.get(key);
 }
@@ -132,8 +132,8 @@ function convert() {
     chosen,
     output: result.output,
     display: result.display,
-    takenFrom: result.taken_from,
-    fallbacks: result.fallbacks.map((f) => ({ code: f.code, detail: f.detail })),
+    takenFrom: result.takenFrom,
+    fallbacks: result.fallbacks,
     time: timeOf(main, text),
   };
   output.textContent = result.output;

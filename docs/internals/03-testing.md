@@ -582,14 +582,23 @@ is a statement followed by its value in a comment, as in
 followed by `:` and an explanation. The test fails when a statement
 gives another value, so the documents cannot drift from the engine.
 
-## The WebAssembly binding
+## The npm package
 
-`crates/mathconv-wasm/tests/binding.mjs` loads the WebAssembly module
-that `cargo xtask site` builds, as the website loads it, and checks
-under Node.js that formulas convert through its JavaScript interface:
-the output, the display flag, where the output was taken from, the
-fallbacks, the options and the errors of a wrong configuration.
-`cargo xtask check` runs it as part of building the site.
+The tests in `crates/mathconv-wasm/tests` run against the packed
+tarball, installed as users install it, with Node.js's built-in test
+runner. They cover the API as an ES module and through `require`:
+single and batch conversion, the options, the fields of a result, large
+batches and inputs outside ASCII, and the errors of wrong options and
+inputs. The entry for browsers and bundlers is loaded by its path to
+check that converting before `init` fails and that `init` loads the
+module once. Further tests check that the package holds only its
+intended files and that its manifest names the types and the licence,
+and `tsc` checks the TypeScript declarations against an example that
+uses every part of the API. The JavaScript examples of the package's
+README and of the [JavaScript API reference](../guide/11-javascript-api.md)
+run against the package as the Python examples do, with the value in a
+`//` comment, or the error class and message for a statement that
+throws. `cargo xtask npm` runs them, and so does `cargo xtask check`.
 
 ## Fuzzing
 

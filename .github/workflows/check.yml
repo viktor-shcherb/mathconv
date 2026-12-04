@@ -15,7 +15,7 @@ jobs:
       # wasm-bindgen must match the version of the crate in Cargo.lock.
       - name: Install wasm-bindgen
         run: cargo install wasm-bindgen-cli --locked --version "$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)"
-      # wasm-opt optimises the website's WebAssembly module for size.
+      # wasm-opt optimises the WebAssembly module for size.
       - name: Install binaryen
         env:
           BINARYEN: version_133
@@ -33,7 +33,9 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: tools/render-check/package-lock.json
+          cache-dependency-path: |
+            tools/render-check/package-lock.json
+            crates/mathconv-wasm/tests/package-lock.json
       - run: npm ci --prefix tools/render-check
       # The coverage check renders every output instead of reading answers
       # that an earlier run left in the restored build directory.

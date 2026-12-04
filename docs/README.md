@@ -5,7 +5,7 @@ The documentation of mathconv, the MathML to LaTeX and plain text converter, in 
 ## Guide
 
 For people who convert formulas with mathconv. The first pages are
-read in order; the last three are references to look things up in.
+read in order; the last four are references to look things up in.
 
 1. [Getting started](guide/01-getting-started.md): installation, a
    first conversion and what a conversion returns.
@@ -27,6 +27,8 @@ read in order; the last three are references to look things up in.
    LaTeX output, each with examples.
 10. [Text output](guide/10-text-output.md): the rules of the plain text
     output.
+11. [JavaScript API reference](guide/11-javascript-api.md): the npm
+    package, loading its WebAssembly module, the API and its errors.
 
 ## Internals
 

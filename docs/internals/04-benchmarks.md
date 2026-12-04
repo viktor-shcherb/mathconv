@@ -52,7 +52,8 @@ Three measurements use the benchmark set, each for its own purpose:
   graphs. Its numbers come from a CPU simulation, so they show changes,
   not the speed of a real machine.
 - **The throughput job** measures wall-clock speed on a GitHub-hosted
-  runner, through the Rust core and through the Python package. Its
+  runner, through the Rust core, the Python package and the npm
+  package. Its
   figures are the ones the project publishes, in the README and in the
   release notes.
 
@@ -206,14 +207,15 @@ of the `wheels` workflow, which runs on a GitHub-hosted `ubuntu-latest`
 runner on every pull request and every push. It runs
 
 ```sh
-cargo xtask throughput --runs 5 --python <interpreter> --runner <label>
+cargo xtask throughput --runs 5 --python <interpreter> --node <package> --runner <label>
 ```
 
 which builds the benchmark driver in release mode and, for each file of
-the benchmark set and each pair, measures three ways of converting: the
+the benchmark set and each pair, measures five ways of converting: the
 Rust core, as `cargo xtask bench` does; `mathconv.convert` of the
-installed Linux wheel, one formula per call; and
-`Converter.convert_batch`, the whole file in one call. Each run of a
+installed Linux wheel, one formula per call; `Converter.convert_batch`,
+the whole file in one call; and `convert` and `Converter.convertBatch`
+of the npm package under Node.js. Each run of a
 measurement is the best of nine timed passes of at least 10 ms, and
 there are five runs. For each file and pair, and for the whole set, the
 result gives the formulas converted per second on one core: the median
