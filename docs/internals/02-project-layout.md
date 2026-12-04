@@ -160,7 +160,7 @@ The commands in `xtask/` are:
 | `release` | cuts a release on `dev`, as [Releasing](../../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](03-testing.md#fuzzing) |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
-| `npm`    | builds the npm package into `target/npm`, packs it and runs its tests against the tarball, as [Packaging](#packaging) describes; with `--dist-tag`, prints the dist-tag the version of the tree is published under |
+| `npm`    | builds the npm package into `target/npm`, packs it and runs its tests against the tarball, as [Packaging](#packaging) describes; with `--release <tag>`, prints the npm version of the release that the tag names and the dist-tag it is published under |
 | `site`   | builds the website into `target/site` with the engine of the release it runs, as [Website](#website) describes; with `--working-tree`, with the engine of the working tree; with `--serve`, serves it on a local port |
 
 ## Generated tables

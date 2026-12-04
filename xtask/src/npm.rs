@@ -40,14 +40,17 @@ const TESTS: &str = "crates/mathconv-wasm/tests";
 pub const GLUE: &str = "mathconv_glue";
 const WASM_TARGET: &str = "wasm32-unknown-unknown";
 
-const USAGE: &str = "usage: cargo xtask npm [--dist-tag]";
+const USAGE: &str = "usage: cargo xtask npm [--release <tag>]";
 
-/// `cargo xtask npm [--dist-tag]`.
+/// `cargo xtask npm [--release <tag>]`. With `--release`, prints the
+/// version and the dist-tag of the release as `version=<version>` and
+/// `dist-tag=<dist-tag>` lines, the form of a GitHub Actions step output.
 pub fn run(arguments: &[String]) -> Result<(), Error> {
     match arguments {
         [] => check(),
-        [flag] if flag == "--dist-tag" => {
-            println!("{}", release::npm_dist_tag()?);
+        [flag, tag] if flag == "--release" => {
+            let (version, dist_tag) = release::npm_release(tag)?;
+            println!("version={version}\ndist-tag={dist_tag}");
             Ok(())
         }
         _ => Err(USAGE.into()),

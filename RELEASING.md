@@ -57,9 +57,9 @@ is published under `latest`. A pre-release is published under `latest`
 as long as no release exists, so that `npm install @mathconv/mathconv`
 installs the newest pre-release as `pip install --pre mathconv` does;
 once a release exists, pre-releases go to `next` and are installed with
-`npm install @mathconv/mathconv@next`. `cargo xtask npm --dist-tag`
-prints the dist-tag of the version of the tree, judging from
-`CHANGELOG.md`.
+`npm install @mathconv/mathconv@next`. `cargo xtask npm --release
+<tag>` prints the npm version of a release and its dist-tag, judging
+from the `CHANGELOG.md` of the tagged tree.
 
 ## What a release publishes
 
@@ -72,7 +72,7 @@ these jobs in this order:
 1. `verify` checks that the tag names the version in the tagged tree,
    that the tagged commit is on `main`, and that `CHANGELOG.md` has a
    section for the version. It extracts that section as the release
-   notes and chooses the dist-tag of the npm package.
+   notes and reads the version and the dist-tag of the npm package.
 2. `sdist` and `wheels` build the source distribution and the wheels of
    every platform, and `npm` builds the npm package and runs its tests.
 3. `test` and `test-musllinux` install each wheel on its platform and

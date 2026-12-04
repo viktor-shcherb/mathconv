@@ -211,13 +211,22 @@ pub fn npm_version(tree: &Path) -> Result<String, Error> {
     Ok(version_at(tree)?.npm())
 }
 
-/// The dist-tag that the npm package of the tree is published under:
-/// `latest`, which `npm install @mathconv/mathconv` installs, for a release, and for
-/// a pre-release as long as the changelog has no release; `next` for a
-/// pre-release after the first release.
-pub fn npm_dist_tag() -> Result<&'static str, Error> {
-    let changelog = fs::read_to_string(root().join(CHANGELOG))?;
-    dist_tag(tree_version()?, &changelog)
+/// The npm version of the release that `tag` names and the dist-tag its
+/// package is published under, both read from the tagged tree. The
+/// dist-tag is `latest`, which `npm install @mathconv/mathconv` installs,
+/// for a release, and for a pre-release as long as the changelog has no
+/// release; `next` for a pre-release after the first release.
+pub fn npm_release(tag: &str) -> Result<(String, &'static str), Error> {
+    let version = tag_version(tag)?;
+    let root = root();
+    let at_tag = |path: &str| git(&root, &["show", &format!("refs/tags/{tag}:{path}")]);
+    let in_tree = manifest_version(&at_tag(MANIFEST)?)?;
+    if version != in_tree {
+        return Err(
+            format!("the tag {tag} does not match the version {in_tree} of its tree").into(),
+        );
+    }
+    Ok((version.npm(), dist_tag(version, &at_tag(CHANGELOG)?)?))
 }
 
 fn dist_tag(version: Version, changelog: &str) -> Result<&'static str, Error> {

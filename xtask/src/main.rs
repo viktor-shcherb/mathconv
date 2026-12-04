@@ -54,10 +54,10 @@ commands:
   throughput --readme
                    write the speed sentence of the README from
                    bench/throughput.json
-  npm [--dist-tag]
+  npm [--release <tag>]
                    build the npm package into target/npm, pack it and run its
-                   tests; with --dist-tag, print the dist-tag that the version
-                   of the tree is published under
+                   tests; with --release, print the npm version of the release
+                   that the tag names and the dist-tag it is published under
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ
   site [--working-tree] [--serve [port]]
