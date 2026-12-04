@@ -266,6 +266,7 @@ fn home(site: &Context) -> Result<Page, Error> {
         head,
         main: body,
         indexed: true,
+        article: false,
     })
 }
 
@@ -344,6 +345,7 @@ fn playground(site: &Context) -> Result<Page, Error> {
             .to_owned(),
         main: page.body,
         indexed: true,
+        article: false,
     })
 }
 
@@ -376,6 +378,7 @@ fn benchmarks(site: &Context) -> Result<Page, Error> {
         head: String::new(),
         main: page.body,
         indexed: true,
+        article: false,
     })
 }
 
@@ -390,6 +393,7 @@ fn not_found(_site: &Context) -> Result<Page, Error> {
         head: String::new(),
         main: page.body,
         indexed: false,
+        article: false,
     })
 }
 

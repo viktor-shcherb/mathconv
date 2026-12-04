@@ -53,6 +53,9 @@ pub struct Page {
     /// Whether search engines may index the page; indexed pages are listed
     /// in the sitemap.
     pub indexed: bool,
+    /// Whether the page is an article, such as a page of the documentation,
+    /// rather than a page of the site itself; the Open Graph type says so.
+    pub article: bool,
 }
 
 impl Page {
@@ -205,6 +208,10 @@ pub fn render(site: &Context, page: &Page) -> Result<String, Error> {
             },
         ),
         ("head", page.head.clone()),
+        (
+            "type",
+            if page.article { "article" } else { "website" }.to_owned(),
+        ),
         ("width", page.width.class().to_owned()),
         (
             "page",

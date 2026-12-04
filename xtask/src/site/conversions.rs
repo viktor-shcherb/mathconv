@@ -318,6 +318,7 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
         head,
         main,
         indexed: true,
+        article: true,
     })
 }
 

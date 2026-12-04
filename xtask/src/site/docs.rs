@@ -296,6 +296,7 @@ impl Docs {
             head: String::new(),
             main,
             indexed: true,
+            article: false,
         })
     }
 
@@ -380,6 +381,7 @@ impl Docs {
             head,
             main,
             indexed: true,
+            article: true,
         })
     }
 
