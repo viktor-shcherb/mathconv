@@ -35,8 +35,9 @@ opt-level = 1
 lto = "fat"
 codegen-units = 1
 
-# The WebAssembly module of the website, built by `cargo xtask site`:
-# small to download, at some cost in speed.
+# The WebAssembly module of the npm package and the website, built by
+# `cargo xtask npm`. Level "s" runs about as fast as level 3 and is a fifth
+# smaller; level "z" is smaller still but runs at about half the speed.
 [profile.wasm]
 inherits = "release"
-opt-level = "z"
+opt-level = "s"
