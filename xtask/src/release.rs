@@ -184,9 +184,21 @@ fn tree_version() -> Result<Version, Error> {
 
 /// The version of the tree at `tree`.
 fn version_at(tree: &Path) -> Result<Version, Error> {
-    let manifest = fs::read_to_string(tree.join(MANIFEST))?;
-    let line = version_line(&manifest).ok_or("no version in [workspace.package]")?;
+    manifest_version(&fs::read_to_string(tree.join(MANIFEST))?)
+}
+
+/// The version that a root manifest sets in `[workspace.package]`.
+fn manifest_version(manifest: &str) -> Result<Version, Error> {
+    let line = version_line(manifest).ok_or("no version in [workspace.package]")?;
     Version::from_cargo(quoted(line))
+}
+
+/// The version that a release tag such as `v0.1.0a1` names.
+fn tag_version(tag: &str) -> Result<Version, Error> {
+    Version::parse(
+        tag.strip_prefix('v')
+            .ok_or("a release tag starts with `v`")?,
+    )
 }
 
 /// The version of the tree at `tree` in the form Python writes it.
@@ -585,10 +597,7 @@ fn start_next(next: Version) -> Result<(), Error> {
 /// Checks that a tag names the version of the tree, a version that can
 /// be released, and writes that version's changelog section to a file.
 fn verify_tag(tag: &str, notes_file: &Path) -> Result<(), Error> {
-    let version = Version::parse(
-        tag.strip_prefix('v')
-            .ok_or("a release tag starts with `v`")?,
-    )?;
+    let version = tag_version(tag)?;
     let in_tree = tree_version()?;
     if version.dev || version != in_tree {
         return Err(format!("the tag {tag} does not match the tree version {in_tree}").into());
