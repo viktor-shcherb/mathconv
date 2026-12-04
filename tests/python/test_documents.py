@@ -1,4 +1,4 @@
-"""Runs the Python examples of the README and the usage document.
+"""Runs the Python examples of the README and the user guide.
 
 An example is a statement followed by its value in a comment, either
 after the statement or on the next line, as in `# 'x^2'`. The comment may
@@ -14,7 +14,8 @@ import mathconv
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCUMENTS = ["README.md", "docs/guide/02-python-api.md"]
+GUIDE = sorted((ROOT / "docs" / "guide").glob("*.md"))
+DOCUMENTS = ["README.md", *(path.relative_to(ROOT).as_posix() for path in GUIDE)]
 FENCE = re.compile(r"^```python\n(.*?)^```", re.MULTILINE | re.DOTALL)
 
 

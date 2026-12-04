@@ -5,9 +5,12 @@ code changes are all welcome. This guide covers reporting problems,
 setting up a development environment and what maintainers look for in
 a change.
 
-The documents in `docs/` describe how mathconv works and use the terms
-defined in [Concepts](docs/guide/08-concepts.md). Reading them in their
-numbered order is the quickest way into the code.
+The documentation in `docs/` has a guide for users and an internals
+section that describes how mathconv works. Reading
+[Concepts](docs/guide/08-concepts.md), the style pages of the guide and
+then the internals pages in the order of the
+[documentation index](docs/README.md) is the quickest way into the
+code.
 
 ## Ways to contribute
 
@@ -177,13 +180,13 @@ which runs them on every pull request and on every commit of `dev` and
 | Change fragments | every file in `changes/` has a valid name and some text |
 | Tables           | the generated tables match a fresh run of the generator |
 | Coverage         | the coverage table in the README, with its conversion, renderer and reference columns, matches a fresh evaluation of the pinned evaluation sample; a change that alters it regenerates it with `cargo xtask eval` |
-| Speed            | the speed sentence of the README matches `bench/throughput.json`, the committed [throughput measurement](docs/internals/03-testing.md#throughput) |
+| Speed            | the speed sentence of the README matches `bench/throughput.json`, the committed [throughput measurement](docs/internals/04-benchmarks.md#throughput) |
 | Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | Site             | `cargo xtask site`: the WebAssembly module is built, converts a few formulas under Node.js through its JavaScript interface, and the website is assembled |
 | Fuzz             | `cargo xtask fuzz`: each fuzz target runs for a bounded time without a finding; continuous integration runs it for two minutes per target, and `cargo xtask check` leaves it out |
-| Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/internals/03-testing.md#the-benchmark-gate), against the base commit and against the last release; formulas whose output changes are reported |
-| Benchmarks       | the Python benchmarks of `bench/python` run once against the built wheel; the `codspeed` workflow also builds and runs the Rust benchmarks and uploads both to [CodSpeed](docs/internals/03-testing.md#continuous-benchmarking) |
+| Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/internals/04-benchmarks.md#the-benchmark-gate), against the base commit and against the last release; formulas whose output changes are reported |
+| Benchmarks       | the Python benchmarks of `bench/python` run once against the built wheel; the `codspeed` workflow also builds and runs the Rust benchmarks and uploads both to [CodSpeed](docs/internals/04-benchmarks.md#continuous-benchmarking) |
 
 The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
 `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,
@@ -365,8 +368,8 @@ a release is cut.
 3. Add the tag `output:<format>` for a writer, or a tag for the
    reader's parse stage, with test cases.
 4. Add the format to
-   [Usage](docs/guide/02-python-api.md#formats-and-options)
-   and, for a writer, a style document.
+   [Conversion options](docs/guide/03-options.md#formats)
+   and, for a writer, a style page in the guide.
 
 If the format needs something the math tree cannot express, reshape the
 tree first, in a commit of its own that updates every reader and

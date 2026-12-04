@@ -1,11 +1,13 @@
 # Text output
 
+The rules for the plain text target, which writes a formula as one line of readable Unicode text such as x^2 + 1.
+
 The text writer renders a formula as readable plain Unicode text on a
 single line. It preserves the structure of the formula with the
 notation people commonly type, `^`, `_`, `/` and parentheses, plus a
 few names such as `sqrt`, so that a plain reading of the text gives the
-same formula as the input. The text writer has no options and writes
-no delimiters.
+same formula as the input. The text target has no options of its own
+and writes no delimiters.
 
 Examples follow the conventions of [LaTeX output style](09-latex-style.md).
 Here a **simple** item is a single token, a fence, or a name applied to

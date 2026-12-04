@@ -28,9 +28,8 @@ pub const FILE: &str = "bench/throughput.json";
 const README: &str = "README.md";
 const SPEED_START: &str = "<!-- speed:start -->";
 const SPEED_END: &str = "<!-- speed:end -->";
-/// The section of the testing document that describes the measurement.
-const DOCUMENT: &str =
-    "https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/03-testing.md#throughput";
+/// The page of the user guide that explains the published figures.
+const DOCUMENT: &str = "https://mathconv.dev/docs/guide/performance/";
 /// The pair of the figures that the README and the release notes state.
 const HEADLINE_PAIR: &str = "mathml-latex";
 /// The file entry of the whole benchmark set.

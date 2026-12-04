@@ -22,16 +22,23 @@ Targets are `latex` and `text`. Options: `delimiters` (`"none"`, `"dollar"`, `"p
 ## Documentation
 
 - [README](https://github.com/viktor-shcherb/mathconv/blob/main/README.md): overview, installation, usage and the coverage table
-- [Usage](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/02-python-api.md): the Python and Rust APIs, every option and fallback code
-- [Concepts](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/08-concepts.md): terms and background
-- [LaTeX output style](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/09-latex-style.md): what the LaTeX output looks like
-- [Text output](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/10-text-output.md): what the text output looks like
-- [Testing](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/03-testing.md): how quality and speed are measured
+- [Getting started](https://mathconv.dev/docs/guide/getting-started/): installation, a first conversion and what a conversion returns
+- [Python API reference](https://mathconv.dev/docs/guide/python-api/): every function, method and attribute, errors, threads and the GIL
+- [Conversion options](https://mathconv.dev/docs/guide/options/): formats, delimiters, equation labels and carried TeX
+- [Using the LaTeX output](https://mathconv.dev/docs/guide/latex-output/): KaTeX and MathJax, LaTeX packages, display mode, labels and text
+- [Supported MathML](https://mathconv.dev/docs/guide/supported-mathml/): converted elements and attributes, and every fallback code
+- [Performance](https://mathconv.dev/docs/guide/performance/): the published throughput, batches and several cores
+- [FAQ and troubleshooting](https://mathconv.dev/docs/guide/faq/): whole documents, empty output and renderer errors
+- [Concepts](https://mathconv.dev/docs/guide/concepts/): terms and background
+- [LaTeX output style](https://mathconv.dev/docs/guide/latex-style/): what the LaTeX output looks like
+- [Text output](https://mathconv.dev/docs/guide/text-output/): what the text output looks like
 - [Changelog](https://github.com/viktor-shcherb/mathconv/blob/main/CHANGELOG.md)
 
 ## Optional
 
-- [Architecture](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/01-architecture.md): the pipeline from MathML to output
-- [Project layout](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/02-project-layout.md)
+- [Architecture](https://mathconv.dev/docs/internals/architecture/): the pipeline from MathML to output
+- [Project layout](https://mathconv.dev/docs/internals/project-layout/): where code goes and how the project is built
+- [Testing](https://mathconv.dev/docs/internals/testing/): how quality is measured
+- [Benchmarks](https://mathconv.dev/docs/internals/benchmarks/): how speed is measured
 - [PyPI](https://pypi.org/project/mathconv/)
 - [The mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus): the public MathML formulas used for evaluation

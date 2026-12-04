@@ -1,5 +1,7 @@
 # Project layout
 
+Where code belongs in the mathconv repository, what each directory holds, and how the tables, packages and website are built.
+
 ## Where new code goes
 
 Paths in this section are relative to `crates/mathconv/src/` in the
@@ -68,7 +70,7 @@ mathconv/
 ├── changes/                   change fragments: the release notes of the next version
 ├── LICENSE                    MIT licence of mathconv
 ├── NOTICE                     notices of third-party material: unicode.xml data, the website's fonts and renderers
-├── docs/                      these documents
+├── docs/                      the documentation: guide/ for users, internals/ for contributors
 ├── crates/
 │   ├── mathconv/              the engine crate
 │   │   ├── src/
@@ -150,8 +152,8 @@ The commands in `xtask/` are:
 | `render` | checks the LaTeX outputs of the test cases, of the style examples and of every combining mark with KaTeX and MathJax |
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas, and names the command for the CodSpeed benchmarks |
-| `gate`   | compares instruction counts of the working tree with its base commit and with the last release; see the [benchmark gate](03-testing.md#the-benchmark-gate) |
-| `throughput` | measures the formulas converted per second by the Rust core and the installed wheel, as the [throughput job](03-testing.md#throughput) does; with `--readme`, writes the speed sentence of the README from `bench/throughput.json` |
+| `gate`   | compares instruction counts of the working tree with its base commit and with the last release; see the [benchmark gate](04-benchmarks.md#the-benchmark-gate) |
+| `throughput` | measures the formulas converted per second by the Rust core and the installed wheel, as the [throughput job](04-benchmarks.md#throughput) does; with `--readme`, writes the speed sentence of the README from `bench/throughput.json` |
 | `eval`   | converts the pinned evaluation sample of the corpus, measures fallbacks, renderer acceptance and agreement with reference TeX, and writes the README coverage table; with `--check`, fails if the table is out of date; with `--split`, evaluates the whole development or test split; with `--corpus`, evaluates a local file or directory; with `--report`, also writes an HTML report of the outputs that look different from their reference |
 | `release` | cuts a release on `dev`, as [Releasing](../../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](03-testing.md#fuzzing) |
@@ -218,7 +220,7 @@ extension modules. It is built for **abi3**, the stable Python
 interface, so one compiled module serves every supported Python
 version. **maturin** builds the package: a **wheel**, the prebuilt
 package that pip installs without compiling, for each platform listed
-in [Usage](../guide/02-python-api.md#python-versions-and-platforms),
+under [Installation](../guide/01-getting-started.md#installation),
 and a source distribution for the others.
 
 The version is set once, in `[workspace.package]` of the root

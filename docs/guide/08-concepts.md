@@ -1,9 +1,9 @@
 # Concepts
 
-Terms and background used throughout the documentation. The other
-documents use these terms without redefining them. The documents are
-numbered in reading order, and each uses only terms introduced in the
-ones before it.
+Terms and background used throughout the documentation: MathML, LaTeX, display formulas, carried TeX, fallbacks and canonical output.
+
+The other pages use these terms without redefining them. Readers who
+know MathML and LaTeX can skip to the sections they need.
 
 ## Formulas and formats
 
@@ -257,16 +257,17 @@ in the `alttext` attribute of `math`.
 ```
 
 LaTeX found in either place is **carried TeX**. On request, mathconv
-returns the carried TeX verbatim instead of converting the markup.
-Annotations in other notations, such as equation editor formats, never
-reach the output.
+returns the carried TeX verbatim instead of converting the markup, as
+the option [`prefer_carried_tex`](03-options.md#prefer_carried_tex)
+describes.
 
 ## Fallback and raw tags
 
 When mathconv encounters an element it cannot convert, such as
 `mstack`, it outputs the element's text instead, along with
 any structure inside it that it can convert. This is a **fallback**,
-and each one is recorded with a code that describes it.
+and each one is recorded with a code that describes it, as listed
+under [Fallbacks](05-supported-mathml.md#fallbacks).
 
 A **raw tag** is anything that looks like the start of a markup tag:
 `<` followed by a letter, `/`, `!` or `?`, as in `<mi>` or `</mrow>`.
@@ -284,4 +285,5 @@ output, regardless of which tool or author produced the MathML.
 
 A conversion returns a **result**: the output, the display flag, where
 the output was **taken from** (the converted markup or carried TeX), and
-the list of fallbacks.
+the list of fallbacks. [Python API reference](02-python-api.md#result)
+describes its attributes.

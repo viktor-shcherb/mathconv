@@ -1,5 +1,7 @@
 # LaTeX output style
 
+The rules that fix the LaTeX mathconv writes for each MathML construct, with an example of every rule.
+
 **The output reads like LaTeX that a careful author writes by hand.**
 A form people commonly write is preferred over one that is merely more
 uniform, as long as each input still has exactly one output. This
@@ -1236,8 +1238,8 @@ command, as in `\tag*{\textbf{(1)}}`. A label that holds other math,
 such as a Greek identifier, is math between `$` signs, as in
 `\tag*{$(\alpha)$}`. An empty label adds nothing. The `side` attribute,
 which places labels on the left, is not followed: the side of a tag is
-a setting of the renderer. The option `drop_labels` leaves labels out,
-as [Usage](02-python-api.md#formats-and-options) describes.
+a setting of the renderer. The option
+[`drop_labels`](03-options.md#drop_labels) leaves labels out.
 
 ```
 input:  <math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mtd></mlabeledtr></mtable></math>
@@ -1479,8 +1481,8 @@ whatever its text. Any other `csymbol` is written as its text.
 
 ### D1. Delimiters touch the body, and an empty formula stays empty
 
-The `delimiters` option selects the delimiters, as described in
-[Usage](02-python-api.md#formats-and-options). No space separates a
+The [`delimiters`](03-options.md#delimiters) option selects the
+delimiters. No space separates a
 delimiter from the body. A formula with an empty body has empty
 output, whatever the option, so no empty `$$` appears.
 

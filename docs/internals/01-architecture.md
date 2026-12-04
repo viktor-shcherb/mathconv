@@ -1,5 +1,10 @@
 # Architecture
 
+How mathconv converts a formula: the math tree, the four-stage pipeline, the MathML reader, the rewrite rules and the writers.
+
+This page and the others under internals are for contributors. They
+use the terms of [Concepts](../guide/08-concepts.md).
+
 ## Readers, writers and the math tree
 
 mathconv is built around a format-independent intermediate
@@ -193,41 +198,12 @@ first is counted, and a count above zero is recorded as the fallback
 
 ### Carried TeX
 
-A `semantics` element holds one formula, followed by annotations:
-`annotation` elements with text and `annotation-xml` elements with
-markup, each naming its notation in its `encoding` attribute. The
-formula is its first child that is not an annotation, wherever that
-stands among the annotations.
-
-**The formula to convert** is the presentation markup of `semantics`
-when it has any: that first child when it is presentation markup, or
-else the first `annotation-xml` with the encoding `MathML-Presentation`
-or `application/mathml-presentation+xml`. Presentation markup is
-preferred because it shows the notation the author chose. Only when
-neither exists is the formula that first child, and its content markup
-is converted. When every child is an annotation, the formula is the
-markup of the first presentation `annotation-xml`, or else of the first
-`annotation-xml`.
-
-**Carried TeX** is the text of an `annotation` whose encoding is one of
-`application/x-tex`, `application/x-latex`, `application/tex`,
-`text/x-tex`, `text/x-latex`, `text/tex`, `TeX` or `LaTeX`, compared
-case-insensitively and ignoring surrounding whitespace. It counts only
-when its
-`semantics` covers the whole formula: it is the only child of `math`,
-or the only child of an `mrow` that is the only child of `math`. The
-`alttext` attribute of `math` is the other place for carried TeX.
-
-With `prefer_carried_tex`, the conversion takes the first suitable
-source in this order: the TeX annotation, `alttext`, the markup.
-Carried TeX is first stripped of surrounding whitespace and one pair
-of surrounding delimiters (`$…$`, `$$…$$`, `\(…\)` or `\[…\]`). It is
-suitable when the stripped text is not empty and contains no raw tag
-and no control character. When the output is wrapped in delimiters, it
-must also not break the closing delimiter: it may not end in an
-unpaired backslash or contain an unescaped `%`, and between dollar
-signs it may not contain an odd number of unescaped `$`. The parser
-looks for carried TeX only when the conversion prefers it.
+`read/mathml/annotation.rs` chooses the formula of a `semantics`
+element and finds carried TeX, by the rules of
+[Semantics and annotations](../guide/05-supported-mathml.md#semantics-and-annotations)
+and of [`prefer_carried_tex`](../guide/03-options.md#prefer_carried_tex).
+The parser looks for carried TeX only when the conversion prefers it,
+and a conversion that takes carried TeX ends after parsing.
 
 ### Lower
 
@@ -251,7 +227,7 @@ parent, according to this table:
 | `maligngroup`, `malignmark`    | nothing                                         |
 | `mphantom`                     | `Phantom`, hidden, keeping all dimensions       |
 | `maction`                      | the child it shows: the one `selection` counts from 1 for a toggle, else the first |
-| `semantics`                    | the formula chosen as described above           |
+| `semantics`                    | its formula, as [Carried TeX](#carried-tex) describes |
 | `mglyph`                       | `Unknown` holding the `alt` text; code `glyph`  |
 | content markup                 | the nodes of its notation, as [below](#content-markup) |
 | elementary math                | `Unknown`; code `elementary-math`               |
@@ -823,3 +799,25 @@ table. Its rules are in [LaTeX output style](../guide/09-latex-style.md).
 
 The **text writer** writes readable plain Unicode text on one line,
 such as `x^2 + 1`. Its rules are in [Text output](../guide/10-text-output.md).
+
+## The engine interface
+
+The engine is the `mathconv` crate in `crates/mathconv`. It is not
+published on crates.io; the Python binding, the WebAssembly binding of
+the website and the project's own tools use it from the workspace.
+
+A `Converter` is created from a `Source` and a `Target`, enums whose
+variants carry each format's options, or by `Converter::from_names`
+from format and option names, which both bindings and the test case
+runner use. Its `convert` method takes the input `&str` and a
+`Workspace` and returns a `Conversion`: the output, the display flag,
+where the output was taken from, and the fallbacks.
+
+A **workspace** owns the buffers a conversion uses, so reusing one
+workspace across conversions avoids repeated allocation. The
+conversion borrows its output from the workspace and is valid until the
+next conversion with that workspace.
+
+The engine spawns no threads and has no mutable global state.
+Conversions can run on any thread, each with its own workspace. The
+Python binding keeps one workspace per thread.

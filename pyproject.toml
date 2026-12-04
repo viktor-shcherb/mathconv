@@ -36,7 +36,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://mathconv.dev/"
-Documentation = "https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/02-python-api.md"
+Documentation = "https://mathconv.dev/docs/"
 Repository = "https://github.com/viktor-shcherb/mathconv"
 Changelog = "https://github.com/viktor-shcherb/mathconv/blob/main/CHANGELOG.md"
 Issues = "https://github.com/viktor-shcherb/mathconv/issues"
