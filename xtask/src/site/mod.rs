@@ -2,7 +2,8 @@
 //!
 //! The site is generated from `site/`: the shared layout
 //! `site/layout.html`, the authored pages of `site/pages/`, a page for each
-//! conversion from `site/conversions/`, the documentation of `docs/`, the
+//! conversion from `site/conversions/`, the documentation of every release
+//! and of the working tree as [`versions`] describes, the
 //! example formulas of `site/examples/`, and the files of `site/assets/`,
 //! which are copied as they are. The engine the site runs, its
 //! WebAssembly build in `pkg/`, and the figures the site states come from
@@ -22,6 +23,7 @@ mod links;
 mod markdown;
 mod serve;
 mod template;
+mod versions;
 
 use std::fmt::Write as _;
 use std::fs;
@@ -35,11 +37,11 @@ use crate::{Error, root};
 pub use engine::Choice;
 
 use conversions::{Conversion, Widget};
-use docs::Docs;
 use engine::Engine;
 use examples::Example;
 use figures::Figures;
-use template::{Icon, Page, Width, escape, filled};
+use template::{Icon, Index, Page, Width, escape, filled};
+use versions::Library;
 
 /// Where the site is built, relative to the repository root.
 const OUT: &str = "target/site";
@@ -103,15 +105,14 @@ pub fn run(arguments: &[String]) -> Result<(), Error> {
 pub struct Context {
     /// The address of the site, ending in `/`.
     pub url: String,
-    /// The repository root and its commit, which the documentation
-    /// describes and links to.
+    /// The repository root.
     pub root: PathBuf,
-    pub commit: String,
     pub engine: Engine,
     pub figures: Figures,
     pub examples: Vec<Example>,
     pub conversions: Vec<Conversion>,
-    pub docs: Docs,
+    /// The documentation of every release and of the working tree.
+    pub library: Library,
     layout: String,
     logo: String,
 }
@@ -139,8 +140,12 @@ pub fn build(choice: Choice) -> Result<PathBuf, Error> {
     let cname = fs::read_to_string(source.join("assets/CNAME"))?;
     let site = Context {
         url: format!("https://{}/", cname.trim()),
-        commit: git_commit(&root)?,
-        docs: Docs::load(&root)?,
+        library: versions::load(
+            &engine::pinned_tag()?,
+            &root,
+            &git_commit(&root)?,
+            choice == Choice::Pinned,
+        )?,
         root,
         engine,
         figures,
@@ -155,7 +160,7 @@ pub fn build(choice: Choice) -> Result<PathBuf, Error> {
         pages.push(conversions::page(&site, conversion)?);
     }
     pages.push(benchmarks(&site)?);
-    pages.extend(site.docs.render(&site)?);
+    pages.extend(site.library.render(&site.url)?);
     pages.push(not_found(&site)?);
     for page in &pages {
         let file = out.join(page.file());
@@ -335,7 +340,8 @@ fn home(site: &Context) -> Result<Page, Error> {
         section: String::new(),
         head,
         main: body,
-        indexed: true,
+        index: Index::Listed,
+        versions: None,
         article: false,
     })
 }
@@ -459,7 +465,8 @@ fn playground(site: &Context) -> Result<Page, Error> {
                <script type=\"module\" src=\"../playground.js\"></script>\n"
             .to_owned(),
         main: page.body,
-        indexed: true,
+        index: Index::Listed,
+        versions: None,
         article: false,
     })
 }
@@ -502,9 +509,15 @@ fn benchmarks(site: &Context) -> Result<Page, Error> {
             ("files_table", figures.files_table()?),
             (
                 "coverage_method",
-                site.docs.anchor(root, "corpus-evaluation")?,
+                site.library
+                    .latest()
+                    .docs
+                    .anchor(root, "corpus-evaluation")?,
             ),
-            ("throughput_method", site.docs.anchor(root, "throughput")?),
+            (
+                "throughput_method",
+                site.library.latest().docs.anchor(root, "throughput")?,
+            ),
         ],
     )?;
     Ok(Page {
@@ -515,7 +528,8 @@ fn benchmarks(site: &Context) -> Result<Page, Error> {
         section: "benchmarks/".to_owned(),
         head: String::new(),
         main: page.body,
-        indexed: true,
+        index: Index::Listed,
+        versions: None,
         article: false,
     })
 }
@@ -530,18 +544,21 @@ fn not_found(_site: &Context) -> Result<Page, Error> {
         section: String::new(),
         head: String::new(),
         main: page.body,
-        indexed: false,
+        index: Index::Hidden,
+        versions: None,
         article: false,
     })
 }
 
-/// The sitemap: every page that may be indexed.
+/// The sitemap: every page that is indexed under its own address. A
+/// release's page whose canonical address is its twin in `/docs/` is left
+/// to the twin.
 fn sitemap(site: &Context, pages: &[Page]) -> String {
     let mut xml = String::from(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
          <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
     );
-    for page in pages.iter().filter(|page| page.indexed) {
+    for page in pages.iter().filter(|page| page.index == Index::Listed) {
         let _ = writeln!(xml, "  <url><loc>{}{}</loc></url>", site.url, page.path);
     }
     xml.push_str("</urlset>\n");
@@ -554,7 +571,7 @@ fn llms(site: &Context, pages: &[Page]) -> Result<String, Error> {
     let mut list = String::new();
     for page in pages
         .iter()
-        .filter(|page| page.indexed && !page.path.starts_with("docs/"))
+        .filter(|page| page.index == Index::Listed && !page.path.starts_with("docs/"))
     {
         let _ = writeln!(
             list,
@@ -563,10 +580,11 @@ fn llms(site: &Context, pages: &[Page]) -> Result<String, Error> {
         );
     }
     let mut docs = String::new();
-    for page in pages
-        .iter()
-        .filter(|page| page.indexed && page.path.starts_with("docs/"))
-    {
+    for page in pages.iter().filter(|page| {
+        page.index == Index::Listed
+            && page.path.starts_with("docs/")
+            && !versions::versioned(&page.path)
+    }) {
         let _ = writeln!(
             docs,
             "- [{}]({}{}): {}",

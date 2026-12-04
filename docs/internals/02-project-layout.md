@@ -306,16 +306,13 @@ Security Policy. The pages are:
   content file in `site/conversions/`, so a new reader or writer adds its
   page with one file. The build fills the worked examples, the Python
   calls and the measured figures by running the engine;
-- the documentation: `docs/guide/NN-slug.md` and
-  `docs/internals/NN-slug.md` become `/docs/guide/slug/` and
-  `/docs/internals/slug/`, with the side navigation, an outline of the
-  page, links to the previous and next page, and an index at `/docs/`.
-  A page's first line is its `# ` title and its first paragraph a
-  summary, which is also the meta description. Markdown is rendered with
-  pulldown-cmark, headings get the anchors GitHub gives them, code is
-  highlighted at build time, links between pages are rewritten to their
-  addresses and links to other files of the repository to GitHub at the
-  built commit. A page that breaks these rules fails the build.
+- the documentation, as [Versioned documentation](#versioned-documentation)
+  describes: `docs/guide/NN-slug.md` and `docs/internals/NN-slug.md`
+  become `/docs/guide/slug/` and `/docs/internals/slug/`, with the side
+  navigation, an outline of the page, links to the previous and next
+  page, and an index at `/docs/`. Markdown is rendered with
+  pulldown-cmark, headings get the anchors GitHub gives them, and code is
+  highlighted at build time.
 
 The site runs a released engine, so that the playground converts as
 `pip install mathconv` and the npm package of that release do.
@@ -329,9 +326,7 @@ its public JavaScript API. `cargo xtask site --working-tree` builds the
 package from the working tree instead, for development. When the
 tree of the release holds the npm package, the pages also offer it: its
 install line, JavaScript usage on the home page and the conversion
-pages, and a link in the footer and in `llms.txt`. Until then, the pages
-leave it out, and the documentation page about the npm package says
-that the release lacks it.
+pages, and a link in the footer and in `llms.txt`.
 
 Every output that a page shows, the examples of the conversion pages
 and the outputs of the Python calls, is converted at build time by the
@@ -339,7 +334,8 @@ same module under Node.js, by `xtask/src/site/convert.mjs`, and LaTeX is
 drawn with KaTeX there too, so the pages read without JavaScript. The
 coverage table, the speed and the install line come from the README and
 `bench/throughput.json` of the released tree, so they describe the
-release the site runs; the documentation comes from the working tree.
+release the site runs, and the pages link to that release's
+documentation at `/docs/`.
 `vendor/` holds KaTeX, MathJax and MathJax's font, copied from the
 render check's installed packages, so the site renders with the
 versions the render check pins and makes no request to another host.
@@ -369,6 +365,52 @@ puts it in the address bar, and the report button opens a GitHub issue
 with the input, the output, the options, the version and the link. Links
 stay under 8,000 characters: a longer input cannot be shared, and a
 report cuts the input and the output until its address fits.
+
+### Versioned documentation
+
+The documentation of every release is on the site. `/docs/` shows that
+of the release the site runs, read from its tag; these addresses are
+stable, and the README, the package pages, `llms.txt` and the other
+pages of the site link to them. `/docs/<version>/`, such as
+`/docs/0.1.0a4/guide/options/`, is the documentation of each release,
+read from its tag, and `/docs/dev/` that of the commit the site is built
+from. The releases are the `v*` tags up to the one the site runs whose
+tree has `docs/guide/` and `docs/internals/`; older tags, from before
+that layout, are left out. A version starts with a digit and the
+sections are words other than `dev`, so the addresses cannot collide.
+`cargo xtask site --working-tree` renders only `/docs/` and
+`/docs/dev/`, which needs only the tag that `site/engine-release` names.
+
+A version menu, in the header and at the top of the documentation's
+navigation, lists the latest release, each older release and `dev`. It
+is a list of links in a `details` element, so it works without
+JavaScript. On a page of the documentation each link leads to the same
+page in that version when the version has it, and to the version's
+index otherwise; the build knows every version's pages, so no link is
+broken. Elsewhere the links lead to each version's index. A page of an
+older release or of `dev` says so at its top and links to its
+counterpart in the latest release.
+
+Search engines see `/docs/` as the documentation. A release's page names
+its counterpart in `/docs/` as its canonical address, or itself when the
+latest release does not have the page. The sitemap lists the pages of
+`/docs/` and the release pages that are their own canonical address, and
+`/docs/dev/` is not indexed. The link at the end of a page edits its
+source on `dev` for `/docs/` and `/docs/dev/`, and views it at the tag
+for older releases.
+
+Every release's tree is rendered by the current generator, so the
+contract between the documentation and the generator stays small, and
+`xtask/src/site/docs.rs` states it: `docs/` holds `README.md` and the
+section directories and nothing else; a page is `NN-slug.md`, starts
+with its `# ` title and a summary paragraph and has no other `# `
+heading; and its links to pages, anchors and files resolve in the same
+tree, links to files leading to GitHub at the tag or commit. A change to
+the generator must keep every published release rendering: the build
+renders them all, and a release whose documentation breaks the contract
+fails it with the tag and the file named.
+
+### Publishing
 
 The site is released apart from the package: the `pages` workflow,
 started by hand on `dev`, builds it and deploys it to GitHub Pages, as

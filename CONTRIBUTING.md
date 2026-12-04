@@ -89,11 +89,13 @@ You need:
   cargo install wasm-bindgen-cli --version 0.2.130 --locked
   ```
 
-  The website runs the engine of a release, so the check needs the tag
-  that `site/engine-release` names in your clone; `git fetch upstream
-  --tags` brings it. While you work on the site, `cargo xtask site
-  --working-tree --serve` builds it with the engine of your working tree
-  and serves it locally.
+  The website runs the engine of a release and shows the documentation
+  of every release, so the check needs the release tags in your clone;
+  `git fetch upstream --tags` brings them. While you work on the site,
+  `cargo xtask site --working-tree --serve` builds it with the engine of
+  your working tree, renders only the documentation of the release that
+  `site/engine-release` names and of your working tree, and serves it
+  locally.
 
 - optionally, [binaryen](https://github.com/WebAssembly/binaryen),
   for example with `brew install binaryen`. The package build optimises

@@ -55,12 +55,26 @@ pub struct Page {
     pub head: String,
     /// The content of `main`, with every address final.
     pub main: String,
-    /// Whether search engines may index the page; indexed pages are listed
-    /// in the sitemap.
-    pub indexed: bool,
+    /// How search engines treat the page.
+    pub index: Index,
+    /// The version menu of the header, when the page has its own; other
+    /// pages get the menu that leads to each version's index.
+    pub versions: Option<String>,
     /// Whether the page is an article, such as a page of the documentation,
     /// rather than a page of the site itself; the Open Graph type says so.
     pub article: bool,
+}
+
+/// How search engines treat a page.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Index {
+    /// Indexed, its own canonical address, and listed in the sitemap.
+    Listed,
+    /// Indexed with the canonical address of the page at this path, which
+    /// the sitemap lists instead.
+    Twin(String),
+    /// Not indexed.
+    Hidden,
 }
 
 impl Page {
@@ -198,18 +212,23 @@ pub fn filled(text: &str, fill: &[(&str, String)], page: &str) -> Result<String,
 pub fn render(site: &Context, page: &Page) -> Result<String, Error> {
     let root = page.root();
     let url = format!("{}{}", site.url, page.path);
+    let canonical = match &page.index {
+        Index::Twin(path) => format!("{}{path}", site.url),
+        Index::Listed | Index::Hidden => url.clone(),
+    };
     let fill = [
         ("root", root.clone()),
         ("title", escape(&page.title)),
         ("description", escape(&page.description)),
         ("url", escape(&url)),
+        ("canonical", escape(&canonical)),
         ("site", escape(&site.url)),
         (
             "robots",
-            if page.indexed {
-                String::new()
-            } else {
+            if page.index == Index::Hidden {
                 "<meta name=\"robots\" content=\"noindex\">\n".to_owned()
+            } else {
+                String::new()
             },
         ),
         ("head", page.head.clone()),
@@ -227,6 +246,12 @@ pub fn render(site: &Context, page: &Page) -> Result<String, Error> {
             }),
         ),
         ("version", escape(&site.engine.version)),
+        (
+            "versions",
+            page.versions
+                .clone()
+                .unwrap_or_else(|| site.library.menu(&root, None)),
+        ),
         ("commit", escape(&site.engine.commit)),
         ("logo", site.logo.clone()),
         ("nav", navigation(site, &root, &page.section)),
@@ -285,12 +310,12 @@ fn footer(site: &Context, root: &str) -> String {
         );
     }
     let mut docs = format!("<li><a href=\"{root}docs/\">Documentation</a></li>");
-    for section in &site.docs.sections {
+    for section in &site.library.latest().docs.sections {
         if let Some(first) = section.pages.first() {
             let _ = write!(
                 docs,
                 "<li><a href=\"{root}{}\">{}</a></li>",
-                first.path(),
+                first.path,
                 escape(section.title)
             );
         }

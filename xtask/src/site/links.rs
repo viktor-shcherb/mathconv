@@ -1,7 +1,7 @@
 //! Checks of the built site: every address that a page links to or loads
 //! from the site exists, with the anchor it names, and so does every
 //! address of the site that the README links to; and the sitemap lists
-//! exactly the pages that may be indexed.
+//! exactly the pages that are indexed under their own address.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -155,7 +155,8 @@ pub fn check(out: &Path, site_url: &str, readme: &str) -> Result<(), Error> {
     }
 }
 
-/// The sitemap lists every page that may be indexed, and only those.
+/// The sitemap lists every page that is indexed and is its own canonical
+/// page, and only those.
 fn check_sitemap(
     out: &Path,
     pages: &BTreeMap<String, String>,
@@ -174,13 +175,19 @@ fn check_sitemap(
         .collect();
     for (page, html) in pages {
         let indexed = !html.contains("<meta name=\"robots\" content=\"noindex\">");
-        if indexed != listed.contains(page) {
+        let own = format!(
+            "{site_url}{}",
+            page.strip_suffix("index.html").unwrap_or(page)
+        );
+        let canonical = html.contains(&format!("<link rel=\"canonical\" href=\"{own}\">"));
+        let expected = indexed && canonical;
+        if expected != listed.contains(page) {
             broken.push(format!(
                 "sitemap.xml: {page} is {}",
-                if indexed {
+                if expected {
                     "not listed"
                 } else {
-                    "listed but not indexed"
+                    "listed but not indexed under its own address"
                 }
             ));
         }

@@ -244,19 +244,71 @@ button {
 .brand { display: inline-flex; color: var(--tx); flex: none; }
 .brand svg { display: block; }
 
-.ver {
-  font: 500 11px/1 var(--mono);
-  border: 1px solid var(--ln);
-  color: var(--mu);
-  padding: 4px 6px;
+/*
+ * The version menu of the documentation: a badge in the header that drops
+ * a list of the versions, and the same menu at the top of the docs'
+ * navigation, where the list opens in place.
+ */
+.versions { position: relative; flex: none; }
+.versions > summary {
+  position: relative;
+  min-height: 0;
+  gap: 6px;
+  padding: 4px 6px 4px 7px;
+  border-color: var(--ln);
   border-radius: 4px;
-  text-decoration: none;
-  flex: none;
+  background: none;
+  color: var(--mu);
+  font: 500 11px/1 var(--mono);
 }
-.ver:hover { color: var(--tx); border-color: var(--ln-ctl); }
+.versions[open] > summary { border-radius: 4px; color: var(--tx); }
+.versions > summary:hover { color: var(--tx); border-color: var(--ln-ctl); }
+.versions > summary::after { width: 5px; height: 5px; margin-top: -2px; border-width: 1.5px; }
+.versions[open] > summary::after { margin-top: 2px; }
 /* Small targets reach 40px with an invisible margin. */
-.ver { position: relative; }
-.ver::after { content: ""; position: absolute; inset: -11px -4px; }
+.versions > summary::before { content: ""; position: absolute; inset: -11px -4px; }
+.versions > ul {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 12rem;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--ln);
+  border-radius: var(--radius);
+  background: var(--sf);
+  box-shadow: 0 12px 24px -12px var(--shade);
+}
+.versions li a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 4px;
+  color: var(--tx);
+  font: 400 13px/1.4 var(--mono);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.versions li a:hover { background: var(--sub); }
+.versions li a[aria-current] { color: var(--ac); font-weight: 600; }
+.docs-nav .versions { margin: 0 0 18px; }
+.docs-nav .versions > summary { justify-content: flex-start; padding: 6px 10px; font-size: 12px; }
+.docs-nav .versions > summary::before { content: none; }
+.docs-nav .versions > summary::after { margin-left: auto; }
+.docs-nav .versions > summary .sr { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-family: var(--sans); }
+.docs-nav .versions > ul { position: static; margin-top: 6px; box-shadow: none; }
+.docs-nav .versions li a { border-left: 0; padding: 6px 10px; color: var(--tx); }
+
+/* A note on documentation that is not the latest release's. */
+.version-note {
+  padding: 10px 14px;
+  border: 1px solid var(--ln);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  background: var(--sf);
+  font-size: 14px;
+}
 
 /* On narrow screens the navigation is a menu that drops below the bar. */
 .menu { margin-left: auto; }
@@ -729,18 +781,8 @@ table.figures .l { text-align: left; }
 .toc-h { display: none; margin: 0 0 8px; }
 .toc .toc-3 a { padding-left: 22px; }
 .toc code { font-size: 0.95em; }
-.docs-nav .docs-version { margin-top: 20px; font-size: 12px; color: var(--mu); }
 
 .doc > .lede { margin-bottom: 28px; }
-
-.release-note {
-  padding: 10px 14px;
-  border: 1px solid var(--ln);
-  border-left: 3px solid var(--warn);
-  border-radius: 6px;
-  background: var(--sf);
-  font-size: 14px;
-}
 
 .crumbs { font-size: 13px; color: var(--mu); margin: 0 0 10px; }
 .crumbs a { color: var(--mu); }
@@ -1012,9 +1054,9 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
   .lede { font-size: 16px; }
 }
 
-/* The smallest phones leave the release number to the footer. */
+/* The smallest phones leave the version menu to the documentation. */
 @media (max-width: 359px) {
-  .ver { display: none; }
+  .bar .versions { display: none; }
 }
 
 @media (min-width: 600px) {
@@ -1126,6 +1168,7 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
   .ib { width: 40px; height: 40px; }
   .icon-link { min-height: 40px; }
   .site-nav .icon-link { min-width: 40px; justify-content: center; }
+  .docs-nav .versions > summary { min-height: 40px; }
   .chips button { min-height: 40px; padding-inline: 14px; }
   .opt span, .opt.small span { min-height: 40px; padding-inline: 12px; }
   label.example select { min-height: 40px; }

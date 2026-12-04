@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
-{{robots}}<link rel="canonical" href="{{url}}">
+{{robots}}<link rel="canonical" href="{{canonical}}">
 <meta property="og:type" content="{{type}}">
 <meta property="og:site_name" content="mathconv">
 <meta property="og:title" content="{{title}}">
@@ -34,7 +34,7 @@
     <a class="brand" href="{{root}}" aria-label="mathconv home">
       {{logo}}
     </a>
-    <a class="ver" href="https://github.com/viktor-shcherb/mathconv/blob/main/CHANGELOG.md" title="The converter on this site is mathconv {{version}}; changelog">{{version}}</a>
+    {{versions}}
     <details class="fold menu">
       <summary>Menu</summary>
       <nav class="site-nav" aria-label="Site">{{nav}}</nav>

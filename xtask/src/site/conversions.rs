@@ -26,7 +26,7 @@ use super::Context;
 use super::engine::{Converted, Request};
 use super::examples::{self, Example};
 use super::markdown;
-use super::template::{self, Icon, Page, Width, escape, root_of};
+use super::template::{self, Icon, Index, Page, Width, escape, root_of};
 
 /// The placeholders a conversion page fills, each on a line of its own.
 const SECTIONS: [&str; 4] = ["examples", "python", "javascript", "figures"];
@@ -278,7 +278,8 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
         section: path,
         head,
         main,
-        indexed: true,
+        index: Index::Listed,
+        versions: None,
         article: true,
     })
 }
@@ -341,7 +342,7 @@ fn content_link(site: &Context, url: &str, root: &str) -> Result<String, Error> 
             .next()
             .is_some_and(|path| Path::new(path).extension().is_some_and(|e| e == "md"))
     {
-        site.docs.source_link(root, url)
+        site.library.latest().docs.source_link(root, url)
     } else {
         Ok(format!("{root}{url}"))
     }
@@ -572,8 +573,12 @@ fn figures(site: &Context, conversion: &Conversion, root: &str) -> Result<String
         formulas = escape(formulas),
         runner = escape(&figures.throughput.runner),
         version = escape(&site.engine.version),
-        coverage = site.docs.anchor(root, "corpus-evaluation")?,
-        throughput = site.docs.anchor(root, "throughput")?,
+        coverage = site
+            .library
+            .latest()
+            .docs
+            .anchor(root, "corpus-evaluation")?,
+        throughput = site.library.latest().docs.anchor(root, "throughput")?,
     ))
 }
 

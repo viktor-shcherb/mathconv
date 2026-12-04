@@ -1,8 +1,8 @@
 // Runs in the head of every page before it is drawn: applies the chosen
 // colour theme, marks the page as scripted so that controls which need
 // JavaScript show, forwards playground links of the home page to the
-// playground, and wires the theme button, the header menu and the
-// language switch. Without a choice the page follows the system setting.
+// playground, and wires the theme button, the menus and the language
+// switch. Without a choice the page follows the system setting.
 
 (function () {
   "use strict";
@@ -49,8 +49,8 @@
     button.title = "Switch to " + other + " theme";
   }
 
-  // The header menu closes with Escape and when the reader clicks
-  // elsewhere, like the menus of an application.
+  // The header menu and the version menus close with Escape and when the
+  // reader clicks elsewhere, like the menus of an application.
   function wireMenu(menu) {
     var summary = menu.querySelector("summary");
     document.addEventListener("keydown", function (event) {
@@ -82,9 +82,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    var menu = document.querySelector("details.menu");
-    if (menu) {
-      wireMenu(menu);
+    var menus = document.querySelectorAll("details.menu, details.versions");
+    for (var i = 0; i < menus.length; i++) {
+      wireMenu(menus[i]);
     }
     wireLanguages();
     var button = document.getElementById("theme");

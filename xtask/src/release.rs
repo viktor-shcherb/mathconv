@@ -201,6 +201,16 @@ fn tag_version(tag: &str) -> Result<Version, Error> {
     )
 }
 
+/// The version of a release tag such as `v0.1.0a1` in the form Python
+/// writes it, with a key that orders releases, or `None` when the tag names
+/// no release.
+pub fn release_of(tag: &str) -> Option<(String, impl Ord + Copy + use<>)> {
+    tag_version(tag)
+        .ok()
+        .filter(|version| !version.dev)
+        .map(|version| (version.to_string(), version.key()))
+}
+
 /// The version of the tree at `tree` in the form Python writes it.
 pub fn published_version(tree: &Path) -> Result<String, Error> {
     Ok(version_at(tree)?.to_string())

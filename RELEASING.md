@@ -193,7 +193,17 @@ The website at [mathconv.dev](https://mathconv.dev/) runs the engine of
 one release, named by its tag in `site/engine-release`, so that the
 playground and every output on the site match what `pip install
 mathconv` installs. The coverage and speed figures come from that
-release too; the documentation comes from the commit that is deployed.
+release too. A deployment publishes:
+
+- at `/docs/`, the documentation of that release, read from its tag.
+  These are the addresses that the README and the package pages link
+  to;
+- at `/docs/<version>/`, such as `/docs/0.1.0a4/`, the documentation of
+  each release up to that one, each read from its own tag;
+- at `/docs/dev/`, the documentation of the deployed commit on `dev`,
+  which search engines do not index.
+
+To deploy:
 
 1. After a package release, `cargo xtask release --next` sets
    `site/engine-release` to the new tag. To run the site on another
@@ -204,9 +214,11 @@ release too; the documentation comes from the commit that is deployed.
    refuses other branches, and the `github-pages` environment must allow
    deployments from `dev`.
 
-Documentation changes reach the site the same way, by starting the
-workflow again. A deployment replaces the whole site; to undo one,
-revert the change on `dev` and start the workflow again.
+A fix to the documentation shows at `/docs/dev/` with the next
+deployment, and at `/docs/` only with the next release: a release's
+documentation is the tree of its tag, which does not change. A
+deployment replaces the whole site; to undo one, revert the change on
+`dev` and start the workflow again.
 
 ## When a release fails
 

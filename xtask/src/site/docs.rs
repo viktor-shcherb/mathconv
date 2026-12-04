@@ -1,26 +1,35 @@
-//! The documentation of `docs/`, rendered into `/docs/`.
+//! One tree of documentation, `docs/`, rendered under an address prefix
+//! such as `/docs/`.
 //!
-//! Each page is `docs/<section>/NN-slug.md`, in the section `guide`, for
-//! users, or `internals`, for contributors. Its first line is its `# `
-//! title and its first paragraph a summary, which is also the page's meta
-//! description. The number orders the pages and is left out of the
-//! address: `docs/guide/02-python-api.md` becomes `/docs/guide/python-api/`.
-//! Links to other pages are rewritten to their addresses, and links to
-//! other files of the repository to GitHub at the commit of the build. A
-//! file that breaks these rules fails the build.
+//! The rules that a tree follows are the contract between the
+//! documentation and this generator, and every release's tree is held to
+//! them, so they stay few. `docs/` holds `README.md`, the index for readers
+//! on GitHub, and a directory for each section, `guide` for users and
+//! `internals` for contributors, and nothing else. Each page is
+//! `docs/<section>/NN-slug.md`; its first line is its `# ` title and its
+//! first paragraph a summary, which is also the page's meta description,
+//! and it has no other `# ` heading. The number orders the pages and is
+//! left out of the address: `docs/guide/02-python-api.md` becomes
+//! `guide/python-api/` under the prefix. Links to other pages, with their
+//! anchors, must exist in the same tree and are rewritten to their
+//! addresses; links to other files of the repository must exist in the
+//! same tree and lead to GitHub at its revision. A file that breaks these
+//! rules fails the build.
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 use crate::Error;
 
+use super::REPOSITORY;
 use super::markdown;
 use super::template::{self, Page, Width, escape, root_of};
-use super::{Context, REPOSITORY};
+use super::versions::Library;
 
 /// The sections: directory, title and who they are for.
-const SECTIONS: [(&str, &str, &str); 2] = [
+pub const SECTIONS: [(&str, &str, &str); 2] = [
     (
         "guide",
         "Guide",
@@ -33,21 +42,81 @@ const SECTIONS: [(&str, &str, &str); 2] = [
     ),
 ];
 
-/// Subheadings of the side navigation: the section, the slug of the first
-/// page under the subheading, and the subheading. The reference pages
-/// close the guide.
+/// Subheadings of the side navigation: the section, the slug of the page
+/// under the subheading, and the subheading, shown where the page exists.
+/// The reference pages close the guide.
 const SUBHEADINGS: [(&str, &str, &str); 1] = [("guide", "concepts", "Reference")];
 
-/// The pages about the npm package: section and slug. While the release
-/// the site runs does not ship the package, they say so.
-const NPM_PAGES: [(&str, &str); 1] = [("guide", "javascript-api")];
-
 /// The index of the documentation for readers on GitHub; the site has
-/// its own, at `/docs/`.
+/// its own.
 const INDEX: &str = "README.md";
+
+/// Where a tree of documentation comes from: a directory that holds its
+/// `docs/`, and the revision its links to other files name.
+#[derive(Clone)]
+pub struct Origin {
+    pub dir: PathBuf,
+    /// The tag or the commit.
+    pub revision: String,
+    /// Whether the tree is that of a release tag, which errors name.
+    pub tag: bool,
+    /// The paths of the tree and whether each is a file, `blob`, or a
+    /// directory, `tree`, when they are not those of `dir`.
+    paths: Option<BTreeMap<String, &'static str>>,
+}
+
+impl Origin {
+    /// The working tree at `dir`, at the commit `commit`.
+    pub fn working_tree(dir: &Path, commit: &str) -> Origin {
+        Origin {
+            dir: dir.to_owned(),
+            revision: commit.to_owned(),
+            tag: false,
+            paths: None,
+        }
+    }
+
+    /// The documentation of `tag`, extracted into `dir`, with the paths of
+    /// the tag's whole tree.
+    pub fn tag(dir: PathBuf, tag: &str, paths: BTreeMap<String, &'static str>) -> Origin {
+        Origin {
+            dir,
+            revision: tag.to_owned(),
+            tag: true,
+            paths: Some(paths),
+        }
+    }
+
+    /// Whether a path of the tree is a file, `blob`, or a directory, `tree`.
+    fn kind(&self, path: &str) -> Option<&'static str> {
+        if let Some(paths) = &self.paths {
+            return paths.get(path).copied();
+        }
+        let file = self.dir.join(path);
+        if file.is_dir() {
+            Some("tree")
+        } else if file.is_file() {
+            Some("blob")
+        } else {
+            None
+        }
+    }
+
+    /// An error of this tree, naming the tag when it is a release's.
+    pub fn error(&self, error: impl std::fmt::Display) -> Error {
+        if self.tag {
+            format!("{}: {error}", self.revision).into()
+        } else {
+            error.to_string().into()
+        }
+    }
+}
 
 pub struct Docs {
     pub sections: Vec<Section>,
+    /// The address prefix, such as `docs/` or `docs/0.1.0a4/`.
+    pub base: String,
+    origin: Origin,
 }
 
 pub struct Section {
@@ -65,111 +134,41 @@ pub struct Doc {
     pub title: String,
     /// The summary paragraph, as Markdown.
     pub summary: String,
+    /// The address of the page, under the prefix of its tree.
+    pub path: String,
     body: String,
-    /// The anchors of the page's headings, filled when it is rendered.
+    /// The anchors of the page's headings.
     anchors: Vec<String>,
 }
 
 impl Doc {
-    pub fn path(&self) -> String {
-        format!("docs/{}/{}/", self.section, self.slug)
+    /// The page's place in every tree: `section/slug`.
+    pub fn key(&self) -> String {
+        format!("{}/{}", self.section, self.slug)
     }
 }
 
 impl Docs {
-    /// Reads every page under `root/docs`.
-    pub fn load(root: &Path) -> Result<Docs, Error> {
-        let docs = root.join("docs");
-        for entry in fs::read_dir(&docs)? {
-            let entry = entry?;
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if name != INDEX && !SECTIONS.iter().any(|(key, _, _)| *key == name) {
-                return Err(format!(
-                    "docs/{name}: the documentation is in docs/guide/ and docs/internals/, \
-                     one NN-slug.md file per page"
-                )
-                .into());
-            }
-        }
-        let mut sections = Vec::new();
-        for (key, title, about) in SECTIONS {
-            let directory = docs.join(key);
-            let mut names: Vec<String> = fs::read_dir(&directory)
-                .map_err(|error| format!("docs/{key}: {error}"))?
-                .map(|entry| entry.map(|entry| entry.file_name().to_string_lossy().into_owned()))
-                .collect::<Result<_, _>>()?;
-            names.sort();
-            let mut pages: Vec<Doc> = Vec::new();
-            for name in names {
-                let source = format!("docs/{key}/{name}");
-                let (number, slug) =
-                    file_name(&name).map_err(|error| format!("{source}: {error}"))?;
-                if let Some(other) = pages
-                    .iter()
-                    .find(|page| page.source.contains(&format!("/{number}-")))
-                {
-                    return Err(
-                        format!("{source}: {} has the number {number} too", other.source).into(),
-                    );
-                }
-                let text = fs::read_to_string(directory.join(&name))?;
-                let (title, summary, body) =
-                    parts(&text).map_err(|error| format!("{source}: {error}"))?;
-                let mut doc = Doc {
-                    section: key,
-                    slug,
-                    source,
-                    title,
-                    summary,
-                    body,
-                    anchors: Vec::new(),
-                };
-                let headings = markdown::render(&doc.body, &mut |url| Ok(url.to_owned()))?.headings;
-                if headings.iter().any(|heading| heading.level == 1) {
-                    return Err(format!("{}: the page has a second `# ` title", doc.source).into());
-                }
-                doc.anchors = headings.into_iter().map(|heading| heading.id).collect();
-                pages.push(doc);
-            }
-            if pages.is_empty() {
-                return Err(format!("docs/{key} has no pages").into());
-            }
-            sections.push(Section {
-                key,
-                title,
-                about,
-                pages,
-            });
-        }
-        for (key, slug) in NPM_PAGES {
-            if !sections.iter().any(|section| {
-                section.key == key && section.pages.iter().any(|doc| doc.slug == slug)
-            }) {
-                return Err(format!(
-                    "the page docs/{key}/NN-{slug}.md about the npm package is missing"
-                )
-                .into());
-            }
-        }
-        for (key, slug, subheading) in SUBHEADINGS {
-            let found = sections.iter().any(|section| {
-                section.key == key && section.pages.iter().any(|doc| doc.slug == slug)
-            });
-            if !found {
-                return Err(format!(
-                    "the subheading {subheading} of the documentation starts at docs/{key}/NN-{slug}.md, \
-                     which is missing"
-                )
-                .into());
-            }
-        }
-        Ok(Docs { sections })
+    /// Reads every page of the tree, to be rendered under `base`.
+    pub fn load(origin: Origin, base: String) -> Result<Docs, Error> {
+        let sections =
+            read(&origin.dir.join("docs"), &base).map_err(|error| origin.error(error))?;
+        Ok(Docs {
+            sections,
+            base,
+            origin,
+        })
     }
 
-    fn pages(&self) -> impl Iterator<Item = &Doc> {
+    pub fn pages(&self) -> impl Iterator<Item = &Doc> {
         self.sections
             .iter()
             .flat_map(|section| section.pages.iter())
+    }
+
+    /// Whether the tree has the page `section/slug`.
+    pub fn has(&self, key: &str) -> bool {
+        self.pages().any(|doc| doc.key() == key)
     }
 
     /// The address, from a page at `root`, of the one heading with the
@@ -180,7 +179,7 @@ impl Docs {
             .filter(|doc| doc.anchors.iter().any(|anchor| anchor == id))
             .collect();
         match found[..] {
-            [doc] => Ok(format!("{root}{}#{id}", doc.path())),
+            [doc] => Ok(format!("{root}{}#{id}", doc.path)),
             [] => Err(format!("no page of the documentation has a section #{id}").into()),
             _ => Err(format!("several pages of the documentation have a section #{id}").into()),
         }
@@ -195,7 +194,7 @@ impl Docs {
             None => (url, String::new()),
         };
         if source == format!("docs/{INDEX}") {
-            return Ok(format!("{root}docs/{fragment}"));
+            return Ok(format!("{root}{}{fragment}", self.base));
         }
         let page = self
             .pages()
@@ -206,26 +205,32 @@ impl Docs {
         {
             return Err(format!("{source} has no section #{anchor}").into());
         }
-        Ok(format!("{root}{}{fragment}", page.path()))
+        Ok(format!("{root}{}{fragment}", page.path))
     }
 
-    /// The pages of the documentation: the index and every document.
-    pub fn render(&self, site: &Context) -> Result<Vec<Page>, Error> {
-        let mut pages = vec![self.index(site)?];
+    /// The pages of the tree, the `edition` of `library`: the index and
+    /// every document. `url` is the address of the site.
+    pub fn render(&self, library: &Library, edition: usize, url: &str) -> Result<Vec<Page>, Error> {
+        let mut pages = vec![self.index(library, edition)?];
         let all: Vec<&Doc> = self.pages().collect();
         for (index, doc) in all.iter().enumerate() {
             let previous = index.checked_sub(1).and_then(|i| all.get(i)).copied();
             let next = all.get(index + 1).copied();
-            pages.push(self.page(site, doc, previous, next)?);
+            pages.push(
+                self.page(library, edition, url, doc, previous, next)
+                    .map_err(|error| self.origin.error(error))?,
+            );
         }
         Ok(pages)
     }
 
-    /// The side navigation, with the page at `current` marked.
-    fn sidebar(&self, site: &Context, root: &str, current: &str) -> String {
+    /// The side navigation, with the page at `key` marked, below the
+    /// version menu.
+    fn sidebar(&self, library: &Library, edition: usize, root: &str, key: &str) -> String {
         let mut html = String::from("<nav class=\"docs-nav\" aria-label=\"Documentation\">");
-        let marked = |path: &str| {
-            if path == current {
+        html.push_str(&library.menu(root, Some((edition, key))));
+        let marked = |this: &str| {
+            if this == key {
                 " aria-current=\"page\""
             } else {
                 ""
@@ -233,8 +238,9 @@ impl Docs {
         };
         let _ = write!(
             html,
-            "<p><a href=\"{root}docs/\"{}>Overview</a></p>",
-            marked("docs/")
+            "<p><a href=\"{root}{}\"{}>Overview</a></p>",
+            self.base,
+            marked("")
         );
         for section in &self.sections {
             let _ = write!(
@@ -249,26 +255,22 @@ impl Docs {
                 {
                     let _ = write!(html, "<li class=\"docs-nav-sub\">{subheading}</li>");
                 }
-                let path = doc.path();
                 let _ = write!(
                     html,
-                    "<li><a href=\"{root}{path}\"{}>{}</a></li>",
-                    marked(&path),
+                    "<li><a href=\"{root}{}\"{}>{}</a></li>",
+                    doc.path,
+                    marked(&doc.key()),
                     escape(&doc.title)
                 );
             }
             html.push_str("</ul>");
         }
-        let _ = write!(
-            html,
-            "<p class=\"docs-version\">The converter on this site runs mathconv {}.</p></nav>",
-            escape(&site.engine.version)
-        );
+        html.push_str("</nav>");
         template::fold("docs-fold", "Documentation", &html)
     }
 
-    fn index(&self, site: &Context) -> Result<Page, Error> {
-        let path = "docs/".to_owned();
+    fn index(&self, library: &Library, edition: usize) -> Result<Page, Error> {
+        let path = self.base.clone();
         let root = root_of(&path);
         let mut sections = String::new();
         for section in &self.sections {
@@ -283,7 +285,7 @@ impl Docs {
                 let _ = write!(
                     sections,
                     "<li><a href=\"{root}{}\">{}</a><p>{}</p></li>",
-                    doc.path(),
+                    doc.path,
                     escape(&doc.title),
                     markdown::inline(&doc.summary)?
                 );
@@ -294,36 +296,42 @@ impl Docs {
             "<div class=\"docs\">\n{}\n<article class=\"doc\">\n<h1>Documentation</h1>\n\
              <p class=\"lede\">The guide explains how to use mathconv and what its output looks \
              like; the internals describe how it works and how it is tested. The \
-             <a href=\"{root}playground/\">playground</a> runs the converter in the browser.</p>\n\
-             {sections}</article>\n</div>\n",
-            self.sidebar(site, &root, &path)
+             <a href=\"{root}playground/\">playground</a> runs the converter in the browser, and \
+             the <a href=\"{REPOSITORY}/blob/main/CHANGELOG.md\">changelog</a> lists what changed \
+             in each release.</p>\n{}{sections}</article>\n</div>\n",
+            self.sidebar(library, edition, &root, ""),
+            library.notice(edition, "", &root),
         );
         Ok(Page {
-            path: path.clone(),
             title: "Documentation · mathconv".to_owned(),
             description:
                 "The mathconv documentation: the Python and Rust APIs, the LaTeX and text \
                           output styles, the architecture of the converter and how it is tested."
                     .to_owned(),
             width: Width::Docs,
-            section: path,
+            section: "docs/".to_owned(),
             head: String::new(),
             main,
-            indexed: true,
+            index: library.index(edition, ""),
+            versions: Some(library.menu(&root, Some((edition, "")))),
             article: false,
+            path,
         })
     }
 
     fn page(
         &self,
-        site: &Context,
+        library: &Library,
+        edition: usize,
+        url: &str,
         doc: &Doc,
         previous: Option<&Doc>,
         next: Option<&Doc>,
     ) -> Result<Page, Error> {
-        let path = doc.path();
+        let path = doc.path.clone();
+        let key = doc.key();
         let root = root_of(&path);
-        let mut link = |url: &str| self.link(&site.root, &site.commit, doc, &root, url);
+        let mut link = |target: &str| self.link(doc, &root, target);
         let summary = markdown::inline(&doc.summary)?;
         let rendered = markdown::render(&doc.body, &mut link)?;
         let section = self
@@ -336,7 +344,7 @@ impl Docs {
             let _ = write!(
                 pager,
                 "<a class=\"prev\" href=\"{root}{}\"><span>Previous</span>{}</a>",
-                previous.path(),
+                previous.path,
                 escape(&previous.title)
             );
         }
@@ -344,28 +352,29 @@ impl Docs {
             let _ = write!(
                 pager,
                 "<a class=\"next\" href=\"{root}{}\"><span>Next</span>{}</a>",
-                next.path(),
+                next.path,
                 escape(&next.title)
             );
         }
         let main = format!(
             "<div class=\"docs\">\n{sidebar}\n{outline}\n<article class=\"doc\">\n\
-             <nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"{root}docs/\">Docs</a> \
-             <span aria-hidden=\"true\">/</span> <a href=\"{root}docs/#{key}\">{section}</a></nav>\n\
+             <nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"{root}{base}\">Docs</a> \
+             <span aria-hidden=\"true\">/</span> <a href=\"{root}{base}#{section_key}\">{section}</a></nav>\n\
              <h1>{title}</h1>\n<p class=\"lede\">{summary}</p>\n{note}{body}\
              <nav class=\"pager\" aria-label=\"Previous and next page\">{pager}</nav>\n\
-             <p class=\"edit\"><a href=\"{REPOSITORY}/edit/dev/{source}\">Edit this page on GitHub</a></p>\n\
+             <p class=\"edit\">{source}</p>\n\
              </article>\n</div>\n",
-            key = section.key,
+            base = self.base,
+            section_key = section.key,
             section = escape(section.title),
             title = escape(&doc.title),
             body = rendered.html,
-            source = doc.source,
-            sidebar = self.sidebar(site, &root, &path),
+            source = library.source(edition, &doc.source),
+            sidebar = self.sidebar(library, edition, &root, &key),
             outline = template::outline(&rendered.headings, 3),
-            note = release_note(site, doc),
+            note = library.notice(edition, &key, &root),
         );
-        let url = format!("{}{path}", site.url);
+        let address = format!("{url}{path}");
         let head = template::structured_data(&serde_json::json!({
             "@context": "https://schema.org",
             "@graph": [
@@ -373,42 +382,36 @@ impl Docs {
                     "@type": "TechArticle",
                     "headline": doc.title,
                     "description": markdown::plain(&doc.summary),
-                    "url": url,
+                    "url": address,
                     "inLanguage": "en",
-                    "about": {"@type": "SoftwareApplication", "name": "mathconv", "url": site.url},
+                    "about": {"@type": "SoftwareApplication", "name": "mathconv", "url": url},
                 },
                 {
                     "@type": "BreadcrumbList",
                     "itemListElement": [
-                        {"@type": "ListItem", "position": 1, "name": "Docs", "item": format!("{}docs/", site.url)},
-                        {"@type": "ListItem", "position": 2, "name": section.title, "item": format!("{}docs/#{}", site.url, section.key)},
-                        {"@type": "ListItem", "position": 3, "name": doc.title, "item": url},
+                        {"@type": "ListItem", "position": 1, "name": "Docs", "item": format!("{url}{}", self.base)},
+                        {"@type": "ListItem", "position": 2, "name": section.title, "item": format!("{url}{}#{}", self.base, section.key)},
+                        {"@type": "ListItem", "position": 3, "name": doc.title, "item": address},
                     ],
                 },
             ],
         }));
         Ok(Page {
-            path: path.clone(),
             title: format!("{} · mathconv docs", doc.title),
             description: markdown::plain(&doc.summary),
             width: Width::Docs,
             section: "docs/".to_owned(),
             head,
             main,
-            indexed: true,
+            index: library.index(edition, &key),
+            versions: Some(library.menu(&root, Some((edition, &key)))),
             article: true,
+            path,
         })
     }
 
     /// The address a link of `doc` points to from the built page.
-    fn link(
-        &self,
-        repository: &Path,
-        commit: &str,
-        doc: &Doc,
-        root: &str,
-        url: &str,
-    ) -> Result<String, Error> {
+    fn link(&self, doc: &Doc, root: &str, url: &str) -> Result<String, Error> {
         if url.contains(':') || url.starts_with('#') {
             return Ok(url.to_owned());
         }
@@ -427,32 +430,79 @@ impl Docs {
                 .source_link(root, &format!("{resolved}{fragment}"))
                 .map_err(|error| format!("{}: the link {url}: {error}", doc.source).into());
         }
-        let file = repository.join(&resolved);
-        let kind = if file.is_dir() {
-            "tree"
-        } else if file.is_file() {
-            "blob"
-        } else {
-            return Err(format!("{}: the link {url} names a missing file", doc.source).into());
-        };
-        Ok(format!("{REPOSITORY}/{kind}/{commit}/{resolved}{fragment}"))
+        let kind = self
+            .origin
+            .kind(&resolved)
+            .ok_or_else(|| format!("{}: the link {url} names a missing file", doc.source))?;
+        Ok(format!(
+            "{REPOSITORY}/{kind}/{}/{resolved}{fragment}",
+            self.origin.revision
+        ))
     }
 }
 
-/// A note on a page whose subject the release the site runs lacks.
-fn release_note(site: &Context, doc: &Doc) -> String {
-    let about_npm = NPM_PAGES
-        .iter()
-        .any(|(key, slug)| *key == doc.section && *slug == doc.slug);
-    if about_npm && site.engine.npm.is_none() {
-        format!(
-            "<p class=\"release-note\">The npm package is not part of mathconv {}, the release \
-             this site runs; this page describes the development version.</p>\n",
-            escape(&site.engine.version)
-        )
-    } else {
-        String::new()
+/// The sections of the tree at `docs`, with addresses under `base`.
+fn read(docs: &Path, base: &str) -> Result<Vec<Section>, Error> {
+    for entry in fs::read_dir(docs).map_err(|error| format!("docs: {error}"))? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name != INDEX && !SECTIONS.iter().any(|(key, _, _)| *key == name) {
+            return Err(format!(
+                "docs/{name}: the documentation is in docs/guide/ and docs/internals/, \
+                 one NN-slug.md file per page"
+            )
+            .into());
+        }
     }
+    let mut sections = Vec::new();
+    for (key, title, about) in SECTIONS {
+        let directory = docs.join(key);
+        let mut names: Vec<String> = fs::read_dir(&directory)
+            .map_err(|error| format!("docs/{key}: {error}"))?
+            .map(|entry| entry.map(|entry| entry.file_name().to_string_lossy().into_owned()))
+            .collect::<Result<_, _>>()?;
+        names.sort();
+        let mut pages: Vec<Doc> = Vec::new();
+        for name in names {
+            let source = format!("docs/{key}/{name}");
+            let (number, slug) = file_name(&name).map_err(|error| format!("{source}: {error}"))?;
+            if let Some(other) = pages
+                .iter()
+                .find(|page| page.source.contains(&format!("/{number}-")))
+            {
+                return Err(
+                    format!("{source}: {} has the number {number} too", other.source).into(),
+                );
+            }
+            let text = fs::read_to_string(directory.join(&name))?;
+            let (title, summary, body) =
+                parts(&text).map_err(|error| format!("{source}: {error}"))?;
+            let headings = markdown::render(&body, &mut |url| Ok(url.to_owned()))?.headings;
+            if headings.iter().any(|heading| heading.level == 1) {
+                return Err(format!("{source}: the page has a second `# ` title").into());
+            }
+            pages.push(Doc {
+                section: key,
+                path: format!("{base}{key}/{slug}/"),
+                slug,
+                source,
+                title,
+                summary,
+                body,
+                anchors: headings.into_iter().map(|heading| heading.id).collect(),
+            });
+        }
+        if pages.is_empty() {
+            return Err(format!("docs/{key} has no pages").into());
+        }
+        sections.push(Section {
+            key,
+            title,
+            about,
+            pages,
+        });
+    }
+    Ok(sections)
 }
 
 /// The number and the slug of a page's file name, `NN-slug.md`.
@@ -521,7 +571,7 @@ fn normalise(path: &Path) -> Option<PathBuf> {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
 
     #[test]
@@ -559,34 +609,69 @@ mod tests {
         assert_eq!(normalise(Path::new("docs/../../x")), None);
     }
 
-    fn doc(section: &'static str, slug: &str, source: &str) -> Doc {
-        Doc {
-            section,
-            slug: slug.to_owned(),
-            source: source.to_owned(),
-            title: slug.to_owned(),
-            summary: String::new(),
-            body: String::new(),
-            anchors: vec!["throughput".to_owned()],
+    /// Trees of documentation written into a directory of the target
+    /// directory, removed when the fixture is dropped.
+    pub struct Fixture {
+        dir: PathBuf,
+    }
+
+    impl Fixture {
+        pub fn new(name: &str) -> Fixture {
+            let dir = crate::npm::target_dir()
+                .join("site-docs-tests")
+                .join(format!("{name}-{}", std::process::id()));
+            if dir.exists() {
+                fs::remove_dir_all(&dir).unwrap();
+            }
+            fs::create_dir_all(&dir).unwrap();
+            Fixture { dir }
         }
+
+        /// A tree with `files`, each a path and its text.
+        pub fn tree(&self, name: &str, files: &[(&str, &str)]) -> Origin {
+            let dir = self.dir.join(name);
+            for (path, text) in files {
+                let file = dir.join(path);
+                fs::create_dir_all(file.parent().unwrap()).unwrap();
+                fs::write(file, text).unwrap();
+            }
+            Origin::working_tree(&dir, "abc")
+        }
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    /// The page at `path`.
+    pub fn page<'a>(pages: &'a [Page], path: &str) -> &'a Page {
+        pages
+            .iter()
+            .find(|page| page.path == path)
+            .unwrap_or_else(|| panic!("no page {path}"))
     }
 
     #[test]
     fn links_between_pages_and_to_files_are_rewritten() {
-        let docs = Docs {
-            sections: vec![Section {
-                key: "guide",
-                title: "Guide",
-                about: "",
-                pages: vec![
-                    doc("guide", "usage", "docs/guide/01-usage.md"),
-                    doc("guide", "testing", "docs/guide/02-testing.md"),
-                ],
-            }],
-        };
-        let repository = crate::root();
+        let fixture = Fixture::new("links");
+        let origin = fixture.tree(
+            "tree",
+            &[
+                ("docs/guide/01-usage.md", "# Usage\n\nU.\n"),
+                (
+                    "docs/guide/02-testing.md",
+                    "# Testing\n\nT.\n\n## Throughput\n",
+                ),
+                ("docs/internals/01-x.md", "# X\n\nX.\n"),
+                ("CONTRIBUTING.md", "C"),
+                ("crates/a.rs", ""),
+            ],
+        );
+        let docs = Docs::load(origin, "docs/".to_owned()).unwrap();
         let from = docs.sections[0].pages.first().unwrap();
-        let link = |url: &str| docs.link(&repository, "abc", from, "../../../", url);
+        let link = |url: &str| docs.link(from, "../../../", url);
         assert_eq!(
             link("02-testing.md#throughput").unwrap(),
             "../../../docs/guide/testing/#throughput"
@@ -608,6 +693,36 @@ mod tests {
         assert!(link("03-missing.md").is_err());
         assert!(link("../../no-such-file.txt").is_err());
         assert!(link("../../../outside").is_err());
-        assert!(docs.anchor("", "throughput").is_err());
+        assert!(docs.anchor("", "throughput").is_ok());
+        assert!(docs.anchor("", "nothing").is_err());
+    }
+
+    #[test]
+    fn a_tag_names_files_by_its_own_paths() {
+        let fixture = Fixture::new("tag-links");
+        let tree = fixture.tree(
+            "tree",
+            &[
+                ("docs/guide/01-a.md", "# A\n\nA.\n"),
+                ("docs/internals/01-b.md", "# B\n\nB.\n"),
+            ],
+        );
+        let paths = BTreeMap::from([
+            ("src".to_owned(), "tree"),
+            ("src/lib.rs".to_owned(), "blob"),
+        ]);
+        let docs = Docs::load(
+            Origin::tag(tree.dir, "v0.1.0", paths),
+            "docs/0.1.0/".to_owned(),
+        )
+        .unwrap();
+        let from = docs.sections[0].pages.first().unwrap();
+        assert_eq!(from.path, "docs/0.1.0/guide/a/");
+        assert_eq!(
+            docs.link(from, "", "../../src/lib.rs").unwrap(),
+            format!("{REPOSITORY}/blob/v0.1.0/src/lib.rs")
+        );
+        let error = docs.link(from, "", "../../src/main.rs").unwrap_err();
+        assert!(error.to_string().contains("docs/guide/01-a.md"));
     }
 }

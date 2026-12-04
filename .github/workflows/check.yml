@@ -10,11 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # The site builds against the release that site/engine-release names.
-      - name: Fetch the release of the site
-        run: |
-          tag="$(cat site/engine-release)"
-          git fetch --no-tags --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
+      # The site builds against the release that site/engine-release names
+      # and renders the documentation of every release tag, one commit each.
+      - name: Fetch the releases of the site
+        run: git fetch --no-tags --depth=1 origin 'refs/tags/v*:refs/tags/v*'
       - run: rustup toolchain install stable --profile default --target wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       # wasm-bindgen must match the version of the crate in Cargo.lock.
