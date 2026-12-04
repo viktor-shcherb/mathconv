@@ -1,1 +1,1 @@
-The website at mathconv.dev has its own pages for the playground, each conversion, the benchmarks and the documentation, and its playground runs the latest release.
+The website [mathconv.dev](https://mathconv.dev/) has a page for each conversion, with examples and the calls in Python and JavaScript, and a benchmarks page, next to the playground and the documentation.
