@@ -139,6 +139,7 @@ mathconv/
 │   └── assets/                files copied as they are: styles, scripts, fonts, logo and icons
 ├── xtask/                     project commands, run as cargo xtask <command>
 └── .github/
+    ├── npm-publish.sh         publishes the npm package to npm, or checks the command with --dry-run
     └── workflows/             continuous integration: checks, wheels and throughput, CodSpeed benchmarks, fuzzing, daily fuzzing and the website
 ```
 

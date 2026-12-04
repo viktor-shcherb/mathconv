@@ -82,12 +82,15 @@ these jobs in this order:
 4. `publish` uploads the source distribution and the wheels to
    [PyPI](https://pypi.org/project/mathconv/) through trusted
    publishing. It runs in the `pypi` environment of the repository.
-5. `npm-publish` publishes the npm package to
+5. `npm-publish` checks that the tested tarball is `@mathconv/mathconv`
+   at the version that `verify` read and publishes it to
    [npm](https://www.npmjs.com/package/@mathconv/mathconv) through trusted
    publishing, with a provenance statement that links the package to
-   the workflow run, under the dist-tag that `verify` chose. It runs in
+   the workflow run, under the dist-tag that `verify` read. It runs in
    the `npm` environment, independently of `publish`: neither waits for
-   the other.
+   the other. The script it runs, `.github/npm-publish.sh`, also runs
+   with `--dry-run` in every `npm-test` job, so every push and pull
+   request checks the publish command on the tarball it tested.
 6. `github-release` creates the GitHub Release for the tag. Its body is
    the changelog section of the version, and the source distribution,
    the wheels, the npm package and `bench/throughput.json`, the speed
