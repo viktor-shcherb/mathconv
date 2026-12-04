@@ -319,12 +319,20 @@ fn footer(site: &Context, root: &str) -> String {
     )
 }
 
-/// The outline of a page's sections, for wide screens.
-pub fn outline(headings: &[Heading]) -> String {
+/// A disclosure: `content` folded under `summary` on narrow screens. The
+/// stylesheet unfolds it, hiding the summary, where the layout has room
+/// for the content, so pages read the same without JavaScript.
+pub fn fold(class: &str, summary: &str, content: &str) -> String {
+    format!("<details class=\"fold {class}\"><summary>{summary}</summary>{content}</details>")
+}
+
+/// The outline of a page: links to its sections down to the heading
+/// level `deepest`, folded on narrow screens.
+pub fn outline(headings: &[Heading], deepest: u8) -> String {
     let mut html = String::from(
         "<nav class=\"toc\" aria-label=\"On this page\"><p class=\"toc-h\">On this page</p><ul>",
     );
-    for heading in headings.iter().filter(|heading| heading.level <= 3) {
+    for heading in headings.iter().filter(|heading| heading.level <= deepest) {
         let _ = write!(
             html,
             "<li class=\"toc-{}\"><a href=\"#{}\">{}</a></li>",
@@ -334,7 +342,7 @@ pub fn outline(headings: &[Heading]) -> String {
         );
     }
     html.push_str("</ul></nav>");
-    html
+    fold("toc-fold", "On this page", &html)
 }
 
 /// HTML without its `a` elements, keeping their content.
@@ -402,6 +410,26 @@ mod tests {
         assert!(authored("<p>x</p>", "p").is_err());
         assert!(authored("<!--\ntitle: A\n-->\n", "p").is_err());
         assert!(fields("a: 1\na: 2", "p").is_err());
+    }
+
+    #[test]
+    fn the_outline_lists_sections_down_to_a_level_in_a_fold() {
+        let heading = |level, id: &str, html: &str| Heading {
+            level,
+            id: id.to_owned(),
+            html: html.to_owned(),
+        };
+        let headings = [
+            heading(2, "a", "A <a href=\"x\">link</a>"),
+            heading(3, "b", "B"),
+        ];
+        let shallow = outline(&headings, 2);
+        assert!(
+            shallow.starts_with("<details class=\"fold toc-fold\"><summary>On this page</summary>")
+        );
+        assert!(shallow.contains("<a href=\"#a\">A link</a>"));
+        assert!(!shallow.contains("#b"));
+        assert!(outline(&headings, 3).contains("<li class=\"toc-3\"><a href=\"#b\">B</a></li>"));
     }
 
     #[test]

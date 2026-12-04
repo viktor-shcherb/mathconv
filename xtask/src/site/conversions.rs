@@ -243,33 +243,24 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
     }
     .html(site, &root)?;
     let (body, headings) = article(site, conversion, &shown, &root)?;
-    let mut outline = String::new();
-    for heading in headings.iter().filter(|heading| heading.level == 2) {
-        let _ = write!(
-            outline,
-            "<li><a href=\"#{}\">{}</a></li>",
-            heading.id, heading.html
-        );
-    }
     let (source, target) = (&conversion.source, &conversion.target);
     let converted = site.figures.cell(source, target, "Fully converted")?;
     let speed = site.figures.speed(source, target)?;
     let main = format!(
         "<div class=\"page-head\"><h1>{title}</h1><p class=\"lede\">{lede}</p></div>\n\
          {widget}\
-         <div class=\"with-aside\">\n<article class=\"prose\">\n{body}</article>\n\
-         <aside class=\"aside\">\
+         <div class=\"with-aside\">\n<aside class=\"aside\">{outline}\
          <div class=\"card\"><p class=\"card-h\">Install</p>{install}</div>\
          <div class=\"card\"><p class=\"card-h\">Measured</p><dl class=\"glance\">\
          <div><dt>Fully converted</dt><dd>{converted}</dd></div>\
          <div><dt>Typical formulas a second</dt><dd>about {rate}</dd></div></dl>\
          <a href=\"{root}benchmarks/\">All benchmarks</a></div>\
-         <nav class=\"card\" aria-label=\"On this page\"><p class=\"card-h\">On this page</p><ul>{outline}</ul></nav>\
-         </aside>\n</div>\n",
+         </aside>\n<article class=\"prose\">\n{body}</article>\n</div>\n",
         title = escape(&conversion.title),
         lede = markdown::inline(&conversion.lede)?,
         install = super::install_lines(site),
         rate = rounded(speed.typical_batch),
+        outline = template::outline(&headings, 2),
     );
     let url = format!("{}{path}", site.url);
     let head = format!(

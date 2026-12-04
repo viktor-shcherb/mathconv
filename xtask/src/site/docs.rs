@@ -264,7 +264,7 @@ impl Docs {
             "<p class=\"docs-version\">The converter on this site runs mathconv {}.</p></nav>",
             escape(&site.engine.version)
         );
-        html
+        template::fold("docs-fold", "Documentation", &html)
     }
 
     fn index(&self, site: &Context) -> Result<Page, Error> {
@@ -291,11 +291,11 @@ impl Docs {
             sections.push_str("</ul></section>\n");
         }
         let main = format!(
-            "<div class=\"docs\">\n<article class=\"doc\">\n<h1>Documentation</h1>\n\
+            "<div class=\"docs\">\n{}\n<article class=\"doc\">\n<h1>Documentation</h1>\n\
              <p class=\"lede\">The guide explains how to use mathconv and what its output looks \
              like; the internals describe how it works and how it is tested. The \
              <a href=\"{root}playground/\">playground</a> runs the converter in the browser.</p>\n\
-             {sections}</article>\n{}\n</div>\n",
+             {sections}</article>\n</div>\n",
             self.sidebar(site, &root, &path)
         );
         Ok(Page {
@@ -349,20 +349,20 @@ impl Docs {
             );
         }
         let main = format!(
-            "<div class=\"docs\">\n<article class=\"doc\">\n\
+            "<div class=\"docs\">\n{sidebar}\n{outline}\n<article class=\"doc\">\n\
              <nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"{root}docs/\">Docs</a> \
              <span aria-hidden=\"true\">/</span> <a href=\"{root}docs/#{key}\">{section}</a></nav>\n\
              <h1>{title}</h1>\n<p class=\"lede\">{summary}</p>\n{note}{body}\
              <nav class=\"pager\" aria-label=\"Previous and next page\">{pager}</nav>\n\
              <p class=\"edit\"><a href=\"{REPOSITORY}/edit/dev/{source}\">Edit this page on GitHub</a></p>\n\
-             </article>\n{sidebar}\n{outline}</div>\n",
+             </article>\n</div>\n",
             key = section.key,
             section = escape(section.title),
             title = escape(&doc.title),
             body = rendered.html,
             source = doc.source,
             sidebar = self.sidebar(site, &root, &path),
-            outline = template::outline(&rendered.headings),
+            outline = template::outline(&rendered.headings, 3),
             note = release_note(site, doc),
         );
         let url = format!("{}{path}", site.url);

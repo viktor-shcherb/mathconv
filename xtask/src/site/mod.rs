@@ -180,12 +180,18 @@ fn authored(name: &str, fill: &[(&str, String)]) -> Result<template::Authored, E
     Ok(page)
 }
 
-/// The install command with its copy button.
+/// The install command with its copy button. A narrow column wraps the
+/// command between its words, never inside one.
 pub fn install_line(command: &str) -> String {
+    let words: Vec<String> = command
+        .split_whitespace()
+        .map(|word| format!("<span>{}</span>", escape(word)))
+        .collect();
     format!(
-        "<div class=\"inst\"><span class=\"p\" aria-hidden=\"true\">$</span><code>{command}</code>\
-         <button type=\"button\" class=\"cp js-only\" data-copy=\"{command}\">copy</button></div>",
-        command = escape(command)
+        "<div class=\"inst\"><span class=\"p\" aria-hidden=\"true\">$</span><code>{}</code>\
+         <button type=\"button\" class=\"cp js-only\" data-copy=\"{}\">copy</button></div>",
+        words.join(" "),
+        escape(command)
     )
 }
 

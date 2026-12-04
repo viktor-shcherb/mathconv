@@ -1,8 +1,8 @@
 // Runs in the head of every page before it is drawn: applies the chosen
 // colour theme, marks the page as scripted so that controls which need
 // JavaScript show, forwards playground links of the home page to the
-// playground, and wires the theme button. Without a choice the page
-// follows the system setting.
+// playground, and wires the theme button, the header menu and the
+// language switch. Without a choice the page follows the system setting.
 
 (function () {
   "use strict";
@@ -18,9 +18,9 @@
 
   root.classList.add("js");
 
-  function stored() {
+  function stored(name) {
     try {
-      return window.localStorage.getItem(key);
+      return window.localStorage.getItem(name);
     } catch (error) {
       return null;
     }
@@ -30,7 +30,15 @@
     return root.dataset.theme || (query.matches ? "dark" : "light");
   }
 
-  var chosen = stored();
+  function store(name, value) {
+    try {
+      window.localStorage.setItem(name, value);
+    } catch (error) {
+      // The choice lasts for this page view only.
+    }
+  }
+
+  var chosen = stored(key);
   if (chosen === "light" || chosen === "dark") {
     root.dataset.theme = chosen;
   }
@@ -41,7 +49,44 @@
     button.title = "Switch to " + other + " theme";
   }
 
+  // The header menu closes with Escape and when the reader clicks
+  // elsewhere, like the menus of an application.
+  function wireMenu(menu) {
+    var summary = menu.querySelector("summary");
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && menu.open && window.getComputedStyle(summary).display !== "none") {
+        menu.open = false;
+        summary.focus();
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (menu.open && !menu.contains(event.target) && window.getComputedStyle(summary).display !== "none") {
+        menu.open = false;
+      }
+    });
+  }
+
+  // The language of the code samples is remembered across visits.
+  function wireLanguages() {
+    var languageKey = "mathconv-language";
+    var radios = document.querySelectorAll('input[name="lang"]');
+    var saved = stored(languageKey);
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].id === "lang-" + saved) {
+        radios[i].checked = true;
+      }
+      radios[i].addEventListener("change", function (event) {
+        store(languageKey, event.target.id.replace("lang-", ""));
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    var menu = document.querySelector("details.menu");
+    if (menu) {
+      wireMenu(menu);
+    }
+    wireLanguages();
     var button = document.getElementById("theme");
     if (!button) {
       return;
@@ -53,11 +98,7 @@
     button.addEventListener("click", function () {
       var next = current() === "dark" ? "light" : "dark";
       root.dataset.theme = next;
-      try {
-        window.localStorage.setItem(key, next);
-      } catch (error) {
-        // The choice lasts for this page view only.
-      }
+      store(key, next);
       label(button);
       document.dispatchEvent(new CustomEvent("themechange"));
     });
