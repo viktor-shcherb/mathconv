@@ -216,13 +216,13 @@ jobs:
           npm install --no-save --no-audit --no-fund "$GITHUB_WORKSPACE"/dist/mathconv-mathconv-*.tgz
           npm test
 
-  # Runs the API tests of the npm package under Deno, which is not a
-  # supported runtime, so a failure here blocks nothing.
+  # Runs the tests of the npm package under Deno, a supported runtime.
+  # The `require` test and the check of the TypeScript declarations
+  # belong to Node.js and `tsc` and run in the jobs above.
   npm-test-deno:
     name: npm test on Deno
     needs: npm
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -312,7 +312,7 @@ jobs:
   # PyPI for it.
   npm-publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [verify, npm-test]
+    needs: [verify, npm-test, npm-test-deno]
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -347,7 +347,7 @@ jobs:
   # version.
   github-release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [publish, npm-test]
+    needs: [publish, npm-test, npm-test-deno]
     runs-on: ubuntu-latest
     permissions:
       contents: write

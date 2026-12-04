@@ -3,8 +3,8 @@
 mathconv converts math formulas from MathML, the markup that web pages,
 e-books and journal articles use for mathematics, into LaTeX or plain
 text. This package is the WebAssembly build of its Rust core, with
-TypeScript declarations, for Node.js 22.12 and later, bundlers and
-browsers.
+TypeScript declarations, for Node.js 22.12 and later, Deno 2.9 and
+later, bundlers and browsers.
 It converts a formula the same way as the Python package and the
 [playground](https://mathconv.dev/).
 
@@ -34,11 +34,12 @@ result.output; // "$E = mc^2$"
 result.fallbacks; // []: anything left unconverted would be listed here
 ```
 
-In Node.js the WebAssembly module loads when the package is imported,
-and `require("@mathconv/mathconv")` works as well. Other runtimes that
-follow the `node` export condition are expected to behave the same but
-are not tested. In browsers and bundlers, load it once before
-converting:
+In Node.js and Deno the WebAssembly module loads when the package is
+imported, and in Node.js `require("@mathconv/mathconv")` works as well.
+Deno needs permission to read the package's `.wasm` file, granted with
+`--allow-read`. Other runtimes that follow the `node` export condition
+are expected to work but are not tested. In browsers and bundlers, load
+the module once before converting:
 
 ```js
 import { init, convert } from "@mathconv/mathconv";

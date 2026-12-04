@@ -77,7 +77,8 @@ these jobs in this order:
    every platform, and `npm` builds the npm package and runs its tests.
 3. `test` and `test-musllinux` install each wheel on its platform and
    run the Python tests; `npm-test` installs the npm package and runs
-   its tests with each supported Node.js LTS release.
+   its tests with each supported Node.js LTS release, and
+   `npm-test-deno` runs them with Deno.
 4. `publish` uploads the source distribution and the wheels to
    [PyPI](https://pypi.org/project/mathconv/) through trusted
    publishing. It runs in the `pypi` environment of the repository.

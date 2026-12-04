@@ -504,10 +504,11 @@ fn llms(site: &Context, pages: &[Page]) -> Result<String, Error> {
                 "npm",
                 site.engine.npm.as_ref().map_or_else(String::new, |package| {
                     format!(
-                        "\n\nJavaScript: `npm install {package}` (Node.js 22.12 and later, bundlers \
-                         and browsers that load ES modules) gives the same converter with the same \
-                         options as `convert(text, options)` and `new Converter(options)`, whose \
-                         `convertBatch` and `resultBatch` convert lists."
+                        "\n\nJavaScript: `npm install {package}` (Node.js 22.12 and later, Deno 2.9 \
+                         and later, bundlers and browsers that load ES modules) gives the same \
+                         converter with the same options as `convert(text, options)` and \
+                         `new Converter(options)`, whose `convertBatch` and `resultBatch` convert \
+                         lists."
                     )
                 }),
             ),

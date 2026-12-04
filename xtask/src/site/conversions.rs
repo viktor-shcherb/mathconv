@@ -506,9 +506,11 @@ impl<'a> Samples<'a> {
             "## In JavaScript\n\n\
              The npm package [`{package}`](https://www.npmjs.com/package/{package}) is the same \
              engine compiled to WebAssembly, with the options of the Python package. It works in \
-             Node.js 22.12 and later, in bundlers such as webpack, Vite and esbuild, and in browsers \
-             that load ES modules. Node.js loads the module when the package is imported; elsewhere, \
-             call `await init()` once before the first conversion.\n\n\
+             Node.js 22.12 and later, Deno 2.9 and later, bundlers such as webpack, Vite and \
+             esbuild, and browsers that load ES modules. Deno needs permission to read the \
+             package's `.wasm` file, granted with `--allow-read`. Node.js and Deno load the module \
+             when the package is imported; elsewhere, call `await init()` once before the first \
+             conversion.\n\n\
              ```sh\nnpm install {package}\n```\n\n```js\n{code}```\n\n\
              The [JavaScript API reference](docs/guide/03-javascript-api.md) covers loading the \
              module and every call.\n\n"

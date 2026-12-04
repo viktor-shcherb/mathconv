@@ -17,11 +17,14 @@ here too.
 npm install @mathconv/mathconv
 ```
 
-The package works in Node.js 22.12 and later, bundlers such as webpack,
-Vite and esbuild, and browsers that load ES modules. Other runtimes that
-follow the `node` export condition are expected to work but are not
-tested. The installed version is the export `version`, the version of
-the Python package written as a semantic version: `0.1.0-alpha.4` for
+The package works in Node.js 22.12 and later, Deno 2.9 and later,
+bundlers such as webpack, Vite and esbuild, and browsers that load ES
+modules. Deno needs permission to read the package's `.wasm` file,
+granted with `--allow-read`. Other runtimes that follow the `node`
+export condition are expected to work but are not tested.
+
+The installed version is the export `version`, the version of the
+Python package written as a semantic version: `0.1.0-alpha.4` for
 `0.1.0a4`.
 
 ## Loading the module
@@ -29,9 +32,10 @@ the Python package written as a semantic version: `0.1.0-alpha.4` for
 The WebAssembly module has to be loaded before the first conversion. A
 call before that throws an `Error` that says so.
 
-In Node.js, the package reads the module from disk and instantiates it
-synchronously when it is imported, so conversions work straight away.
-`require("@mathconv/mathconv")` loads the same module from CommonJS.
+In Node.js and Deno, the package reads the module from disk and
+instantiates it synchronously when it is imported, so conversions work
+straight away. In Node.js, `require("@mathconv/mathconv")` loads the
+same module from CommonJS.
 
 Everywhere else, call `init` once and await it:
 
