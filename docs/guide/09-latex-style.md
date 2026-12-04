@@ -997,7 +997,7 @@ adds a third of an em.
 | `<mi>a</mi><mtext> b</mtext>`               | `a\text{ b}`       |
 | `<mtext>&#xA0;if&#xA0;</mtext>`             | `\text{ if }`      |
 | `<mtext>a </mtext><mtext> b</mtext>`        | `\text{a b}`       |
-| `<mi>a</mi><mtext>&#xA0;</mtext><mi>b</mi>` | `a\;b`             |
+| `<mi>a</mi><mtext>&#xA0;</mtext><mi>b</mi>` | `a\ b`             |
 
 ### T3. Special characters in text
 
@@ -1335,7 +1335,7 @@ one token per character, so it follows the rules for tokens.
 
 | Input                                        | Output |
 |----------------------------------------------|--------|
-| `<apply><plus/><ci>a</ci><ci>b</ci></apply>` | `ab`   |
+| `<foo>a+b</foo>`                             | `a + b` |
 
 A `Verbatim` node, which no current reader produces, is written as its
 head followed by its arguments in their recorded brackets.
