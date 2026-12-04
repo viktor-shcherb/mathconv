@@ -3,6 +3,61 @@
 Release notes for every version of mathconv, newest first. Unreleased
 changes are described by the fragments in [`changes/`](changes).
 
+## 0.1.0a3 (2026-12-04)
+
+### Added
+
+- A security policy, `SECURITY.md`, describes how to report security
+  problems privately. Questions go to hello@mathconv.dev, and requests to
+  remove corpus formulas to legal@mathconv.dev.
+- The website [mathconv.dev](https://mathconv.dev/) has a playground that
+  converts MathML in the browser with a WebAssembly build of mathconv,
+  renders the result with KaTeX and MathJax, and makes share and
+  bug-report links.
+
+### Changed
+
+- A combining mark for symbols, U+20D0 to U+20FF, at the start of text is
+  kept, `\text{⃗b}`, instead of left out: KaTeX and MathJax read it there.
+- Row labels such as equation numbers are kept instead of left out (#5).
+  A display formula that a labelled table makes up gets `\tag*{(1)}` on
+  each line, in `align*` or `gather*` when it has several lines; anywhere
+  else a label follows its line, after `\qquad` in LaTeX and after a space
+  in text. The new MathML option `drop_labels=True` leaves labels out.
+- An option value of the wrong type, such as `drop_labels=1`, still raises
+  `TypeError`, now with a message that names the option and the type it
+  takes.
+- A fence delimiter that holds a prime along with other characters, such
+  as `close="%′"`, is written as text, like a delimiter that is a prime
+  alone: `\text{\%′}` instead of `\%'`.
+
+### Fixed
+
+- A script after or on content that ends in a prime, a degree sign or a
+  subscript that is not its own script, such as a fence without a closing
+  delimiter or styled text that ends in a prime, makes no double
+  superscript or subscript, which LaTeX rejects: `(x_1{}_2` instead of
+  `(x_1_2`, and `{\mathrm{a}{}^{\circ}}^2` instead of
+  `\mathrm{a}{}^{\circ}^2`.
+- A combining mark that KaTeX cannot read where it stands is left out of
+  `\text{}` and of identifiers with an `unmapped-character` fallback
+  (#4): a mark of U+0300 to U+036F other than the text accents, such as
+  the stroke in `<mtext>g&#x336;</mtext>`, which gives `\text{g}` instead
+  of `\text{g̶}`, and any mark of that block after a space or an escaped
+  character such as `\%`. Text output keeps the mark.
+
+### Performance
+
+- The Python calls read their inputs in place instead of copying them and
+  build their results from one buffer: `convert_batch` and `result_batch`
+  take about 4% to 8% fewer instructions per formula, and `convert` and
+  `result` about 3% to 5% fewer.
+- Conversion asks only the rewrite rules that a formula could need, and
+  most formulas need none: typical formulas take about 1% to 5% fewer
+  instructions, and very large ones about as many as before.
+
+Measured speed, MathML to LaTeX on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 9V74 80-Core Processor): 799,951 typical formulas a second through `Converter.convert_batch` and 840,418 in the Rust core; over the whole benchmark set, with its large and stress formulas, 312,739 and 318,945 (commit d915ff645080, 2026-12-04).
+
 ## 0.1.0a2 (2026-12-03)
 
 ### Changed
