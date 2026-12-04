@@ -28,6 +28,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use crate::bench::grouped;
 use crate::throughput::rounded;
 use crate::{Error, root};
 
@@ -182,7 +183,7 @@ fn authored(name: &str, fill: &[(&str, String)]) -> Result<template::Authored, E
 
 /// The install command with its copy button. A narrow column wraps the
 /// command between its words, never inside one.
-pub fn install_line(command: &str) -> String {
+fn install_line(command: &str) -> String {
     let words: Vec<String> = command
         .split_whitespace()
         .map(|word| format!("<span>{}</span>", escape(word)))
@@ -197,7 +198,7 @@ pub fn install_line(command: &str) -> String {
 
 /// The install commands of the packages the release ships: the Python
 /// package, and the npm package when there is one.
-pub fn install_lines(site: &Context) -> String {
+fn install_lines(site: &Context) -> String {
     let mut html = install_line(&site.figures.install);
     if let Some(package) = &site.engine.npm {
         html.push_str(&install_line(&format!("npm install {package}")));
@@ -348,24 +349,39 @@ fn facts(site: &Context) -> Result<String, Error> {
     };
     let speed = figures.speed("mathml", "latex")?;
     let kilobytes = site.engine.gzipped.div_ceil(1000);
-    Ok(format!(
-        "<li><a href=\"benchmarks/#coverage\"><span class=\"fact-k\">Coverage</span>\
-         <span class=\"fact-n\">{converted}</span><span class=\"fact-t\">of {formulas} held-out \
-         formulas fully converted to LaTeX; {renders}</span></a></li>\
-         <li><a href=\"benchmarks/#throughput\"><span class=\"fact-k\">Speed</span>\
-         <span class=\"fact-n\">{rate}</span><span class=\"fact-t\">typical formulas a second \
-         through <code>convert_batch</code>, on one core</span></a></li>\
-         <li><a href=\"playground/\"><span class=\"fact-k\">Size</span>\
-         <span class=\"fact-n\">{kilobytes} kB</span><span class=\"fact-t\">the whole converter as \
-         gzipped WebAssembly, running in the playground</span></a></li>\
-         <li><a href=\"{REPOSITORY}/blob/main/LICENSE\"><span class=\"fact-k\">Licence</span>\
-         <span class=\"fact-n\">MIT</span><span class=\"fact-t\">open source, a Rust core with \
-         Python wheels for Linux, macOS and Windows</span></a></li>",
-        converted = escape(latex("Fully converted")?),
-        formulas = escape(latex("Formulas")?),
-        renders = escape(&renders),
-        rate = rounded(speed.typical_batch),
-    ))
+    let converted = latex("Fully converted")?;
+    let formulas = latex("Formulas")?;
+    Ok([
+        template::stat(
+            "Coverage",
+            converted,
+            &format!(
+                "of {} held-out formulas fully converted to LaTeX; {}",
+                escape(formulas),
+                escape(&renders)
+            ),
+            Some("benchmarks/#coverage"),
+        ),
+        template::stat(
+            "Speed",
+            &rounded(speed.typical_batch),
+            "typical formulas a second through <code>convert_batch</code>, on one core",
+            Some("benchmarks/#throughput"),
+        ),
+        template::stat(
+            "Size",
+            &format!("{kilobytes} kB"),
+            "the whole converter as gzipped WebAssembly, running in the playground",
+            Some("playground/"),
+        ),
+        template::stat(
+            "Licence",
+            "MIT",
+            "open source, a Rust core with Python wheels for Linux, macOS and Windows",
+            Some(&format!("{REPOSITORY}/blob/main/LICENSE")),
+        ),
+    ]
+    .concat())
 }
 
 fn playground(site: &Context) -> Result<Page, Error> {
@@ -417,22 +433,45 @@ fn playground(site: &Context) -> Result<Page, Error> {
 
 fn benchmarks(site: &Context) -> Result<Page, Error> {
     let root = "../";
+    let figures = &site.figures;
+    let (mut coverage, mut speed) = (String::new(), String::new());
+    for conversion in &site.conversions {
+        let (source, target) = (&conversion.source, &conversion.target);
+        let label = format!(
+            "{} to {}",
+            escape(&conversion.input),
+            escape(&conversion.output)
+        );
+        coverage.push_str(&template::stat(
+            &label,
+            figures.cell(source, target, "Fully converted")?,
+            "fully converted",
+            None,
+        ));
+        speed.push_str(&template::stat(
+            &label,
+            &grouped(figures.speed(source, target)?.typical_batch),
+            "typical formulas a second, <code>convert_batch</code>",
+            None,
+        ));
+    }
     let page = authored(
         "benchmarks.html",
         &[
             ("root", root.to_owned()),
             ("version", escape(&site.engine.version)),
-            ("coverage", site.figures.coverage_html()?),
-            ("throughput", site.figures.throughput_html()?),
+            ("coverage_stats", coverage),
+            ("coverage_table", figures.coverage_table()),
+            ("coverage_note", figures.coverage_note()?),
+            ("speed_stats", speed),
+            ("speed_table", figures.speed_table()?),
+            ("speed_note", figures.speed_note()),
+            ("files_table", figures.files_table()?),
             (
                 "coverage_method",
                 site.docs.anchor(root, "corpus-evaluation")?,
             ),
             ("throughput_method", site.docs.anchor(root, "throughput")?),
-            (
-                "speed",
-                rounded(site.figures.speed("mathml", "latex")?.typical_batch),
-            ),
         ],
     )?;
     Ok(Page {

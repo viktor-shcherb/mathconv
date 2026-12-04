@@ -133,8 +133,8 @@ impl Figures {
         })
     }
 
-    /// The coverage table and its note as HTML.
-    pub fn coverage_html(&self) -> Result<String, Error> {
+    /// The coverage table as HTML.
+    pub fn coverage_table(&self) -> String {
         let class = |column: usize| {
             if self.right.get(column).copied().unwrap_or(true) {
                 ""
@@ -161,18 +161,19 @@ impl Figures {
             html.push_str("</tr>\n");
         }
         html.push_str("</tbody></table></div>\n");
-        let _ = write!(
-            html,
-            "<p class=\"note\">{}</p>",
-            markdown::inline(&self.note)?
-        );
-        Ok(html)
+        html
     }
 
-    /// The summary of the speed of every conversion, and the rates of each
-    /// file of the benchmark set, as HTML.
-    pub fn throughput_html(&self) -> Result<String, Error> {
-        let t = &self.throughput;
+    /// The note under the coverage table, as HTML.
+    pub fn coverage_note(&self) -> Result<String, Error> {
+        Ok(format!(
+            "<p class=\"note\">{}</p>",
+            markdown::inline(&self.note)?
+        ))
+    }
+
+    /// The speed of every conversion as an HTML table.
+    pub fn speed_table(&self) -> Result<String, Error> {
         let conversions = self.conversions()?;
         let mut html = String::from(
             "<div class=\"table-wrap\"><table class=\"figures\">\n<thead><tr>\
@@ -196,8 +197,13 @@ impl Figures {
             );
         }
         html.push_str("</tbody></table></div>\n");
-        let _ = writeln!(
-            html,
+        Ok(html)
+    }
+
+    /// The note under the speed table, as HTML.
+    pub fn speed_note(&self) -> String {
+        let t = &self.throughput;
+        format!(
             "<p class=\"note\">Formulas a second on one core of {}, the median of {} runs, \
              measured on {} at commit <code>{}</code>. <em>Typical</em>: the real formulas of up \
              to 60 elements in {}, of which real documents are almost entirely made. \
@@ -211,14 +217,20 @@ impl Figures {
                 .map(|file| format!("<code>{file}</code>"))
                 .collect::<Vec<_>>()
                 .join(", ")
-        );
+        )
+    }
+
+    /// The rates of each file of the benchmark set as an HTML table.
+    pub fn files_table(&self) -> Result<String, Error> {
+        let t = &self.throughput;
+        let conversions = self.conversions()?;
         let mut files: Vec<(&str, u32)> = Vec::new();
         for rate in &t.measures {
             if rate.file != "all" && !files.iter().any(|(file, _)| *file == rate.file) {
                 files.push((&rate.file, rate.formulas));
             }
         }
-        html.push_str(
+        let mut html = String::from(
             "<div class=\"table-wrap\"><table class=\"figures\">\n<thead><tr>\
              <th class=\"l\" scope=\"col\">File</th><th scope=\"col\">Formulas</th>",
         );

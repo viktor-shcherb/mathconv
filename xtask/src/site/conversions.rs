@@ -21,7 +21,6 @@ use serde_json::{Map, Value};
 
 use crate::Error;
 use crate::bench::grouped;
-use crate::throughput::rounded;
 
 use super::Context;
 use super::engine::{Converted, Request};
@@ -243,23 +242,13 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
     }
     .html(site, &root)?;
     let (body, headings) = article(site, conversion, &shown, &root)?;
-    let (source, target) = (&conversion.source, &conversion.target);
-    let converted = site.figures.cell(source, target, "Fully converted")?;
-    let speed = site.figures.speed(source, target)?;
     let main = format!(
-        "<div class=\"page-head\"><h1>{title}</h1><p class=\"lede\">{lede}</p></div>\n\
-         {widget}\
-         <div class=\"with-aside\">\n<aside class=\"aside\">{outline}\
-         <div class=\"card\"><p class=\"card-h\">Install</p>{install}</div>\
-         <div class=\"card\"><p class=\"card-h\">Measured</p><dl class=\"glance\">\
-         <div><dt>Fully converted</dt><dd>{converted}</dd></div>\
-         <div><dt>Typical formulas a second</dt><dd>about {rate}</dd></div></dl>\
-         <a href=\"{root}benchmarks/\">All benchmarks</a></div>\
-         </aside>\n<article class=\"prose\">\n{body}</article>\n</div>\n",
+        "<div class=\"with-aside\">\n<div class=\"lead\"><h1>{title}</h1>\
+         <p class=\"lede\">{lede}</p>\n{widget}</div>\n\
+         <aside class=\"aside\">{outline}</aside>\n\
+         <article class=\"prose\">\n{body}</article>\n</div>\n",
         title = escape(&conversion.title),
         lede = markdown::inline(&conversion.lede)?,
-        install = super::install_lines(site),
-        rate = rounded(speed.typical_batch),
         outline = template::outline(&headings, 2),
     );
     let url = format!("{}{path}", site.url);
@@ -543,30 +532,34 @@ pub fn string_literal(text: &str) -> String {
 fn figures(site: &Context, conversion: &Conversion, root: &str) -> Result<String, Error> {
     let (source, target) = (&conversion.source, &conversion.target);
     let figures = &site.figures;
+    let formulas = figures.cell(source, target, "Formulas")?;
     let mut stats = String::new();
     for column in figures.measure_columns() {
         let value = figures.cell(source, target, column)?;
         if value != "-" {
-            let _ = write!(
-                stats,
-                "<div class=\"stat\"><span class=\"stat-n\">{}</span><span>{}</span></div>",
-                escape(value),
-                escape(&lower_first(column))
-            );
+            stats.push_str(&template::stat(
+                &escape(column),
+                value,
+                &format!("of {} formulas", escape(formulas)),
+                None,
+            ));
         }
     }
     let speed = figures.speed(source, target)?;
-    let _ = write!(
-        stats,
-        "<div class=\"stat\"><span class=\"stat-n\">{}</span><span>typical formulas a second through \
-         <code>convert_batch</code></span></div>\
-         <div class=\"stat\"><span class=\"stat-n\">{}</span><span>in the Rust core</span></div>",
-        grouped(speed.typical_batch),
-        grouped(speed.typical_core)
+    let mut rates = template::stat(
+        "Speed, <code>convert_batch</code>",
+        &grouped(speed.typical_batch),
+        "typical formulas a second",
+        None,
     );
-    let formulas = figures.cell(source, target, "Formulas")?;
+    rates.push_str(&template::stat(
+        "Speed, Rust core",
+        &grouped(speed.typical_core),
+        "typical formulas a second",
+        None,
+    ));
     Ok(format!(
-        "<div class=\"stats\">{stats}</div>\n<p>Coverage is measured on {formulas} formulas held out \
+        "<ul class=\"stats\">{stats}</ul>\n<ul class=\"stats\">{rates}</ul>\n<p>Coverage is measured on {formulas} formulas held out \
          for testing from the mathconv corpus, and speed on one core of {runner}, for mathconv {version}. \
          <a href=\"{root}benchmarks/\">Benchmarks</a> has every figure, and the documentation \
          describes <a href=\"{coverage}\">the corpus evaluation</a> and \
@@ -577,14 +570,6 @@ fn figures(site: &Context, conversion: &Conversion, root: &str) -> Result<String
         coverage = site.docs.anchor(root, "corpus-evaluation")?,
         throughput = site.docs.anchor(root, "throughput")?,
     ))
-}
-
-/// A column name as the middle of a sentence writes it.
-fn lower_first(text: &str) -> String {
-    let mut characters = text.chars();
-    characters.next().map_or_else(String::new, |first| {
-        first.to_lowercase().chain(characters).collect()
-    })
 }
 
 #[cfg(test)]

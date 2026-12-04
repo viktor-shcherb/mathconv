@@ -3,7 +3,7 @@ title: Benchmarks: coverage and speed · mathconv
 description: How much of real-world MathML mathconv converts, how often
   KaTeX and MathJax accept its LaTeX, and how many formulas a second it
   converts on one core, with how each figure is measured.
-width: read
+width: wide
 -->
 <div class="page-head">
   <h1>Benchmarks</h1>
@@ -11,21 +11,22 @@ width: read
 </div>
 
 <section class="band" id="coverage" aria-labelledby="coverage-title">
-  <div class="band-head">
+  <div class="band-text">
     <h2 id="coverage-title">Coverage</h2>
     <p>Every formula of the held-out sample is converted, then checked: whether anything was left unconverted, whether KaTeX and MathJax accept the LaTeX, and, where the source also gives its own LaTeX, whether both draw the same. <a href="{{coverage_method}}">How coverage is measured</a>.</p>
   </div>
-  <div class="band-body">
-    {{coverage}}
-  </div>
+  <ul class="stats">{{coverage_stats}}</ul>
+  {{coverage_table}}
+  <div class="band-text">{{coverage_note}}</div>
 </section>
 
 <section class="band" id="throughput" aria-labelledby="throughput-title">
-  <div class="band-head">
+  <div class="band-text">
     <h2 id="throughput-title">Speed</h2>
-    <p>About {{speed}} typical formulas a second from MathML to LaTeX through <code>Converter.convert_batch</code>, on one core. A continuous integration job measures every file of the benchmark set with the Rust core and with the installed wheel. <a href="{{throughput_method}}">How speed is measured</a>.</p>
+    <p>Formulas a second on one core, through <code>Converter.convert_batch</code> of the Python package and through the Rust core. A continuous integration job measures every file of the benchmark set with the Rust core and with the installed wheel. <a href="{{throughput_method}}">How speed is measured</a>.</p>
   </div>
-  <div class="band-body">
-    {{throughput}}
-  </div>
+  <ul class="stats">{{speed_stats}}</ul>
+  {{speed_table}}
+  <div class="band-text">{{speed_note}}</div>
+  {{files_table}}
 </section>

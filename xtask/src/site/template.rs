@@ -10,11 +10,13 @@ use super::markdown::Heading;
 use super::{Context, REPOSITORY};
 
 /// The width of a page's content, from the layout system of the
-/// stylesheet: a reading width, the docs' three columns, or the tool.
+/// stylesheet: a text column with a side column, the docs' three columns,
+/// the wider grid of a composed page, or the tool.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Width {
     Read,
     Docs,
+    Wide,
     Tool,
 }
 
@@ -23,6 +25,7 @@ impl Width {
         match self {
             Width::Read => "w-read",
             Width::Docs => "w-docs",
+            Width::Wide => "w-wide",
             Width::Tool => "w-tool",
         }
     }
@@ -31,8 +34,9 @@ impl Width {
         match name {
             "read" => Ok(Width::Read),
             "docs" => Ok(Width::Docs),
+            "wide" => Ok(Width::Wide),
             "tool" => Ok(Width::Tool),
-            _ => Err(format!("unknown width `{name}`; use read, docs or tool").into()),
+            _ => Err(format!("unknown width `{name}`; use read, docs, wide or tool").into()),
         }
     }
 }
@@ -316,6 +320,21 @@ fn footer(site: &Context, root: &str) -> String {
         escape(&engine.version),
         escape(&engine.commit),
         escape(&engine.commit)
+    )
+}
+
+/// A figure of a `stats` list: its label, its value and a qualifier, the
+/// label and the qualifier as HTML. With `href`, the whole tile links to
+/// what backs the figure.
+pub fn stat(label: &str, value: &str, note: &str, href: Option<&str>) -> String {
+    let label = match href {
+        Some(href) => format!("<a class=\"stat-a\" href=\"{href}\">{label}</a>"),
+        None => label.to_owned(),
+    };
+    format!(
+        "<li class=\"stat\"><span class=\"stat-k\">{label}</span>\
+         <span class=\"stat-n\">{}</span><span class=\"stat-t\">{note}</span></li>",
+        escape(value)
     )
 }
 
