@@ -15,7 +15,7 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::Error;
 
-use super::markdown::{self, Heading};
+use super::markdown;
 use super::template::{self, Page, Width, escape, root_of};
 use super::{Context, REPOSITORY};
 
@@ -362,7 +362,7 @@ impl Docs {
             body = rendered.html,
             source = doc.source,
             sidebar = self.sidebar(site, &root, &path),
-            outline = outline(&rendered.headings),
+            outline = template::outline(&rendered.headings),
             note = release_note(site, doc),
         );
         let url = format!("{}{path}", site.url);
@@ -453,38 +453,6 @@ fn release_note(site: &Context, doc: &Doc) -> String {
     } else {
         String::new()
     }
-}
-
-/// The outline of a page's sections, for wide screens.
-fn outline(headings: &[Heading]) -> String {
-    let mut html = String::from(
-        "<nav class=\"toc\" aria-label=\"On this page\"><p class=\"toc-h\">On this page</p><ul>",
-    );
-    for heading in headings.iter().filter(|heading| heading.level <= 3) {
-        let _ = write!(
-            html,
-            "<li class=\"toc-{}\"><a href=\"#{}\">{}</a></li>",
-            heading.level,
-            heading.id,
-            strip_links(&heading.html)
-        );
-    }
-    html.push_str("</ul></nav>");
-    html
-}
-
-/// HTML without its `a` elements, keeping their content.
-fn strip_links(html: &str) -> String {
-    let mut out = String::new();
-    let mut rest = html;
-    while let Some(start) = rest.find("<a ") {
-        out.push_str(rest.get(..start).unwrap_or_default());
-        let after = rest.get(start..).unwrap_or_default();
-        let end = after.find('>').map_or(after.len(), |i| i + 1);
-        rest = after.get(end..).unwrap_or_default();
-    }
-    out.push_str(rest);
-    out.replace("</a>", "")
 }
 
 /// The number and the slug of a page's file name, `NN-slug.md`.

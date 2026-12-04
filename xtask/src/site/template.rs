@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 
 use crate::Error;
 
+use super::markdown::Heading;
 use super::{Context, REPOSITORY};
 
 /// The width of a page's content, from the layout system of the
@@ -316,6 +317,38 @@ fn footer(site: &Context, root: &str) -> String {
         escape(&engine.commit),
         escape(&engine.commit)
     )
+}
+
+/// The outline of a page's sections, for wide screens.
+pub fn outline(headings: &[Heading]) -> String {
+    let mut html = String::from(
+        "<nav class=\"toc\" aria-label=\"On this page\"><p class=\"toc-h\">On this page</p><ul>",
+    );
+    for heading in headings.iter().filter(|heading| heading.level <= 3) {
+        let _ = write!(
+            html,
+            "<li class=\"toc-{}\"><a href=\"#{}\">{}</a></li>",
+            heading.level,
+            heading.id,
+            strip_links(&heading.html)
+        );
+    }
+    html.push_str("</ul></nav>");
+    html
+}
+
+/// HTML without its `a` elements, keeping their content.
+fn strip_links(html: &str) -> String {
+    let mut out = String::new();
+    let mut rest = html;
+    while let Some(start) = rest.find("<a ") {
+        out.push_str(rest.get(..start).unwrap_or_default());
+        let after = rest.get(start..).unwrap_or_default();
+        let end = after.find('>').map_or(after.len(), |i| i + 1);
+        rest = after.get(end..).unwrap_or_default();
+    }
+    out.push_str(rest);
+    out.replace("</a>", "")
 }
 
 /// Text with the characters that HTML treats specially escaped.
