@@ -120,8 +120,7 @@ function convert() {
   updateReport(latest);
   const { tex, display } = renderable(text, chosen);
   const which = renderer();
-  $("render-caption").textContent =
-    `LaTeX output, ${which === "katex" ? "KaTeX" : "MathJax"}, ${display ? "display" : "inline"} mode`;
+  $("render-caption").textContent = `LaTeX output, ${display ? "display" : "inline"} mode`;
   const ticket = ++renderTicket;
   renderLatex(rendered, tex, display, which, () => ticket === renderTicket);
   renderNative(native, text);
@@ -287,12 +286,19 @@ async function restore() {
   return true;
 }
 
+// Back and forward move between shared states; the address without one
+// is the first example with the default options.
 window.addEventListener("hashchange", async () => {
-  if (await restore()) {
-    updateGutter();
-    syncExample();
-    convert();
+  if (!(await restore())) {
+    if (location.hash !== "") {
+      return;
+    }
+    input.value = EXAMPLES[0].mathml;
+    setOptions(DEFAULTS);
   }
+  updateGutter();
+  syncExample();
+  convert();
 });
 
 document.addEventListener("themechange", () => {
