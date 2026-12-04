@@ -30,7 +30,7 @@ at [mathconv.dev](https://mathconv.dev/).
 
 - **One style:** a formula gives the same LaTeX whichever tool wrote its MathML.
 - **Renders:** KaTeX and MathJax, the common web renderers, accept every output.
-- **Fast:** <!-- speed:start -->about 800,000 typical formulas a second through `convert_batch`, 840,000 in the Rust core, on one core of a GitHub-hosted runner ([measured](https://github.com/viktor-shcherb/mathconv/blob/main/docs/07-testing.md#throughput) on 2026-12-04)<!-- speed:end -->.
+- **Fast:** <!-- speed:start -->about 800,000 typical formulas a second through `convert_batch`, 840,000 in the Rust core, on one core of a GitHub-hosted runner ([measured](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/03-testing.md#throughput) on 2026-12-04)<!-- speed:end -->.
 - **Nothing silently lost:** broken markup is repaired, and anything left unconverted is kept as text and reported.
 
 ## Installation
@@ -75,7 +75,7 @@ result.output, result.fallbacks  # ('$E = mc^2$', []): fallbacks lists anything 
 The [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus)
 holds about 235,000 public MathML formulas from openly licensed
 articles, Wikipedia, textbooks and common converters
-([how this is measured](https://github.com/viktor-shcherb/mathconv/blob/main/docs/07-testing.md#corpus-evaluation)).
+([how this is measured](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/03-testing.md#corpus-evaluation)).
 
 <!-- coverage:start -->
 
@@ -90,9 +90,9 @@ Measured on 20,000 formulas held out for testing from the [mathconv corpus](http
 
 ## Documentation
 
-- [Usage](https://github.com/viktor-shcherb/mathconv/blob/main/docs/02-usage.md): the API and its options.
-- [LaTeX output style](https://github.com/viktor-shcherb/mathconv/blob/main/docs/04-latex-style.md): what the output looks like and why.
-- [Testing](https://github.com/viktor-shcherb/mathconv/blob/main/docs/07-testing.md): how quality is measured.
+- [Usage](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/02-python-api.md): the API and its options.
+- [LaTeX output style](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/09-latex-style.md): what the output looks like and why.
+- [Testing](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/03-testing.md): how quality is measured.
 - [Contributing](https://github.com/viktor-shcherb/mathconv/blob/main/CONTRIBUTING.md): reporting problems and changing the code.
 
 The other documents are in [docs](https://github.com/viktor-shcherb/mathconv/tree/main/docs).

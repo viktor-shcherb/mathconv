@@ -14,7 +14,7 @@ import mathconv
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCUMENTS = ["README.md", "docs/02-usage.md"]
+DOCUMENTS = ["README.md", "docs/guide/02-python-api.md"]
 FENCE = re.compile(r"^```python\n(.*?)^```", re.MULTILINE | re.DOTALL)
 
 

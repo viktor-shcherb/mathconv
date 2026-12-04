@@ -18,15 +18,15 @@ Each option belongs to a format and is passed as a keyword argument:
 
 - `prefer_carried_tex=True` returns the formula's carried TeX, when
   it has suitable carried TeX, instead of converting the markup. See
-  [Architecture](03-architecture.md#carried-tex) for which carried TeX
+  [Architecture](../internals/01-architecture.md#carried-tex) for which carried TeX
   is suitable.
 - `drop_labels=True` leaves out the labels of table rows, such as
   equation numbers, for callers that number equations themselves. By
   default a label is written at the end of its line: as `\tag*{…}` in a
   display formula that the table makes up, as in `E = mc^2 \tag*{(1)}`,
   and otherwise after the line, as
-  [LaTeX output style](04-latex-style.md#m4-a-row-label-is-a-tag-or-text-at-the-end-of-its-line)
-  and [Text output](05-text-output.md#m1-tables-are-written-in-rows)
+  [LaTeX output style](09-latex-style.md#m4-a-row-label-is-a-tag-or-text-at-the-end-of-its-line)
+  and [Text output](10-text-output.md#m1-tables-are-written-in-rows)
   describe.
 - `delimiters` selects the math delimiters around the body. `"none"`
   writes the body alone, `"dollar"` writes `$…$` for an inline formula
@@ -67,7 +67,7 @@ with no `math` element gives empty output and the fallback `no-math`.
 
 The `mathml` source reads presentation markup and content markup alike,
 in the same formula. Content markup is written in the notation of
-hand-written mathematics, as [LaTeX output style](04-latex-style.md#content-markup)
+hand-written mathematics, as [LaTeX output style](09-latex-style.md#content-markup)
 describes. A `semantics` element that holds both is converted from its
 presentation markup: its first child that is not an annotation when that
 is presentation markup, or else its first `annotation-xml` with

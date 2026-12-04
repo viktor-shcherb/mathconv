@@ -173,7 +173,7 @@ defines is rejected.
 `cargo xtask render` runs the check on the LaTeX output of every test
 case that has a LaTeX target, with the delimiters left off and in the
 display mode of its result, on every output shown in the examples of
-[LaTeX output style](04-latex-style.md), in display mode where the
+[LaTeX output style](../guide/09-latex-style.md), in display mode where the
 example's input is a display `math` element and inline otherwise, and
 on generated formulas that place every code point of the combining
 mark blocks alone and after a letter, a space, an escaped character and
@@ -418,7 +418,7 @@ something that the canonical output never writes: an old font switch, a
 forced size, a spacing command that no MathML records. The comparison
 should measure the engine against what the author meant, so the
 **reference rules** rewrite such a choice into the spelling that the
-[style rules](04-latex-style.md) write, or remove it where the engine
+[style rules](../guide/09-latex-style.md) write, or remove it where the engine
 writes nothing for it. They apply to the reference before it is
 rendered or compared, never to the output, and each follows from a
 style rule. Every rule applies to the spelling comparison. The comparison of
@@ -572,7 +572,7 @@ finish within two seconds, which catches superlinear behaviour.
 ## Documentation examples
 
 `tests/python/test_documents.py` runs the Python examples of the README
-and of [Usage](02-usage.md) against the installed package. An example
+and of [Usage](../guide/02-python-api.md) against the installed package. An example
 is a statement followed by its value in a comment, as in
 `# 'x^2'`, either on the same line or on the next, and the value may be
 followed by `:` and an explanation. The test fails when a statement
@@ -635,7 +635,7 @@ a command that minimises it with `cargo fuzz tmin`. The directories
 `fuzz/corpus/` and `fuzz/artifacts/` are not tracked by Git; the seeds
 are written from the test cases and the benchmark formulas on each run.
 Running the targets needs a nightly Rust toolchain and cargo-fuzz, as
-described in [Contributing](../CONTRIBUTING.md#development-setup).
+described in [Contributing](../../CONTRIBUTING.md#development-setup).
 
 `cargo xtask check` does not run the fuzz targets, which need a nightly
 toolchain and minutes of run time, so that the check stays fast. The

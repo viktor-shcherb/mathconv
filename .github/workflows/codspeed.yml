@@ -16,7 +16,7 @@ name: codspeed
 # owned by an organisation, add a job like `rust` with
 # `runs-on: codspeed-macro-x64-ryzen-9950x-ubuntu-24-04`, the build step
 # `cargo codspeed build --measurement-mode walltime --package mathconv-bench`
-# and `mode: walltime`; see docs/07-testing.md.
+# and `mode: walltime`; see docs/internals/03-testing.md.
 
 on:
   push:

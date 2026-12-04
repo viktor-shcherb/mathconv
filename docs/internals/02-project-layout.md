@@ -146,15 +146,15 @@ The commands in `xtask/` are:
 
 | Command  | Description |
 |----------|------|
-| `check`  | runs every check listed in [Contributing](../CONTRIBUTING.md#the-checks) |
+| `check`  | runs every check listed in [Contributing](../../CONTRIBUTING.md#the-checks) |
 | `render` | checks the LaTeX outputs of the test cases, of the style examples and of every combining mark with KaTeX and MathJax |
 | `bless`  | rewrites the `expected` fields of the given test cases |
 | `bench`  | measures conversion speed and instruction counts on the benchmark formulas, and names the command for the CodSpeed benchmarks |
-| `gate`   | compares instruction counts of the working tree with its base commit and with the last release; see the [benchmark gate](07-testing.md#the-benchmark-gate) |
-| `throughput` | measures the formulas converted per second by the Rust core and the installed wheel, as the [throughput job](07-testing.md#throughput) does; with `--readme`, writes the speed sentence of the README from `bench/throughput.json` |
+| `gate`   | compares instruction counts of the working tree with its base commit and with the last release; see the [benchmark gate](03-testing.md#the-benchmark-gate) |
+| `throughput` | measures the formulas converted per second by the Rust core and the installed wheel, as the [throughput job](03-testing.md#throughput) does; with `--readme`, writes the speed sentence of the README from `bench/throughput.json` |
 | `eval`   | converts the pinned evaluation sample of the corpus, measures fallbacks, renderer acceptance and agreement with reference TeX, and writes the README coverage table; with `--check`, fails if the table is out of date; with `--split`, evaluates the whole development or test split; with `--corpus`, evaluates a local file or directory; with `--report`, also writes an HTML report of the outputs that look different from their reference |
-| `release` | cuts a release on `dev`, as [Releasing](../RELEASING.md) describes; with `--next`, sets the development version that follows it |
-| `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](07-testing.md#fuzzing) |
+| `release` | cuts a release on `dev`, as [Releasing](../../RELEASING.md) describes; with `--next`, sets the development version that follows it |
+| `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](03-testing.md#fuzzing) |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
 | `site`   | builds the website into `target/site`, as [Website](#website) describes; with `--serve`, serves it on a local port |
 
@@ -184,7 +184,7 @@ kept. The generator finds them by querying the pinned renderers,
 through the render check, for every command that `unicode.xml` offers,
 and writes the result to
 `xtask/tables/renderer-commands.txt`; it also confirms that each known
-function name in [Concepts](01-concepts.md#function-names) is an
+function name in [Concepts](../guide/08-concepts.md#function-names) is an
 operator command in both renderers. The mathematical alphanumeric
 symbols, such as 𝐱, are left out of the symbol table: the table of
 styled letters maps each to its plain letter and variant. The generator
@@ -218,7 +218,7 @@ extension modules. It is built for **abi3**, the stable Python
 interface, so one compiled module serves every supported Python
 version. **maturin** builds the package: a **wheel**, the prebuilt
 package that pip installs without compiling, for each platform listed
-in [Usage](02-usage.md#python-versions-and-platforms),
+in [Usage](../guide/02-python-api.md#python-versions-and-platforms),
 and a source distribution for the others.
 
 The version is set once, in `[workspace.package]` of the root
@@ -237,7 +237,7 @@ wheels of every platform and the source distribution on each push to
 platform and runs the same tests. For a tag that starts with `v`, it
 first verifies the tag against the tree, and after the tests it uploads
 the files to PyPI through trusted publishing, which needs no stored
-token, and creates the GitHub Release. [Releasing](../RELEASING.md)
+token, and creates the GitHub Release. [Releasing](../../RELEASING.md)
 describes the release steps.
 
 ## Website

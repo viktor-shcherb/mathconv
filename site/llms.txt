@@ -22,16 +22,16 @@ Targets are `latex` and `text`. Options: `delimiters` (`"none"`, `"dollar"`, `"p
 ## Documentation
 
 - [README](https://github.com/viktor-shcherb/mathconv/blob/main/README.md): overview, installation, usage and the coverage table
-- [Usage](https://github.com/viktor-shcherb/mathconv/blob/main/docs/02-usage.md): the Python and Rust APIs, every option and fallback code
-- [Concepts](https://github.com/viktor-shcherb/mathconv/blob/main/docs/01-concepts.md): terms and background
-- [LaTeX output style](https://github.com/viktor-shcherb/mathconv/blob/main/docs/04-latex-style.md): what the LaTeX output looks like
-- [Text output](https://github.com/viktor-shcherb/mathconv/blob/main/docs/05-text-output.md): what the text output looks like
-- [Testing](https://github.com/viktor-shcherb/mathconv/blob/main/docs/07-testing.md): how quality and speed are measured
+- [Usage](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/02-python-api.md): the Python and Rust APIs, every option and fallback code
+- [Concepts](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/08-concepts.md): terms and background
+- [LaTeX output style](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/09-latex-style.md): what the LaTeX output looks like
+- [Text output](https://github.com/viktor-shcherb/mathconv/blob/main/docs/guide/10-text-output.md): what the text output looks like
+- [Testing](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/03-testing.md): how quality and speed are measured
 - [Changelog](https://github.com/viktor-shcherb/mathconv/blob/main/CHANGELOG.md)
 
 ## Optional
 
-- [Architecture](https://github.com/viktor-shcherb/mathconv/blob/main/docs/03-architecture.md): the pipeline from MathML to output
-- [Project layout](https://github.com/viktor-shcherb/mathconv/blob/main/docs/06-project-layout.md)
+- [Architecture](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/01-architecture.md): the pipeline from MathML to output
+- [Project layout](https://github.com/viktor-shcherb/mathconv/blob/main/docs/internals/02-project-layout.md)
 - [PyPI](https://pypi.org/project/mathconv/)
 - [The mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus): the public MathML formulas used for evaluation

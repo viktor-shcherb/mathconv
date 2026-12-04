@@ -6,7 +6,7 @@ setting up a development environment and what maintainers look for in
 a change.
 
 The documents in `docs/` describe how mathconv works and use the terms
-defined in [Concepts](docs/01-concepts.md). Reading them in their
+defined in [Concepts](docs/guide/08-concepts.md). Reading them in their
 numbered order is the quickest way into the code.
 
 ## Ways to contribute
@@ -40,7 +40,7 @@ issue for them.
 For a change in behaviour, such as a different LaTeX form for some
 construct, open an issue first and describe the input, the output you
 propose and why it is better. The rules in
-[LaTeX output style](docs/04-latex-style.md) and [Text output](docs/05-text-output.md)
+[LaTeX output style](docs/guide/09-latex-style.md) and [Text output](docs/guide/10-text-output.md)
 fit together, so agreeing on the rule before writing code saves you
 work. A small fix, such as an output that clearly breaks a documented
 rule, can go straight to a pull request.
@@ -48,7 +48,7 @@ rule, can go straight to a pull request.
 ### Adding test cases
 
 A **test case** is a small file with one input and the exact output
-expected for it, described in [Testing](docs/07-testing.md#test-cases).
+expected for it, described in [Testing](docs/internals/03-testing.md#test-cases).
 A test case that pins a documented behaviour is a good first
 contribution: it needs no knowledge of the engine, and it protects the
 behaviour from later changes.
@@ -111,7 +111,7 @@ cargo xtask check
 ```
 
 `cargo xtask <command>` runs the project commands in `xtask/`, listed
-in [Project layout](docs/06-project-layout.md#the-tree). The first run
+in [Project layout](docs/internals/02-project-layout.md#the-tree). The first run
 builds the workspace and takes a few minutes; later runs are faster.
 
 The benchmark gate counts instructions with Valgrind's Cachegrind,
@@ -177,13 +177,13 @@ which runs them on every pull request and on every commit of `dev` and
 | Change fragments | every file in `changes/` has a valid name and some text |
 | Tables           | the generated tables match a fresh run of the generator |
 | Coverage         | the coverage table in the README, with its conversion, renderer and reference columns, matches a fresh evaluation of the pinned evaluation sample; a change that alters it regenerates it with `cargo xtask eval` |
-| Speed            | the speed sentence of the README matches `bench/throughput.json`, the committed [throughput measurement](docs/07-testing.md#throughput) |
+| Speed            | the speed sentence of the README matches `bench/throughput.json`, the committed [throughput measurement](docs/internals/03-testing.md#throughput) |
 | Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | Site             | `cargo xtask site`: the WebAssembly module is built, converts a few formulas under Node.js through its JavaScript interface, and the website is assembled |
 | Fuzz             | `cargo xtask fuzz`: each fuzz target runs for a bounded time without a finding; continuous integration runs it for two minutes per target, and `cargo xtask check` leaves it out |
-| Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/07-testing.md#the-benchmark-gate), against the base commit and against the last release; formulas whose output changes are reported |
-| Benchmarks       | the Python benchmarks of `bench/python` run once against the built wheel; the `codspeed` workflow also builds and runs the Rust benchmarks and uploads both to [CodSpeed](docs/07-testing.md#continuous-benchmarking) |
+| Benchmark gate   | `cargo xtask gate`: instruction counts of the formulas whose output is unchanged stay within the limits of the [benchmark gate](docs/internals/03-testing.md#the-benchmark-gate), against the base commit and against the last release; formulas whose output changes are reported |
+| Benchmarks       | the Python benchmarks of `bench/python` run once against the built wheel; the `codspeed` workflow also builds and runs the Rust benchmarks and uploads both to [CodSpeed](docs/internals/03-testing.md#continuous-benchmarking) |
 
 The strict lint set denies, among others, `unsafe_code`, `unwrap_used`,
 `expect_used`, `panic`, `indexing_slicing`, `todo`, `unimplemented`,
@@ -316,10 +316,10 @@ a release is cut.
 
 ### Add a test case
 
-1. Find the behaviour in [LaTeX output style](docs/04-latex-style.md) or
-   [Text output](docs/05-text-output.md).
+1. Find the behaviour in [LaTeX output style](docs/guide/09-latex-style.md) or
+   [Text output](docs/guide/10-text-output.md).
 2. Write its smallest input as a case file in the directory of its
-   area, as described in [Testing](docs/07-testing.md#test-cases).
+   area, as described in [Testing](docs/internals/03-testing.md#test-cases).
 3. Run it with `cargo test --test cases -- <directory>/`.
 
 ### Add a test tag
@@ -331,7 +331,7 @@ a release is cut.
 
 ### Add a rewrite rule
 
-1. Check in [Project layout](docs/06-project-layout.md#where-new-code-goes)
+1. Check in [Project layout](docs/internals/02-project-layout.md#where-new-code-goes)
    that the rewrite stage is the right place for the rule.
 2. Write the rule in its own file,
    `crates/mathconv/src/rewrite/<rule_name>.rs`, as a `Rule`: its
@@ -349,7 +349,7 @@ a release is cut.
    on.
 4. When the rule changes the text of a node it keeps, mark the removed
    characters with the rule's name in the ledger described in
-   [Testing](docs/07-testing.md#conversion-checks); the walker marks
+   [Testing](docs/internals/03-testing.md#conversion-checks); the walker marks
    the characters of dropped nodes.
 5. Add the tag `rule:<rule-name>` to `tests/cases/tags.toml`, and test
    cases that carry it.
@@ -365,12 +365,12 @@ a release is cut.
 3. Add the tag `output:<format>` for a writer, or a tag for the
    reader's parse stage, with test cases.
 4. Add the format to
-   [Usage](docs/02-usage.md#formats-and-options)
+   [Usage](docs/guide/02-python-api.md#formats-and-options)
    and, for a writer, a style document.
 
 If the format needs something the math tree cannot express, reshape the
 tree first, in a commit of its own that updates every reader and
-writer, as [Architecture](docs/03-architecture.md#the-pipeline)
+writer, as [Architecture](docs/internals/01-architecture.md#the-pipeline)
 explains.
 
 ## Licence

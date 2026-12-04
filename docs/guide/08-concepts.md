@@ -145,7 +145,7 @@ position in its row: the first item is in **prefix** form, the last in
 `x` is prefix; between `a` and `b` it is infix. The `form` attribute
 sets the form directly. mathconv also treats a sign that follows a
 relation or another operator, as in `a = -b`, as prefix, which
-[Architecture](03-architecture.md#storage) describes. When the dictionary lists an operator only in
+[Architecture](../internals/01-architecture.md#storage) describes. When the dictionary lists an operator only in
 another form, that form's properties apply: `=` at the start of a row
 is still spaced as a relation.
 

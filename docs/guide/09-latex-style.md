@@ -145,7 +145,7 @@ these that applies:
 Invisible characters, such as the zero width space and joiner, the
 directional marks and the variation selectors, never reach the writer:
 the reader leaves them out of every token and text, as the
-[architecture](03-architecture.md#lower) describes, so they take no
+[architecture](../internals/01-architecture.md#lower) describes, so they take no
 rule of their own: `<mi>a</mi><mo>&#x200B;</mo><mi>b</mi>` is `ab`.
 
 Inside `\text{}`, a symbol that only math mode draws, such as `‼`, goes
@@ -615,7 +615,7 @@ function name is written `\operatorname{…}`. Rule S1 puts a space between
 a function name and a following letter or digit.
 
 Which tokens are function names is decided by the
-[rewrite stage](03-architecture.md#rewrite): an upright
+[rewrite stage](../internals/01-architecture.md#rewrite): an upright
 identifier that spells a known function name is one, with or without
 function application after it, and so is any other upright identifier of
 ASCII letters that function application follows, even a single letter,
@@ -635,7 +635,7 @@ identifier that is not a function name a space character is written
 the same way.
 
 A known name that is also a unit, as listed under
-[Function names that are also units](01-concepts.md#function-names-that-are-also-units),
+[Function names that are also units](08-concepts.md#function-names-that-are-also-units),
 is a function name only when the markup shows its use: function
 application follows it, it is the base of a script or of an under and
 over construct, a script on an empty base follows it, `arg` precedes
@@ -720,7 +720,7 @@ Source markup writes limits as under and over items or as scripts, and
 a formula should read as a person types it. The items below and above
 an operator that LaTeX sets with limits in display style, such as `\sum`
 or `\bigcup`, and above a function name that takes limits (the names
-listed in [Concepts](01-concepts.md#function-names-that-take-limits)),
+listed in [Concepts](08-concepts.md#function-names-that-take-limits)),
 are written as its subscript and superscript, whatever the markup says
 about movable limits, and `\limits` is never written for them. An
 integral is set with its limits beside it, so under and over items of
@@ -754,7 +754,7 @@ Over nothing, an accent is on an empty group. A line below, `_` or `¯`,
 is `\underline`, and an arrow below is `\underrightarrow`,
 `\underleftarrow` or `\underleftrightarrow`; any other accent below
 follows rule U4. An item is written as an accent only when it is
-flagged as one (see [the reader](03-architecture.md#lower)) and is one
+flagged as one (see [the reader](../internals/01-architecture.md#lower)) and is one
 character that LaTeX has an accent for. A mark that draws an accent is
 one whichever element holds it, so `<mtext>→</mtext>` over a base is
 `\vec`, and `accent="false"` does not turn a bar, a hat or a tilde into
@@ -838,7 +838,7 @@ With `\left` and `\right`, a side without a delimiter is written
 that gives only one of `open` and `close` has no delimiter on the other
 side, as one that gives it empty has, so no bracket that the author did
 not write appears; with neither, the delimiters are parentheses, as
-[the reader](03-architecture.md#lower) describes.
+[the reader](../internals/01-architecture.md#lower) describes.
 
 | Input                                                                      | Output                      |
 |----------------------------------------------------------------------------|-----------------------------|
@@ -1093,7 +1093,7 @@ output: \begin{aligned}a & = b \\ c & = d\end{aligned}
 ```
 
 The alignment of a column and the role of a table follow from the
-markup as [Architecture](03-architecture.md#lower) describes: from the
+markup as [Architecture](../internals/01-architecture.md#lower) describes: from the
 alignment of the table, the row and the cell, and from the classes that
 name an alignment, so that the same lines come out alike however the
 markup states their alignment. A table is one of equations when its
@@ -1237,7 +1237,7 @@ such as a Greek identifier, is math between `$` signs, as in
 `\tag*{$(\alpha)$}`. An empty label adds nothing. The `side` attribute,
 which places labels on the left, is not followed: the side of a tag is
 a setting of the renderer. The option `drop_labels` leaves labels out,
-as [Usage](02-usage.md#formats-and-options) describes.
+as [Usage](02-python-api.md#formats-and-options) describes.
 
 ```
 input:  <math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mtd></mlabeledtr></mtable></math>
@@ -1343,7 +1343,7 @@ head followed by its arguments in their recorded brackets.
 Content markup lowers to the same nodes as presentation markup, so every
 rule above applies to it. The rules in this section decide the notation
 that lowering chooses for content markup, as described in
-[Architecture](03-architecture.md#content-markup). Inputs are shown
+[Architecture](../internals/01-architecture.md#content-markup). Inputs are shown
 without the surrounding `<math>` element.
 
 ### K1. A product is written side by side, or with `\cdot` throughout
@@ -1480,7 +1480,7 @@ whatever its text. Any other `csymbol` is written as its text.
 ### D1. Delimiters touch the body, and an empty formula stays empty
 
 The `delimiters` option selects the delimiters, as described in
-[Usage](02-usage.md#formats-and-options). No space separates a
+[Usage](02-python-api.md#formats-and-options). No space separates a
 delimiter from the body. A formula with an empty body has empty
 output, whatever the option, so no empty `$$` appears.
 

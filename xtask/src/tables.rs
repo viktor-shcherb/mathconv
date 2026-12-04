@@ -24,7 +24,7 @@ const ACCENTS: &str = "xtask/tables/accents.txt";
 const PUNCTUATION: &str = "xtask/tables/punctuation.txt";
 
 /// The document that lists the known function names.
-const FUNCTION_NAMES_DOCUMENT: &str = "docs/01-concepts.md";
+const FUNCTION_NAMES_DOCUMENT: &str = "docs/guide/08-concepts.md";
 
 /// The elements of `unicode.xml` that offer a LaTeX command for a character.
 const OFFERED: [&str; 4] = ["latex", "mathlatex", "AMS", "IEEE"];
