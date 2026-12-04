@@ -1,1 +1,1 @@
-Security problems are reported privately, as `SECURITY.md` describes, and the package metadata names the maintainer address viktor@mathconv.dev.
+Security problems are reported privately, as `SECURITY.md` describes. Questions go to hello@mathconv.dev, and requests to remove corpus formulas to legal@mathconv.dev.

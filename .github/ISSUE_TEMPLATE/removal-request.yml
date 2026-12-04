@@ -11,7 +11,7 @@ body:
 
         This form is public. If you do not use GitHub, or prefer not to
         describe the request in public, write to
-        [viktor@mathconv.dev](mailto:viktor@mathconv.dev) with the same
+        [legal@mathconv.dev](mailto:legal@mathconv.dev) with the same
         details instead.
   - type: textarea
     id: rows

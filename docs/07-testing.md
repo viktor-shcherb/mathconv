@@ -205,7 +205,7 @@ for part of the rows, reference TeX. Only formulas whose source licence
 permits redistribution are published. To request the removal of a
 formula, open an issue with the
 [removal-request form](https://github.com/viktor-shcherb/mathconv/issues/new/choose),
-or write to [viktor@mathconv.dev](mailto:viktor@mathconv.dev) if you do
+or write to [legal@mathconv.dev](mailto:legal@mathconv.dev) if you do
 not use GitHub or prefer not to make the request in public; the rows are
 removed in the next revision of the dataset and are excluded from tests.
 

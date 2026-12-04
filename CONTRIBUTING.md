@@ -57,9 +57,11 @@ behaviour from later changes.
 
 Questions about using mathconv or about a planned change are welcome as
 issues. For anything you would rather not discuss in public, write to
-the maintainer at [viktor@mathconv.dev](mailto:viktor@mathconv.dev).
-Be respectful in issues and reviews; report conduct problems to the
-same address.
+[hello@mathconv.dev](mailto:hello@mathconv.dev). Requests to remove
+corpus formulas and other rights or licensing matters go to
+[legal@mathconv.dev](mailto:legal@mathconv.dev).
+Be respectful in issues and reviews; report conduct problems to
+[hello@mathconv.dev](mailto:hello@mathconv.dev).
 
 ## Development setup
 

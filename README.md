@@ -105,7 +105,7 @@ giving the MathML and the output you got.
 Report security problems privately, as the
 [security policy](https://github.com/viktor-shcherb/mathconv/blob/main/SECURITY.md)
 describes. Other questions can go to
-[viktor@mathconv.dev](mailto:viktor@mathconv.dev).
+[hello@mathconv.dev](mailto:hello@mathconv.dev).
 
 ## Licence
 
