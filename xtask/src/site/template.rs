@@ -455,8 +455,12 @@ pub fn fold(class: &str, summary: &str, content: &str) -> String {
 }
 
 /// The outline of a page: links to its sections down to the heading
-/// level `deepest`, folded on narrow screens.
+/// level `deepest`, folded on narrow screens; nothing for a page without
+/// sections.
 pub fn outline(headings: &[Heading], deepest: u8) -> String {
+    if !headings.iter().any(|heading| heading.level <= deepest) {
+        return String::new();
+    }
     let mut html = String::from(
         "<nav class=\"toc\" aria-label=\"On this page\"><p class=\"toc-h\">On this page</p><ul>",
     );
@@ -558,6 +562,7 @@ mod tests {
         assert!(shallow.contains("<a href=\"#a\">A link</a>"));
         assert!(!shallow.contains("#b"));
         assert!(outline(&headings, 3).contains("<li class=\"toc-3\"><a href=\"#b\">B</a></li>"));
+        assert_eq!(outline(&headings[1..], 2), "");
     }
 
     #[test]
