@@ -1,1 +1,3 @@
-Conversion checks only the rewrite rules that a formula could need, which most formulas need none of: about 4% fewer instructions on small formulas and 1% to 2% fewer on others.
+Conversion asks only the rewrite rules that a formula could need, and
+most formulas need none: typical formulas take about 1% to 5% fewer
+instructions, and very large ones about as many as before.
