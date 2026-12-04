@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { Converter, convert, init, initSync, version } from "mathconv";
+import { Converter, convert, init, initSync, version } from "@mathconv/mathconv";
 
 const ROOT = "<math><msqrt><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></msqrt></math>";
 
@@ -137,7 +137,7 @@ test("values of the wrong type throw TypeError", () => {
 
 test("the version is the version of the package", async () => {
   const { readFile } = await import("node:fs/promises");
-  const manifest = JSON.parse(await readFile(new URL(import.meta.resolve("mathconv/package.json"))));
+  const manifest = JSON.parse(await readFile(new URL(import.meta.resolve("@mathconv/mathconv/package.json"))));
   assert.equal(version, manifest.version);
   assert.match(version, /^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?(-dev\.0|\.dev\.0)?$/);
 });

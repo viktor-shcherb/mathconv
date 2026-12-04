@@ -1,4 +1,4 @@
-# mathconv
+# @mathconv/mathconv
 
 mathconv converts math formulas from MathML, the markup that web pages,
 e-books and journal articles use for mathematics, into LaTeX or plain
@@ -11,7 +11,7 @@ It converts a formula the same way as the Python package and the
 ## Installation
 
 ```sh
-npm install mathconv
+npm install @mathconv/mathconv
 ```
 
 mathconv is in early development: until 1.0, output and API can change
@@ -20,7 +20,7 @@ between releases, so pin a version if you need reproducible output.
 ## Usage
 
 ```js
-import { convert, Converter } from "mathconv";
+import { convert, Converter } from "@mathconv/mathconv";
 
 const mathml = "<math><msqrt><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></msqrt></math>";
 convert(mathml); // "\\sqrt{x^2 + 1}"
@@ -35,12 +35,13 @@ result.fallbacks; // []: anything left unconverted would be listed here
 ```
 
 In Node.js the WebAssembly module loads when the package is imported,
-and `require("mathconv")` works as well. Other runtimes that follow the
-`node` export condition are expected to behave the same but are not
-tested. In browsers and bundlers, load it once before converting:
+and `require("@mathconv/mathconv")` works as well. Other runtimes that
+follow the `node` export condition are expected to behave the same but
+are not tested. In browsers and bundlers, load it once before
+converting:
 
 ```js
-import { init, convert } from "mathconv";
+import { init, convert } from "@mathconv/mathconv";
 
 await init();
 ```
@@ -48,7 +49,7 @@ await init();
 `init()` fetches the module from next to the package's JavaScript, which
 works with webpack, Vite and ES modules loaded directly in the browser.
 With other setups, such as esbuild, pass the address or the bytes of the
-module, which the package exports as `mathconv/mathconv.wasm`.
+module, which the package exports as `@mathconv/mathconv/mathconv.wasm`.
 
 ## Documentation
 

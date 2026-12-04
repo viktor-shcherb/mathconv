@@ -200,7 +200,7 @@ pub fn npm_version(tree: &Path) -> Result<String, Error> {
 }
 
 /// The dist-tag that the npm package of the tree is published under:
-/// `latest`, which `npm install mathconv` installs, for a release, and for
+/// `latest`, which `npm install @mathconv/mathconv` installs, for a release, and for
 /// a pre-release as long as the changelog has no release; `next` for a
 /// pre-release after the first release.
 pub fn npm_dist_tag() -> Result<&'static str, Error> {

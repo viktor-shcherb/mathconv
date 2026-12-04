@@ -1,7 +1,7 @@
 // Checked by `tsc`: the declarations describe the API as the tests use it.
 
-import { Converter, convert, init, initSync, version } from "mathconv";
-import type { Fallback, FallbackCode, Options, Result } from "mathconv";
+import { Converter, convert, init, initSync, version } from "@mathconv/mathconv";
+import type { Fallback, FallbackCode, Options, Result } from "@mathconv/mathconv";
 
 await init();
 await init(new URL("https://example.org/mathconv.wasm"));

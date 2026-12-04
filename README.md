@@ -50,7 +50,7 @@ mathconv is on npm as a WebAssembly build with the same
 output ([JavaScript API](https://mathconv.dev/docs/guide/javascript-api/)):
 
 ```sh
-npm install mathconv
+npm install @mathconv/mathconv
 ```
 
 ## Usage

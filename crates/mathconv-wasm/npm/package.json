@@ -1,5 +1,5 @@
 {
-  "name": "mathconv",
+  "name": "@mathconv/mathconv",
   "version": "{{version}}",
   "description": "Converts MathML formulas to LaTeX or plain text in one consistent style",
   "keywords": ["mathml", "latex", "tex", "math", "formula", "equation", "conversion", "katex", "mathjax", "webassembly"],
@@ -25,6 +25,9 @@
   "types": "./index.d.ts",
   "files": ["index.js", "index.d.ts", "node.js", "mathconv_glue.js", "mathconv_glue_bg.wasm", "NOTICE"],
   "sideEffects": ["./node.js"],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=22.12"
   }

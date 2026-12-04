@@ -23,7 +23,7 @@ A report is most useful when it includes:
 - the input, exactly as you passed it to mathconv;
 - the output you got;
 - the output you expected, or what is wrong with the output you got;
-- the mathconv version, from `pip show mathconv` or `npm ls mathconv`;
+- the mathconv version, from `pip show mathconv` or `npm ls @mathconv/mathconv`;
 - the options you used, if any.
 
 If possible, reduce the input to the smallest formula that still shows

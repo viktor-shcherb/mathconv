@@ -1,1 +1,1 @@
-mathconv is on npm: `npm install mathconv` gives JavaScript and TypeScript a WebAssembly build with the same output, `convert`, and a `Converter` with `convert`, `result`, `convertBatch` and `resultBatch`, in Node.js 22.12 and later, bundlers and browsers.
+mathconv is on npm: `npm install @mathconv/mathconv` gives JavaScript and TypeScript a WebAssembly build with the same output, `convert`, and a `Converter` with `convert`, `result`, `convertBatch` and `resultBatch`, in Node.js 22.12 and later, bundlers and browsers.

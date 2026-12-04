@@ -2,7 +2,7 @@
 
 Reference for the mathconv npm package: installation, loading the WebAssembly module in Node.js, bundlers and browsers, the convert function, the Converter class, results, errors and performance.
 
-The npm package `mathconv` is the Rust core compiled to
+The npm package `@mathconv/mathconv` is the Rust core compiled to
 **WebAssembly**, a portable binary format that browsers and JavaScript
 runtimes execute at close to native speed, with a JavaScript module and
 TypeScript declarations around it. It converts exactly as the Python
@@ -14,7 +14,7 @@ here too.
 ## Installation
 
 ```sh
-npm install mathconv
+npm install @mathconv/mathconv
 ```
 
 The package works in Node.js 22.12 and later, bundlers such as webpack,
@@ -31,29 +31,30 @@ call before that throws an `Error` that says so.
 
 In Node.js, the package reads the module from disk and instantiates it
 synchronously when it is imported, so conversions work straight away.
-`require("mathconv")` loads the same module from CommonJS.
+`require("@mathconv/mathconv")` loads the same module from CommonJS.
 
 Everywhere else, call `init` once and await it:
 
 ```js
-import { init, convert } from "mathconv";
+import { init, convert } from "@mathconv/mathconv";
 
 await init();
 convert("<math><mi>x</mi></math>"); // "x"
 ```
 
-Without an argument, `init` fetches the module from its file next to
-the package's JavaScript, an address that webpack, Vite and browsers
-loading ES modules resolve by themselves. Other setups pass the module
-to `init`: its address, a `Response`, its bytes or a compiled
+Without an argument, `init` fetches the module from its file next to the
+package's JavaScript, an address that webpack, Vite and browsers loading
+ES modules resolve by themselves. Other setups pass the module to
+`init`: its address, a `Response`, its bytes or a compiled
 `WebAssembly.Module`. The package exports the file as
-`mathconv/mathconv.wasm`, so a bundler that turns a file import into an
-address supplies it. With esbuild, `--loader:.wasm=file` does that,
-and `--public-path` sets where the output directory is served:
+`@mathconv/mathconv/mathconv.wasm`, so a bundler that turns a file
+import into an address supplies it. With esbuild, `--loader:.wasm=file`
+does that, and `--public-path` sets where the output directory is
+served:
 
 ```js
-import { init } from "mathconv";
-import wasm from "mathconv/mathconv.wasm";
+import { init } from "@mathconv/mathconv";
+import wasm from "@mathconv/mathconv/mathconv.wasm";
 
 await init(wasm);
 ```
@@ -63,9 +64,9 @@ them, `initSync(bytes)` loads the module synchronously. Calls of `init`
 and `initSync` after the first do nothing. The module is about 210 KB
 compressed with gzip.
 
-When bundling a Node.js program, mark `mathconv` as external, as for
-other packages that read files of their own, so that the package finds
-its module.
+When bundling a Node.js program, mark `@mathconv/mathconv` as external,
+as for other packages that read files of their own, so that the package
+finds its module.
 
 ## Functions
 
@@ -80,7 +81,7 @@ and `false` for `True` and `False`. A property that is left out or
 `undefined` keeps its default.
 
 ```js
-import { convert } from "mathconv";
+import { convert } from "@mathconv/mathconv";
 
 convert("<math><msup><mi>x</mi><mn>2</mn></msup></math>"); // "x^2"
 convert("<math><mfrac><mn>1</mn><mi>x</mi></mfrac></math>", { target: "text" }); // "1/x"
@@ -109,7 +110,7 @@ converted on its own, so broken markup in one affects only its own
 result.
 
 ```js
-import { Converter } from "mathconv";
+import { Converter } from "@mathconv/mathconv";
 
 const converter = new Converter({ delimiters: "dollar" });
 converter.convertBatch(["<math><mi>a</mi></math>", '<math display="block"><mi>b</mi></math>']);

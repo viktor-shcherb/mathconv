@@ -188,7 +188,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: npm-package
-          path: target/npm/mathconv-*.tgz
+          path: target/npm/mathconv-mathconv-*.tgz
 
   npm-test:
     name: npm test on Node.js ${{ matrix.node }}
@@ -213,7 +213,7 @@ jobs:
         working-directory: crates/mathconv-wasm/tests
         run: |
           npm ci --no-audit --no-fund
-          npm install --no-save --no-audit --no-fund "$GITHUB_WORKSPACE"/dist/mathconv-*.tgz
+          npm install --no-save --no-audit --no-fund "$GITHUB_WORKSPACE"/dist/mathconv-mathconv-*.tgz
           npm test
 
   # Runs the API tests of the npm package under Deno, which is not a
@@ -233,11 +233,11 @@ jobs:
         with:
           deno-version: v2.9.8
       # npm installs the tarball into node_modules; Deno resolves
-      # `mathconv` from there and needs to read only the repository.
+      # `@mathconv/mathconv` from there and needs to read only the repository.
       - name: Install the package and run the tests
         working-directory: crates/mathconv-wasm/tests
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund --omit=dev "$GITHUB_WORKSPACE"/dist/mathconv-*.tgz
+          npm install --no-save --no-package-lock --no-audit --no-fund --omit=dev "$GITHUB_WORKSPACE"/dist/mathconv-mathconv-*.tgz
           deno test --node-modules-dir=manual --allow-read="$GITHUB_WORKSPACE" \
             api.test.js init.test.js documents.test.js package.test.js
 
@@ -272,7 +272,7 @@ jobs:
           name: npm-package
           path: npm
       - name: Unpack the npm package
-        run: tar --extract --gzip --file npm/mathconv-*.tgz --directory npm
+        run: tar --extract --gzip --file npm/mathconv-mathconv-*.tgz --directory npm
       - name: Measure
         run: >
           cargo xtask throughput --runs 5
@@ -330,14 +330,14 @@ jobs:
         env:
           DIST_TAG: ${{ needs.verify.outputs.npm-dist-tag }}
         run: |
-          tarball=$(echo dist/mathconv-*.tgz)
+          tarball=$(echo dist/mathconv-mathconv-*.tgz)
           version=$(tar --extract --gzip --to-stdout --file "$tarball" package/package.json | jq --raw-output .version)
-          published=$(npm view "mathconv@$version" version 2>/dev/null || true)
+          published=$(npm view "@mathconv/mathconv@$version" version 2>/dev/null || true)
           if [ "$published" = "$version" ]; then
-            echo "::notice::mathconv $version is already on npm"
+            echo "::notice::@mathconv/mathconv $version is already on npm"
             exit 0
           fi
-          npm publish "$tarball" --tag "$DIST_TAG" --provenance
+          npm publish "$tarball" --tag "$DIST_TAG" --access public --provenance
 
   # The GitHub Release holds the notes of the version, the wheels, the
   # source distribution, the npm package and the throughput measurement

@@ -6,9 +6,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-const directory = new URL("./node_modules/mathconv/", import.meta.url);
+const directory = new URL("./node_modules/@mathconv/mathconv/", import.meta.url);
 const mathconv = await import(new URL("index.js", directory));
-const wasm = new URL(import.meta.resolve("mathconv/mathconv.wasm"));
+const wasm = new URL(import.meta.resolve("@mathconv/mathconv/mathconv.wasm"));
 
 test("converting before init throws", () => {
   assert.throws(() => mathconv.convert("<math><mi>x</mi></math>"), { message: /call `await init\(\)` first/ });

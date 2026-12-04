@@ -21,7 +21,7 @@ WebAssembly build that converts the same way;
 [JavaScript API reference](11-javascript-api.md) covers it:
 
 ```sh
-npm install mathconv
+npm install @mathconv/mathconv
 ```
 
 mathconv is in early development. Until version 1.0, the output and

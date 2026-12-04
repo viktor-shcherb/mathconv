@@ -54,11 +54,12 @@ The npm package carries the same version as a semantic version, which
 
 npm installs the version that the dist-tag `latest` points to. A release
 is published under `latest`. A pre-release is published under `latest`
-as long as no release exists, so that `npm install mathconv` installs
-the newest pre-release as `pip install --pre mathconv` does; once a
-release exists, pre-releases go to `next` and are installed with
-`npm install mathconv@next`. `cargo xtask npm --dist-tag` prints the
-dist-tag of the version of the tree, judging from `CHANGELOG.md`.
+as long as no release exists, so that `npm install @mathconv/mathconv`
+installs the newest pre-release as `pip install --pre mathconv` does;
+once a release exists, pre-releases go to `next` and are installed with
+`npm install @mathconv/mathconv@next`. `cargo xtask npm --dist-tag`
+prints the dist-tag of the version of the tree, judging from
+`CHANGELOG.md`.
 
 ## What a release publishes
 
@@ -81,7 +82,7 @@ these jobs in this order:
    [PyPI](https://pypi.org/project/mathconv/) through trusted
    publishing. It runs in the `pypi` environment of the repository.
 5. `npm-publish` publishes the npm package to
-   [npm](https://www.npmjs.com/package/mathconv) through trusted
+   [npm](https://www.npmjs.com/package/@mathconv/mathconv) through trusted
    publishing, with a provenance statement that links the package to
    the workflow run, under the dist-tag that `verify` chose. It runs in
    the `npm` environment, independently of `publish`: neither waits for
@@ -165,7 +166,7 @@ GitHub.
 6. Watch the `wheels` workflow of the tag until `github-release` and
    `npm-publish` finish. Then check that `pip install --pre
    mathconv==0.1.0a1` works in a fresh environment, and that
-   `npm view mathconv dist-tags` shows the version under its dist-tag.
+   `npm view @mathconv/mathconv dist-tags` shows the version under its dist-tag.
 
 7. Start the next development version, naming the version of the next
    release, for example `0.1.0a2`, or `0.1.0` after the last
@@ -238,7 +239,7 @@ skip it unless it is named exactly, fix the problem on `dev`, and cut
 the next version, such as `0.1.0a2` after `0.1.0a1`, or `0.1.1` after
 `0.1.0`. Mark the GitHub Release of the broken version as a pre-release
 and name the replacement version in its description. On npm, deprecate
-the broken version with `npm deprecate mathconv@<npm-version>
+the broken version with `npm deprecate @mathconv/mathconv@<npm-version>
 "<reason>"`, which makes npm warn whoever installs it.
 
 ## Publishing setup
@@ -249,7 +250,7 @@ These steps are done once, on GitHub and PyPI:
   with owner `viktor-shcherb`, repository `mathconv`, workflow
   `wheels.yml` and environment `pypi`. Until the first upload creates
   the project, this is a pending publisher.
-- On npmjs.com, in the settings of the package `mathconv`, add a trusted
+- On npmjs.com, in the settings of the package `@mathconv/mathconv`, add a trusted
   publisher for GitHub Actions with organization or user
   `viktor-shcherb`, repository `mathconv`, workflow filename
   `wheels.yml` and environment `npm`, allowed to publish. Then set
