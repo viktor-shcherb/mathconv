@@ -251,7 +251,9 @@ at the root of a domain and under a path.
 
 - `pkg/` holds the WebAssembly build of the converter. The binding crate
   is built with the `wasm` profile of the workspace, which optimises for
-  size, and **wasm-bindgen** writes the module and its JavaScript glue.
+  size, **wasm-bindgen** writes the module and its JavaScript glue, and
+  `wasm-opt -Oz` from binaryen shrinks the module further when it is
+  installed. CI always installs it, so the published module is optimised.
   `crates/mathconv-wasm/tests/binding.mjs` then converts formulas through
   them under Node.js. The binding offers the interface of the Python
   package: `convert`, and a `Converter` with `convert`, `result` and their

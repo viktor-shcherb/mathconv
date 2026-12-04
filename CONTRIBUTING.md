@@ -86,6 +86,11 @@ You need:
   cargo install wasm-bindgen-cli --version 0.2.130 --locked
   ```
 
+- optionally, [binaryen](https://github.com/WebAssembly/binaryen),
+  for example with `brew install binaryen`. The site build optimises the
+  WebAssembly module for size with its `wasm-opt`, and without it says
+  so and leaves the module unoptimised;
+
 - to run the fuzz targets, a nightly Rust toolchain and
   [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html), which
   work on Linux and macOS:

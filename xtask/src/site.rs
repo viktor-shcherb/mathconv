@@ -142,6 +142,7 @@ fn webassembly(pkg: &Path) -> Result<(), Error> {
     if !status.success() {
         return Err("wasm-bindgen failed".into());
     }
+    shrink(&pkg.join("mathconv_bg.wasm"))?;
     let test = root().join("crates/mathconv-wasm/tests/binding.mjs");
     let status = Command::new("node").arg(test).arg(pkg).status()?;
     if !status.success() {
@@ -152,6 +153,33 @@ fn webassembly(pkg: &Path) -> Result<(), Error> {
         "site: mathconv_bg.wasm is {} bytes, {} gzipped",
         bytes.len(),
         gzipped(&bytes)?
+    );
+    Ok(())
+}
+
+/// Optimises the module for size with `wasm-opt -Oz` from binaryen when
+/// it is installed. Without it the module stays as the compiler wrote it,
+/// which is larger but behaves the same.
+fn shrink(module: &Path) -> Result<(), Error> {
+    let Ok(version) = Command::new("wasm-opt").arg("--version").output() else {
+        eprintln!(
+            "site: wasm-opt not found, so the module is not optimised for size; \
+             install binaryen to optimise it"
+        );
+        return Ok(());
+    };
+    let status = Command::new("wasm-opt")
+        .arg("-Oz")
+        .arg(module)
+        .arg("-o")
+        .arg(module)
+        .status()?;
+    if !status.success() {
+        return Err("wasm-opt failed".into());
+    }
+    eprintln!(
+        "site: optimised the module with {}",
+        String::from_utf8_lossy(&version.stdout).trim()
     );
     Ok(())
 }
