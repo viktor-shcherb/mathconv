@@ -1,1 +1,0 @@
-The website [mathconv.dev](https://mathconv.dev/) has a page for each conversion, with examples and the calls in Python and JavaScript, and a benchmarks page, next to the playground and the documentation.

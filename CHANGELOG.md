@@ -3,6 +3,20 @@
 Release notes for every version of mathconv, newest first. Unreleased
 changes are described by the fragments in [`changes/`](changes).
 
+## 0.1.0a4 (2026-12-04)
+
+### Added
+
+- mathconv is on npm as `@mathconv/mathconv`: a WebAssembly build of the same engine, with TypeScript declarations, whose `convert` and `Converter` (`convert`, `result`, `convertBatch` and `resultBatch`) take the options of the Python package and give the same output. It works in Node.js 22.12 and later, Deno 2.9 and later with `--allow-read` for the package's `.wasm` file, bundlers and browsers, as the [JavaScript API reference](https://mathconv.dev/docs/guide/javascript-api/) describes.
+- The documentation is a user guide at [mathconv.dev/docs](https://mathconv.dev/docs/): installation, the Python and JavaScript APIs, the options, rendering the LaTeX output with KaTeX, MathJax and LaTeX, supported MathML, performance and a FAQ, with reference pages for the concepts, the LaTeX style rules and the text output. It also notes that MathJax 3 needs its `textmacros` package to show escaped characters in `\text{}` correctly.
+- The website [mathconv.dev](https://mathconv.dev/) has a page for each conversion, with examples and the calls in Python and JavaScript, and a benchmarks page, next to the playground and the documentation.
+
+### Performance
+
+- The playground converts typical formulas about 1.7 times as fast: its WebAssembly build, the one the npm package ships, is optimised for speed as well as size, which makes the module about 9% larger.
+
+Measured speed, MathML to LaTeX on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 9V74 80-Core Processor): 806,479 typical formulas a second through `Converter.convert_batch` and 847,127 in the Rust core; over the whole benchmark set, with its large and stress formulas, 313,018 and 318,986 (commit 483efea79f45, 2026-12-04).
+
 ## 0.1.0a3 (2026-12-04)
 
 ### Added
