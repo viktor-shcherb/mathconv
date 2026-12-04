@@ -5,9 +5,12 @@ description: How much of real-world MathML mathconv converts, how often
   converts on one core, with how each figure is measured.
 width: wide
 -->
-<div class="page-head">
-  <h1>Benchmarks</h1>
-  <p class="lede">How much of real-world MathML mathconv converts, and how fast. The figures describe mathconv {{version}}, the release this site runs, and are regenerated with every release.</p>
+<div class="band">
+  <div class="band-text">
+    <h1>Benchmarks</h1>
+    <p class="lede">How much of real-world MathML mathconv converts, and how fast. The figures describe mathconv {{version}}, the release this site runs, and are regenerated with every release.</p>
+  </div>
+  <dl class="measured">{{measured}}</dl>
 </div>
 
 <section class="band" id="coverage" aria-labelledby="coverage-title">
@@ -17,7 +20,7 @@ width: wide
   </div>
   <ul class="stats">{{coverage_stats}}</ul>
   {{coverage_table}}
-  <div class="band-text">{{coverage_note}}</div>
+  {{coverage_note}}
 </section>
 
 <section class="band" id="throughput" aria-labelledby="throughput-title">
@@ -27,6 +30,6 @@ width: wide
   </div>
   <ul class="stats">{{speed_stats}}</ul>
   {{speed_table}}
-  <div class="band-text">{{speed_note}}</div>
+  {{speed_note}}
   {{files_table}}
 </section>

@@ -227,7 +227,7 @@ impl Docs {
     /// The side navigation, with the page at `key` marked, below the
     /// version menu.
     fn sidebar(&self, library: &Library, edition: usize, root: &str, key: &str) -> String {
-        let mut html = String::from("<nav class=\"docs-nav\" aria-label=\"Documentation\">");
+        let mut html = String::from("<nav class=\"side-nav\" aria-label=\"Documentation\">");
         html.push_str(&library.menu(root, Some((edition, key))));
         let marked = |this: &str| {
             if this == key {
@@ -245,7 +245,7 @@ impl Docs {
         for section in &self.sections {
             let _ = write!(
                 html,
-                "<p class=\"docs-nav-h\">{}</p><ul>",
+                "<p class=\"side-nav-h\">{}</p><ul>",
                 escape(section.title)
             );
             for doc in &section.pages {
@@ -253,7 +253,7 @@ impl Docs {
                     .iter()
                     .find(|(key, slug, _)| *key == section.key && *slug == doc.slug)
                 {
-                    let _ = write!(html, "<li class=\"docs-nav-sub\">{subheading}</li>");
+                    let _ = write!(html, "<li class=\"side-nav-sub\">{subheading}</li>");
                 }
                 let _ = write!(
                     html,
@@ -266,7 +266,7 @@ impl Docs {
             html.push_str("</ul>");
         }
         html.push_str("</nav>");
-        template::fold("docs-fold", "Documentation", &html)
+        html
     }
 
     fn index(&self, library: &Library, edition: usize) -> Result<Page, Error> {
@@ -292,15 +292,29 @@ impl Docs {
             }
             sections.push_str("</ul></section>\n");
         }
-        let main = format!(
-            "<div class=\"docs\">\n{}\n<article class=\"doc\">\n<h1>Documentation</h1>\n\
+        let article = format!(
+            "<h1>Documentation</h1>\n\
              <p class=\"lede\">The guide explains how to use mathconv and what its output looks \
              like; the internals describe how it works and how it is tested. The \
              <a href=\"{root}playground/\">playground</a> runs the converter in the browser, and \
              the <a href=\"{REPOSITORY}/blob/main/CHANGELOG.md\">changelog</a> lists what changed \
-             in each release.</p>\n{}{sections}</article>\n</div>\n",
-            self.sidebar(library, edition, &root, ""),
+             in each release.</p>\n{}{sections}",
             library.notice(edition, "", &root),
+        );
+        let headings: Vec<markdown::Heading> = self
+            .sections
+            .iter()
+            .map(|section| markdown::Heading {
+                level: 2,
+                id: section.key.to_owned(),
+                html: escape(section.title),
+            })
+            .collect();
+        let main = template::frame(
+            "Documentation",
+            &self.sidebar(library, edition, &root, ""),
+            &template::outline(&headings, 2),
+            &article,
         );
         Ok(Page {
             title: "Documentation · mathconv".to_owned(),
@@ -308,7 +322,7 @@ impl Docs {
                 "The mathconv documentation: the Python and Rust APIs, the LaTeX and text \
                           output styles, the architecture of the converter and how it is tested."
                     .to_owned(),
-            width: Width::Docs,
+            width: Width::Frame,
             section: "docs/".to_owned(),
             head: String::new(),
             main,
@@ -356,23 +370,25 @@ impl Docs {
                 escape(&next.title)
             );
         }
-        let main = format!(
-            "<div class=\"docs\">\n{sidebar}\n{outline}\n<article class=\"doc\">\n\
-             <nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"{root}{base}\">Docs</a> \
+        let article = format!(
+            "<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"{root}{base}\">Docs</a> \
              <span aria-hidden=\"true\">/</span> <a href=\"{root}{base}#{section_key}\">{section}</a></nav>\n\
              <h1>{title}</h1>\n<p class=\"lede\">{summary}</p>\n{note}{body}\
              <nav class=\"pager\" aria-label=\"Previous and next page\">{pager}</nav>\n\
-             <p class=\"edit\">{source}</p>\n\
-             </article>\n</div>\n",
+             <p class=\"edit\">{source}</p>\n",
             base = self.base,
             section_key = section.key,
             section = escape(section.title),
             title = escape(&doc.title),
             body = rendered.html,
             source = library.source(edition, &doc.source),
-            sidebar = self.sidebar(library, edition, &root, &key),
-            outline = template::outline(&rendered.headings, 3),
             note = library.notice(edition, &key, &root),
+        );
+        let main = template::frame(
+            "Documentation",
+            &self.sidebar(library, edition, &root, &key),
+            &template::outline(&rendered.headings, 3),
+            &article,
         );
         let address = format!("{url}{path}");
         let head = template::structured_data(&serde_json::json!({
@@ -399,7 +415,7 @@ impl Docs {
         Ok(Page {
             title: format!("{} · mathconv docs", doc.title),
             description: markdown::plain(&doc.summary),
-            width: Width::Docs,
+            width: Width::Frame,
             section: "docs/".to_owned(),
             head,
             main,

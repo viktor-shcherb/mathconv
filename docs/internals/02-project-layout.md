@@ -305,7 +305,10 @@ Security Policy. The pages are:
   conversions are the rows of the coverage table, and each needs a
   content file in `site/conversions/`, so a new reader or writer adds its
   page with one file. The build fills the worked examples, the Python
-  calls and the measured figures by running the engine;
+  calls and the measured figures by running the engine. These pages
+  share the frame of the documentation: a side navigation, here of the
+  conversions and the pages about the one shown, the text column and
+  the outline;
 - the documentation, as [Versioned documentation](#versioned-documentation)
   describes: `docs/guide/NN-slug.md` and `docs/internals/NN-slug.md`
   become `/docs/guide/slug/` and `/docs/internals/slug/`, with the side

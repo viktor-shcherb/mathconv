@@ -5,8 +5,9 @@
 //! The conversions are the rows of the coverage table, so a page exists
 //! exactly for each conversion that is measured. Each needs a content
 //! file, `site/conversions/<source>-to-<target>.md`: front matter with the
-//! title, the meta description, the names of the formats and the examples
-//! to show, then Markdown whose first paragraph is the lead. Lines that
+//! title, the meta description, the names of the formats, the
+//! documentation page of the output style and the examples to show, then
+//! Markdown whose first paragraph is the lead. Lines that
 //! hold only `{{examples}}`, `{{python}}`, `{{javascript}}` or
 //! `{{figures}}` receive the worked examples, the Python usage, the
 //! JavaScript section and the measured figures, all generated with the
@@ -41,6 +42,9 @@ pub struct Conversion {
     pub output: String,
     /// The examples, by slug; the first fills the converter.
     pub examples: Vec<String>,
+    /// The documentation page of the output style, by its path in the
+    /// repository.
+    pub style: String,
     /// The lead paragraph and the rest of the content, as Markdown.
     lede: String,
     body: String,
@@ -122,6 +126,7 @@ fn parse(source: &str, target: &str, text: &str) -> Result<Conversion, Error> {
         description: field("description")?,
         input: field("input")?,
         output: field("output")?,
+        style: field("style")?,
         examples,
         lede: lede.to_owned(),
         body: body.to_owned(),
@@ -247,14 +252,15 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
     }
     .html(site, &root)?;
     let (body, headings) = article(site, conversion, &shown, &root)?;
-    let main = format!(
-        "<div class=\"with-aside\">\n<div class=\"lead\"><h1>{title}</h1>\
-         <p class=\"lede\">{lede}</p>\n{widget}</div>\n\
-         <aside class=\"aside\">{outline}</aside>\n\
-         <article class=\"prose\">\n{body}</article>\n</div>\n",
-        title = escape(&conversion.title),
-        lede = markdown::inline(&conversion.lede)?,
-        outline = template::outline(&headings, 2),
+    let main = template::frame(
+        "Conversions",
+        &navigation(site, conversion, &root)?,
+        &template::outline(&headings, 2),
+        &format!(
+            "<h1>{title}</h1>\n<p class=\"lede\">{lede}</p>\n{widget}{body}",
+            title = escape(&conversion.title),
+            lede = markdown::inline(&conversion.lede)?,
+        ),
     );
     let url = format!("{}{path}", site.url);
     let head = format!(
@@ -274,7 +280,7 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
         path: path.clone(),
         title: format!("{} · mathconv", conversion.title),
         description: conversion.description.clone(),
-        width: Width::Read,
+        width: Width::Frame,
         section: path,
         head,
         main,
@@ -282,6 +288,51 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
         versions: None,
         article: true,
     })
+}
+
+/// The side navigation of a conversion page: every conversion, with this
+/// one marked, and the pages of the site about this one.
+fn navigation(site: &Context, conversion: &Conversion, root: &str) -> Result<String, Error> {
+    let mut html = String::from(
+        "<nav class=\"side-nav\" aria-label=\"Conversions\"><p class=\"side-nav-h\">Conversions</p><ul>",
+    );
+    for other in &site.conversions {
+        let marked = if other.path() == conversion.path() {
+            " aria-current=\"page\""
+        } else {
+            ""
+        };
+        let _ = write!(
+            html,
+            "<li><a href=\"{root}{}\"{marked}>{}</a></li>",
+            other.path(),
+            escape(&other.title)
+        );
+    }
+    let docs = &site.library.latest().docs;
+    let mut related = Vec::new();
+    for source in [conversion.style.as_str(), "docs/guide/04-options.md"] {
+        let page = docs
+            .pages()
+            .find(|page| page.source == source)
+            .ok_or_else(|| format!("{source} is no page of the documentation"))?;
+        related.push((format!("{root}{}", page.path), page.title.clone()));
+    }
+    related.push((
+        format!("{root}benchmarks/#coverage"),
+        "Coverage and speed".to_owned(),
+    ));
+    related.push((format!("{root}playground/"), "Playground".to_owned()));
+    let _ = write!(
+        html,
+        "</ul><p class=\"side-nav-h\">{} output</p><ul>",
+        escape(&conversion.output)
+    );
+    for (href, title) in related {
+        let _ = write!(html, "<li><a href=\"{href}\">{}</a></li>", escape(&title));
+    }
+    html.push_str("</ul></nav>");
+    Ok(html)
 }
 
 /// The article of a conversion page: its content with the generated
@@ -596,7 +647,7 @@ mod tests {
 
     #[test]
     fn content_files_need_their_sections() {
-        let text = "---\ntitle: A to B\ndescription: D\ninput: A\noutput: B\nexamples: x y\n---\n\
+        let text = "---\ntitle: A to B\ndescription: D\ninput: A\noutput: B\nstyle: s.md\nexamples: x y\n---\n\
                     Lead.\n\n## Examples\n\n{{examples}}\n\n{{python}}\n\n{{javascript}}\n\n{{figures}}\n";
         let conversion = parse("a", "b", text).unwrap();
         assert_eq!(conversion.path(), "a-to-b/");

@@ -7,15 +7,14 @@ use std::fmt::Write as _;
 use crate::Error;
 
 use super::markdown::Heading;
-use super::{Context, REPOSITORY};
+use super::{CORPUS, Context, REPOSITORY};
 
 /// The width of a page's content, from the layout system of the
-/// stylesheet: a text column with a side column, the docs' three columns,
-/// the wider grid of a composed page, or the tool.
+/// stylesheet: the frame of a text column between two side columns, the
+/// wider grid of a composed page, or the tool.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Width {
-    Read,
-    Docs,
+    Frame,
     Wide,
     Tool,
 }
@@ -23,8 +22,7 @@ pub enum Width {
 impl Width {
     fn class(self) -> &'static str {
         match self {
-            Width::Read => "w-read",
-            Width::Docs => "w-docs",
+            Width::Frame => "w-frame",
             Width::Wide => "w-wide",
             Width::Tool => "w-tool",
         }
@@ -32,11 +30,10 @@ impl Width {
 
     fn parse(name: &str) -> Result<Self, Error> {
         match name {
-            "read" => Ok(Width::Read),
-            "docs" => Ok(Width::Docs),
+            "frame" => Ok(Width::Frame),
             "wide" => Ok(Width::Wide),
             "tool" => Ok(Width::Tool),
-            _ => Err(format!("unknown width `{name}`; use read, docs, wide or tool").into()),
+            _ => Err(format!("unknown width `{name}`; use frame, wide or tool").into()),
         }
     }
 }
@@ -130,7 +127,7 @@ impl Authored {
 /// <!--
 /// title: …
 /// description: …
-/// width: read
+/// width: frame
 /// -->
 /// ```
 pub fn authored(text: &str, name: &str) -> Result<Authored, Error> {
@@ -338,7 +335,7 @@ fn footer(site: &Context, root: &str) -> String {
          <nav aria-label=\"Project\"><p class=\"foot-h\">Project</p><ul>\
          <li><a href=\"{REPOSITORY}\">Source on GitHub</a></li>\
          <li><a href=\"{REPOSITORY}/issues/new/choose\">Report a problem</a></li>\
-         <li><a href=\"https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus\">The mathconv corpus</a></li>\
+         <li><a href=\"{CORPUS}\">The mathconv corpus</a></li>\
          </ul></nav></div>\
          <p class=\"foot-version\">The converter on this site is mathconv {}, commit \
          <a href=\"{REPOSITORY}/commit/{}\"><code>{}</code></a>, running in your browser.</p>",
@@ -446,6 +443,16 @@ pub fn stat(label: &str, value: &str, note: &str, href: Option<&str>) -> String 
         "<li class=\"stat\"><span class=\"stat-k\">{label}</span>\
          <span class=\"stat-n\">{}</span><span class=\"stat-t\">{note}</span></li>",
         escape(value)
+    )
+}
+
+/// The frame of the documentation and of the conversion pages: the side
+/// navigation `nav`, folded under `summary` on narrow screens, the article
+/// in the text column, and the outline of the page.
+pub fn frame(summary: &str, nav: &str, outline: &str, article: &str) -> String {
+    format!(
+        "<div class=\"frame\">\n{}\n{outline}\n<article class=\"doc\">\n{article}</article>\n</div>\n",
+        fold("side-fold", summary, nav)
     )
 }
 

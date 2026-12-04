@@ -10,7 +10,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::Error;
-use crate::bench::{grouped, short};
+use crate::bench::grouped;
 use crate::throughput::{self, Throughput};
 
 use super::markdown;
@@ -165,10 +165,16 @@ impl Figures {
     }
 
     /// The note under the coverage table, as HTML.
+    /// The note under the coverage table, as HTML: a paragraph for each
+    /// sentence that defines a term, so that the note can be set in
+    /// columns without breaking a definition.
     pub fn coverage_note(&self) -> Result<String, Error> {
+        let html = markdown::inline(&self.note)?;
         Ok(format!(
-            "<p class=\"note\">{}</p>",
-            markdown::inline(&self.note)?
+            "<div class=\"note\"><p>{}</p></div>",
+            html.split(". <em>")
+                .collect::<Vec<_>>()
+                .join(".</p><p><em>")
         ))
     }
 
@@ -198,26 +204,6 @@ impl Figures {
         }
         html.push_str("</tbody></table></div>\n");
         Ok(html)
-    }
-
-    /// The note under the speed table, as HTML.
-    pub fn speed_note(&self) -> String {
-        let t = &self.throughput;
-        format!(
-            "<p class=\"note\">Formulas a second on one core of {}, the median of {} runs, \
-             measured on {} at commit <code>{}</code>. <em>Typical</em>: the real formulas of up \
-             to 60 elements in {}, of which real documents are almost entirely made. \
-             <em>Whole set</em>: every file below, including large tables and stress cases.</p>",
-            escape(&t.runner),
-            t.runs,
-            escape(&t.date),
-            escape(short(&t.commit)),
-            throughput::TYPICAL
-                .iter()
-                .map(|file| format!("<code>{file}</code>"))
-                .collect::<Vec<_>>()
-                .join(", ")
-        )
     }
 
     /// The rates of each file of the benchmark set as an HTML table.
@@ -273,6 +259,20 @@ impl Figures {
 }
 
 /// The text between two marker comments.
+/// The note under the speed table, as HTML: the terms of its columns.
+pub fn speed_note() -> String {
+    format!(
+        "<div class=\"note\"><p><em>Typical</em>: the real formulas of up to 60 elements in \
+         {}, of which real documents are almost entirely made.</p><p><em>Whole set</em>: \
+         every file below, including large tables and stress cases.</p></div>",
+        throughput::TYPICAL
+            .iter()
+            .map(|file| format!("<code>{file}</code>"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}
+
 fn between<'a>(text: &'a str, start: &str, end: &str) -> Result<&'a str, Error> {
     let from = text
         .find(start)

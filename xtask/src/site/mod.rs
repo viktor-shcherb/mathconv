@@ -51,6 +51,8 @@ pub const PIN: &str = "site/engine-release";
 /// The installed packages of the render check, with the pinned renderers.
 const MODULES: &str = "tools/render-check/node_modules";
 pub const REPOSITORY: &str = "https://github.com/viktor-shcherb/mathconv";
+/// The published corpus that coverage is measured on.
+pub const CORPUS: &str = "https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus";
 const PORT: u16 = 8000;
 
 /// Files copied from the render check's packages: source and destination
@@ -495,17 +497,35 @@ fn benchmarks(site: &Context) -> Result<Page, Error> {
             None,
         ));
     }
+    let throughput = &figures.throughput;
+    let measured = format!(
+        "<div><dt>Release</dt><dd>mathconv {version}, commit \
+         <a href=\"{REPOSITORY}/commit/{commit}\"><code>{commit}</code></a></dd></div>\
+         <div><dt>Coverage</dt><dd>{formulas} held-out formulas of the \
+         <a href=\"{CORPUS}\">mathconv corpus</a></dd></div>\
+         <div><dt>Speed</dt><dd>measured on {date} at commit <code>{measured}</code>, the median \
+         of {runs} runs</dd></div>\
+         <div><dt>Machine</dt><dd>one core of {runner}</dd></div>",
+        version = escape(&site.engine.version),
+        commit = escape(&site.engine.commit),
+        formulas = escape(figures.cell("mathml", "latex", "Formulas")?),
+        date = escape(&throughput.date),
+        measured = escape(crate::bench::short(&throughput.commit)),
+        runs = throughput.runs,
+        runner = escape(&throughput.runner),
+    );
     let page = authored(
         "benchmarks.html",
         &[
             ("root", root.to_owned()),
             ("version", escape(&site.engine.version)),
+            ("measured", measured),
             ("coverage_stats", coverage),
             ("coverage_table", figures.coverage_table()),
             ("coverage_note", figures.coverage_note()?),
             ("speed_stats", speed),
             ("speed_table", figures.speed_table()?),
-            ("speed_note", figures.speed_note()),
+            ("speed_note", figures::speed_note()),
             ("files_table", figures.files_table()?),
             (
                 "coverage_method",
@@ -540,7 +560,7 @@ fn not_found(_site: &Context) -> Result<Page, Error> {
         path: "404.html".to_owned(),
         title: page.title,
         description: page.description,
-        width: Width::Read,
+        width: Width::Frame,
         section: String::new(),
         head: String::new(),
         main: page.body,
