@@ -11,11 +11,13 @@ permissions:
 
 jobs:
   # On a tag: checks that the tag names the version of the tree and that
-  # its commit is on `main`, and extracts the release notes. Everything
-  # else runs only after this job, and nothing is published unless it
-  # passes.
+  # its commit is on `main`, extracts the release notes and chooses the
+  # dist-tag of the npm package. Everything else runs only after this
+  # job, and nothing is published unless it passes.
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      npm-dist-tag: ${{ steps.npm.outputs.dist-tag }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,6 +33,12 @@ jobs:
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
             || { echo "::error::the tagged commit is not on main"; exit 1; }
           cargo xtask release --verify-tag "$GITHUB_REF_NAME" release-notes.md
+      - name: Choose the dist-tag of the npm package
+        id: npm
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag=$(cargo xtask npm --dist-tag)
+          echo "dist-tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         if: startsWith(github.ref, 'refs/tags/v')
         with:
@@ -146,13 +154,75 @@ jobs:
             /venv/bin/pip install --no-index --no-deps dist/*.whl &&
             /venv/bin/python -I -m pytest tests/python'
 
+  # Builds the npm package, checks what it holds and runs its tests with
+  # the current Node.js LTS release.
+  npm:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      # wasm-bindgen must match the version of the crate in Cargo.lock.
+      - name: Install wasm-bindgen
+        run: cargo install wasm-bindgen-cli --locked --version "$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)"
+      # wasm-opt optimises the WebAssembly module for size.
+      - name: Install binaryen
+        env:
+          BINARYEN: version_133
+          SHA256: 2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489
+        run: |
+          archive="$RUNNER_TEMP/binaryen.tar.gz"
+          curl --fail --silent --show-error --location --output "$archive" \
+            "https://github.com/WebAssembly/binaryen/releases/download/$BINARYEN/binaryen-$BINARYEN-x86_64-linux.tar.gz"
+          echo "$SHA256  $archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/binaryen"
+          tar --extract --gzip --file "$archive" --directory "$RUNNER_TEMP/binaryen" --strip-components 1
+          echo "$RUNNER_TEMP/binaryen/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: crates/mathconv-wasm/tests/package-lock.json
+      - run: cargo xtask npm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: target/npm/mathconv-*.tgz
+
+  npm-test:
+    name: npm test on Node.js ${{ matrix.node }}
+    needs: npm
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24", "26"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: dist
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: crates/mathconv-wasm/tests/package-lock.json
+      - name: Install the package and run the tests
+        working-directory: crates/mathconv-wasm/tests
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund "$GITHUB_WORKSPACE"/dist/mathconv-*.tgz
+          npm test
+
   # Measures the formulas converted per second by the Rust core and by the
   # Linux wheel on a GitHub-hosted runner, and uploads the measurement. A
   # release commits the measurement of the commit it releases as
   # bench/throughput.json, the file that the README states and that the
   # GitHub Release carries.
   throughput:
-    needs: wheels
+    needs: [wheels, npm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -169,10 +239,20 @@ jobs:
         run: |
           python -m venv .venv-throughput
           .venv-throughput/bin/pip install --no-index --no-deps dist/*.whl
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: npm
+      - name: Unpack the npm package
+        run: tar --extract --gzip --file npm/mathconv-*.tgz --directory npm
       - name: Measure
         run: >
           cargo xtask throughput --runs 5
           --python .venv-throughput/bin/python
+          --node npm/package
           --runner "a GitHub-hosted ubuntu-latest runner"
           --output throughput.json
           --summary "$GITHUB_STEP_SUMMARY"
@@ -200,12 +280,47 @@ jobs:
         with:
           skip-existing: true
 
+  # Publishes the npm package through trusted publishing, with provenance,
+  # under the dist-tag that `verify` chose. It does not wait for PyPI, nor
+  # PyPI for it.
+  npm-publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [verify, npm-test]
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: dist
+      # Running the job again after the version was published publishes
+      # nothing: a version number is accepted only once.
+      - name: Publish
+        env:
+          DIST_TAG: ${{ needs.verify.outputs.npm-dist-tag }}
+        run: |
+          tarball=$(echo dist/mathconv-*.tgz)
+          version=$(tar --extract --gzip --to-stdout --file "$tarball" package/package.json | jq --raw-output .version)
+          published=$(npm view "mathconv@$version" version 2>/dev/null || true)
+          if [ "$published" = "$version" ]; then
+            echo "::notice::mathconv $version is already on npm"
+            exit 0
+          fi
+          npm publish "$tarball" --tag "$DIST_TAG" --provenance
+
   # The GitHub Release holds the notes of the version, the wheels, the
-  # source distribution and the throughput measurement that the release
-  # committed. It is made only after PyPI has the version.
+  # source distribution, the npm package and the throughput measurement
+  # that the release committed. It is made only after PyPI has the
+  # version.
   github-release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: publish
+    needs: [publish, npm-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -216,6 +331,10 @@ jobs:
           pattern: dist-*
           path: dist
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: dist
       - uses: actions/download-artifact@v8
         with:
           name: release-notes

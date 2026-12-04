@@ -41,6 +41,25 @@ take and print the Python form, which is also the form of the Git tag
 (`v0.1.0a1`). maturin converts the Cargo form to the Python form when it
 builds the package.
 
+The npm package carries the same version as a semantic version, which
+`cargo xtask npm` writes into the package:
+
+| Python      | npm               |
+|-------------|-------------------|
+| `0.1.0a1`   | `0.1.0-alpha.1`   |
+| `0.1.0b1`   | `0.1.0-beta.1`    |
+| `0.1.0rc1`  | `0.1.0-rc.1`      |
+| `0.1.0`     | `0.1.0`           |
+| `0.1.0a2.dev0` | `0.1.0-alpha.2.dev.0` |
+
+npm installs the version that the dist-tag `latest` points to. A release
+is published under `latest`. A pre-release is published under `latest`
+as long as no release exists, so that `npm install mathconv` installs
+the newest pre-release as `pip install --pre mathconv` does; once a
+release exists, pre-releases go to `next` and are installed with
+`npm install mathconv@next`. `cargo xtask npm --dist-tag` prints the
+dist-tag of the version of the tree, judging from `CHANGELOG.md`.
+
 ## What a release publishes
 
 Moving `main` to the release commit starts the `pages` workflow, which
@@ -54,22 +73,29 @@ these jobs in this order:
 1. `verify` checks that the tag names the version in the tagged tree,
    that the tagged commit is on `main`, and that `CHANGELOG.md` has a
    section for the version. It extracts that section as the release
-   notes.
+   notes and chooses the dist-tag of the npm package.
 2. `sdist` and `wheels` build the source distribution and the wheels of
-   every platform.
+   every platform, and `npm` builds the npm package and runs its tests.
 3. `test` and `test-musllinux` install each wheel on its platform and
-   run the Python tests.
+   run the Python tests; `npm-test` installs the npm package and runs
+   its tests with each supported Node.js LTS release.
 4. `publish` uploads the source distribution and the wheels to
    [PyPI](https://pypi.org/project/mathconv/) through trusted
    publishing. It runs in the `pypi` environment of the repository.
-5. `github-release` creates the GitHub Release for the tag. Its body is
+5. `npm-publish` publishes the npm package to
+   [npm](https://www.npmjs.com/package/mathconv) through trusted
+   publishing, with a provenance statement that links the package to
+   the workflow run, under the dist-tag that `verify` chose. It runs in
+   the `npm` environment, independently of `publish`: neither waits for
+   the other.
+6. `github-release` creates the GitHub Release for the tag. Its body is
    the changelog section of the version, and the source distribution,
-   the wheels and `bench/throughput.json`, the speed measurement that the
-   release states, are attached to it. A version with `a`, `b` or `rc`
-   is marked as a pre-release.
+   the wheels, the npm package and `bench/throughput.json`, the speed
+   measurement that the release states, are attached to it. A version
+   with `a`, `b` or `rc` is marked as a pre-release.
 
-Ordinary pushes and pull requests build and test the wheels but publish
-nothing.
+Ordinary pushes and pull requests build and test the wheels and the npm
+package but publish nothing.
 
 ## Cutting a release
 
@@ -138,9 +164,10 @@ GitHub.
    already be on `main`. Moving `main` also closes the issues that
    the commits of the release fix with a `Fixes #<number>` line.
 
-6. Watch the `wheels` workflow of the tag until `github-release`
-   finishes. Then check that `pip install --pre mathconv==0.1.0a1` works
-   in a fresh environment.
+6. Watch the `wheels` workflow of the tag until `github-release` and
+   `npm-publish` finish. Then check that `pip install --pre
+   mathconv==0.1.0a1` works in a fresh environment, and that
+   `npm view mathconv dist-tags` shows the version under its dist-tag.
 
 7. Start the next development version, naming the version of the next
    release, for example `0.1.0a2`, or `0.1.0` after the last
@@ -174,6 +201,12 @@ skips the ones that exist, which are the same files as before. If a file
 that is already on PyPI is wrong, treat the version as published, as
 below.
 
+**`npm-publish` failed.** PyPI and npm do not depend on each other, so
+PyPI may have the version while npm does not. npm accepts a version
+number only once, even after it is unpublished. Re-run the job: if npm
+already has the version, it publishes nothing. If the failure is in
+the code, the next version brings the npm package up to date.
+
 **`github-release` failed.** PyPI has the version. Re-run the job. If
 the tag workflow cannot be re-run, create the release manually from the
 tag with the notes in the `CHANGELOG.md` section and the files from the
@@ -184,7 +217,9 @@ workflow run's artifacts.
 skip it unless it is named exactly, fix the problem on `dev`, and cut
 the next version, such as `0.1.0a2` after `0.1.0a1`, or `0.1.1` after
 `0.1.0`. Mark the GitHub Release of the broken version as a pre-release
-and name the replacement version in its description.
+and name the replacement version in its description. On npm, deprecate
+the broken version with `npm deprecate mathconv@<npm-version>
+"<reason>"`, which makes npm warn whoever installs it.
 
 ## Publishing setup
 
@@ -194,9 +229,16 @@ These steps are done once, on GitHub and PyPI:
   with owner `viktor-shcherb`, repository `mathconv`, workflow
   `wheels.yml` and environment `pypi`. Until the first upload creates
   the project, this is a pending publisher.
-- On GitHub, create the environment `pypi` in the repository settings
-  if it does not exist; the first run of the workflow creates it
-  otherwise. Adding yourself as a required reviewer gives every
+- On npmjs.com, in the settings of the package `mathconv`, add a trusted
+  publisher for GitHub Actions with organization or user
+  `viktor-shcherb`, repository `mathconv`, workflow filename
+  `wheels.yml` and environment `npm`, allowed to publish. Then set
+  publishing access to require two-factor authentication and disallow
+  tokens, which leaves trusted publishing as the only way to publish
+  from automation.
+- On GitHub, create the environments `pypi` and `npm` in the repository
+  settings if they do not exist; the first run of the workflow creates
+  them otherwise. Adding yourself as a required reviewer gives every
   publication a final confirmation.
 - Keep `main` as the default branch of the repository.
 - Keep the repository rules: `main` accepts only fast-forward pushes of
