@@ -281,7 +281,9 @@ release on every push and pull request, then tests the same tarball
 with every supported LTS release and, apart from the `require` test and
 the declarations, with Deno. For a tag, it publishes the tarball
 to npm through trusted publishing and attaches it to the GitHub
-Release.
+Release. Started by hand on `dev` with a release tag, it publishes the
+tarball attached to that release instead, as
+[Releasing](../../RELEASING.md#when-a-release-fails) describes.
 
 ## Website
 

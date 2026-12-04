@@ -5,6 +5,14 @@ on:
     branches: [dev, main]
     tags: ["v*"]
   pull_request:
+  # Publishes the npm package of an existing release from its GitHub
+  # Release, when the run of its tag did not. Started by hand on `dev`.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag whose npm package to publish, such as v0.1.0a1
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -14,7 +22,10 @@ jobs:
   # its commit is on `main`, extracts the release notes and reads the
   # version and the dist-tag of the npm package. Everything else runs
   # only after this job, and nothing is published unless it passes.
+  # Started by hand, it reads the version and the dist-tag of the tag it
+  # is given, and only `npm-publish` follows.
   verify:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     outputs:
       npm-version: ${{ steps.npm.outputs.version }}
@@ -24,10 +35,10 @@ jobs:
         with:
           fetch-depth: 0
       - name: Install Rust
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         run: rustup toolchain install stable --profile minimal
       - uses: Swatinem/rust-cache@v2
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
       - name: Verify the tag and extract the release notes
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
@@ -36,8 +47,10 @@ jobs:
           cargo xtask release --verify-tag "$GITHUB_REF_NAME" release-notes.md
       - name: Read the version and the dist-tag of the npm package
         id: npm
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: cargo xtask npm --release "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: cargo xtask npm --release "$TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         if: startsWith(github.ref, 'refs/tags/v')
         with:
@@ -45,6 +58,7 @@ jobs:
           path: release-notes.md
 
   sdist:
+    if: github.event_name != 'workflow_dispatch'
     needs: verify
     runs-on: ubuntu-latest
     steps:
@@ -68,6 +82,7 @@ jobs:
 
   wheels:
     name: wheel ${{ matrix.name }}
+    if: github.event_name != 'workflow_dispatch'
     needs: verify
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -156,6 +171,7 @@ jobs:
   # Builds the npm package, checks what it holds and runs its tests with
   # the current Node.js LTS release.
   npm:
+    if: github.event_name != 'workflow_dispatch'
     needs: verify
     runs-on: ubuntu-latest
     outputs:
@@ -318,10 +334,17 @@ jobs:
           skip-existing: true
 
   # Publishes the npm package through trusted publishing, with provenance,
-  # under the dist-tag that `verify` chose. It does not wait for PyPI, nor
-  # PyPI for it.
+  # under the dist-tag that `verify` read. On a tag, it publishes the
+  # tarball that the npm jobs tested and does not wait for PyPI, nor PyPI
+  # for it. Started by hand, it publishes the tarball attached to the
+  # GitHub Release of the tag.
   npm-publish:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      !cancelled() && needs.verify.result == 'success' && (
+        startsWith(github.ref, 'refs/tags/v')
+          && needs.npm-test.result == 'success'
+          && needs.npm-test-deno.result == 'success'
+        || github.event_name == 'workflow_dispatch')
     needs: [verify, npm-test, npm-test-deno]
     runs-on: ubuntu-latest
     environment: npm
@@ -335,9 +358,16 @@ jobs:
           node-version: lts/*
           registry-url: https://registry.npmjs.org
       - uses: actions/download-artifact@v8
+        if: github.event_name != 'workflow_dispatch'
         with:
           name: npm-package
           path: dist
+      - name: Download the npm package of the release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'mathconv-mathconv-*.tgz' --dir dist
       # Running the job again after the version was published publishes
       # nothing: a version number is accepted only once.
       - name: Publish

@@ -229,8 +229,28 @@ below.
 **`npm-publish` failed.** PyPI and npm do not depend on each other, so
 PyPI may have the version while npm does not. npm accepts a version
 number only once, even after it is unpublished. Re-run the job: if npm
-already has the version, it publishes nothing. If the failure is in
-the code, the next version brings the npm package up to date.
+already has the version, it publishes nothing. If the failure is in the
+package, the next version brings the npm package up to date.
+
+If the failure is in the workflow, a re-run fails the same way, since a
+run uses the workflow of the commit that started it. Fix the workflow
+on `dev`, then start the `wheels` workflow on `dev` with the tag of the
+release:
+
+```sh
+gh workflow run wheels.yml --ref dev -f tag=v0.1.0a1
+```
+
+Started this way, the workflow runs only `verify` and `npm-publish`.
+`verify` reads the npm version and the dist-tag of the tagged tree with
+`cargo xtask npm --release v0.1.0a1`. `npm-publish` downloads the npm
+package attached to the GitHub Release of the tag, which the run of the
+tag built and tested, checks its name and version, and publishes it
+under that dist-tag, or nothing if npm already has the version. The
+provenance statement links the package to the started run and its
+commit on `dev`. The GitHub Release must exist, so if `github-release`
+failed as well, create the release first, as described below. The
+`npm` environment must allow deployments from `dev`.
 
 **`github-release` failed.** PyPI has the version. Re-run the job. If
 the tag workflow cannot be re-run, create the release manually from the
@@ -263,8 +283,10 @@ These steps are done once, on GitHub and PyPI:
   from automation.
 - On GitHub, create the environments `pypi` and `npm` in the repository
   settings if they do not exist; the first run of the workflow creates
-  them otherwise. Adding yourself as a required reviewer gives every
-  publication a final confirmation.
+  them otherwise. Limit the deployments of `npm` to tags matching `v*`
+  and the branch `dev`, from which the workflow publishes the npm
+  package of an existing release. Adding yourself as a required
+  reviewer gives every publication a final confirmation.
 - Keep `main` as the default branch of the repository.
 - Keep the repository rules: `main` accepts only fast-forward pushes of
   commits on which `check` and `benchmark-gate` have passed, `dev`
