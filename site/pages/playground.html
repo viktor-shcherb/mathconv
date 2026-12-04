@@ -40,9 +40,9 @@ width: tool
     <label class="example">example
       <select id="example"><option value="">custom input</option>{{examples}}</select>
     </label>
-    <span class="tbar-links">
-      <button type="button" id="share" class="link js-only">share</button>
-      <a id="report" class="link" href="https://github.com/viktor-shcherb/mathconv/issues/new?template=wrong-conversion.yml">report a wrong conversion</a>
+    <span class="tbar-actions">
+      {{share}}
+      <a id="report" class="ib" href="https://github.com/viktor-shcherb/mathconv/issues/new?template=wrong-conversion.yml" aria-label="Report a wrong conversion" data-tip="Report a wrong conversion">{{report_icon}}</a>
     </span>
   </form>
 
@@ -55,7 +55,7 @@ width: tool
       </div>
     </div>
     <div class="col col-output">
-      <div class="ch"><span id="output-title">Output · LaTeX</span><button type="button" class="cp js-only" data-copy-from="output">copy</button></div>
+      <div class="ch"><span id="output-title">Output · LaTeX</span>{{copy}}</div>
       <pre class="outc" id="output" aria-labelledby="output-title" aria-live="polite" tabindex="0">{{output}}</pre>
     </div>
     <div class="col col-latex">

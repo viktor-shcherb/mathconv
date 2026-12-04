@@ -2,7 +2,7 @@
 // mathconv on every change and shows the output, the rendered LaTeX, the
 // browser's own drawing of the input and the details of the result.
 
-import { copyText } from "./copy.js";
+import { confirm, copy } from "./copy.js";
 import { converter, engineOptions, ready, renderable } from "./engine.js";
 import { EXAMPLES } from "./examples.js";
 import { renderLatex, renderNative } from "./render.js";
@@ -233,7 +233,7 @@ function state() {
 $("share").addEventListener("click", async () => {
   const fragment = await encode(state());
   history.replaceState(null, "", fragment);
-  await copyText($("share"), location.href);
+  confirm($("share"), (await copy(location.href)) ? "Link copied" : "Copying failed");
 });
 
 function optionLine(chosen) {

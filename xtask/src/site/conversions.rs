@@ -26,7 +26,7 @@ use super::Context;
 use super::engine::{Converted, Request};
 use super::examples::{self, Example};
 use super::markdown;
-use super::template::{self, Page, Width, escape, root_of};
+use super::template::{self, Icon, Page, Width, escape, root_of};
 
 /// The placeholders a conversion page fills, each on a line of its own.
 const SECTIONS: [&str; 4] = ["examples", "python", "javascript", "figures"];
@@ -198,7 +198,7 @@ impl Widget<'_> {
              <div class=\"pane\"><label class=\"ch\" for=\"{id}-input\">Input · {input}</label>\
              <textarea id=\"{id}-input\" spellcheck=\"false\" autocapitalize=\"off\" autocomplete=\"off\" wrap=\"off\">{mathml}</textarea></div>\n\
              <div class=\"pane\"><div class=\"ch\"><span>Output · {output}</span>\
-             <button type=\"button\" class=\"cp js-only\" data-copy-from=\"{id}-output\">copy</button></div>\
+             {copy}</div>\
              <pre class=\"outc\" id=\"{id}-output\" aria-live=\"polite\">{result}</pre>{rendered}</div>\n\
              </div>\n\
              <div class=\"mini-foot\"><span data-status class=\"{class}\">{state}</span>\
@@ -210,6 +210,11 @@ impl Widget<'_> {
             output = escape(self.output),
             mathml = escape(&first.mathml),
             result = escape(&converted.output),
+            copy = template::icon_button(
+                Icon::Copy,
+                "Copy",
+                &format!("data-copy-from=\"{id}-output\"")
+            ),
         ))
     }
 }

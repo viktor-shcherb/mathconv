@@ -39,7 +39,7 @@ use docs::Docs;
 use engine::Engine;
 use examples::Example;
 use figures::Figures;
-use template::{Page, Width, escape, filled};
+use template::{Icon, Page, Width, escape, filled};
 
 /// Where the site is built, relative to the repository root.
 const OUT: &str = "target/site";
@@ -189,10 +189,13 @@ fn install_line(command: &str) -> String {
         .map(|word| format!("<span>{}</span>", escape(word)))
         .collect();
     format!(
-        "<div class=\"inst\"><span class=\"p\" aria-hidden=\"true\">$</span><code>{}</code>\
-         <button type=\"button\" class=\"cp js-only\" data-copy=\"{}\">copy</button></div>",
+        "<div class=\"inst\"><span class=\"p\" aria-hidden=\"true\">$</span><code>{}</code>{}</div>",
         words.join(" "),
-        escape(command)
+        template::icon_button(
+            Icon::Copy,
+            "Copy",
+            &format!("data-copy=\"{}\"", escape(command))
+        )
     )
 }
 
@@ -293,7 +296,7 @@ fn home(site: &Context) -> Result<Page, Error> {
         ("facts", facts(site)?),
         ("conversions", cards),
         ("usage", usage(site)?),
-        ("repository", REPOSITORY.to_owned()),
+        ("links", project_links(site)),
     ];
     let body = filled(&source.body, &fill, "site/pages/home.html")?;
     let head = format!(
@@ -335,6 +338,27 @@ fn home(site: &Context) -> Result<Page, Error> {
         indexed: true,
         article: false,
     })
+}
+
+/// The links of the home page to the project's places: the repository,
+/// the Python package, and the npm package when the release ships one.
+fn project_links(site: &Context) -> String {
+    let mut html = template::icon_link(REPOSITORY, Icon::GitHub, "Source on ", "GitHub");
+    html.push_str(&template::icon_link(
+        "https://pypi.org/project/mathconv/",
+        Icon::PyPi,
+        "mathconv on ",
+        "PyPI",
+    ));
+    if let Some(package) = &site.engine.npm {
+        html.push_str(&template::icon_link(
+            &format!("https://www.npmjs.com/package/{package}"),
+            Icon::Npm,
+            &format!("{package} on "),
+            "npm",
+        ));
+    }
+    html
 }
 
 /// The headline figures of the home page, each linking to what backs it.
@@ -413,6 +437,15 @@ fn playground(site: &Context) -> Result<Page, Error> {
             ("output", escape(&converted.output)),
             ("rendered", rendered),
             ("examples", options),
+            (
+                "share",
+                template::icon_button(Icon::Link, "Copy a link to this conversion", "id=\"share\""),
+            ),
+            ("report_icon", Icon::Flag.svg()),
+            (
+                "copy",
+                template::icon_button(Icon::Copy, "Copy", "data-copy-from=\"output\""),
+            ),
         ],
     )?;
     Ok(Page {

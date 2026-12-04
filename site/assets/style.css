@@ -336,15 +336,50 @@ h3 { font: 600 16px/1.4 var(--sans); margin: 0; }
 .inst code { flex: 1; min-width: 0; font-size: inherit; }
 .inst code span { white-space: nowrap; }
 .inst .p { color: var(--ac); }
+.inst .ib { margin: -6px -8px -6px 0; }
 
-.cp {
+/* Icons, and links and buttons made of them. */
+.icon { display: block; flex: none; }
+
+.icon-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 16px 0 0; }
+.icon-link { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--mu); text-decoration: none; font-size: 14px; }
+.icon-link:hover { color: var(--tx); }
+
+/*
+ * Icon buttons: a square target with its name as a tooltip below it,
+ * which also shows the outcome of the action for a moment.
+ */
+.ib {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
   flex: none;
-  font: 500 11px/1 var(--sans);
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   color: var(--mu);
-  padding: 2px 0 2px 10px;
-  border-left: 1px solid var(--ln);
 }
-.cp:hover { color: var(--tx); }
+.ib:hover { color: var(--tx); background: var(--bg); }
+.ib .icon { width: 16px; height: 16px; }
+.ib::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  right: 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--tx);
+  color: var(--bg);
+  font: 500 12px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.ib:hover::after, .ib:focus-visible::after, .ib[data-done]::after { opacity: 1; }
+.ib[data-done] { color: var(--ac); }
 
 .button {
   display: inline-block;
@@ -638,7 +673,7 @@ table.figures .l { text-align: left; }
 }
 .ch > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ch em { font-style: normal; font-weight: 500; text-transform: none; letter-spacing: 0; }
-.ch .cp { text-transform: none; letter-spacing: 0; }
+.ch .ib { margin-right: -8px; }
 .pane .ch, .col .ch { min-height: 41px; padding: 0 14px; border-bottom: 1px solid var(--ln); }
 
 /* Running text: conversion pages and the documentation */
@@ -754,7 +789,7 @@ table.figures .l { text-align: left; }
   font-size: 12px;
   color: var(--mu);
 }
-.tbar-links { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; margin-left: auto; }
+.tbar-actions { display: inline-flex; gap: 4px; margin: -4px -6px -4px auto; }
 
 .opt-group { display: inline-flex; align-items: center; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .opt-group legend { float: left; padding: 0; }
@@ -1038,6 +1073,7 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
     :is(.menu, .docs-fold, .aside > .toc-fold) > nav { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; flex-direction: row; }
     .menu .site-nav a { padding: 4px 0; font-size: 14px; border-left: 0; }
     .menu .site-nav a[aria-current="page"] { font-weight: 400; }
+    .site-nav .icon-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .aside > .toc-fold .toc-h { display: block; }
   }
   @media (min-width: 1240px) {
@@ -1056,20 +1092,23 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
   .site-nav a, .menu .site-nav a { padding-block: 10px; }
   .brand { padding-block: 10px; }
   .docs-nav a, .toc a { padding-block: 10px; }
-  .langs label, .foot li a, .crumbs a, .edit a, .mini-foot a, .tbar .link, .status .link {
+  .langs label, .foot li a, .crumbs a, .edit a, .mini-foot a, .status .link {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
   }
-  .cp { min-height: 40px; padding-inline: 12px 4px; }
+  .ib { width: 40px; height: 40px; }
+  .icon-link { min-height: 40px; }
+  .site-nav .icon-link { min-width: 40px; justify-content: center; }
   .chips button { min-height: 40px; padding-inline: 14px; }
   .opt span, .opt.small span { min-height: 40px; padding-inline: 12px; }
   label.example select { min-height: 40px; }
   .inst { padding-block: 0; }
+  .inst .ib { margin-block: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .opt span, .site-nav a, .cp, .stat, .cards a, .doc-list li, .pager a, .button, .chips button, .fold > summary {
+  .opt span, .site-nav a, .ib, .icon-link, .stat, .cards a, .doc-list li, .pager a, .button, .chips button, .fold > summary {
     transition: color 120ms, background-color 120ms, border-color 120ms;
   }
 }
