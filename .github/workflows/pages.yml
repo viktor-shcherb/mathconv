@@ -1,10 +1,9 @@
 name: pages
 
-# Publishes the website from `main`, which moves only at releases, so
-# the playground runs the latest release.
+# Publishes the website, started by hand on `dev`. The site runs the
+# engine of the release that site/engine-release names, and its
+# documentation is that of the dispatched commit.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,9 +15,14 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Fetch the release of the site
+        run: |
+          tag="$(cat site/engine-release)"
+          git fetch --no-tags --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
       - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       # wasm-bindgen must match the version of the crate in Cargo.lock.

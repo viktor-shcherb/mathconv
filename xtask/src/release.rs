@@ -546,7 +546,8 @@ fn release(version: Version) -> Result<(), Error> {
     Ok(())
 }
 
-/// Sets the development version that follows a release.
+/// Sets the development version that follows a release, and points the
+/// website at the release, whose tag must be in the clone.
 fn start_next(next: Version) -> Result<(), Error> {
     if next.dev {
         return Err("give the version of the next release, without .dev0".into());
@@ -559,16 +560,25 @@ fn start_next(next: Version) -> Result<(), Error> {
         )
         .into());
     }
+    let tag = format!("v{current}");
+    if git(&root(), &["tag", "--list", &tag])?.is_empty() {
+        return Err(format!("the tag {tag} is missing; push the release and its tag first").into());
+    }
     let version = next.with_dev();
     set_version(version)?;
+    fs::write(root().join(crate::site::PIN), format!("{tag}\n"))?;
     commit(
-        &[MANIFEST, "Cargo.lock"],
+        &[MANIFEST, "Cargo.lock", crate::site::PIN],
         &format!("Start development of {next}"),
         &format!(
-            "Set the version to {version}, so that builds of `dev` are not mistaken for a\nrelease."
+            "Set the version to {version}, so that builds of `dev` are not mistaken for a\n\
+             release, and run the website on the release {tag}."
         ),
     )?;
-    println!("\nThe tree is at {version}. Push it with `git push origin dev`.");
+    println!(
+        "\nThe tree is at {version} and the website runs {tag}. Push it with \
+         `git push origin dev`, then release the website by starting the `pages` workflow on `dev`."
+    );
     Ok(())
 }
 

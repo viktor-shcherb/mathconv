@@ -357,7 +357,8 @@ of `/playground/`, as JSON compressed with raw DEFLATE when that is
 shorter; the home page forwards a fragment of that form to the
 playground.
 
-The `pages` workflow builds the site on every push to `main`, which
-moves only at releases, and on manual dispatch, and deploys it to GitHub
-Pages. The `check` workflow builds it on every push and pull request as
-part of `cargo xtask check`.
+The site is released apart from the package: the `pages` workflow,
+started by hand on `dev`, builds it and deploys it to GitHub Pages, as
+[Releasing](../../RELEASING.md#releasing-the-website) describes. The
+`check` workflow builds it on every push and pull request as part of
+`cargo xtask check`.

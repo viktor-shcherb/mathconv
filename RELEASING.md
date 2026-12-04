@@ -62,10 +62,8 @@ dist-tag of the version of the tree, judging from `CHANGELOG.md`.
 
 ## What a release publishes
 
-Moving `main` to the release commit starts the `pages` workflow, which
-builds the website from that commit with `cargo xtask site` and
-publishes it at [mathconv.dev](https://mathconv.dev/), so the
-playground always runs the latest release.
+The website is released on its own, as
+[Releasing the website](#releasing-the-website) describes.
 
 Pushing the tag `v<version>` starts the `wheels` workflow, which runs
 these jobs in this order:
@@ -178,10 +176,32 @@ GitHub.
    git push origin dev
    ```
 
-   `dev` then carries `0.1.0a2.dev0`.
+   `dev` then carries `0.1.0a2.dev0`, and `site/engine-release` names
+   the tag of the release just published, so the website can follow.
 
 The first release also needs the one-time
 [publishing setup](#publishing-setup).
+
+## Releasing the website
+
+The website at [mathconv.dev](https://mathconv.dev/) runs the engine of
+one release, named by its tag in `site/engine-release`, so that the
+playground and every output on the site match what `pip install
+mathconv` installs. The coverage and speed figures come from that
+release too; the documentation comes from the commit that is deployed.
+
+1. After a package release, `cargo xtask release --next` sets
+   `site/engine-release` to the new tag. To run the site on another
+   release, edit the file by hand and commit it to `dev`.
+2. Start the `pages` workflow on `dev`, from the Actions tab or with
+   `gh workflow run pages.yml --ref dev`. It builds the site with
+   `cargo xtask site` and deploys it to GitHub Pages. The workflow
+   refuses other branches, and the `github-pages` environment must allow
+   deployments from `dev`.
+
+Documentation changes reach the site the same way, by starting the
+workflow again. A deployment replaces the whole site; to undo one,
+revert the change on `dev` and start the workflow again.
 
 ## When a release fails
 
