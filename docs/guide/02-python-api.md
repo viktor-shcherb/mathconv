@@ -15,7 +15,7 @@ mathconv.convert(text, source="mathml", target="latex", **options) -> str
 Converts one formula and returns the output as a string. `source` names
 the source format and `target` the target format; the keyword
 arguments are the options of those formats, as listed in
-[Conversion options](03-options.md). Each call checks the formats and
+[Conversion options](04-options.md). Each call checks the formats and
 options again, so code that converts many formulas with the same
 settings is better served by a `Converter`.
 
@@ -88,7 +88,7 @@ result.output, [fallback.code for fallback in result.fallbacks]
 # ('', ['no-math'])
 ```
 
-[Supported MathML](05-supported-mathml.md) describes which markup is
+[Supported MathML](06-supported-mathml.md) describes which markup is
 converted.
 
 ## Result
@@ -105,10 +105,10 @@ read-only attributes:
 
 A formula is a **display formula** when its `math` element has
 `display="block"`, or `mode="display"` in markup written for MathML 1.
-[Using the LaTeX output](04-latex-output.md#display-and-inline-formulas)
+[Using the LaTeX output](05-latex-output.md#display-and-inline-formulas)
 explains how to render each kind. **Carried TeX** is LaTeX that the
 markup carries alongside the formula, which the option
-[`prefer_carried_tex`](03-options.md#prefer_carried_tex) returns instead
+[`prefer_carried_tex`](04-options.md#prefer_carried_tex) returns instead
 of the converted markup.
 
 Results are created only by conversions, and they compare by identity:
@@ -139,7 +139,7 @@ result.fallbacks[0].code, result.fallbacks[0].detail
 ```
 
 The codes and what the output holds for each are listed under
-[Fallbacks](05-supported-mathml.md#fallbacks).
+[Fallbacks](06-supported-mathml.md#fallbacks).
 
 ## Errors
 
@@ -179,7 +179,7 @@ after another on the calling thread, and reacquires the GIL to build
 the results, so other Python threads run in the meantime. It reads each
 `str` in place rather than copying it. A batch call uses one core; to
 use several, call the batch methods from several threads or processes,
-as [Performance](06-performance.md#using-several-cores) shows.
+as [Performance](07-performance.md#using-several-cores) shows.
 
 ## Rust
 

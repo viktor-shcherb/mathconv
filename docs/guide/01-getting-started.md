@@ -18,7 +18,7 @@ from the source distribution, which needs a Rust compiler.
 
 For JavaScript and TypeScript, mathconv is published on npm as a
 WebAssembly build that converts the same way;
-[JavaScript API reference](11-javascript-api.md) covers it:
+[JavaScript API reference](03-javascript-api.md) covers it:
 
 ```sh
 npm install @mathconv/mathconv
@@ -65,7 +65,7 @@ mathconv.convert("<p>Let <math><msub><mi>a</mi><mi>n</mi></msub></math> be a seq
 ```
 
 Finding the formulas in a document is up to the caller;
-[FAQ](07-faq.md#how-do-i-convert-the-formulas-of-a-whole-document)
+[FAQ](08-faq.md#how-do-i-convert-the-formulas-of-a-whole-document)
 shows one way. For plain Unicode text instead of LaTeX, pass
 `target="text"`:
 
@@ -95,10 +95,10 @@ converter.convert_batch([
 ```
 
 The `delimiters` option chose `$…$` for the inline formula and `$$…$$`
-for the display formula. [Conversion options](03-options.md) lists
+for the display formula. [Conversion options](04-options.md) lists
 every option. Converters are immutable and can be shared between
 threads, and a batch call is the fastest way to convert many formulas,
-as [Performance](06-performance.md) explains.
+as [Performance](07-performance.md) explains.
 
 ## What a conversion returns
 
@@ -128,16 +128,16 @@ school arithmetic, is not converted, and its digits are kept as they
 stand. Broken markup does not raise an exception either; mathconv
 repairs what it can and records a fallback for the rest. An empty
 `fallbacks` list means that the whole formula was converted.
-[Supported MathML](05-supported-mathml.md#fallbacks) lists the fallback
+[Supported MathML](06-supported-mathml.md#fallbacks) lists the fallback
 codes.
 
 ## Next steps
 
 - [Python API reference](02-python-api.md): every function, method and
   attribute, the errors and the threading behaviour.
-- [Conversion options](03-options.md): delimiters, equation labels and
+- [Conversion options](04-options.md): delimiters, equation labels and
   LaTeX carried in the markup.
-- [Using the LaTeX output](04-latex-output.md): rendering with KaTeX
+- [Using the LaTeX output](05-latex-output.md): rendering with KaTeX
   and MathJax, and the packages a LaTeX document needs.
-- [Supported MathML](05-supported-mathml.md): what mathconv reads and
+- [Supported MathML](06-supported-mathml.md): what mathconv reads and
   how it reports what it cannot convert.

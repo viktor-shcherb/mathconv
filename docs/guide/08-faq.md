@@ -58,7 +58,7 @@ KaTeX accepts `\tag*`, `align*` and `gather*` only in display mode, and
 mathconv writes them only in display formulas. Render each formula in
 the mode that `Result.display` gives, or convert with the `delimiters`
 option and let the delimiters select the mode, as
-[Using the LaTeX output](04-latex-output.md#display-and-inline-formulas)
+[Using the LaTeX output](05-latex-output.md#display-and-inline-formulas)
 describes.
 
 ## Why does the output differ from the LaTeX in the source document?
@@ -68,14 +68,14 @@ produced its MathML, so its LaTeX can differ in spelling from the LaTeX
 an author typed, such as `\leq` for `\le` or `x^2` for `x^{2}`, while
 showing the same formula. When the MathML carries its LaTeX source in
 an annotation or in `alttext` and you want that source,
-convert with [`prefer_carried_tex=True`](03-options.md#prefer_carried_tex).
+convert with [`prefer_carried_tex=True`](04-options.md#prefer_carried_tex).
 
 ## Why is a character written in `\text{…}`?
 
 The character has no LaTeX command, so it is written as text, and the
 result has the fallback `unmapped-character` with the character as its
 detail. KaTeX and MathJax show it when the browser's fonts have it.
-[Characters without a command](04-latex-output.md#characters-without-a-command)
+[Characters without a command](05-latex-output.md#characters-without-a-command)
 gives the rules.
 
 ## Where do I report a wrong conversion?

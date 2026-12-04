@@ -14,7 +14,7 @@ import * as mathconv from "@mathconv/mathconv";
 
 const DOCUMENTS = {
   "README.md": new URL("./node_modules/@mathconv/mathconv/README.md", import.meta.url),
-  "docs/guide/11-javascript-api.md": new URL("../../../docs/guide/11-javascript-api.md", import.meta.url),
+  "docs/guide/03-javascript-api.md": new URL("../../../docs/guide/03-javascript-api.md", import.meta.url),
 };
 const STATED = /^(.*?);?\s*\/\/ (.*)$/;
 const THROWN = /^(Error|TypeError): (.*)$/;

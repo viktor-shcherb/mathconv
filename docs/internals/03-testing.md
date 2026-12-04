@@ -175,7 +175,7 @@ defines is rejected.
 `cargo xtask render` runs the check on the LaTeX output of every test
 case that has a LaTeX target, with the delimiters left off and in the
 display mode of its result, on every output shown in the examples of
-[LaTeX output style](../guide/09-latex-style.md), in display mode where the
+[LaTeX output style](../guide/10-latex-style.md), in display mode where the
 example's input is a display `math` element and inline otherwise, and
 on generated formulas that place every code point of the combining
 mark blocks alone and after a letter, a space, an escaped character and
@@ -420,7 +420,7 @@ something that the canonical output never writes: an old font switch, a
 forced size, a spacing command that no MathML records. The comparison
 should measure the engine against what the author meant, so the
 **reference rules** rewrite such a choice into the spelling that the
-[style rules](../guide/09-latex-style.md) write, or remove it where the engine
+[style rules](../guide/10-latex-style.md) write, or remove it where the engine
 writes nothing for it. They apply to the reference before it is
 rendered or compared, never to the output, and each follows from a
 style rule. Every rule applies to the spelling comparison. The comparison of
@@ -595,7 +595,7 @@ module once. Further tests check that the package holds only its
 intended files and that its manifest names the types and the licence,
 and `tsc` checks the TypeScript declarations against an example that
 uses every part of the API. The JavaScript examples of the package's
-README and of the [JavaScript API reference](../guide/11-javascript-api.md)
+README and of the [JavaScript API reference](../guide/03-javascript-api.md)
 run against the package as the Python examples do, with the value in a
 `//` comment, or the error class and message for a statement that
 throws. `cargo xtask npm` runs them, and so does `cargo xtask check`.

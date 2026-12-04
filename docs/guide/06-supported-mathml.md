@@ -4,7 +4,7 @@ Which MathML elements and attributes mathconv converts, how it reads broken mark
 
 mathconv reads MathML 2, 3 and 4 and MathML Core, the part of MathML
 that browsers implement, in presentation markup, content markup or a
-mix of both. [Concepts](08-concepts.md#mathml) introduces the elements
+mix of both. [Concepts](09-concepts.md#mathml) introduces the elements
 named on this page.
 
 ## Markup and characters
@@ -107,7 +107,7 @@ element that cannot be written as notation, such as `declare` or a
 qualifier outside an `apply`, keeps its text with the fallback
 `content-markup`, and an operator with the wrong number of arguments
 writes what it has, with the fallback `child-count`. The
-[content markup rules](09-latex-style.md#content-markup) of the style
+[content markup rules](10-latex-style.md#content-markup) of the style
 show the notation of each construct.
 
 ## Semantics and annotations
@@ -128,7 +128,7 @@ annotation, the formula is the markup of the first presentation
 
 Annotations in other notations, such as LaTeX or the formats of
 equation editors, never reach the output, with one exception: the
-option [`prefer_carried_tex`](03-options.md#prefer_carried_tex) returns
+option [`prefer_carried_tex`](04-options.md#prefer_carried_tex) returns
 a LaTeX annotation or the `alttext` attribute in place of the
 conversion.
 

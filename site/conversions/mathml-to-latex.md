@@ -22,7 +22,7 @@ Some rules that shape the output:
 - A matrix becomes `pmatrix`, `bmatrix` or another environment chosen from its fences, a piecewise definition becomes `cases`, and equation numbers become `\tag`.
 - Content MathML, the markup that describes meaning rather than layout, is written in the notation of hand-written mathematics.
 
-The [LaTeX output style](docs/guide/09-latex-style.md) section of the documentation states every rule with examples.
+The [LaTeX output style](docs/guide/10-latex-style.md) section of the documentation states every rule with examples.
 
 ## Examples
 
@@ -36,7 +36,7 @@ Install the package with `pip install --pre mathconv`; it has prebuilt wheels fo
 
 {{python}}
 
-The `delimiters` option wraps each formula in `$…$` or `\(…\)`, in the display form for display formulas. `prefer_carried_tex` returns the TeX a formula already carries in an annotation or `alttext` instead of converting the markup, and `drop_labels` leaves out equation numbers. `Converter.result` also returns the display flag and the list of anything that could not be converted. The [conversion options](docs/guide/03-options.md) and the [Python API reference](docs/guide/02-python-api.md) cover the details.
+The `delimiters` option wraps each formula in `$…$` or `\(…\)`, in the display form for display formulas. `prefer_carried_tex` returns the TeX a formula already carries in an annotation or `alttext` instead of converting the markup, and `drop_labels` leaves out equation numbers. `Converter.result` also returns the display flag and the list of anything that could not be converted. The [conversion options](docs/guide/04-options.md) and the [Python API reference](docs/guide/02-python-api.md) cover the details.
 
 ## Coverage and speed
 

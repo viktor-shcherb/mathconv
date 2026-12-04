@@ -322,7 +322,7 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
 }
 
 /// A link of the content from the page: a documentation file by its path
-/// in the repository, such as `docs/guide/03-options.md`, or a page of the
+/// in the repository, such as `docs/guide/04-options.md`, or a page of the
 /// site by its address from the site root, such as `playground/`.
 fn content_link(site: &Context, url: &str, root: &str) -> Result<String, Error> {
     if url.contains(':') || url.starts_with('#') {

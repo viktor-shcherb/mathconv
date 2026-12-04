@@ -6,9 +6,9 @@ The npm package `@mathconv/mathconv` is the Rust core compiled to
 **WebAssembly**, a portable binary format that browsers and JavaScript
 runtimes execute at close to native speed, with a JavaScript module and
 TypeScript declarations around it. It converts exactly as the Python
-package does, so the [options](03-options.md), the
-[LaTeX output](04-latex-output.md) and the
-[fallbacks](05-supported-mathml.md#fallbacks) described for Python hold
+package does, so the [options](04-options.md), the
+[LaTeX output](05-latex-output.md) and the
+[fallbacks](06-supported-mathml.md#fallbacks) described for Python hold
 here too.
 
 ## Installation
@@ -76,7 +76,7 @@ convert(text, options?) -> string
 
 converts one formula and returns the output as a string. The options
 object holds the formats, `source` and `target`, and the options of
-[Conversion options](03-options.md) under the same names, with `true`
+[Conversion options](04-options.md) under the same names, with `true`
 and `false` for `True` and `False`. A property that is left out or
 `undefined` keeps its default.
 
@@ -130,7 +130,7 @@ Python result, the origin of the output in JavaScript spelling:
 | `fallbacks` | `Fallback[]` | every fallback, in input order; empty for carried TeX |
 
 A fallback is an object `{ code, detail }`, with the codes listed under
-[Fallbacks](05-supported-mathml.md#fallbacks):
+[Fallbacks](06-supported-mathml.md#fallbacks):
 
 ```js
 new Converter().result("<math><mi>x</mi><mstack><mn>12</mn></mstack></math>");

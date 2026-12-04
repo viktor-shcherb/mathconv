@@ -174,7 +174,7 @@ impl Docs {
 
     /// The address, from a page at `root`, of a documentation file given
     /// by its path in the repository, with an optional anchor:
-    /// `docs/guide/03-options.md#delimiters`.
+    /// `docs/guide/04-options.md#delimiters`.
     pub fn source_link(&self, root: &str, url: &str) -> Result<String, Error> {
         let (source, fragment) = match url.split_once('#') {
             Some((source, fragment)) => (source, format!("#{fragment}")),

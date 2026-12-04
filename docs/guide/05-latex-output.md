@@ -3,10 +3,10 @@
 How to render the LaTeX that mathconv writes with KaTeX and MathJax or use it in LaTeX documents, including display mode, equation labels and text.
 
 mathconv writes LaTeX math notation: the body of a formula, without
-delimiters unless the [`delimiters`](03-options.md#delimiters) option
+delimiters unless the [`delimiters`](04-options.md#delimiters) option
 asks for them. Every formula comes out in one canonical style, so
 formulas with the same structure give the same string whichever tool
-produced their MathML. [LaTeX output style](09-latex-style.md) states
+produced their MathML. [LaTeX output style](10-latex-style.md) states
 the rules of that style; this page covers what you need to know to use
 the output.
 
@@ -60,7 +60,7 @@ The versions checked are the ones pinned in
 [`tools/render-check/package.json`](../../tools/render-check/package.json),
 and [Testing](../internals/03-testing.md#conversion-checks) describes
 the check. Carried TeX, which
-[`prefer_carried_tex`](03-options.md#prefer_carried_tex) returns, is the
+[`prefer_carried_tex`](04-options.md#prefer_carried_tex) returns, is the
 author's own LaTeX and carries no such guarantee.
 
 ## Using the output in LaTeX documents
@@ -124,9 +124,9 @@ mathconv.convert('<math display="block">' + lines + "</math>", drop_labels=True)
 # '\\begin{aligned}a & = b \\\\ c & = d\\end{aligned}'
 ```
 
-The option [`drop_labels`](03-options.md#drop_labels) leaves labels
+The option [`drop_labels`](04-options.md#drop_labels) leaves labels
 out. Rule
-[M4](09-latex-style.md#m4-a-row-label-is-a-tag-or-text-at-the-end-of-its-line)
+[M4](10-latex-style.md#m4-a-row-label-is-a-tag-or-text-at-the-end-of-its-line)
 of the style has the details, such as how labels that hold math are
 written.
 
@@ -148,7 +148,7 @@ mathconv.convert("<math><mtext>50% off for λ &gt; 0</mtext></math>")
 
 Text keeps one space at each end, inside the braces, where it separates
 the text from its neighbours. The text rules of
-[LaTeX output style](09-latex-style.md#text) have the details.
+[LaTeX output style](10-latex-style.md#text) have the details.
 
 ## Characters without a command
 
@@ -168,5 +168,5 @@ result.output, [(fallback.code, fallback.detail) for fallback in result.fallback
 # ('a \\leq \\text{字}', [('unmapped-character', '字')])
 ```
 
-Rules [C1 to C8](09-latex-style.md#characters) of the style describe
+Rules [C1 to C8](10-latex-style.md#characters) of the style describe
 how each kind of character is written.

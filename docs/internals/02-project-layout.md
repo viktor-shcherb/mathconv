@@ -189,7 +189,7 @@ kept. The generator finds them by querying the pinned renderers,
 through the render check, for every command that `unicode.xml` offers,
 and writes the result to
 `xtask/tables/renderer-commands.txt`; it also confirms that each known
-function name in [Concepts](../guide/08-concepts.md#function-names) is an
+function name in [Concepts](../guide/09-concepts.md#function-names) is an
 operator command in both renderers. The mathematical alphanumeric
 symbols, such as 𝐱, are left out of the symbol table: the table of
 styled letters maps each to its plain letter and variant. The generator

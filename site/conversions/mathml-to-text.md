@@ -20,7 +20,7 @@ The text target is for places where formulas must be read as text: search indexe
 - Matrices and tables are written in rows, and limits of sums and integrals as scripts.
 - Content MathML is written in ordinary notation, as `(a + b)^2` for a power of a sum.
 
-The [text output](docs/guide/10-text-output.md) section of the documentation states every rule with examples. The text writer has no options and writes no delimiters.
+The [text output](docs/guide/11-text-output.md) section of the documentation states every rule with examples. The text writer has no options and writes no delimiters.
 
 ## Examples
 
@@ -34,7 +34,7 @@ Install the package with `pip install --pre mathconv`; it has prebuilt wheels fo
 
 {{python}}
 
-The option `drop_labels` leaves out equation numbers. `Converter.result` also returns the display flag and the list of anything that could not be converted. The [conversion options](docs/guide/03-options.md) and the [Python API reference](docs/guide/02-python-api.md) cover the details.
+The option `drop_labels` leaves out equation numbers. `Converter.result` also returns the display flag and the list of anything that could not be converted. The [conversion options](docs/guide/04-options.md) and the [Python API reference](docs/guide/02-python-api.md) cover the details.
 
 ## Coverage and speed
 

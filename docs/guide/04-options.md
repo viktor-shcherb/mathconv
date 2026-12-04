@@ -59,7 +59,7 @@ mathconv.Converter(delimiters="paren").convert_batch(formulas)
 ```
 
 A formula with an empty body gives empty output, whatever the option,
-as rule [D1](09-latex-style.md#d1-delimiters-touch-the-body-and-an-empty-formula-stays-empty)
+as rule [D1](10-latex-style.md#d1-delimiters-touch-the-body-and-an-empty-formula-stays-empty)
 of the style states. The text target writes no delimiters and does not
 take the option.
 
@@ -86,7 +86,7 @@ mathconv.convert(numbered, target="text", drop_labels=True)
 # 'E = mc^2'
 ```
 
-[Using the LaTeX output](04-latex-output.md#equation-labels) explains
+[Using the LaTeX output](05-latex-output.md#equation-labels) explains
 how labels are written and rendered.
 
 ### `prefer_carried_tex`

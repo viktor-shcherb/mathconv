@@ -637,7 +637,7 @@ identifier that is not a function name a space character is written
 the same way.
 
 A known name that is also a unit, as listed under
-[Function names that are also units](08-concepts.md#function-names-that-are-also-units),
+[Function names that are also units](09-concepts.md#function-names-that-are-also-units),
 is a function name only when the markup shows its use: function
 application follows it, it is the base of a script or of an under and
 over construct, a script on an empty base follows it, `arg` precedes
@@ -722,7 +722,7 @@ Source markup writes limits as under and over items or as scripts, and
 a formula should read as a person types it. The items below and above
 an operator that LaTeX sets with limits in display style, such as `\sum`
 or `\bigcup`, and above a function name that takes limits (the names
-listed in [Concepts](08-concepts.md#function-names-that-take-limits)),
+listed in [Concepts](09-concepts.md#function-names-that-take-limits)),
 are written as its subscript and superscript, whatever the markup says
 about movable limits, and `\limits` is never written for them. An
 integral is set with its limits beside it, so under and over items of
@@ -1239,7 +1239,7 @@ such as a Greek identifier, is math between `$` signs, as in
 `\tag*{$(\alpha)$}`. An empty label adds nothing. The `side` attribute,
 which places labels on the left, is not followed: the side of a tag is
 a setting of the renderer. The option
-[`drop_labels`](03-options.md#drop_labels) leaves labels out.
+[`drop_labels`](04-options.md#drop_labels) leaves labels out.
 
 ```
 input:  <math display="block"><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mtd></mlabeledtr></mtable></math>
@@ -1481,7 +1481,7 @@ whatever its text. Any other `csymbol` is written as its text.
 
 ### D1. Delimiters touch the body, and an empty formula stays empty
 
-The [`delimiters`](03-options.md#delimiters) option selects the
+The [`delimiters`](04-options.md#delimiters) option selects the
 delimiters. No space separates a
 delimiter from the body. A formula with an empty body has empty
 output, whatever the option, so no empty `$$` appears.

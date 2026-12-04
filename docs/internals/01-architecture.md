@@ -3,7 +3,7 @@
 How mathconv converts a formula: the math tree, the four-stage pipeline, the MathML reader, the rewrite rules and the writers.
 
 This page and the others under internals are for contributors. They
-use the terms of [Concepts](../guide/08-concepts.md).
+use the terms of [Concepts](../guide/09-concepts.md).
 
 ## Readers, writers and the math tree
 
@@ -200,8 +200,8 @@ first is counted, and a count above zero is recorded as the fallback
 
 `read/mathml/annotation.rs` chooses the formula of a `semantics`
 element and finds carried TeX, by the rules of
-[Semantics and annotations](../guide/05-supported-mathml.md#semantics-and-annotations)
-and of [`prefer_carried_tex`](../guide/03-options.md#prefer_carried_tex).
+[Semantics and annotations](../guide/06-supported-mathml.md#semantics-and-annotations)
+and of [`prefer_carried_tex`](../guide/04-options.md#prefer_carried_tex).
 The parser looks for carried TeX only when the conversion prefers it,
 and a conversion that takes carried TeX ends after parsing.
 
@@ -562,7 +562,7 @@ mathematics, out of the same node kinds as presentation markup:
 `Token`, `Row`, `Fraction`, `Script`, `UnderOver`, `Root`, `Fence`,
 `Table`, `Space` and `Text`. The rewrite rules and the writers see no
 difference, and the rules of
-[LaTeX output style](../guide/09-latex-style.md#content-markup) say which
+[LaTeX output style](../guide/10-latex-style.md#content-markup) say which
 notation each construct takes. The notation follows the default
 renderings of the MathML 3 specification, chapter 4.
 
@@ -795,10 +795,10 @@ The rules run in this order:
 
 The **LaTeX writer** walks the math tree once, appending to the output
 string, and looks up the command for each character in the symbol
-table. Its rules are in [LaTeX output style](../guide/09-latex-style.md).
+table. Its rules are in [LaTeX output style](../guide/10-latex-style.md).
 
 The **text writer** writes readable plain Unicode text on one line,
-such as `x^2 + 1`. Its rules are in [Text output](../guide/10-text-output.md).
+such as `x^2 + 1`. Its rules are in [Text output](../guide/11-text-output.md).
 
 ## The engine interface
 
