@@ -324,8 +324,8 @@ fn rerun_in_release(mode: &Mode, report: bool) -> Result<(), Error> {
 /// identifier repeated within a file are skipped.
 fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
     let mut converters = Vec::new();
-    for source in Source::ALL {
-        for target in Target::ALL {
+    for &source in Source::ALL {
+        for &target in Target::ALL {
             if let (Ok(converter), Ok(unlabelled)) = (
                 Converter::new(source, target),
                 Converter::new(without_labels(source), target),

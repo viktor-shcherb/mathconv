@@ -8,7 +8,9 @@ pub mod checks;
 
 use std::path::{Path, PathBuf};
 
-use mathconv::{Conversion, Converter, Delimiters, OptionValue, Target, Workspace};
+use mathconv::{
+    Conversion, Converter, Delimiters, FORMATS, NameError, OptionValue, Role, Workspace,
+};
 use toml_edit::DocumentMut;
 
 const FIELDS: [&str; 11] = [
@@ -69,7 +71,9 @@ pub struct Case {
     pub latex_target: bool,
     /// The markers around the LaTeX output.
     pub delimiters: Delimiters,
-    converter: Converter,
+    /// The converter the case asks for; none when this build of the
+    /// engine leaves out one of its formats.
+    converter: Option<Converter>,
 }
 
 impl Case {
@@ -115,7 +119,8 @@ impl Case {
             .map(str::to_owned)
             .collect();
         let reference = string(&document, "reference")?.map(str::to_owned);
-        let latex_target = string(&document, "target")?.unwrap_or("latex") == "latex";
+        let target = string(&document, "target")?.unwrap_or(declared_default(Role::Target));
+        let latex_target = target == "latex";
         let (converter, delimiters) = converter(&document)?;
         Ok(Case {
             document,
@@ -132,14 +137,16 @@ impl Case {
         })
     }
 
-    /// The converter the case asks for.
-    pub fn converter(&self) -> Converter {
+    /// The converter the case asks for; none when this build of the
+    /// engine leaves out one of its formats, so that the case does not
+    /// apply.
+    pub fn converter(&self) -> Option<Converter> {
         self.converter
     }
 
-    /// Converts the input of the case.
-    pub fn convert(&self, workspace: &mut Workspace) -> Outcome {
-        Outcome::of(&self.converter.convert(&self.input, workspace))
+    /// Converts the input of the case with `converter`, the case's own.
+    pub fn convert(&self, converter: Converter, workspace: &mut Workspace) -> Outcome {
+        Outcome::of(&converter.convert(&self.input, workspace))
     }
 }
 
@@ -191,9 +198,11 @@ fn strings<'a>(case: &'a DocumentMut, field: &str) -> Result<Vec<&'a str>, Strin
         .collect()
 }
 
-/// The converter a case asks for, and the delimiters it asks for.
-fn converter(case: &DocumentMut) -> Result<(Converter, Delimiters), String> {
+/// The converter a case asks for, none when this build leaves out one of
+/// its formats, and the delimiters it asks for.
+fn converter(case: &DocumentMut) -> Result<(Option<Converter>, Delimiters), String> {
     let mut options = Vec::new();
+    let mut delimiters = Delimiters::default();
     if let Some(table) = case.get("options") {
         let table = table.as_table_like().ok_or("`options` must be a table")?;
         for (name, value) in table.iter() {
@@ -204,18 +213,30 @@ fn converter(case: &DocumentMut) -> Result<(Converter, Delimiters), String> {
             } else {
                 OptionValue::Other
             };
+            if let ("delimiters", OptionValue::Text(chosen)) = (name, value) {
+                delimiters = Delimiters::from_name(chosen).unwrap_or_default();
+            }
             options.push((name, value));
         }
     }
     let converter = Converter::from_names(
-        string(case, "source")?.unwrap_or("mathml"),
-        string(case, "target")?.unwrap_or("latex"),
+        string(case, "source")?.unwrap_or(declared_default(Role::Source)),
+        string(case, "target")?.unwrap_or(declared_default(Role::Target)),
         options,
-    )
-    .map_err(|error| error.to_string())?;
-    let delimiters = match converter.target() {
-        Target::Latex(options) => options.delimiters,
-        Target::Text => Delimiters::None,
-    };
-    Ok((converter, delimiters))
+    );
+    match converter {
+        Ok(converter) => Ok((Some(converter), delimiters)),
+        Err(NameError::NotBuilt { .. }) => Ok((None, delimiters)),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+/// The format a case without a `source` or `target` field converts from
+/// or to: the first of its role that the engine declares, as in the
+/// bindings, whether this build has it or not.
+fn declared_default(role: Role) -> &'static str {
+    FORMATS
+        .iter()
+        .find(|format| format.role == role)
+        .map_or("", |format| format.name)
 }

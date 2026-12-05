@@ -30,7 +30,7 @@ pub fn pairs() -> Result<Vec<Pair>, String> {
     let mut pairs = Vec::new();
     for source in Source::ALL {
         for target in Target::ALL {
-            let converter = Converter::new(source, target).map_err(|error| error.to_string())?;
+            let converter = Converter::new(*source, *target).map_err(|error| error.to_string())?;
             pairs.push(Pair {
                 name: format!("{}-{}", source.name(), target.name()),
                 converter,

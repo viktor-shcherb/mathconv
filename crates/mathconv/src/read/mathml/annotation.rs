@@ -2,8 +2,8 @@
 
 use super::names::{Attr, Name};
 use super::parse::{Document, ItemData};
+use crate::TakenFrom;
 use crate::tree::{TextRef, Texts, append_text};
-use crate::{Delimiters, TakenFrom};
 
 /// Encodings of annotations that hold TeX, compared without regard to
 /// case and surrounding spaces.
@@ -75,16 +75,16 @@ pub fn formula(document: &Document, semantics: u32, texts: Texts) -> Formula {
     }
 }
 
-/// The carried TeX of the formula: the first usable TeX annotation of a
-/// `semantics` element covering the whole formula, else the usable
-/// `alttext` of the `math` element. Text of an annotation that spans
-/// several pieces is joined in `scratch`. The carried TeX is written
-/// between `delimiters`.
+/// The carried TeX of the formula: the first TeX annotation of a
+/// `semantics` element covering the whole formula, else the `alttext` of
+/// the `math` element, provided that it is not empty and `accepts` it.
+/// Text of an annotation that spans several pieces is joined in
+/// `scratch`.
 pub fn carried_tex(
     document: &Document,
     input: &str,
     scratch: &mut String,
-    delimiters: Delimiters,
+    accepts: &dyn Fn(&str) -> bool,
 ) -> Option<(TextRef, TakenFrom)> {
     let root = document.root()?;
     let texts = Texts { input, scratch };
@@ -98,10 +98,14 @@ pub fn carried_tex(
             })
         })
     });
+    let usable = |text: TextRef, texts: Texts| {
+        let body = texts.get(text);
+        !body.is_empty() && accepts(body)
+    };
     if let Some(annotation) = annotation {
         let text = annotation_text(document, annotation, input, scratch);
         let prepared = prepare(text, Texts { input, scratch });
-        if usable(prepared, Texts { input, scratch }, delimiters) {
+        if usable(prepared, Texts { input, scratch }) {
             return Some((prepared, TakenFrom::Annotation));
         }
     }
@@ -110,7 +114,7 @@ pub fn carried_tex(
         .element(root)
         .and_then(|math| document.attribute_ref(math, Attr::AltText))?;
     let prepared = prepare(alttext, texts);
-    usable(prepared, texts, delimiters).then_some((prepared, TakenFrom::AltText))
+    usable(prepared, texts).then_some((prepared, TakenFrom::AltText))
 }
 
 /// The `semantics` element that is the only child of `math`, or the only
@@ -175,43 +179,6 @@ fn trim(text: TextRef, texts: Texts) -> TextRef {
     let start = full.len() - full.trim_start().len();
     let end = full.trim_end().len();
     text.slice(start, end.max(start))
-}
-
-/// Carried TeX is usable when it is not empty, holds nothing that looks
-/// like a raw tag and no control character, and keeps the closing
-/// delimiter working.
-fn usable(text: TextRef, texts: Texts, delimiters: Delimiters) -> bool {
-    let body = texts.get(text);
-    !body.is_empty()
-        && !crate::write::has_raw_tag(body)
-        && !body.chars().any(crate::tables::is_left_out)
-        && fits(body, delimiters)
-}
-
-/// Whether TeX can stand between the delimiters without breaking the
-/// closing one: it may not end in an unpaired backslash, which would
-/// escape the delimiter, nor hold an unescaped `%`, which would comment
-/// it out, nor, between dollar signs, an odd number of unescaped `$`.
-fn fits(body: &str, delimiters: Delimiters) -> bool {
-    if delimiters == Delimiters::None {
-        return true;
-    }
-    let mut backslashes = 0;
-    let mut dollars = 0;
-    for character in body.chars() {
-        if character == '\\' {
-            backslashes += 1;
-            continue;
-        }
-        let escaped = backslashes % 2 == 1;
-        backslashes = 0;
-        match character {
-            '%' if !escaped => return false,
-            '$' if !escaped => dollars += 1,
-            _ => {}
-        }
-    }
-    backslashes % 2 == 0 && !(delimiters == Delimiters::Dollar && dollars % 2 == 1)
 }
 
 fn is_one_of(value: &str, names: &[&str]) -> bool {

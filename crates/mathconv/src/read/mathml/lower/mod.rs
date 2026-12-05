@@ -26,6 +26,7 @@ use super::names::Name;
 use super::parse::{Document, Element, ItemData, Text};
 use crate::ledger::Ledger;
 use crate::markup::unknown_references;
+use crate::read::Build;
 use crate::tables;
 use crate::tables::is_left_out;
 use crate::tree::{Class, Kind, NodeId, Position, Slot, TextRef, Texts, Token, Tree, Variant};
@@ -37,22 +38,21 @@ pub use table::ColumnFacts;
 /// keeps every later stage within a known amount of stack.
 pub const MAX_DEPTH: u32 = 256;
 
-/// Lowers the root `math` element of `document` into `tree`. Tables keep
-/// the labels of their rows when `labels` says so.
-#[allow(
-    clippy::too_many_arguments,
-    reason = "the buffers are separate parts of the workspace"
-)]
+/// Lowers the root `math` element of `document` through `build`. Tables
+/// keep the labels of their rows when `labels` says so.
 pub fn lower(
     input: &str,
     document: &Document,
-    tree: &mut Tree,
-    scratch: &mut String,
-    fallbacks: &mut Vec<Recorded>,
-    ledger: &mut Ledger,
+    build: Build<'_>,
     columns: &mut Vec<ColumnFacts>,
     labels: bool,
 ) {
+    let Build {
+        tree,
+        scratch,
+        fallbacks,
+        ledger,
+    } = build;
     let mut lowering = Lowering {
         input,
         document,

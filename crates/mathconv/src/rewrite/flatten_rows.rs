@@ -3,11 +3,12 @@
 //! that a slot needs, and a row of several items that is an argument of
 //! a fixed slot, stay.
 
-use super::{Action, Context, Reach, Rule};
+use super::{Action, Context, Reach, Rule, Scope};
 use crate::tree::{Features, Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "flatten-rows",
+    scope: Scope::All,
     reach: Reach::Node,
     needs: Features::INNER_ROW,
     changes,
@@ -73,6 +74,7 @@ mod tests {
             "x",
             &mut scratch,
             &mut Ledger::default(),
+            u32::MAX,
         );
         shape(&tree)
     }

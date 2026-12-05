@@ -1,11 +1,12 @@
 //! Drops phantoms that hold nothing. An empty phantom takes no space, so
 //! leaving it out changes nothing that a reader sees.
 
-use super::{Action, Context, Reach, Rule};
+use super::{Action, Context, Reach, Rule, Scope};
 use crate::tree::{Features, Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "drop-empty-phantoms",
+    scope: Scope::All,
     reach: Reach::Node,
     needs: Features::PHANTOM,
     changes,

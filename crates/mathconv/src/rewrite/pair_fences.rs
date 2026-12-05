@@ -5,7 +5,7 @@
 //! open delimiters threaded through the marks of their nodes, so the
 //! work is linear in the length of the row.
 
-use super::{Action, Context, Reach, Rule};
+use super::{Action, Context, Reach, Rule, Scope};
 use crate::tables;
 use crate::tree::{
     Align, Class, Features, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TableRole,
@@ -14,6 +14,7 @@ use crate::tree::{
 
 pub const RULE: Rule = Rule {
     name: "pair-fences",
+    scope: Scope::All,
     reach: Reach::Row,
     needs: Features::DELIMITER,
     changes,

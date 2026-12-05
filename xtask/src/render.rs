@@ -426,7 +426,10 @@ fn case_items() -> Result<Vec<Item>, Error> {
         if case.reference.is_some() && !case.latex_target {
             return Err(format!("{origin}: `reference` needs the latex target").into());
         }
-        let outcome = case.convert(&mut Workspace::new());
+        let Some(converter) = case.converter() else {
+            continue;
+        };
+        let outcome = case.convert(converter, &mut Workspace::new());
         if !case.latex_target || outcome.taken_from != "markup" {
             continue;
         }

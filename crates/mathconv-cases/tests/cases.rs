@@ -50,7 +50,10 @@ fn load(root: &Path, bless: bool) -> Result<Vec<Trial>, String> {
                 .to_string_lossy()
                 .replace('\\', "/");
             let tags = tags.clone();
+            // A case of a format that this build leaves out is ignored.
+            let ignored = Case::read(&path).is_ok_and(|case| case.converter().is_none());
             Trial::test(name, move || run(&path, &tags, bless).map_err(Failed::from))
+                .with_ignored_flag(ignored)
         })
         .collect())
 }
@@ -66,13 +69,18 @@ fn run(path: &Path, known_tags: &[String], bless: bool) -> Result<(), String> {
             "tag `{tag}` is not listed in tests/cases/tags.toml"
         ));
     }
+    let converter = case
+        .converter()
+        .ok_or("the case needs a format that this build leaves out")?;
 
     let mut workspace = Workspace::new();
-    let outcome = case.convert(&mut workspace);
-    if case.convert(&mut workspace) != outcome || case.convert(&mut Workspace::new()) != outcome {
+    let outcome = case.convert(converter, &mut workspace);
+    if case.convert(converter, &mut workspace) != outcome
+        || case.convert(converter, &mut Workspace::new()) != outcome
+    {
         return Err("converting the input again gives a different result".into());
     }
-    let conversion = case.converter().convert(&case.input, &mut workspace);
+    let conversion = converter.convert(&case.input, &mut workspace);
     let unaccounted: Vec<&str> = conversion.unaccounted().collect();
     if !unaccounted.is_empty() {
         return Err(format!(

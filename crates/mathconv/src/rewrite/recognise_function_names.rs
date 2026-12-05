@@ -9,7 +9,7 @@
 //! application follows, it is the base of a script or of an under and
 //! over construct, or an opening bracket or fence follows it.
 
-use super::{Action, Context, Mark, Reach, Rule};
+use super::{Action, Context, Mark, Reach, Rule, Scope};
 use crate::tables;
 use crate::tree::{
     Class, FUNCTION_APPLICATION, Features, Kind, NodeId, TextRef, Texts, Token, Tree, Variant,
@@ -17,6 +17,7 @@ use crate::tree::{
 
 pub const RULE: Rule = Rule {
     name: "recognise-function-names",
+    scope: Scope::All,
     reach: Reach::Row,
     needs: Features::UPRIGHT_LETTER
         .union(Features::FUNCTION_WORD)

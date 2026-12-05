@@ -1,13 +1,16 @@
 //! Drops tokens that hold only invisible operators (function application,
 //! invisible times, invisible separator and invisible plus) and operators
-//! without text, such as one that held only invisible characters.
+//! without text, such as one that held only invisible characters. The
+//! linear notations have no invisible operators and leave them unwritten,
+//! so the rule belongs to conversions to those.
 
-use super::{Action, Context, Reach, Rule};
+use super::{Action, Context, Reach, Rule, Scope};
 use crate::tables;
 use crate::tree::{Class, Features, Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "drop-invisible-operators",
+    scope: Scope::Targets(&["latex", "text"]),
     reach: Reach::Node,
     needs: Features::INVISIBLE,
     changes,

@@ -17,7 +17,11 @@
 //! features the tree has, so a tree without any is not scanned.
 //!
 //! A rule does one job, may rely on the rules before it, gives the same
-//! tree when applied to its own output, and produces a valid tree.
+//! tree when applied to its own output, and produces a valid tree. Its
+//! [`Scope`] says which conversions it belongs to: most normalise the
+//! math tree whatever the formats, some clean up what the producers of one
+//! source format write, and some give the shape that the writers of
+//! particular target formats expect.
 
 mod drop_empty_phantoms;
 mod drop_invisible_operators;
@@ -142,10 +146,35 @@ pub enum Reach {
     Row,
 }
 
+/// The conversions a rule belongs to, by the names of their formats.
+#[derive(Clone, Copy)]
+pub enum Scope {
+    /// Every conversion: a normalisation that holds for any source and
+    /// any target.
+    All,
+    /// Conversions from these source formats: a clean-up of what their
+    /// producers write.
+    Sources(&'static [&'static str]),
+    /// Conversions to these target formats: a shape that their writers
+    /// expect.
+    Targets(&'static [&'static str]),
+}
+
+impl Scope {
+    fn holds(self, source: &str, target: &str) -> bool {
+        match self {
+            Scope::All => true,
+            Scope::Sources(names) => names.contains(&source),
+            Scope::Targets(names) => names.contains(&target),
+        }
+    }
+}
+
 /// One rewrite rule.
 pub struct Rule {
     /// The rule's name, as in its file name and its test tag.
     pub name: &'static str,
+    pub scope: Scope,
     pub reach: Reach,
     /// The features of which a tree must have at least one for the rule
     /// to change it.
@@ -170,7 +199,18 @@ const RULES: &[Rule] = &[
     pair_fences::RULE,
 ];
 
-/// Applies every rule to `tree`, using `spare` as the second tree.
+/// The rules that belong to conversions from `source` to `target`, one
+/// bit per rule of [`RULES`].
+pub fn rules_for(source: &str, target: &str) -> u32 {
+    RULES
+        .iter()
+        .enumerate()
+        .filter(|(_, rule)| rule.scope.holds(source, target))
+        .fold(0, |bits, (bit, _)| bits | 1 << bit)
+}
+
+/// Applies the rules among `enabled`, one bit per rule of [`RULES`], to
+/// `tree`, using `spare` as the second tree.
 pub fn rewrite(
     tree: &mut Tree,
     spare: &mut Tree,
@@ -178,6 +218,7 @@ pub fn rewrite(
     input: &str,
     scratch: &mut String,
     ledger: &mut Ledger,
+    enabled: u32,
 ) {
     let mut context = Context {
         input,
@@ -189,10 +230,14 @@ pub fn rewrite(
     };
     // One bit per rule that may change the tree, none for the rules
     // before `start`.
-    let mut changing = scan(tree, RULES, context.texts());
+    let mut changing = scan(tree, RULES, enabled, context.texts());
     let mut start = 0;
     while changing != 0 {
-        let pass = pass_at(start);
+        // A rule that does not belong to the conversion runs in no pass.
+        while start < RULES.len() && enabled & 1 << start == 0 {
+            start += 1;
+        }
+        let pass = pass_at(start, enabled);
         let end = start + pass.len();
         let Some(root) = tree.root() else {
             return;
@@ -214,21 +259,25 @@ pub fn rewrite(
             std::mem::swap(tree, spare);
             // The rules after the pass see the tree it left.
             let rest = RULES.get(end..).unwrap_or(&[]);
-            changing = scan(tree, rest, context.texts()) << end;
+            changing = scan(tree, rest, enabled >> end, context.texts()) << end;
         }
         start = end;
     }
 }
 
-/// The pass that starts with rule `start`: that rule and the rules after
-/// it that look at single nodes, or a rule that reads rows alone.
-fn pass_at(start: usize) -> &'static [Rule] {
+/// The pass that starts with rule `start`, which is among `enabled`: that
+/// rule and the enabled rules right after it that look at single nodes,
+/// or a rule that reads rows alone.
+fn pass_at(start: usize, enabled: u32) -> &'static [Rule] {
     let rest = RULES.get(start..).unwrap_or(&[]);
     let len = match rest.first() {
         Some(rule) if rule.reach == Reach::Row => 1,
         _ => rest
             .iter()
-            .position(|rule| rule.reach == Reach::Row)
+            .enumerate()
+            .position(|(index, rule)| {
+                rule.reach == Reach::Row || enabled & 1 << (start + index) == 0
+            })
             .unwrap_or(rest.len()),
     };
     rest.get(..len).unwrap_or(&[])
@@ -239,21 +288,22 @@ fn span(start: usize, end: usize) -> u32 {
     (start..end).fold(0, |bits, rule| bits | 1 << rule)
 }
 
-/// The rules of `rules` that may change the tree, one bit per rule in
-/// order. A rule whose needs the tree lacks is not asked. Builds with
-/// debug assertions, which the tests and the fuzz targets use, ask every
-/// rule as well and check that the answers agree.
-fn scan(tree: &Tree, rules: &[Rule], texts: Texts) -> u32 {
+/// The rules among `enabled` of `rules` that may change the tree, one bit
+/// per rule in order. A rule whose needs the tree lacks is not asked.
+/// Builds with debug assertions, which the tests and the fuzz targets
+/// use, ask every enabled rule as well and check that the answers agree.
+fn scan(tree: &Tree, rules: &[Rule], enabled: u32, texts: Texts) -> u32 {
     let features = tree.features();
     let asked = rules
         .iter()
         .enumerate()
         .filter(|(_, rule)| rule.needs.meets(features))
-        .fold(0, |bits, (bit, _)| bits | 1 << bit);
+        .fold(0, |bits, (bit, _)| bits | 1 << bit)
+        & enabled;
     let changing = ask(tree, rules, asked, texts);
     debug_assert_eq!(
         changing,
-        ask(tree, rules, u32::MAX, texts),
+        ask(tree, rules, enabled, texts),
         "a rule may change a tree that lacks the features it needs"
     );
     changing
@@ -749,6 +799,7 @@ mod tests {
     fn a_dropped_node_leaves_what_its_slot_requires() {
         let rule = Rule {
             name: "drop-y",
+            scope: Scope::All,
             reach: Reach::Node,
             needs: Features::NONE,
             changes: |_, _, _, _| true,
@@ -771,6 +822,7 @@ mod tests {
     fn unwrapping_splices_children_into_a_row_only() {
         let rule = Rule {
             name: "unwrap",
+            scope: Scope::All,
             reach: Reach::Node,
             needs: Features::NONE,
             changes: |_, _, _, _| true,
@@ -799,6 +851,7 @@ mod tests {
     fn enclosing() -> Rule {
         Rule {
             name: "enclose",
+            scope: Scope::All,
             reach: Reach::Row,
             needs: Features::NONE,
             changes: |_, _, _, _| true,
@@ -827,6 +880,7 @@ mod tests {
     fn enclosing_where_the_closing_node_is_missing_ends_with_an_empty_delimiter() {
         let rule = Rule {
             name: "enclose",
+            scope: Scope::All,
             reach: Reach::Row,
             needs: Features::NONE,
             changes: |_, _, _, _| true,
@@ -851,6 +905,7 @@ mod tests {
         // siblings into it, reading them from the siblings of the node.
         let rule = Rule {
             name: "join",
+            scope: Scope::All,
             reach: Reach::Row,
             needs: Features::NONE,
             changes: |_, _, _, _| true,
@@ -888,6 +943,7 @@ mod tests {
         };
         let rule = Rule {
             name: "unwrap",
+            scope: Scope::All,
             reach: Reach::Node,
             needs: Features::NONE,
             changes: |_, _, _, _| true,
@@ -922,6 +978,7 @@ mod tests {
         let rules = [
             Rule {
                 name: "replace",
+                scope: Scope::All,
                 reach: Reach::Node,
                 needs: Features::NONE,
                 changes: |_, _, _, _| true,
@@ -932,6 +989,7 @@ mod tests {
             },
             Rule {
                 name: "unwrap",
+                scope: Scope::All,
                 reach: Reach::Node,
                 needs: Features::NONE,
                 changes: |_, _, _, _| true,
@@ -971,13 +1029,34 @@ mod tests {
         let mut start = 0;
         let mut lengths = Vec::new();
         while start < RULES.len() {
-            let pass = pass_at(start);
+            let pass = pass_at(start, u32::MAX);
             assert!(pass.len() == 1 || pass.iter().all(|rule| rule.reach == Reach::Node));
             lengths.push(pass.len());
             start += pass.len();
         }
         assert_eq!(lengths, [1, 2, 1, 1, 1]);
         assert!(RULES.len() <= 32, "one bit per rule");
+    }
+
+    #[test]
+    fn scopes_name_declared_formats() {
+        for rule in RULES {
+            let (names, role) = match rule.scope {
+                Scope::All => continue,
+                Scope::Sources(names) => (names, crate::Role::Source),
+                Scope::Targets(names) => (names, crate::Role::Target),
+            };
+            for name in names {
+                assert!(
+                    crate::FORMATS
+                        .iter()
+                        .any(|format| format.role == role && format.name == *name),
+                    "{}: no {} format {name}",
+                    rule.name,
+                    role.name()
+                );
+            }
+        }
     }
 
     #[test]

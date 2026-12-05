@@ -442,7 +442,7 @@ impl<'a> Samples<'a> {
     /// Python usage: one formula, then a batch.
     fn python(&self) -> Result<String, Error> {
         let (source, target) = (&self.conversion.source, &self.conversion.target);
-        let arguments = if source == "mathml" {
+        let arguments = if source == mathconv::Source::default().name() {
             format!("target=\"{target}\"")
         } else {
             format!("source=\"{source}\", target=\"{target}\"")
@@ -471,7 +471,7 @@ impl<'a> Samples<'a> {
     /// the package.
     fn javascript(&self, package: &str) -> Result<String, Error> {
         let (source, target) = (&self.conversion.source, &self.conversion.target);
-        let options = if source == "mathml" {
+        let options = if source == mathconv::Source::default().name() {
             format!("{{ target: \"{target}\" }}")
         } else {
             format!("{{ source: \"{source}\", target: \"{target}\" }}")

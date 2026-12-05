@@ -8,6 +8,12 @@ repository.workspace = true
 homepage.workspace = true
 
 [features]
+default = ["read-mathml", "write-latex", "write-text"]
+# One feature per reader, `read-<format>`, and one per writer,
+# `write-<format>`; a build needs at least one of each.
+read-mathml = []
+write-latex = []
+write-text = []
 # Accounts for every character of the math tree, for the test case runner.
 ledger = []
 

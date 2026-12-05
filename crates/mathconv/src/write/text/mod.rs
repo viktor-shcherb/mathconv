@@ -9,8 +9,7 @@ mod style;
 mod table;
 mod under_over;
 
-use super::{Format, Piece, RunKind, Writer, prime_count};
-use crate::Recorded;
+use super::{Emitter, Format, Piece, RunKind, Writer, prime_count};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
@@ -18,6 +17,7 @@ use crate::tree::{
     Tree, UnderOver, Variant,
 };
 use crate::write::under_over::{Shape, shape};
+use crate::{Recorded, TextOptions};
 
 /// The narrowest `Space`, in eighteenths of an em, written as a space.
 const WIDE_SPACE: i32 = 5;
@@ -25,15 +25,20 @@ const WIDE_SPACE: i32 = 5;
 /// The text target format.
 pub struct Text;
 
-/// Appends the text form of `tree` to `out`.
-pub fn write(
-    tree: &Tree,
-    texts: Texts,
-    out: &mut String,
-    fallbacks: &mut Vec<Recorded>,
-    ledger: &mut Ledger,
-) {
-    Writer::<Text>::new(tree, texts, out, fallbacks, ledger).write();
+impl Emitter for Text {
+    type Options = TextOptions;
+
+    fn write(
+        _options: TextOptions,
+        tree: &Tree,
+        texts: Texts<'_>,
+        _display: bool,
+        out: &mut String,
+        fallbacks: &mut Vec<Recorded>,
+        ledger: &mut Ledger,
+    ) {
+        Writer::<Text>::new(tree, texts, out, fallbacks, ledger).write();
+    }
 }
 
 impl Format for Text {

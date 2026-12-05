@@ -1,3 +1,67 @@
 //! Readers: each turns one formula in its source format into a math tree.
+//!
+//! A reader implements [`Reader`] in a module of its own and depends on no
+//! other reader. What several readers share lives outside them: the
+//! markup scanner for formats written in XML, the character tables and the
+//! tree builder.
 
 pub mod mathml;
+
+use crate::ledger::Ledger;
+use crate::tree::{TextRef, Tree};
+use crate::{FallbackCode, Recorded, TakenFrom};
+
+/// A source format's reader. A conversion parses the input, which may
+/// end it early with carried TeX, and then lowers what it parsed into
+/// the math tree.
+pub trait Reader {
+    /// The options of the format, as declared in [`crate::formats`].
+    type Options: Copy;
+    /// What the reader keeps between its two steps and reuses from one
+    /// conversion to the next, such as its syntax tree. It lives in the
+    /// workspace.
+    type Buffers: Default + std::fmt::Debug;
+
+    /// Parses `input` into `buffers`, writing any text that differs from
+    /// the input to the end of `scratch`. Returns `None` when the input
+    /// holds no formula. When `carried_tex` is given, the reader looks
+    /// for TeX that the formula carries and returns the first that the
+    /// function accepts.
+    fn parse(
+        options: Self::Options,
+        input: &str,
+        buffers: &mut Self::Buffers,
+        scratch: &mut String,
+        carried_tex: Option<&dyn Fn(&str) -> bool>,
+    ) -> Option<Parsed>;
+
+    /// Lowers the parsed formula into a valid math tree.
+    fn lower(options: Self::Options, input: &str, buffers: &mut Self::Buffers, build: Build<'_>);
+
+    /// Whether the options ask for carried TeX instead of a conversion.
+    fn prefers_carried_tex(_options: Self::Options) -> bool {
+        false
+    }
+}
+
+/// What parsing found besides the syntax tree.
+pub struct Parsed {
+    /// Whether the formula is a display formula.
+    pub display: bool,
+    /// The carried TeX that was accepted, and where it was found.
+    pub carried_tex: Option<(TextRef, TakenFrom)>,
+    /// A fallback recorded once the conversion is done, after those of
+    /// the later stages, with a count as its detail.
+    pub last: Option<(FallbackCode, u32)>,
+}
+
+/// The tree builder: what lowering writes to. Each node is appended to
+/// `tree` in pre-order. Text that differs from the input goes to the end
+/// of `scratch`, every character of a token or text node is entered in
+/// `ledger`, and what cannot be converted is recorded in `fallbacks`.
+pub struct Build<'a> {
+    pub tree: &'a mut Tree,
+    pub scratch: &'a mut String,
+    pub fallbacks: &'a mut Vec<Recorded>,
+    pub ledger: &'a mut Ledger,
+}

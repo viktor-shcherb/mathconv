@@ -12,7 +12,7 @@ mod under_over;
 
 use std::ops::Range;
 
-use super::{Format, Held, Piece, RunKind, Superscript, Writer};
+use super::{Emitter, Format, Held, Piece, RunKind, Superscript, Writer, has_raw_tag};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
@@ -20,14 +20,55 @@ use crate::tree::{
     Class, Dimensions, Form, FractionLine, Kind, MAX_SPACE, NodeId, Notations, TableRole, TextRef,
     Token, Tree, UnderOver, Variant,
 };
-use crate::{Delimiters, FallbackCode, Recorded};
+use crate::{Delimiters, FallbackCode, LatexOptions, Recorded};
 
 /// The LaTeX target format.
 pub struct Latex;
 
+impl Emitter for Latex {
+    type Options = LatexOptions;
+
+    /// Writes the body between the delimiters that the options choose.
+    fn write(
+        options: LatexOptions,
+        tree: &Tree,
+        texts: Texts<'_>,
+        display: bool,
+        out: &mut String,
+        fallbacks: &mut Vec<Recorded>,
+        ledger: &mut Ledger,
+    ) {
+        delimit(out, options.delimiters, display, |body| {
+            let mut writer = Writer::<Latex>::new(tree, texts, body, fallbacks, ledger);
+            writer.whole_display = tree.root().filter(|_| display).and_then(|root| {
+                if tree.is_row(root) {
+                    tree.whole_content(root)
+                } else {
+                    Some(root)
+                }
+            });
+            writer.write();
+        });
+    }
+
+    /// Carried TeX is accepted when it is not empty, holds nothing that
+    /// looks like a raw tag and no character that never reaches the
+    /// output, and keeps the closing delimiter working.
+    fn accepts_carried_tex(options: LatexOptions, tex: &str) -> bool {
+        !tex.is_empty()
+            && !has_raw_tag(tex)
+            && !tex.chars().any(tables::is_left_out)
+            && fits(tex, options.delimiters)
+    }
+
+    fn write_carried_tex(options: LatexOptions, tex: &str, display: bool, out: &mut String) {
+        delimit(out, options.delimiters, display, |body| body.push_str(tex));
+    }
+}
+
 /// Appends the body that `body` writes to `out`, between the markers the
 /// `delimiters` option chooses. An empty body gets no markers.
-pub fn delimit(
+fn delimit(
     out: &mut String,
     delimiters: Delimiters,
     display: bool,
@@ -51,25 +92,30 @@ pub fn delimit(
     }
 }
 
-/// Appends the LaTeX body of `tree`, a display formula when `display`
-/// says so, to `out`.
-pub fn write(
-    tree: &Tree,
-    texts: Texts,
-    display: bool,
-    out: &mut String,
-    fallbacks: &mut Vec<Recorded>,
-    ledger: &mut Ledger,
-) {
-    let mut writer = Writer::<Latex>::new(tree, texts, out, fallbacks, ledger);
-    writer.whole_display = tree.root().filter(|_| display).and_then(|root| {
-        if tree.is_row(root) {
-            tree.whole_content(root)
-        } else {
-            Some(root)
+/// Whether TeX can stand between the delimiters without breaking the
+/// closing one: it may not end in an unpaired backslash, which would
+/// escape the delimiter, nor hold an unescaped `%`, which would comment
+/// it out, nor, between dollar signs, an odd number of unescaped `$`.
+fn fits(body: &str, delimiters: Delimiters) -> bool {
+    if delimiters == Delimiters::None {
+        return true;
+    }
+    let mut backslashes = 0;
+    let mut dollars = 0;
+    for character in body.chars() {
+        if character == '\\' {
+            backslashes += 1;
+            continue;
         }
-    });
-    writer.write();
+        let escaped = backslashes % 2 == 1;
+        backslashes = 0;
+        match character {
+            '%' if !escaped => return false,
+            '$' if !escaped => dollars += 1,
+            _ => {}
+        }
+    }
+    backslashes % 2 == 0 && !(delimiters == Delimiters::Dollar && dollars % 2 == 1)
 }
 
 /// How one character of a token is written in math mode.
@@ -804,6 +850,7 @@ fn text_command(variant: Variant) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::FormatOptions;
 
     fn spaces(width: i32) -> String {
         let mut tree = Tree::default();
@@ -813,7 +860,8 @@ mod tests {
             input: "",
             scratch: "",
         };
-        write(
+        Latex::write(
+            LatexOptions::DEFAULT,
             &tree,
             texts,
             false,
@@ -855,7 +903,8 @@ mod tests {
                 input: "",
                 scratch: "",
             };
-            write(
+            Latex::write(
+                LatexOptions::DEFAULT,
                 &tree,
                 texts,
                 false,

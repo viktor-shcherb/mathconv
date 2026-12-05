@@ -7,7 +7,7 @@ use std::str::CharIndices;
 use std::time::{Duration, Instant};
 
 use mathconv::{
-    Converter, Delimiters, LatexOptions, MathMlOptions, Source, TakenFrom, Target, Workspace,
+    Converter, FORMATS, OptionInfo, OptionValue, Source, TakenFrom, Target, Values, Workspace,
 };
 
 use crate::Outcome;
@@ -28,37 +28,54 @@ impl Limit {
     }
 }
 
-/// A converter for every pair of formats and every combination of
-/// their options, with its target format. Each match lists the options
-/// of a format, so a new format or option fails to compile here until the
-/// checks cover it.
+/// A converter for every pair of formats of this build and every set of
+/// options in which at most one option of each format differs from its
+/// default, with its target format. The options come from the formats'
+/// declaration, so a new format or option is covered as it is declared.
 pub fn converters() -> Vec<(Converter, Target)> {
-    let sources = Source::ALL.into_iter().flat_map(|source| match source {
-        Source::MathMl(_) => [(false, false), (true, false), (false, true)].map(
-            |(prefer_carried_tex, drop_labels)| {
-                Source::MathMl(MathMlOptions {
-                    prefer_carried_tex,
-                    drop_labels,
-                })
-            },
-        ),
-    });
-    let targets: Vec<Target> = Target::ALL
-        .into_iter()
-        .flat_map(|target| match target {
-            Target::Latex(_) => [Delimiters::None, Delimiters::Dollar, Delimiters::Paren]
-                .map(|delimiters| Target::Latex(LatexOptions { delimiters }))
-                .to_vec(),
-            Target::Text => vec![Target::Text],
-        })
-        .collect();
-    sources
-        .flat_map(|source| {
-            targets
-                .iter()
-                .filter_map(move |&target| Some((Converter::new(source, target).ok()?, target)))
-        })
-        .collect()
+    let mut converters = Vec::new();
+    for source in Source::ALL {
+        for target in Target::ALL {
+            for source_option in variations(source.name()) {
+                for target_option in variations(target.name()) {
+                    let options = source_option.into_iter().chain(target_option);
+                    if let Ok(converter) =
+                        Converter::from_names(source.name(), target.name(), options)
+                    {
+                        converters.push((converter, *target));
+                    }
+                }
+            }
+        }
+    }
+    converters
+}
+
+/// The defaults of a format's options, then each option set to each of
+/// its other values in turn.
+fn variations(format: &str) -> Vec<Option<(&'static str, OptionValue<'static>)>> {
+    let options: &[OptionInfo] = FORMATS
+        .iter()
+        .find(|info| info.name == format)
+        .map_or(&[], |info| info.options);
+    let mut variations = vec![None];
+    for option in options {
+        match option.values {
+            Values::Bool => {
+                variations.push(Some((
+                    option.name,
+                    OptionValue::Bool(option.default != "true"),
+                )));
+            }
+            Values::Choice(names) => variations.extend(
+                names
+                    .iter()
+                    .filter(|name| **name != option.default)
+                    .map(|name| Some((option.name, OptionValue::Text(name)))),
+            ),
+        }
+    }
+    variations
 }
 
 /// The superscript of an item.
@@ -226,7 +243,7 @@ pub fn check(input: &str, workspace: &mut Workspace, limit: Limit) -> Result<(),
         if has_raw_tag(result.output) {
             return Err(fail(format!("raw tag in {:?}", head(result.output))));
         }
-        if matches!(target, Target::Latex(_))
+        if target.name() == "latex"
             && result.taken_from == TakenFrom::Markup
             && let Some(at) = double_script(result.output)
         {

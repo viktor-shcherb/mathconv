@@ -16,7 +16,9 @@
 use std::cell::RefCell;
 
 use js_sys::{Array, Object, TypeError, Uint32Array};
-use mathconv::{Conversion, Converter as Engine, NameError, OptionValue, Workspace};
+use mathconv::{
+    Conversion, Converter as Engine, NameError, OptionValue, Source, Target, Workspace,
+};
 use wasm_bindgen::prelude::*;
 
 /// The buffers that every conversion shares; WebAssembly runs one call at
@@ -225,8 +227,8 @@ fn engine(options: Option<&Object>) -> Result<Engine, JsValue> {
         (name.as_str(), value)
     });
     Engine::from_names(
-        source.as_deref().unwrap_or("mathml"),
-        target.as_deref().unwrap_or("latex"),
+        source.as_deref().unwrap_or(Source::default().name()),
+        target.as_deref().unwrap_or(Target::default().name()),
         named,
     )
     .map_err(|error| match error {

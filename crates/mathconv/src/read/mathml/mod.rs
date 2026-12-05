@@ -7,46 +7,69 @@ mod names;
 mod operators;
 mod parse;
 
-pub use lower::{ColumnFacts, lower};
-pub use parse::Document;
-
-use crate::tree::{TextRef, Texts};
-use crate::{Delimiters, TakenFrom};
+use super::{Build, Parsed, Reader};
+use crate::tree::Texts;
+use crate::{FallbackCode, MathMlOptions};
+use lower::ColumnFacts;
 use names::Attr;
+use parse::Document;
 
-/// What parsing reports about the formula besides its MathML tree.
-pub struct Parsed {
-    pub display: bool,
-    /// The usable carried TeX and where it was found, when it was asked
-    /// for.
-    pub carried_tex: Option<(TextRef, TakenFrom)>,
-    /// The number of `math` elements after the first, which are ignored.
-    pub extra_math: u32,
+/// The reader of the `mathml` source.
+pub struct MathMl;
+
+/// The MathML tree and what lowering measures of the columns of a table.
+#[derive(Debug, Default)]
+pub struct Buffers {
+    document: Document,
+    columns: Vec<ColumnFacts>,
 }
 
-/// Parses the input into `document`. Returns `None` when the input has
-/// no `math` element. Looks for carried TeX only when `carried_tex` names
-/// the delimiters it will be written between.
-pub fn parse(
-    input: &str,
-    document: &mut Document,
-    scratch: &mut String,
-    carried_tex: Option<Delimiters>,
-) -> Option<Parsed> {
-    parse::parse(input, document, scratch);
-    let root = document.root().and_then(|root| document.element(root))?;
-    let texts = Texts { input, scratch };
-    let is = |name: Attr, value: &str| {
-        document
-            .attribute(root, name, texts)
-            .is_some_and(|found| found.trim().eq_ignore_ascii_case(value))
-    };
-    let display = is(Attr::Display, "block") || is(Attr::Mode, "display");
-    let carried_tex = carried_tex
-        .and_then(|delimiters| annotation::carried_tex(document, input, scratch, delimiters));
-    Some(Parsed {
-        display,
-        carried_tex,
-        extra_math: document.extra_math(),
-    })
+impl Reader for MathMl {
+    type Options = MathMlOptions;
+    type Buffers = Buffers;
+
+    /// Parses the first `math` element; `None` when the input has none.
+    /// The `math` elements after it are counted, and recorded as the
+    /// fallback `extra-math`.
+    fn parse(
+        _options: MathMlOptions,
+        input: &str,
+        buffers: &mut Buffers,
+        scratch: &mut String,
+        carried_tex: Option<&dyn Fn(&str) -> bool>,
+    ) -> Option<Parsed> {
+        let document = &mut buffers.document;
+        buffers.columns.clear();
+        parse::parse(input, document, scratch);
+        let root = document.root().and_then(|root| document.element(root))?;
+        let texts = Texts { input, scratch };
+        let is = |name: Attr, value: &str| {
+            document
+                .attribute(root, name, texts)
+                .is_some_and(|found| found.trim().eq_ignore_ascii_case(value))
+        };
+        let display = is(Attr::Display, "block") || is(Attr::Mode, "display");
+        let carried_tex = carried_tex
+            .and_then(|accepts| annotation::carried_tex(document, input, scratch, accepts));
+        let extra_math = document.extra_math();
+        Some(Parsed {
+            display,
+            carried_tex,
+            last: (extra_math > 0).then_some((FallbackCode::ExtraMath, extra_math)),
+        })
+    }
+
+    fn lower(options: MathMlOptions, input: &str, buffers: &mut Buffers, build: Build<'_>) {
+        lower::lower(
+            input,
+            &buffers.document,
+            build,
+            &mut buffers.columns,
+            !options.drop_labels,
+        );
+    }
+
+    fn prefers_carried_tex(options: MathMlOptions) -> bool {
+        options.prefer_carried_tex
+    }
 }

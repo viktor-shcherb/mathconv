@@ -1,9 +1,13 @@
 //! Writers: each turns a math tree into one target format.
 //!
-//! The walk over the tree, the spacing between items and the output
-//! buffer are shared: [`Writer`] visits each node and asks the target
-//! format, a [`Format`], how to spell it. Each format has one function
-//! per kind of node, in the file of that kind's family.
+//! A writer implements [`Emitter`] in a module of its own and depends on
+//! no other writer. The writers of linear notations, LaTeX and plain
+//! text, share the walk over the tree, the spacing between items and the
+//! output buffer: [`Writer`] visits each node and asks the target format,
+//! a [`Format`], how to spell it. Each format has one function per kind
+//! of node, in the file of that kind's family. What they read off the
+//! tree in the same way, such as the shape of an under and over
+//! construct, is in [`under_over`].
 
 pub mod latex;
 pub mod text;
@@ -18,6 +22,36 @@ use crate::tree::{
     OperatorProperties, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant,
 };
 use crate::{FallbackCode, Recorded};
+
+/// A target format's writer.
+pub trait Emitter {
+    /// The options of the format, as declared in [`crate::formats`].
+    type Options: Copy;
+
+    /// Appends the formula `tree`, a display formula when `display` says
+    /// so, to `out`. Each character of a token or text node that is
+    /// written is marked in `ledger`, and what cannot be written is
+    /// recorded in `fallbacks`.
+    fn write(
+        options: Self::Options,
+        tree: &Tree,
+        texts: Texts<'_>,
+        display: bool,
+        out: &mut String,
+        fallbacks: &mut Vec<Recorded>,
+        ledger: &mut Ledger,
+    );
+
+    /// Whether carried TeX can be written as the output. Only a format
+    /// whose options declare that it takes carried TeX is asked.
+    fn accepts_carried_tex(_options: Self::Options, _tex: &str) -> bool {
+        false
+    }
+
+    /// Appends carried TeX that [`Emitter::accepts_carried_tex`] accepted
+    /// as the output.
+    fn write_carried_tex(_options: Self::Options, _tex: &str, _display: bool, _out: &mut String) {}
+}
 
 /// How a target format spells each kind of node. A function receives the
 /// writer, positioned where the node goes, and the node's fields. The

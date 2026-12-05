@@ -2,8 +2,8 @@
 //! conversions.
 
 use crate::Recorded;
+use crate::formats::ReaderBuffers;
 use crate::ledger::Ledger;
-use crate::read::mathml;
 use crate::tree::Tree;
 
 /// The memory of conversions. A conversion clears the workspace and
@@ -11,7 +11,8 @@ use crate::tree::Tree;
 /// allocates only while the buffers grow to fit the largest formula.
 #[derive(Debug, Default)]
 pub struct Workspace {
-    pub(crate) document: mathml::Document,
+    /// What each reader keeps between parsing and lowering.
+    pub(crate) readers: ReaderBuffers,
     pub(crate) tree: Tree,
     /// The second tree that rewrite rules write into.
     pub(crate) spare: Tree,
@@ -23,8 +24,6 @@ pub struct Workspace {
     pub(crate) fallbacks: Vec<Recorded>,
     pub(crate) output: String,
     pub(crate) ledger: Ledger,
-    /// What the reader measures of the columns of a table.
-    pub(crate) columns: Vec<mathml::ColumnFacts>,
 }
 
 impl Workspace {
@@ -40,6 +39,5 @@ impl Workspace {
         self.fallbacks.clear();
         self.output.clear();
         self.ledger.clear();
-        self.columns.clear();
     }
 }
