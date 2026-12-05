@@ -10,12 +10,16 @@ use super::in_ranges;
 /// backslash, such as `≤` for `le`.
 #[cfg(feature = "read-latex")]
 pub fn reading(name: &str) -> Option<char> {
-    commands::READINGS
-        .binary_search_by(|(known, _)| known.get(1..).unwrap_or("").bytes().cmp(name.bytes()))
-        .ok()
-        .and_then(|i| commands::READINGS.get(i))
-        .map(|(_, character)| *character)
+    super::find_by_name(commands::READINGS, &READING_INDEX, 1, name).copied()
 }
+
+/// The index of [`commands::READINGS`] by name without the backslash.
+#[cfg(feature = "read-latex")]
+#[allow(
+    clippy::indexing_slicing,
+    reason = "the index is built at compile time"
+)]
+static READING_INDEX: [u16; 1024] = super::name_index!(commands::READINGS, 1024, 1);
 
 /// The LaTeX command of a character outside ASCII.
 pub fn symbol(character: char) -> Option<&'static str> {

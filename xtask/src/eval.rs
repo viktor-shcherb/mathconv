@@ -18,6 +18,7 @@
 //! input itself.
 
 mod cache;
+mod contexts;
 mod html;
 mod reference;
 mod report;
@@ -38,6 +39,7 @@ use serde_json::{Value, json};
 use crate::render::Difference;
 use crate::{Error, download, root};
 use cache::RenderCache;
+use contexts::{Contexts, read_contexts};
 use tally::{Comparison, Exclusion, Reference, Reread, Tally, Texts, Verdict};
 
 /// Commit of the Hugging Face dataset `viktor-shcherb/mathconv-corpus`
@@ -184,18 +186,18 @@ impl Formula {
         let format = row.format?;
         let formula = row.formula?;
         let latex = format == "latex";
-        let preamble = row
+        let document = row
             .document_context
             .as_ref()
-            .and_then(|id| contexts.get(id))
-            .cloned();
+            .and_then(|id| contexts.get(id));
+        let preamble = document.map(|document| document.preamble.clone());
         let (input, body) = if latex {
             delimit(&formula, row.delimiter.as_deref(), row.context.as_deref())
         } else {
             (formula.clone(), formula)
         };
-        let tex = latex.then(|| match &preamble {
-            Some(preamble) => format!("{preamble}\n{body}"),
+        let tex = latex.then(|| match document {
+            Some(document) => format!("{}{body}", document.for_renderers(&body)),
             None => body,
         });
         let kind = row.written_by.as_deref().map(|written_by| {
@@ -236,80 +238,6 @@ fn delimit(formula: &str, delimiter: Option<&str>, context: Option<&str>) -> (St
         _ => ("$", "$"),
     };
     (format!("{open}{formula}{close}"), formula.to_owned())
-}
-
-/// The preambles of the documents of a corpus, by the identifier of the
-/// record that holds their definitions.
-type Contexts = std::collections::HashMap<String, std::rc::Rc<str>>;
-
-/// One record of macro definitions of a document.
-#[derive(Deserialize)]
-struct Context {
-    id: String,
-    #[serde(default)]
-    definitions: Vec<Definition>,
-}
-
-/// One definition of a context record.
-#[derive(Deserialize)]
-struct Definition {
-    command: String,
-    name: String,
-    #[serde(default)]
-    args: u8,
-    default: Option<String>,
-    body: Option<String>,
-}
-
-impl Definition {
-    /// The definition as LaTeX, as a preamble holds it; none for a kind
-    /// of definition that a formula cannot use.
-    fn latex(&self) -> Option<String> {
-        let name = &self.name;
-        let body = self.body.as_deref().unwrap_or("");
-        let args = self.args;
-        Some(match self.command.trim_end_matches('*') {
-            "newcommand" | "renewcommand" | "providecommand" | "DeclareRobustCommand" => {
-                let arguments = match (args, &self.default) {
-                    (0, _) => String::new(),
-                    (_, Some(default)) => format!("[{args}][{default}]"),
-                    (_, None) => format!("[{args}]"),
-                };
-                format!("\\{}{{{name}}}{arguments}{{{body}}}", self.command)
-            }
-            "def" | "gdef" | "edef" | "xdef" => {
-                let params: String = (1..=args)
-                    .flat_map(|n| ['#', char::from(b'0' + n % 10)])
-                    .collect();
-                format!("\\{}{name}{params}{{{body}}}", self.command)
-            }
-            "let" => format!("\\let{name}{body}"),
-            "DeclareMathOperator" => format!("\\{}{{{name}}}{{{body}}}", self.command),
-            _ => return None,
-        })
-    }
-}
-
-/// Reads the context records of the `.contexts.jsonl` files of a corpus.
-fn read_contexts(files: &[PathBuf]) -> Result<Contexts, Error> {
-    let mut contexts = Contexts::new();
-    for path in files {
-        for line in open(path)?.lines() {
-            let line = line?;
-            if line.trim().is_empty() {
-                continue;
-            }
-            let context: Context = serde_json::from_str(&line)
-                .map_err(|e| format!("{}: not a context record: {e}", path.display()))?;
-            let preamble: Vec<String> = context
-                .definitions
-                .iter()
-                .filter_map(Definition::latex)
-                .collect();
-            contexts.insert(context.id, preamble.join("\n").into());
-        }
-    }
-    Ok(contexts)
 }
 
 /// The results of one source-to-target pair.
@@ -817,7 +745,7 @@ fn judge(
         let accepted = answers.next().ok_or("missing answer")?;
         let input = if formula.format == "latex" && formula.tex.is_some() {
             let answer = answers.next().ok_or("missing answer")?;
-            Some((answer["katex"].is_null(), answer["mathjax"].is_null()))
+            Some((rejection(&answer["katex"]), rejection(&answer["mathjax"])))
         } else {
             None
         };
@@ -838,6 +766,7 @@ fn judge(
             mathjax: rejection(&accepted["mathjax"]),
             reference,
             input,
+            preamble: formula.preamble.is_some(),
             reread: match &outcome.reread {
                 Reread::NotRead => Reread::NotRead,
                 Reread::Stable => Reread::Stable,

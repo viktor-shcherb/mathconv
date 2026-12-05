@@ -137,7 +137,10 @@ pub struct Verdict {
     pub mathjax: Option<String>,
     pub reference: Option<Reference>,
     /// For a LaTeX input, whether KaTeX and MathJax accept it.
-    pub input: Option<(bool, bool)>,
+    /// For a LaTeX input, the message of each renderer that rejects it.
+    pub input: Option<(Option<String>, Option<String>)>,
+    /// Whether the input came with its document's macro definitions.
+    pub preamble: bool,
     /// What reading the output again as LaTeX gives: with the first
     /// difference when it changes.
     pub reread: Reread<(String, String)>,
@@ -197,6 +200,14 @@ pub struct Latex {
     /// LaTeX inputs, and those that each renderer accepts.
     pub inputs: u64,
     pub input_katex: u64,
+    /// Inputs a renderer rejects, by renderer and class of message.
+    pub input_rejections: HashMap<(&'static str, String), Example>,
+    /// Outputs that each renderer accepts, of the inputs it accepts.
+    pub kept_katex: u64,
+    pub kept_mathjax: u64,
+    /// Outputs a renderer rejects although it accepts the input, by
+    /// renderer and message.
+    pub lost: HashMap<(&'static str, String), Example>,
     pub input_mathjax: u64,
     /// Outputs read again as LaTeX, and those that give themselves back.
     pub reread: u64,
@@ -252,10 +263,41 @@ impl Tally {
                 Some(message) => note(&mut latex.rejections, (renderer, message.clone()), id),
             }
         }
-        if let Some((katex, mathjax)) = verdict.input {
+        if let Some((katex_message, mathjax_message)) = &verdict.input {
+            let (katex, mathjax) = (katex_message.is_none(), mathjax_message.is_none());
+            for (renderer, message) in [("KaTeX", katex_message), ("MathJax", mathjax_message)] {
+                if let Some(message) = message {
+                    let with = if verdict.preamble { "with" } else { "without" };
+                    note(
+                        &mut latex.input_rejections,
+                        (
+                            renderer,
+                            format!("{with} document macros: {}", input_class(message)),
+                        ),
+                        id,
+                    );
+                }
+            }
             latex.inputs += 1;
             latex.input_katex += u64::from(katex);
             latex.input_mathjax += u64::from(mathjax);
+            for (renderer, input, output, kept) in [
+                ("KaTeX", katex, &verdict.katex, &mut latex.kept_katex),
+                (
+                    "MathJax",
+                    mathjax,
+                    &verdict.mathjax,
+                    &mut latex.kept_mathjax,
+                ),
+            ] {
+                match (input, output) {
+                    (true, None) => *kept += 1,
+                    (true, Some(message)) => {
+                        note(&mut latex.lost, (renderer, message.clone()), id);
+                    }
+                    (false, _) => {}
+                }
+            }
         }
         match &verdict.reread {
             Reread::NotRead => {}
@@ -307,4 +349,19 @@ impl Tally {
             }
         }
     }
+}
+
+/// The class of a renderer's message about a LaTeX input: the undefined
+/// command or environment it names, or the message itself.
+fn input_class(message: &str) -> String {
+    for marker in [
+        "Undefined control sequence",
+        "No such environment",
+        "Unknown environment",
+    ] {
+        if message.contains(marker) {
+            return marker.to_owned();
+        }
+    }
+    message.chars().take(60).collect()
 }

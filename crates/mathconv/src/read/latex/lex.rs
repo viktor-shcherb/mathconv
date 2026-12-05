@@ -345,20 +345,7 @@ impl<'a> Lexer<'a> {
             }
             '{' => simple(TokKind::Open, 1),
             '}' => simple(TokKind::Close, 1),
-            '^' => {
-                // `^^` and two hexadecimal digits, or `^^` and a character,
-                // is a character in TeX's notation.
-                if let Some((character, len)) = caret_notation(rest) {
-                    return Lexed::Token(
-                        Tok {
-                            kind: TokKind::Char(character),
-                            text: here(len),
-                        },
-                        pos + len,
-                    );
-                }
-                simple(TokKind::Super, 1)
-            }
+            '^' => simple(TokKind::Super, 1),
             '_' => simple(TokKind::Sub, 1),
             '&' => simple(TokKind::Align, 1),
             '$' => simple(TokKind::Shift, 1),
@@ -711,23 +698,4 @@ fn skip_spaces(text: &str) -> usize {
         len += 1;
     }
     len
-}
-
-/// The character that TeX's `^^` notation at the start of `text` stands
-/// for, and the length of the notation: two lowercase hexadecimal digits
-/// give a code, any other character its code shifted by 64.
-fn caret_notation(text: &str) -> Option<(char, usize)> {
-    let rest = text.strip_prefix("^^")?;
-    let hex = rest.get(..2).filter(|digits| {
-        digits
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    });
-    if let Some(code) = hex.and_then(|digits| u8::from_str_radix(digits, 16).ok()) {
-        return Some((char::from(code), 4));
-    }
-    let next = rest.chars().next().filter(char::is_ascii)?;
-    let code = u32::from(next);
-    let shifted = if code < 64 { code + 64 } else { code - 64 };
-    Some((char::from_u32(shifted)?, 3))
 }

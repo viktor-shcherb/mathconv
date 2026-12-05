@@ -514,7 +514,7 @@ fn command_readings(
     let mut out = String::from(
         "\n/// The character that each control word reads as, by command.\n\
          #[rustfmt::skip]\n\
-         pub(super) static READINGS: &[(&str, char)] = &[\n",
+         pub(super) const READINGS: &[(&str, char)] = &[\n",
     );
     for (command, character) in &table {
         writeln!(

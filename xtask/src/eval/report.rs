@@ -213,6 +213,22 @@ fn write_tally(out: &mut String, indent: &str, pair: &Pair, tally: &Tally, top: 
     write_top(
         out,
         indent,
+        "inputs rejected (renderer, class: formulas, examples)",
+        &tally.latex.input_rejections,
+        top,
+        &|(renderer, class): &(&str, String)| format!("{renderer}: {}", visible(class)),
+    );
+    write_top(
+        out,
+        indent,
+        "outputs rejected where the input is accepted (renderer, message: formulas, examples)",
+        &tally.latex.lost,
+        top,
+        &|(renderer, message): &(&str, String)| format!("{renderer}: {}", visible(message)),
+    );
+    write_top(
+        out,
+        indent,
         "most frequent renderer rejections (renderer, message: formulas, examples)",
         &tally.latex.rejections,
         top,
@@ -321,6 +337,12 @@ fn write_measures(out: &mut String, indent: &str, pair: &Pair, tally: &Tally) {
             "{indent}inputs accepted by KaTeX {}, by MathJax {}",
             percent(tally.latex.input_katex, tally.latex.inputs),
             percent(tally.latex.input_mathjax, tally.latex.inputs)
+        );
+        let _ = writeln!(
+            out,
+            "{indent}of the inputs each accepts, outputs accepted by KaTeX {}, by MathJax {}",
+            percent(tally.latex.kept_katex, tally.latex.input_katex),
+            percent(tally.latex.kept_mathjax, tally.latex.input_mathjax)
         );
     }
     if tally.latex.reread > 0 {

@@ -9575,7 +9575,7 @@ pub(super) static MATH_ONLY: &[char] = &[
 
 /// The character that each control word reads as, by command.
 #[rustfmt::skip]
-pub(super) static READINGS: &[(&str, char)] = &[
+pub(super) const READINGS: &[(&str, char)] = &[
     ("\\Box", '\u{25a1}'),
     ("\\Bumpeq", '\u{224e}'),
     ("\\Cap", '\u{22d2}'),

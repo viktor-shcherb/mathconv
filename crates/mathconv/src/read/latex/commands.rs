@@ -4,6 +4,7 @@
 
 use super::macros::DefinitionCommand;
 use super::syntax::{MathStyle, TableKind};
+use crate::tables;
 use crate::tree::{FractionLine, Variant};
 
 /// The side of a delimiter of a manual size: as `\bigl`, `\bigr`, `\bigm`
@@ -155,7 +156,7 @@ use Command as C;
 use FractionLine as L;
 
 /// The commands by name, without the backslash, sorted by name.
-static COMMANDS: &[(&str, Command)] = &[
+const COMMANDS: &[(&str, Command)] = &[
     (" ", C::Space(6)),
     ("!", C::Space(-3)),
     ("#", C::Symbol('#')),
@@ -366,12 +367,14 @@ static COMMANDS: &[(&str, Command)] = &[
 
 /// The command of a name, without its backslash.
 pub fn command(name: &str) -> Option<Command> {
-    COMMANDS
-        .binary_search_by(|(known, _)| known.cmp(&name))
-        .ok()
-        .and_then(|i| COMMANDS.get(i))
-        .map(|(_, command)| *command)
+    tables::find_by_name(COMMANDS, &COMMAND_INDEX, 0, name).copied()
 }
+
+#[allow(
+    clippy::indexing_slicing,
+    reason = "the index is built at compile time"
+)]
+static COMMAND_INDEX: [u16; 1024] = tables::name_index!(COMMANDS, 1024, 0);
 
 /// Whether the reader knows a control sequence of this name, without
 /// its backslash: a command, a symbol or a function name.
@@ -385,7 +388,7 @@ pub fn is_command(name: &str) -> bool {
 /// Wikipedia's texvc and other commands that stand for a spelling of the
 /// reader's vocabulary, by name, sorted. A `#1` in a body is the macro's
 /// one argument.
-static MACROS: &[(&str, &str)] = &[
+const MACROS: &[(&str, &str)] = &[
     ("Alpha", "\\mathrm{A}"),
     ("Beta", "\\mathrm{B}"),
     ("C", "\\mathbb{C}"),
@@ -448,15 +451,17 @@ static MACROS: &[(&str, &str)] = &[
 
 /// The body of a macro that the reader knows, by its name.
 pub fn known_macro(name: &str) -> Option<&'static str> {
-    MACROS
-        .binary_search_by(|(known, _)| known.cmp(&name))
-        .ok()
-        .and_then(|i| MACROS.get(i))
-        .map(|(_, body)| *body)
+    tables::find_by_name(MACROS, &MACRO_INDEX, 0, name).copied()
 }
 
+#[allow(
+    clippy::indexing_slicing,
+    reason = "the index is built at compile time"
+)]
+static MACRO_INDEX: [u16; 256] = tables::name_index!(MACROS, 256, 0);
+
 /// The environments and the tables they make, by name.
-static ENVIRONMENTS: &[(&str, TableKind)] = &[
+const ENVIRONMENTS: &[(&str, TableKind)] = &[
     ("Bmatrix", TableKind::Matrix),
     ("Vmatrix", TableKind::Matrix),
     ("align", TableKind::Aligned),
@@ -480,12 +485,14 @@ static ENVIRONMENTS: &[(&str, TableKind)] = &[
 
 /// The table an environment makes.
 pub fn environment(name: &str) -> Option<TableKind> {
-    ENVIRONMENTS
-        .binary_search_by(|(known, _)| known.cmp(&name))
-        .ok()
-        .and_then(|i| ENVIRONMENTS.get(i))
-        .map(|(_, kind)| *kind)
+    tables::find_by_name(ENVIRONMENTS, &ENVIRONMENT_INDEX, 0, name).copied()
 }
+
+#[allow(
+    clippy::indexing_slicing,
+    reason = "the index is built at compile time"
+)]
+static ENVIRONMENT_INDEX: [u16; 128] = tables::name_index!(ENVIRONMENTS, 128, 0);
 
 /// The delimiters that a matrix environment draws around its table.
 pub fn matrix_delimiters(name: &str) -> Option<(char, char)> {

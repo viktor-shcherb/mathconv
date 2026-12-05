@@ -445,7 +445,7 @@ fn print_gate(
     };
     let print = |rows: &[Row], limited: bool| {
         println!(
-            "{:<18}{:<15}{:>16}{:>16}{:>9}",
+            "{:<24}{:<15}{:>16}{:>16}{:>9}",
             "file", "pair", "then", "now", "change"
         );
         for row in rows {
@@ -456,7 +456,7 @@ fn print_gate(
                 ""
             };
             println!(
-                "{:<18}{:<15}{:>16}{:>16}{percent:>+8.1}%{flag}  {}",
+                "{:<24}{:<15}{:>16}{:>16}{percent:>+8.1}%{flag}  {}",
                 row.cell.file,
                 row.cell.pair,
                 shown(row.before),
@@ -844,26 +844,21 @@ fn find<'a>(measures: &'a Measures, file: &str, pair: &str) -> Option<&'a Measur
 fn throughput_table(times: &Measures) -> String {
     let pairs = pairs_of(times);
     let mut table = String::from("formulas per second on one core, best of several runs\n\n");
-    let _ = write!(table, "{:<18}{:>9}", "file", "formulas");
+    let _ = write!(table, "{:<24}{:>9}", "file", "formulas");
     for pair in &pairs {
         let _ = write!(table, "{pair:>16}");
     }
     table.push('\n');
     for file in files_of(times) {
         let formulas = pairs.first().and_then(|pair| find(times, file, pair));
-        let _ = write!(table, "{file:<18}{:>9}", formulas.map_or(0, |m| m.formulas));
+        let _ = write!(table, "{file:<24}{:>9}", formulas.map_or(0, |m| m.formulas));
         for pair in &pairs {
             let rate = find(times, file, pair).map_or(0.0, |m| f64::from(m.formulas) / m.value);
             let _ = write!(table, "{:>16}", grouped(rate));
         }
         table.push('\n');
     }
-    let _ = write!(
-        table,
-        "{:<18}{:>9}",
-        "all files",
-        total_formulas(times, &pairs)
-    );
+    let _ = write!(table, "{:<24}{:>9}", "all files", total_formulas(times));
     for pair in &pairs {
         let (formulas, seconds) = times
             .iter()
@@ -877,37 +872,34 @@ fn throughput_table(times: &Measures) -> String {
     table
 }
 
-fn total_formulas(measures: &Measures, pairs: &[&str]) -> u32 {
-    pairs.first().map_or(0, |pair| {
-        measures
-            .iter()
-            .filter(|(cell, _)| cell.pair == *pair)
-            .map(|(_, m)| m.formulas)
-            .sum()
-    })
+/// The formulas of all files, each file counted once.
+fn total_formulas(measures: &Measures) -> u32 {
+    files_of(measures)
+        .into_iter()
+        .filter_map(|file| measures.iter().find(|(cell, _)| cell.file == file))
+        .map(|(_, m)| m.formulas)
+        .sum()
 }
 
 /// Instructions of one pass, per file and in total.
 fn instruction_table(counts: &Measures) -> String {
     let pairs = pairs_of(counts);
     let mut table = String::from("instructions executed by one pass (Cachegrind)\n\n");
-    let _ = write!(table, "{:<18}", "file");
+    let _ = write!(table, "{:<24}", "file");
     for pair in &pairs {
         let _ = write!(table, "{pair:>16}");
     }
     table.push('\n');
     for file in files_of(counts) {
-        let _ = write!(table, "{file:<18}");
+        let _ = write!(table, "{file:<24}");
         for pair in &pairs {
-            let _ = write!(
-                table,
-                "{:>16}",
-                grouped(find(counts, file, pair).map_or(0.0, |m| m.value))
-            );
+            let cell =
+                find(counts, file, pair).map_or_else(|| "-".to_owned(), |m| grouped(m.value));
+            let _ = write!(table, "{cell:>16}");
         }
         table.push('\n');
     }
-    let _ = write!(table, "{:<18}", "all files");
+    let _ = write!(table, "{:<24}", "all files");
     for pair in &pairs {
         let total: f64 = counts
             .iter()

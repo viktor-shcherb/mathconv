@@ -177,6 +177,71 @@ pub fn is_accent_below(accent: char) -> bool {
     matches!(accent, '\u{331}' | '\u{332}')
 }
 
+/// The FNV-1a hash of a name, from byte `skip` on, which the indexes of
+/// [`name_index`] use.
+#[cfg(feature = "read-latex")]
+pub const fn name_hash(name: &[u8], skip: usize) -> usize {
+    let mut hash: u32 = 0x811c_9dc5;
+    let mut at = skip;
+    while at < name.len() {
+        // The loop bound keeps the index in range.
+        #[allow(clippy::indexing_slicing, reason = "at < name.len()")]
+        let byte = name[at];
+        hash = (hash ^ byte as u32).wrapping_mul(0x0100_0193);
+        at += 1;
+    }
+    hash as usize
+}
+
+/// An open-addressing index of a table of `(name, value)` pairs, built
+/// at compile time: `$slots` slots, a power of two, each the position of
+/// an entry or `u16::MAX`. A name is hashed from byte `$skip` on, so that
+/// a table of commands can keep their backslash.
+#[cfg(feature = "read-latex")]
+macro_rules! name_index {
+    ($table:expr, $slots:expr, $skip:expr) => {{
+        assert!($table.len() < u16::MAX as usize && $table.len() * 2 <= $slots);
+        let mut index = [u16::MAX; $slots];
+        let mut entry = 0;
+        while entry < $table.len() {
+            let mut slot =
+                $crate::tables::name_hash($table[entry].0.as_bytes(), $skip) & ($slots - 1);
+            while index[slot] != u16::MAX {
+                slot = (slot + 1) & ($slots - 1);
+            }
+            // Tables hold fewer entries than `u16::MAX`.
+            #[allow(clippy::cast_possible_truncation, reason = "a table is small")]
+            let position = entry as u16;
+            index[slot] = position;
+            entry += 1;
+        }
+        index
+    }};
+}
+#[cfg(feature = "read-latex")]
+pub(crate) use name_index;
+
+/// The value of `name` in a table indexed by [`name_index`], whose names
+/// carry `skip` bytes before the name looked up.
+#[cfg(feature = "read-latex")]
+pub fn find_by_name<'t, T>(
+    table: &'t [(&str, T)],
+    index: &[u16],
+    skip: usize,
+    name: &str,
+) -> Option<&'t T> {
+    let mask = index.len().wrapping_sub(1);
+    let mut slot = name_hash(name.as_bytes(), 0) & mask;
+    loop {
+        let entry = *index.get(slot)?;
+        let (known, value) = table.get(usize::from(entry))?;
+        if known.get(skip..) == Some(name) {
+            return Some(value);
+        }
+        slot = (slot + 1) & mask;
+    }
+}
+
 /// The character that negates a relation, as `\not` does, such as U+2260
 /// for `=`.
 #[cfg(feature = "read-latex")]
