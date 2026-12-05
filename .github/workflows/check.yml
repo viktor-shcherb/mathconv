@@ -56,6 +56,34 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo xtask features
 
+  # Measures what each reader and writer adds to the native code and to
+  # the WebAssembly module, and shows it in the job summary.
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile default --target wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-bindgen
+        run: cargo install wasm-bindgen-cli --locked --version "$(sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)"
+      - name: Install binaryen
+        env:
+          BINARYEN: version_133
+          SHA256: 2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489
+        run: |
+          archive="$RUNNER_TEMP/binaryen.tar.gz"
+          curl --fail --silent --show-error --location --output "$archive" \
+            "https://github.com/WebAssembly/binaryen/releases/download/$BINARYEN/binaryen-$BINARYEN-x86_64-linux.tar.gz"
+          echo "$SHA256  $archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/binaryen"
+          tar --extract --gzip --file "$archive" --directory "$RUNNER_TEMP/binaryen" --strip-components 1
+          echo "$RUNNER_TEMP/binaryen/bin" >> "$GITHUB_PATH"
+      - run: cargo xtask size --output target/size.json --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: size
+          path: target/size.json
+
   # Compares the instructions of the tree with those of its base commit
   # and of the last release. A pull request is compared with the `dev`
   # commit it is based on, a push to `dev` or `main` with the commit the

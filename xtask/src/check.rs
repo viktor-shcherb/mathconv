@@ -1,7 +1,7 @@
 //! `cargo xtask check`: every check a change must pass, one step each.
 
 use crate::{
-    Error, eval, npm, python, release, render, run as run_command, site, tables, throughput,
+    Error, eval, npm, python, release, render, run as run_command, site, size, tables, throughput,
 };
 
 type Step = fn() -> Result<(), Error>;
@@ -18,6 +18,7 @@ const STEPS: &[(&str, Step)] = &[
     ("tables", || tables::run(true)),
     ("coverage", || eval::run(&eval::Mode::Check, false)),
     ("speed", throughput::check_readme),
+    ("size", size::check_docs),
     ("npm package", npm::check),
     ("site", || site::build(site::Choice::Pinned).map(|_| ())),
 ];

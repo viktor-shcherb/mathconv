@@ -11,6 +11,7 @@ mod python;
 mod release;
 mod render;
 mod site;
+mod size;
 mod tables;
 mod throughput;
 
@@ -57,6 +58,13 @@ commands:
   throughput --readme
                    write the speed sentence of the README from
                    bench/throughput.json
+  size [--output <file>] [--summary <file>]
+                   measure what each reader and writer adds to the stripped
+                   native code and to the gzipped WebAssembly module; writes
+                   a JSON file (default target/size.json) and appends a
+                   Markdown table to the summary file
+  size --docs      write the size table of the internals documentation from
+                   bench/size.json
   npm [--release <tag>]
                    build the npm package into target/npm, pack it and run its
                    tests; with --release, print the npm version of the release
@@ -84,6 +92,7 @@ fn main() -> ExitCode {
             ("release", arguments) => release::run(arguments),
             ("features", []) => features::run_all(),
             ("fuzz", arguments) => fuzz::run(arguments),
+            ("size", arguments) => size::run(arguments),
             ("npm", arguments) => npm::run(arguments),
             ("throughput", arguments) => throughput::run(arguments),
             ("site", arguments) => site::run(arguments),

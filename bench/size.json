@@ -1,0 +1,33 @@
+{
+  "commit": "5efa951b0bfd5b78bb57bca482c91231bbf79adc",
+  "date": "2026-12-05",
+  "machine": "aarch64-macos",
+  "wasm_opt": false,
+  "builds": [
+    {
+      "features": [
+        "read-mathml",
+        "write-latex",
+        "write-text"
+      ],
+      "native": 1113264,
+      "wasm_gzipped": 225923
+    },
+    {
+      "features": [
+        "read-mathml",
+        "write-text"
+      ],
+      "native": 799408,
+      "wasm_gzipped": 152156
+    },
+    {
+      "features": [
+        "read-mathml",
+        "write-latex"
+      ],
+      "native": 1080176,
+      "wasm_gzipped": 217724
+    }
+  ]
+}

@@ -252,6 +252,43 @@ and `<!-- speed:end -->` and is never edited by hand: `cargo xtask
 throughput --readme` writes it from the committed file, and `cargo
 xtask check` fails when the two differ.
 
+## Size
+
+Each reader and writer is built by a Cargo feature of its own, so the
+size each one adds to the engine can be measured:
+
+```sh
+cargo xtask size
+```
+
+builds the engine with every format, and once more without each format
+whose build still has a reader and a writer, and reports the difference
+for two forms of the engine: the example program `convert`, built in
+release mode and stripped of symbols, which stands for the native code
+of the wheels, and the WebAssembly module of the npm package, built as
+`cargo xtask npm` builds it and compressed with gzip. A format that is
+the only reader or the only writer is in every build, so only the size
+of the whole engine includes it. The command writes the measurement to
+`target/size.json` and prints it as a table.
+
+The `size` job of the `check` workflow runs the command on every pull
+request and push, on a GitHub-hosted `ubuntu-latest` runner, shows the
+table in its job summary and uploads the file as the artifact `size`.
+No size is enforced. The table below shows `bench/size.json`, the
+committed measurement; `cargo xtask size --docs` writes it from that
+file, and `cargo xtask check` fails when the two differ.
+
+<!-- size:start -->
+Measured at 5efa951b0bfd on 2026-12-05; native code for aarch64-macos, WebAssembly not optimised with wasm-opt.
+
+| Feature | Native code, stripped | WebAssembly module, gzipped |
+| --- | ---: | ---: |
+| `read-mathml` | in every build, as the only reader | in every build, as the only reader |
+| `write-latex` | 313,856 bytes | 73,767 bytes |
+| `write-text` | 33,088 bytes | 8,199 bytes |
+| every format | 1,113,264 bytes | 225,923 bytes |
+<!-- size:end -->
+
 ## The allocation check
 
 The design rule that no memory is allocated per node or per character

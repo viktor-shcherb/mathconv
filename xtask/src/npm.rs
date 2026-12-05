@@ -106,7 +106,7 @@ pub fn build_at(tree: &Path, target_dir: &Path, package: &Path) -> Result<(), Er
         fs::remove_dir_all(package)?;
     }
     fs::create_dir_all(package)?;
-    webassembly(tree, target_dir, package)?;
+    webassembly(tree, target_dir, package, None)?;
     let version = release::npm_version(tree)?;
     for file in SOURCE_FILES {
         let text = fs::read_to_string(tree.join(SOURCES).join(file))?;
@@ -167,23 +167,38 @@ pub fn target_dir() -> PathBuf {
 }
 
 /// Builds the WebAssembly module of the tree at `tree` and its JavaScript
-/// glue into `package`.
-fn webassembly(tree: &Path, target_dir: &Path, package: &Path) -> Result<(), Error> {
-    let status = Command::new("cargo")
-        .args([
-            "build",
-            "--quiet",
-            "--profile",
-            "wasm",
-            "--target",
-            WASM_TARGET,
-            "--package",
-            "mathconv-wasm",
-            "--manifest-path",
-        ])
-        .arg(tree.join("Cargo.toml"))
-        .env("CARGO_TARGET_DIR", target_dir)
-        .status()?;
+/// glue into `package`, and returns the path of the module. The module
+/// has every format, or only those of the engine's `features` when they
+/// are given.
+pub fn webassembly(
+    tree: &Path,
+    target_dir: &Path,
+    package: &Path,
+    features: Option<&[&str]>,
+) -> Result<PathBuf, Error> {
+    let mut cargo = Command::new("cargo");
+    cargo.args([
+        "build",
+        "--quiet",
+        "--profile",
+        "wasm",
+        "--target",
+        WASM_TARGET,
+        "--package",
+        "mathconv-wasm",
+        "--manifest-path",
+    ]);
+    cargo.arg(tree.join("Cargo.toml"));
+    if let Some(features) = features {
+        let features: Vec<String> = features
+            .iter()
+            .map(|feature| format!("mathconv/{feature}"))
+            .collect();
+        cargo
+            .args(["--no-default-features", "--features"])
+            .arg(features.join(","));
+    }
+    let status = cargo.env("CARGO_TARGET_DIR", target_dir).status()?;
     if !status.success() {
         return Err(format!(
             "building the binding against the engine in {} failed; the package needs the \
@@ -224,7 +239,9 @@ fn webassembly(tree: &Path, target_dir: &Path, package: &Path) -> Result<(), Err
     if !status.success() {
         return Err("wasm-bindgen failed".into());
     }
-    shrink(&package.join(format!("{GLUE}_bg.wasm")))
+    let module = package.join(format!("{GLUE}_bg.wasm"));
+    shrink(&module)?;
+    Ok(module)
 }
 
 /// Optimises the module for size with `wasm-opt -Oz` from binaryen when
