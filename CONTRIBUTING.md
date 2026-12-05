@@ -187,8 +187,11 @@ which runs them on every pull request and on every commit of `dev` and
 | Tests            | unit tests, the test case runner, the allocation check and the Python tests |
 | Change fragments | every file in `changes/` has a valid name and some text |
 | Tables           | the generated tables match a fresh run of the generator |
+| Formats          | the formats sentence and the table of options of the options guide, and the format and option types of the TypeScript declarations, match the engine's declaration of the formats |
 | Coverage         | the coverage table in the README, with its conversion, renderer and reference columns, matches a fresh evaluation of the pinned evaluation sample; a change that alters it regenerates it with `cargo xtask eval` |
 | Speed            | the speed sentence of the README matches `bench/throughput.json`, the committed [throughput measurement](docs/internals/04-benchmarks.md#throughput) |
+| Size             | the size table of the benchmarks page matches `bench/size.json`, the committed [size measurement](docs/internals/04-benchmarks.md#size); continuous integration also measures the size of each reader and writer |
+| Feature builds   | `cargo xtask features`: the engine passes its lints and tests built with each reader and writer pair alone and with every format; continuous integration runs it, and `cargo xtask check` leaves it out |
 | Render check     | KaTeX and MathJax accept every LaTeX output of the test cases |
 | Wheel            | a wheel is built, installed in a clean Python environment, imported and used for one conversion |
 | npm package      | `cargo xtask npm`: the npm package is built and packed, and its tests and the check of its TypeScript declarations run against the installed tarball |
@@ -369,16 +372,21 @@ a release is cut.
 
 ### Add a format
 
-1. Add a reader in `read/<format>/` with its parse and lower steps, or
-   a writer in `write/<format>/`.
-2. Add the format's variant, with its options, to the reader or writer
-   enumeration in `lib.rs`, and its name to the Python binding and the
-   type stubs.
+1. Declare the format in `crates/mathconv/src/formats.rs`, with its
+   options and its Cargo feature, and add the feature to the engine's
+   manifest.
+2. Add a reader in `read/<format>/` that implements `Reader`, or a
+   writer in `write/<format>/` that implements `Emitter`.
 3. Add the tag `output:<format>` for a writer, or a tag for the
    reader's parse stage, with test cases.
-4. Add the format to
-   [Conversion options](docs/guide/04-options.md#formats)
-   and, for a writer, a style page in the guide.
+4. Run `cargo xtask formats` to list the format and its options in
+   [Conversion options](docs/guide/04-options.md#formats) and the
+   TypeScript declarations, and, for a writer, add a style page to the
+   guide.
+
+[Adding a reader or a writer](docs/internals/05-adding-a-format.md)
+has the details: the shared tables and scanner, the scope of rewrite
+rules, the feature and size checks, and the website page.
 
 If the format needs something the math tree cannot express, reshape the
 tree first, in a commit of its own that updates every reader and

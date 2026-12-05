@@ -1,0 +1,1 @@
+The Rust crate builds each reader and writer behind a Cargo feature of its own, `read-mathml`, `write-latex` and `write-text`, all enabled by default, so that a program can leave out the formats it does not use. The Python and npm packages ship every format.

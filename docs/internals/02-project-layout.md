@@ -9,14 +9,17 @@ engine crate, shown in [the tree](#the-tree) below. New code goes in
 the stage that can express it in its own terms:
 
 1. A rule about the **syntax** of a source format (an entity, a broken
-   tag, a prefix) goes in that reader's parse step.
+   tag, a prefix) goes in that reader's parse step, or in `markup/` when
+   it holds for every format written in XML or HTML.
 2. A rule about **what an element or construct of a source format
    means** (a MathML attribute default, the meaning of `mfenced`) goes
    in that reader's lower step.
 3. A rule that **normalises structure** and can be stated in terms of
    the math tree alone (pairing fences, recognising function names)
    goes in `rewrite/`, as a rule of its own or as a change to an
-   existing rule.
+   existing rule. A rule that cleans up what the producers of one
+   source format write, or that gives the shape some target formats
+   expect, says so in its scope.
 4. A rule about **how one target format spells something** (which
    command, which braces, which spaces) goes in that writer.
 5. A **capability the math tree lacks** goes in `tree/`, and every
@@ -24,7 +27,9 @@ the stage that can express it in its own terms:
 
 Prefer the earliest stage that can state the rule and serve every case
 of it. A normalisation that holds for every source format goes in
-`rewrite/`, so that every reader benefits.
+`rewrite/`, so that every reader benefits. A new format starts in the
+declaration in `formats.rs`, as
+[Adding a reader or a writer](05-adding-a-format.md) describes.
 
 The MathML reader and both writers are split by **element family**,
 one file per family, so that changes to different families touch
@@ -43,14 +48,21 @@ different files:
 | content markup | `content/`: `content`, with `apply.rs`, `binding.rs`, `calculus.rs`, `constructors.rs` and `tokens.rs` | none: it lowers to the nodes above |
 
 `lower/mod.rs` dispatches each element name to its family's function.
-`write/mod.rs` dispatches each node kind to its format's function and
-holds what the writers share: the walk, the spacing between items and
-the output.
+`write/mod.rs` holds the interface of a writer and what the writers of
+linear notations share: the walk that dispatches each node kind to its
+format's function, the spacing between items and the output.
+`write/under_over.rs` holds what they read off an under and over
+construct.
 
 Each function lives with the thing it serves: code shared by several
 stages lives in `tree/` when it concerns the math tree, and otherwise
-in the module of the stage that owns it. There are no general-purpose
-modules such as `utils` or `helpers`.
+in the module of the stage that owns it. Code that several formats
+share has a module named after what it does: `markup/` tokenises XML
+and HTML, `tables/` holds what is known about characters, names and
+operators, with each format's own spellings in a side table such as
+`tables/latex/`. No reader uses another reader's code, and no writer
+another writer's. There are no general-purpose modules such as `utils`
+or `helpers`.
 
 All conversion logic lives in the engine. The Python binding, the type
 stubs and the Python tests follow its interface and change in the same
@@ -73,12 +85,15 @@ mathconv/
 ├── docs/                      the documentation: guide/ for users, internals/ for contributors
 ├── crates/
 │   ├── mathconv/              the engine crate
+│   │   ├── Cargo.toml         a feature per reader and writer, all on by default
 │   │   ├── src/
-│   │   │   ├── lib.rs         public interface: converter, formats, options, result
+│   │   │   ├── lib.rs         public interface: converter, conversion, result, fallbacks
+│   │   │   ├── formats.rs     the declaration of the formats and their options; names and option parsing
 │   │   │   ├── workspace.rs   the workspace and its buffers
 │   │   │   ├── ledger.rs      per-character accounting, enabled by the `ledger` feature
 │   │   │   ├── tree/          the math tree: node kinds, storage, the only code that builds and walks it
-│   │   │   ├── read/
+│   │   │   ├── markup/        the XML and HTML scanner and entity decoding of the readers of XML formats
+│   │   │   ├── read/          the interface of a reader and its tree builder
 │   │   │   │   └── mathml/    the MathML reader
 │   │   │   │       ├── names.rs       element and attribute names
 │   │   │   │       ├── parse.rs       parser and MathML tree
@@ -86,10 +101,13 @@ mathconv/
 │   │   │   │       ├── operators.rs   the operator table of content markup
 │   │   │   │       └── lower/         lowering into the math tree, one file per element family
 │   │   │   ├── rewrite/       one file per rewrite rule; mod.rs holds the walker and lists the rules in running order
-│   │   │   ├── write/         the shared walk and spacing
+│   │   │   ├── write/         the interface of a writer; the walk and spacing of the linear writers
 │   │   │   │   ├── latex/     the LaTeX writer, one file per element family
 │   │   │   │   └── text/      the text writer, one file per element family
-│   │   │   └── tables/        generated tables: symbols, styled letters, entities, operator dictionary
+│   │   │   └── tables/        generated tables: character classes, styled letters, entities, operator dictionary, function names
+│   │   │       └── latex/     the LaTeX column: the command of each character
+│   │   └── examples/
+│   │       └── convert.rs     converts the lines of standard input; the program that cargo xtask size measures
 │   ├── mathconv-cases/        the test case format, read by the case runner and xtask
 │   │   ├── src/
 │   │   │   ├── lib.rs         the case format
@@ -160,15 +178,19 @@ The commands in `xtask/` are:
 | `eval`   | converts the pinned evaluation sample of the corpus, measures fallbacks, renderer acceptance and agreement with reference TeX, and writes the README coverage table; with `--check`, fails if the table is out of date; with `--split`, evaluates the whole development or test split; with `--corpus`, evaluates a local file or directory; with `--report`, also writes an HTML report of the outputs that look different from their reference |
 | `release` | cuts a release on `dev`, as [Releasing](../../RELEASING.md) describes; with `--next`, sets the development version that follows it |
 | `fuzz`   | runs the fuzz targets for a bounded time and fails on a finding; see [Fuzzing](03-testing.md#fuzzing) |
+| `features` | lints and tests the engine built with each reader and writer pair alone and with every format; see [Builds with some formats](03-testing.md#builds-with-some-formats) |
+| `size`   | measures what each reader and writer adds to the native code and to the WebAssembly module; with `--docs`, writes the [size table](04-benchmarks.md#size) from `bench/size.json` |
+| `formats` | writes the formats and options of the options guide and of the TypeScript declarations from the engine's declaration of the formats; with `--check`, fails if they differ |
 | `tables` | regenerates the generated tables; with `--check`, fails if the committed tables differ |
 | `npm`    | builds the npm package into `target/npm`, packs it and runs its tests against the tarball, as [Packaging](#packaging) describes; with `--release <tag>`, prints the npm version of the release that the tag names and the dist-tag it is published under |
 | `site`   | builds the website into `target/site` with the engine of the release it runs, as [Website](#website) describes; with `--working-tree`, with the engine of the working tree; with `--serve`, serves it on a local port |
 
 ## Generated tables
 
-The symbol table, the table of styled letters, the table of HTML
-entity names and the operator dictionary in `tables/` are generated from `unicode.xml`, the W3C list
-of characters with their LaTeX names, published in the W3C
+The LaTeX command table in `tables/latex/`, the character classes, the
+table of styled letters, the table of HTML entity names and the
+operator dictionary in `tables/` are generated from `unicode.xml`, the
+W3C list of characters with their LaTeX names, published in the W3C
 `xml-entities` repository. They are never edited by hand; each starts
 with a comment naming the command that generates it.
 
@@ -192,11 +214,14 @@ and writes the result to
 `xtask/tables/renderer-commands.txt`; it also confirms that each known
 function name in [Concepts](../guide/09-concepts.md#function-names) is an
 operator command in both renderers. The mathematical alphanumeric
-symbols, such as 𝐱, are left out of the symbol table: the table of
-styled letters maps each to its plain letter and variant. The generator
+symbols, such as 𝐱, are left out of the command table: the table of
+styled letters maps each to its plain letter and variant. Two classes of
+characters that every format uses are read off the command table: the
+Greek letters, and the symbols with a command of their own, which a
+reader takes for operators. The generator
 fails when the operator dictionary lists an operator twice in one form.
-The table of known function names, each with its control word, is
-generated from the list in the concepts document. A second committed
+The list of known function names is generated from the list in the
+concepts document; LaTeX writes each as its control word. A second committed
 list names the accents, which `unicode.xml` does not mark; the
 generator gives each of them the accent property in the operator
 dictionary. A third list names the punctuation marks, with the space

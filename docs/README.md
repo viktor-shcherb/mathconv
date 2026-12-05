@@ -38,10 +38,14 @@ and the style rules first, then these pages in order, and
 checks.
 
 1. [Architecture](internals/01-architecture.md): the math tree, the
-   pipeline, the MathML reader, the rewrite rules and the writers.
+   pipeline, the formats in code, the MathML reader, the rewrite rules
+   and the writers.
 2. [Project layout](internals/02-project-layout.md): where code goes,
    the repository tree, generated tables, packaging and the website.
 3. [Testing](internals/03-testing.md): test cases, conversion checks,
    corpus evaluation and fuzzing.
 4. [Benchmarks](internals/04-benchmarks.md): the benchmark set, the
-   gate, CodSpeed, throughput and the allocation check.
+   gate, CodSpeed, throughput, size and the allocation check.
+5. [Adding a reader or a writer](internals/05-adding-a-format.md): the
+   declaration, the interfaces, tables, tests, measurements and pages
+   of a new format.

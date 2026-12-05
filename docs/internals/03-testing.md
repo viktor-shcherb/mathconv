@@ -91,6 +91,9 @@ cargo test --test cases                 # every case
 cargo test --test cases -- fraction/    # the fraction cases
 ```
 
+A case whose source or target is a format that the build leaves out is
+ignored, as described under [Builds with some formats](#builds-with-some-formats).
+
 When a deliberate change alters many outputs, regenerate the
 `expected` fields from the current outputs, then review the whole diff
 of the case files; every changed line must be intended:
@@ -566,10 +569,33 @@ checks that need no renderer on every `cargo test`: random bytes,
 random markup built from fragments of every element, each test case
 input cut at twelve points, and long inputs such as deep nesting closed
 by unmatched tags. The checks live in `crates/mathconv-cases/src/checks.rs`,
-which the fuzz targets use as well. They run every converter, that is,
-every source format with and without carried TeX and every target
-format with each delimiters option, and require each conversion to
-finish within two seconds, which catches superlinear behaviour.
+which the fuzz targets use as well. They run every converter of the
+build: each pair of a source and a target format, with the default
+options and with each option of either format set in turn to each of
+its other values, as the declaration of the formats lists them. Each
+conversion must finish within two seconds, which catches superlinear
+behaviour.
+
+## Builds with some formats
+
+Each reader and writer is built by a Cargo feature, so the engine also
+has to work with any of them left out. A build that lacks the format a
+case names marks the case as ignored. `cargo xtask features` lints the
+engine and the case crate and runs their tests in each build that makes
+sense: every reader with every writer, alone, and then every format
+together. The `features` job of the `check` workflow runs it:
+
+```sh
+cargo xtask features
+```
+
+To run one build by hand, select the engine's features through the case
+crate:
+
+```sh
+cargo test -p mathconv -p mathconv-cases --no-default-features \
+    --features mathconv/read-mathml,mathconv/write-text
+```
 
 ## Documentation examples
 

@@ -254,7 +254,8 @@ xtask check` fails when the two differ.
 
 ## Size
 
-Each reader and writer is built by a Cargo feature of its own, so the
+Each reader and writer is built by a Cargo feature of its own, as
+[Adding a reader or a writer](05-adding-a-format.md) describes, so the
 size each one adds to the engine can be measured:
 
 ```sh

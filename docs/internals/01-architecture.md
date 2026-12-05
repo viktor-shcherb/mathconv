@@ -1,6 +1,6 @@
 # Architecture
 
-How mathconv converts a formula: the math tree, the four-stage pipeline, the MathML reader, the rewrite rules and the writers.
+How mathconv converts a formula: the math tree, the four-stage pipeline, the formats and their interfaces, the MathML reader, the rewrite rules and the writers.
 
 This page and the others under internals are for contributors. They
 use the terms of [Concepts](../guide/09-concepts.md).
@@ -33,7 +33,7 @@ syntax tree
     │  2. lower     (reader)
     ▼
 math tree
-    │  3. rewrite   (shared by all conversions)
+    │  3. rewrite   (the rules of the pair of formats)
     ▼
 math tree
     │  4. write     (writer)
@@ -48,7 +48,9 @@ output string
   default of the format, so later stages never consult the source
   format.
 - **Rewrite** normalises the math tree into a canonical form, so
-  writers see one shape for each kind of formula.
+  writers see one shape for each kind of formula. Most rules hold for
+  every conversion; a few belong to particular source or target
+  formats.
 - **Write** turns the math tree into the output in one fixed style, so
   equal trees give equal strings.
 
@@ -62,11 +64,63 @@ every node has the children its kind requires, as listed below. A
 writer handles every kind of node.
 
 Adding a source format means adding a reader, and adding a target
-format means adding a writer. Callers select formats by name, so no
-function signature changes. When a format needs something the math
-tree cannot express, the math tree itself changes: a node kind is
-reshaped or added, and every reader and writer is updated in the same
-change. Every writer always handles every node kind.
+format means adding a writer, as
+[Adding a reader or a writer](05-adding-a-format.md) describes. Callers
+select formats by name, so no function signature changes. When a
+format needs something the math tree cannot express, the math tree
+itself changes: a node kind is reshaped or added, and every reader and
+writer is updated in the same change. Every writer always handles every
+node kind.
+
+## Formats in code
+
+`formats.rs` declares every format once: its name, whether it is a
+source or a target, the Cargo feature that builds its reader or writer,
+its options and the type that implements it. The `Source` and `Target`
+enums, with one variant per format that carries its options, are made
+from the declaration, and so are the parsing of format and option names
+in `Converter::from_names`, its error messages and `FORMATS`, the list
+that tools read. The options guide, the TypeScript declarations of the
+npm package, the conversion checks, the benchmark pairs, the coverage
+table and the website take the formats from there. Each option declares
+its values, its default and a one-line summary; an option such as
+`prefer_carried_tex` also says that it needs a target that takes
+carried TeX.
+
+A build has the readers and writers of the features it enables, at
+least one of each; the default features enable all of them. A build
+still knows the names and options of the formats it leaves out, so it
+can say which feature a requested format needs.
+
+A **reader** implements the `Reader` trait of `read/`:
+
+- `parse` reads the input into the reader's own buffers, its syntax
+  tree, which the workspace keeps for it, and returns the display flag.
+  When the source's options prefer carried TeX, the converter passes a
+  function from the target that says which TeX it accepts, and `parse`
+  returns the first accepted TeX the formula carries; the conversion
+  then ends.
+- `lower` turns the syntax tree into the math tree through the **tree
+  builder**, `Build`: the tree, the scratch buffer, the fallbacks and
+  the ledger, and nothing else of the workspace.
+
+A **writer** implements the `Emitter` trait of `write/`: `write`
+appends the output of a math tree, and a target that takes carried TeX
+also decides which carried TeX it accepts and writes it.
+
+What several formats share lives in modules of its own. `markup/` is the
+scanner of XML and HTML, which splits the input into text and tags, and
+the decoding of entities and character references; a reader of a format
+written in XML recognises its own element names in the tags. `tables/`
+holds what is known about characters, names and operators whatever the
+format: the operator dictionary, the styled letters, the known function
+names and classes of characters such as the Greek letters. What one
+format spells in its own way is a side table keyed the same way, such
+as `tables/latex/`, the LaTeX command of each character. The writers of
+linear notations, LaTeX and plain text, share the walk over the tree in
+`write/mod.rs` and the analysis of under and over constructs in
+`write/under_over.rs`. No reader uses another reader's code and no
+writer another writer's.
 
 ## The math tree
 
@@ -162,10 +216,11 @@ to one output string.
 
 The MathML parser produces the **MathML tree**: the elements of the
 first `math` element, with their names, attributes and text, stored
-like the math tree. It is hand-written, works on the bytes of the
-input, and finds the next `<` or `&` with a byte search. It reads XML
-and HTML5 MathML and recovers from errors in real-world markup by these
-rules:
+like the math tree. The scanner of `markup/`, hand-written, works on
+the bytes of the input and finds the next `<` or `&` with a byte
+search; the parser recognises MathML's names in what it finds and
+builds the tree. It reads XML and HTML5 MathML and recovers from errors
+in real-world markup by these rules:
 
 - **Names.** A prefix such as `mml:` is removed, names are compared
   case-insensitively, and namespace declarations are ignored.
@@ -203,7 +258,10 @@ element and finds carried TeX, by the rules of
 [Semantics and annotations](../guide/06-supported-mathml.md#semantics-and-annotations)
 and of [`prefer_carried_tex`](../guide/04-options.md#prefer_carried_tex).
 The parser looks for carried TeX only when the conversion prefers it,
-and a conversion that takes carried TeX ends after parsing.
+and a conversion that takes carried TeX ends after parsing. Whether
+carried TeX can stand as the output is the LaTeX writer's decision: it
+holds no raw tag and no character that never reaches the output, and
+keeps the closing delimiter of the `delimiters` option working.
 
 ### Lower
 
@@ -674,6 +732,15 @@ every feature that a text can give. Builds with debug assertions, which
 the tests and the fuzz targets use, also ask every rule and check that
 no rule left out would have changed the tree.
 
+Each rule also states the conversions it belongs to, by the names of
+their formats: every conversion, those from certain source formats, or
+those to certain target formats. A converter works out once which rules
+belong to its pair, and the scan and the passes leave out the others. A rule
+that normalises what every source can produce belongs to every
+conversion; one that cleans up a habit of one format's producers
+belongs to that source; one that removes what some notations cannot
+write belongs to those targets.
+
 A rule:
 
 - is stated in terms of the math tree only;
@@ -685,10 +752,11 @@ A rule:
   for all input characters; the walker records the characters of every
   node a rule drops.
 
-The rules run in this order:
+The rules run in this order; each belongs to every conversion unless it
+says otherwise:
 
-1. **Unwrap single-line tables.** A table of one cell is replaced by
-   its cell. A table of equations with one row is replaced by a row of
+1. **Unwrap single-line tables**, from `mathml`. A table of one cell is
+   replaced by its cell. A table of equations with one row is replaced by a row of
    its cells. Such tables only wrap a single equation or split one at
    its relation. Flattening then joins the cells, so the cells `a = b`
    and `+ c` read `a = b + c`. A row of equations
@@ -734,8 +802,8 @@ The rules run in this order:
    `<mo>max⁡</mo>`, is treated as an identifier. An identifier that is
    not upright, such as one in the italic or bold variant, is never a
    function name.
-5. **Drop invisible operators.** Tokens holding only invisible
-   operators, and operators without text, are removed. This runs after function names are
+5. **Drop invisible operators**, to `latex` and `text`. Tokens holding
+   only invisible operators, and operators without text, are removed. This runs after function names are
    recognised, because recognition reads function application.
 6. **Pair fences.** In a row, an opening bracket operator and the
    closing one after it become a `Fence` around the nodes between them.
@@ -793,9 +861,15 @@ The rules run in this order:
 
 ## The writers
 
-The **LaTeX writer** walks the math tree once, appending to the output
-string, and looks up the command for each character in the symbol
-table. Its rules are in [LaTeX output style](../guide/10-latex-style.md).
+The LaTeX and text writers are both linear notations and share one
+walk over the math tree, the `Writer` of `write/mod.rs`. It visits each
+node, appends to the output string, keeps the space between items and
+what the output ends with, and asks the target format, through the
+`Format` trait, how to spell each kind of node.
+
+The **LaTeX writer** looks up the command for each character in the
+LaTeX command table. Its rules are in
+[LaTeX output style](../guide/10-latex-style.md).
 
 The **text writer** writes readable plain Unicode text on one line,
 such as `x^2 + 1`. Its rules are in [Text output](../guide/11-text-output.md).
@@ -809,7 +883,9 @@ the website and the project's own tools use it from the workspace.
 A `Converter` is created from a `Source` and a `Target`, enums whose
 variants carry each format's options, or by `Converter::from_names`
 from format and option names, which both bindings and the test case
-runner use. Its `convert` method takes the input `&str` and a
+runner use. Each reader and writer is built by a Cargo feature,
+`read-<format>` or `write-<format>`; the defaults enable all of them,
+and the Python and npm packages always ship every format. Its `convert` method takes the input `&str` and a
 `Workspace` and returns a `Conversion`: the output, the display flag,
 where the output was taken from, and the fallbacks.
 
