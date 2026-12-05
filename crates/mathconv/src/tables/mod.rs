@@ -11,8 +11,11 @@
 
 mod characters;
 mod compositions;
+// The names of entities, for the readers of formats written in XML.
+#[cfg(feature = "read-mathml")]
 mod entities;
 mod functions;
+#[cfg(feature = "write-latex")]
 pub mod latex;
 mod letters;
 mod operators;
@@ -27,6 +30,7 @@ fn compare(known: &str, text: &str) -> std::cmp::Ordering {
 }
 
 /// The characters an HTML entity name stands for.
+#[cfg(feature = "read-mathml")]
 pub fn entity(name: &str) -> Option<&'static str> {
     entities::ENTITIES
         .binary_search_by(|(known, _)| compare(known, name))

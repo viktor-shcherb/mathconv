@@ -8,18 +8,22 @@ repository.workspace = true
 publish = false
 
 [features]
+# Every format of the engine. Without it, the formats come from the
+# engine's features, so that `cargo xtask features` can run the cases
+# against a build with a few of them.
+default = ["mathconv/default"]
 # The conversion checks, which need the ledger of the engine.
 checks = ["mathconv/ledger"]
 
 [dependencies]
-mathconv = { path = "../mathconv" }
+mathconv = { path = "../mathconv", default-features = false }
 toml_edit = "0.23"
 
 [dev-dependencies]
 libtest-mimic = "0.8"
 # The case runner and the arbitrary input test run the conversion checks.
-mathconv = { path = "../mathconv", features = ["ledger"] }
-mathconv-cases = { path = ".", features = ["checks"] }
+mathconv = { path = "../mathconv", default-features = false, features = ["ledger"] }
+mathconv-cases = { path = ".", default-features = false, features = ["checks"] }
 
 [[test]]
 name = "cases"

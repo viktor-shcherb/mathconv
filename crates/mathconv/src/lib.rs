@@ -15,8 +15,19 @@
 //! # Ok::<(), mathconv::ConfigError>(())
 //! ```
 
+// A build without the default features may leave out the formats that
+// some shared code serves; the default build still reports dead code.
+#![cfg_attr(not(feature = "default"), allow(dead_code))]
+
+#[cfg(not(feature = "read-mathml"))]
+compile_error!("mathconv needs a reader: enable a `read-<format>` feature, such as `read-mathml`");
+#[cfg(not(any(feature = "write-latex", feature = "write-text")))]
+compile_error!("mathconv needs a writer: enable a `write-<format>` feature, such as `write-latex`");
+
 mod formats;
 mod ledger;
+// The scanner of the readers of formats written in XML.
+#[cfg(feature = "read-mathml")]
 mod markup;
 mod read;
 mod rewrite;

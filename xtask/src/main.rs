@@ -4,6 +4,7 @@ mod bench;
 mod check;
 mod download;
 mod eval;
+mod features;
 mod fuzz;
 mod npm;
 mod python;
@@ -40,6 +41,8 @@ commands:
   gate [--base <rev>]
                    fail if the tree runs more instructions than its base commit,
                    or, since the last release, than that release
+  features         lint and test the engine built with each reader and writer
+                   pair alone, and with every format
   fuzz [--seconds <n>] [parse_and_convert | structured]
                    run the fuzz targets, each for n seconds (default 60);
                    fails on a finding and prints its reproducer
@@ -79,6 +82,7 @@ fn main() -> ExitCode {
             ("gate", []) => bench::gate(None),
             ("gate", [flag, revision]) if flag == "--base" => bench::gate(Some(revision)),
             ("release", arguments) => release::run(arguments),
+            ("features", []) => features::run_all(),
             ("fuzz", arguments) => fuzz::run(arguments),
             ("npm", arguments) => npm::run(arguments),
             ("throughput", arguments) => throughput::run(arguments),

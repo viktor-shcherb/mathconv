@@ -46,6 +46,16 @@ jobs:
       - run: rm -rf target/eval
       - run: cargo xtask check
 
+  # Lints and tests the engine built with each reader and writer pair
+  # alone, and with every format, through the Cargo features.
+  features:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile default
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo xtask features
+
   # Compares the instructions of the tree with those of its base commit
   # and of the last release. A pull request is compared with the `dev`
   # commit it is based on, a push to `dev` or `main` with the commit the

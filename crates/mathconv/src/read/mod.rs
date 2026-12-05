@@ -5,6 +5,7 @@
 //! markup scanner for formats written in XML, the character tables and the
 //! tree builder.
 
+#[cfg(feature = "read-mathml")]
 pub mod mathml;
 
 use crate::ledger::Ledger;

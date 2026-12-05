@@ -9,7 +9,9 @@
 //! tree in the same way, such as the shape of an under and over
 //! construct, is in [`under_over`].
 
+#[cfg(feature = "write-latex")]
 pub mod latex;
+#[cfg(feature = "write-text")]
 pub mod text;
 mod under_over;
 

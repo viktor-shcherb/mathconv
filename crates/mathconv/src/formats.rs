@@ -244,7 +244,7 @@ pub enum NameError {
         name: &'static str,
         feature: &'static str,
     },
-    /// No format of this build has an option of this name.
+    /// No format has an option of this name.
     UnknownOption(String),
     /// The option takes a value of another type, named by `expected`.
     WrongType {
@@ -394,7 +394,6 @@ impl Converter {
         for (name, value) in options {
             let declared = FORMATS
                 .iter()
-                .filter(|format| format.built)
                 .flat_map(|format| format.options)
                 .find(|info| info.name == name)
                 .ok_or_else(|| NameError::UnknownOption(name.to_owned()))?;
@@ -622,6 +621,25 @@ mod tests {
     }
 
     #[test]
+    fn a_format_left_out_of_the_build_names_its_feature() {
+        for format in FORMATS.iter().filter(|format| !format.built) {
+            let (source, target) = match format.role {
+                Role::Source => (format.name, Target::default().name()),
+                Role::Target => (Source::default().name(), format.name),
+            };
+            assert_eq!(
+                Converter::from_names(source, target, []),
+                Err(NameError::NotBuilt {
+                    role: format.role,
+                    name: format.name,
+                    feature: format.feature,
+                })
+            );
+        }
+    }
+
+    #[test]
+    #[cfg(all(feature = "write-latex", feature = "write-text"))]
     fn options_parse_by_name_and_reject_what_does_not_fit() {
         let converter = |options: &[(&str, OptionValue)]| {
             Converter::from_names("mathml", "latex", options.iter().copied())
