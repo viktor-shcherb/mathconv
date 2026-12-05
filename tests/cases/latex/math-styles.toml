@@ -1,0 +1,5 @@
+input = '$\dfrac{a}{b} + {\displaystyle\sum_i x} + \tfrac12$'
+expected = '\dfrac{a}{b} + {\displaystyle \sum_i x} + \frac{1}{2}'
+source = "latex"
+tags = ["latex", "style"]
+origin = "hand-written"

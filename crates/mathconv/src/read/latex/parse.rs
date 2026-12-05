@@ -204,9 +204,8 @@ impl<'a> Parser<'a> {
                         Syn::Letter { text } => Syn::Letter {
                             text: extended(text),
                         },
-                        Syn::Symbol { text, size } => Syn::Symbol {
+                        Syn::Symbol { text } => Syn::Symbol {
                             text: extended(text),
-                            size,
                         },
                         kind => kind,
                     };
@@ -285,7 +284,6 @@ impl<'a> Parser<'a> {
             if next.kind == TokKind::Char('=') && adjacent(tok.text, next.text) {
                 return self.syntax.add(Syn::Symbol {
                     text: tok.text.extended_to(next.text.end()),
-                    size: 0,
                 });
             }
             self.lex.back(next);
@@ -293,12 +291,9 @@ impl<'a> Parser<'a> {
         if character == '\u{2013}' {
             // An en dash in math is the minus sign, as a hyphen is.
             let text = self.scratch_char('\u{2212}');
-            return self.syntax.add(Syn::Symbol { text, size: 0 });
+            return self.syntax.add(Syn::Symbol { text });
         }
-        self.syntax.add(Syn::Symbol {
-            text: tok.text,
-            size: 0,
-        })
+        self.syntax.add(Syn::Symbol { text: tok.text })
     }
 
     /// Reads a number: digits, with the decimal points between them and
@@ -437,10 +432,7 @@ impl<'a> Parser<'a> {
     fn prime(&mut self, items: &mut Builder, tok: Tok) {
         if items.last == NONE {
             // A prime that follows nothing stands alone.
-            let prime = self.syntax.add(Syn::Symbol {
-                text: tok.text,
-                size: 0,
-            });
+            let prime = self.syntax.add(Syn::Symbol { text: tok.text });
             items.push(self.syntax, prime);
             return;
         }
@@ -451,10 +443,7 @@ impl<'a> Parser<'a> {
         let mut primes = Builder::EMPTY;
         let mut tok = tok;
         loop {
-            let prime = self.syntax.add(Syn::Symbol {
-                text: tok.text,
-                size: 0,
-            });
+            let prime = self.syntax.add(Syn::Symbol { text: tok.text });
             primes.push(self.syntax, prime);
             tok = self.lex.next();
             if tok.kind != TokKind::Char('\'') {
@@ -698,7 +687,7 @@ impl<'a> Parser<'a> {
     /// A symbol node of a character written to the scratch buffer.
     fn static_symbol(&mut self, character: char) -> SynId {
         let text = self.scratch_char(character);
-        self.syntax.add(Syn::Symbol { text, size: 0 })
+        self.syntax.add(Syn::Symbol { text })
     }
 
     fn scratch_char(&mut self, character: char) -> TextRef {
@@ -731,7 +720,7 @@ impl<'a> Parser<'a> {
             if operator {
                 return self.syntax.add(Syn::Operator { text });
             }
-            return self.syntax.add(Syn::Symbol { text, size: 0 });
+            return self.syntax.add(Syn::Symbol { text });
         }
         if tables::is_function_name(name) {
             return self.syntax.add(Syn::Function { text: tok.name() });
@@ -812,7 +801,7 @@ impl<'a> Parser<'a> {
                 } else {
                     self.scratch_char(character)
                 };
-                self.syntax.add(Syn::Symbol { text, size: 0 })
+                self.syntax.add(Syn::Symbol { text })
             }
             Command::Wide(character, width) => {
                 let before = self.syntax.add(Syn::Space { width });
@@ -956,7 +945,8 @@ impl<'a> Parser<'a> {
                     .optional()
                     .unwrap_or_else(|| self.syntax.add(Syn::List));
                 let above = self.argument(tok);
-                let base = self.static_symbol(character);
+                let text = self.scratch_char(character);
+                let base = self.syntax.add(Syn::Stretchy { text });
                 self.syntax.node_of(
                     Syn::UnderOver {
                         accent_below: false,
@@ -1014,10 +1004,17 @@ impl<'a> Parser<'a> {
                 let delimiter = self.delimiter();
                 delimiter.unwrap_or_else(|| self.syntax.add(Syn::List))
             }
-            Command::Big(size, _) => match self.delimiter() {
+            Command::Big(size, placement) => match self.delimiter() {
                 Some(delimiter) => {
-                    if let Syn::Symbol { text, .. } = self.syntax.kind(delimiter) {
-                        self.syntax.set_kind(delimiter, Syn::Symbol { text, size });
+                    if let Syn::Symbol { text } = self.syntax.kind(delimiter) {
+                        self.syntax.set_kind(
+                            delimiter,
+                            Syn::Sized {
+                                text,
+                                size,
+                                side: placement,
+                            },
+                        );
                     }
                     delimiter
                 }
@@ -1106,7 +1103,7 @@ impl<'a> Parser<'a> {
         let only = self.syntax.first(list);
         if only != NONE
             && self.syntax.next(only) == NONE
-            && let Syn::Symbol { text, size: 0 } = self.syntax.kind(only)
+            && let Syn::Symbol { text } = self.syntax.kind(only)
             && self.get(text).chars().count() == 1
             && tables::operator(self.get(text), crate::tree::Form::Infix)
                 .is_some_and(|entry| entry.space_before > 0 || entry.space_after > 0)
@@ -1224,10 +1221,7 @@ impl<'a> Parser<'a> {
         let tok = self.lex.next_nonspace();
         match tok.kind {
             TokKind::Char('.') => None,
-            TokKind::Char(_) => Some(self.syntax.add(Syn::Symbol {
-                text: tok.text,
-                size: 0,
-            })),
+            TokKind::Char(_) => Some(self.syntax.add(Syn::Symbol { text: tok.text })),
             TokKind::Control => {
                 let name = self.get(tok.name());
                 if let Some(Command::Symbol(_)) = commands::command(name) {
@@ -1272,18 +1266,31 @@ impl<'a> Parser<'a> {
     fn colour(&mut self) -> TextRef {
         let model = self.lex.read_raw_optional();
         let value = self.lex.read_raw_group().unwrap_or(TextRef::EMPTY);
-        match model {
-            Some(model) => {
-                let start = self.lex.scratch.len();
-                self.lex.scratch.push('[');
-                crate::tree::append_text(self.lex.scratch, self.lex.input, model);
-                self.lex.scratch.push_str("]{");
-                crate::tree::append_text(self.lex.scratch, self.lex.input, value);
-                self.lex.scratch.push('}');
-                TextRef::scratch(start, self.lex.scratch.len())
+        let Some(model) = model else {
+            return value;
+        };
+        // A colour in the models `rgb`, `RGB`, `HTML` and `gray` is the
+        // hexadecimal colour `#RRGGBB`, which both renderers take.
+        let start = self.lex.scratch.len();
+        let channels = colour_channels(self.get(model).trim(), self.get(value));
+        if let Some(channels) = channels {
+            self.lex.scratch.push('#');
+            for channel in channels {
+                for digit in [channel >> 4, channel & 0xF] {
+                    self.lex.scratch.push(
+                        char::from_digit(u32::from(digit), 16)
+                            .map_or('0', |c| c.to_ascii_uppercase()),
+                    );
+                }
             }
-            None => value,
+        } else {
+            self.lex.scratch.push('[');
+            crate::tree::append_text(self.lex.scratch, self.lex.input, model);
+            self.lex.scratch.push_str("]{");
+            crate::tree::append_text(self.lex.scratch, self.lex.input, value);
+            self.lex.scratch.push('}');
         }
+        TextRef::scratch(start, self.lex.scratch.len())
     }
 
     /// Reads a length after `\kern`, `\hskip` and the like, up to its unit.
@@ -1346,7 +1353,7 @@ impl<'a> Parser<'a> {
             }
             None => text,
         };
-        self.syntax.add(Syn::Symbol { text, size: 0 })
+        self.syntax.add(Syn::Symbol { text })
     }
 
     /// Reads the name of `\operatorname` as text: its letters, with the
@@ -1988,6 +1995,51 @@ pub(super) fn combining_accent(spacing: char) -> Option<char> {
         .iter()
         .find(|(_, form)| *form == spacing)
         .map(|(combining, _)| *combining)
+}
+
+/// The red, green and blue channels of a colour in the model `model`:
+/// `rgb` and `gray` with values from 0 to 1, `RGB` with values to 255,
+/// `HTML` with six hexadecimal digits; none for another model or a value
+/// that does not fit it.
+fn colour_channels(model: &str, value: &str) -> Option<[u8; 3]> {
+    let unit = |text: &str| -> Option<u8> {
+        let number = decimal(text.trim());
+        (0.0..=1.0)
+            .contains(&number)
+            .then(|| (number * 255.0).round().clamp(0.0, 255.0))
+            .and_then(byte_of)
+    };
+    let mut parts = value.split(',');
+    let mut three = |convert: &dyn Fn(&str) -> Option<u8>| -> Option<[u8; 3]> {
+        let channels = [
+            convert(parts.next()?)?,
+            convert(parts.next()?)?,
+            convert(parts.next()?)?,
+        ];
+        parts.next().is_none().then_some(channels)
+    };
+    match model {
+        "rgb" => three(&unit),
+        "RGB" => three(&|text: &str| text.trim().parse::<u8>().ok()),
+        "gray" => {
+            let level = unit(value)?;
+            Some([level; 3])
+        }
+        "HTML" => {
+            let digits = value.trim();
+            if digits.len() != 6 {
+                return None;
+            }
+            let channel = |at: usize| u8::from_str_radix(digits.get(at..at + 2)?, 16).ok();
+            Some([channel(0)?, channel(2)?, channel(4)?])
+        }
+        _ => None,
+    }
+}
+
+/// A whole number from 0 to 255 held in a float, as a byte.
+fn byte_of(value: f64) -> Option<u8> {
+    (0..=255_u8).find(|&byte| (f64::from(byte) - value).abs() < 0.5)
 }
 
 /// Whether text `b` starts where text `a` ends, in the same buffer.

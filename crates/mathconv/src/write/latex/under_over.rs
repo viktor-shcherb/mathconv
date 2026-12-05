@@ -1,7 +1,7 @@
 //! Items set below and above a base: `UnderOver` nodes.
 
 use super::{Latex, script, square_argument};
-use crate::tree::{Kind, NodeId, UnderOver};
+use crate::tree::{Class, Kind, NodeId, OperatorProperties, Token, UnderOver};
 use crate::write::Writer;
 use crate::write::under_over::{self, Accent, Items, Limits, Shape};
 
@@ -70,6 +70,16 @@ fn call(w: &mut Writer<'_, Latex>, items: Items, flags: UnderOver) {
 /// The command that stretches over its label when the base is an arrow
 /// of a kind that both renderers draw so.
 fn arrow(w: &Writer<'_, Latex>, base: NodeId) -> Option<&'static str> {
+    let stretchy = matches!(
+        w.tree.kind(base),
+        Kind::Token(Token {
+            class: Class::Operator(operator),
+            ..
+        }) if operator.properties.contains(OperatorProperties::STRETCHY)
+    );
+    if !stretchy {
+        return None;
+    }
     match under_over::mark(w, base)? {
         '\u{2192}' | '\u{27f6}' => Some("\\xrightarrow"),
         '\u{2190}' | '\u{27f5}' => Some("\\xleftarrow"),

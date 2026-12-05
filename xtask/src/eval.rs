@@ -149,6 +149,8 @@ struct RawRow {
     written_by: Option<String>,
     /// The record of the macro definitions of the formula's document.
     document_context: Option<String>,
+    /// Whether the formula uses a definition of its document.
+    uses_context: Option<bool>,
 }
 
 /// One formula to evaluate.
@@ -165,6 +167,8 @@ struct Formula {
     tex_kind: Option<String>,
     /// The preamble of the formula's document, for a LaTeX input.
     preamble: Option<std::rc::Rc<str>>,
+    /// Whether the formula uses a definition of its document.
+    uses_context: bool,
 }
 
 impl Formula {
@@ -181,6 +185,7 @@ impl Formula {
                 tex: row.tex,
                 tex_kind: row.tex_kind,
                 preamble: None,
+                uses_context: false,
             });
         }
         let format = row.format?;
@@ -215,6 +220,7 @@ impl Formula {
             input,
             tex,
             tex_kind: latex.then(|| kind.unwrap_or("author").to_owned()),
+            uses_context: row.uses_context.unwrap_or(preamble.is_some()),
             preamble,
         })
     }
@@ -725,17 +731,24 @@ fn judge(
             if latex {
                 // A LaTeX input is compared as it stands, but for its
                 // tags, which the output compared leaves out too.
-                (
-                    rules::apply_only(tex, &[rules::Rule::Tags]),
-                    rules::apply_only(tex, &[rules::Rule::Tags]),
-                )
+                let reference = rules::apply_only(tex, &[rules::Rule::Tags]);
+                let output = outcome.compared.clone();
+                (reference.clone_tex(), reference, output.clone(), output)
             } else {
-                (rules::apply(tex), rules::apply_for_drawing(tex))
+                // The rules apply to both sides: they name what the
+                // comparison with a reference of another source leaves
+                // aside, such as a style or size that only one side
+                // records.
+                (
+                    rules::apply(tex),
+                    rules::apply_for_drawing(tex),
+                    rules::apply(&outcome.compared).tex,
+                    rules::apply_for_drawing(&outcome.compared).tex,
+                )
             }
         });
-        if let Some((_, drawn)) = &rewritten {
-            requests
-                .push(json!({ "look": [outcome.compared, drawn.tex], "display": outcome.display }));
+        if let Some((_, drawn, _, output)) = &rewritten {
+            requests.push(json!({ "look": [output, drawn.tex], "display": outcome.display }));
         }
         rewrites.push(rewritten);
     }
@@ -750,12 +763,12 @@ fn judge(
             None
         };
         let reference = match (&formula.tex, rewritten) {
-            (Some(tex), Some((spelled, drawn))) => {
+            (Some(tex), Some((spelled, drawn, output, _))) => {
                 let looked = answers.next().ok_or("missing answer")?;
                 let kind = formula.tex_kind.as_deref().unwrap_or("unspecified");
                 Some(Reference {
                     kind: kind.to_owned(),
-                    comparison: compare(&looked, outcome, tex, &spelled.tex, &drawn.tex),
+                    comparison: compare(&looked, outcome, &output, tex, &spelled.tex, &drawn.tex),
                     rules: spelled.changed.iter().map(|rule| rule.name()).collect(),
                 })
             }
@@ -766,7 +779,7 @@ fn judge(
             mathjax: rejection(&accepted["mathjax"]),
             reference,
             input,
-            preamble: formula.preamble.is_some(),
+            preamble: formula.uses_context,
             reread: match &outcome.reread {
                 Reread::NotRead => Reread::NotRead,
                 Reread::Stable => Reread::Stable,
@@ -799,17 +812,21 @@ fn rejection(answer: &Value) -> Option<String> {
 /// [`rules::apply_for_drawing`]. `tex` is the reference as the corpus
 /// holds it, `spelled` and `drawn` the reference after the rules for
 /// spelling and for drawing.
-fn compare(looked: &Value, outcome: &Outcome, tex: &str, spelled: &str, drawn: &str) -> Comparison {
+fn compare(
+    looked: &Value,
+    outcome: &Outcome,
+    output: &str,
+    tex: &str,
+    spelled: &str,
+    drawn: &str,
+) -> Comparison {
     let drawing = match Difference::read(looked) {
         // The reference is the second string of the comparison.
         Err([_, Some(message)]) => return Comparison::Unrenderable(exclusion(&message, tex)),
         Err(_) => return Comparison::OutputRejected,
         Ok(difference) => difference,
     };
-    let (output, reference) = (
-        reference::normalise(&outcome.compared),
-        reference::normalise(spelled),
-    );
+    let (output, reference) = (reference::normalise(output), reference::normalise(spelled));
     Comparison::Compared {
         drawn: drawing,
         identical: output == reference,

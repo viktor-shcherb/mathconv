@@ -252,6 +252,12 @@ fn delimiter_token(tree: &Tree, id: NodeId) -> NodeId {
 /// is one.
 fn delimiter_of(kind: Kind, texts: Texts) -> Option<(Family, Role)> {
     match kind {
+        // An operator whose source fixed it as infix, as `\bigm|` does,
+        // is no delimiter.
+        Kind::Token(Token {
+            class: Class::Operator(operator),
+            ..
+        }) if operator.form_fixed && operator.form == Form::Infix => None,
         Kind::Token(Token {
             class: Class::Operator(_),
             text,
@@ -709,9 +715,9 @@ fn operator_in(text: &str, form: Form, token: Token) -> Operator {
     let entry = plain_bar(text);
     let (space_before, space_after) = tables::operator(entry, form)
         .map_or((0, 0), |entry| (entry.space_before, entry.space_after));
-    let properties = match token.class {
-        Class::Operator(operator) => operator.properties,
-        _ => OperatorProperties::NONE,
+    let (properties, size) = match token.class {
+        Class::Operator(operator) => (operator.properties, operator.size),
+        _ => (OperatorProperties::NONE, 0),
     };
     Operator {
         form,
@@ -719,5 +725,6 @@ fn operator_in(text: &str, form: Form, token: Token) -> Operator {
         space_before,
         space_after,
         form_fixed: true,
+        size,
     }
 }

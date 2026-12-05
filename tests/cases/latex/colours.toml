@@ -1,0 +1,5 @@
+input = '$\textcolor{red}{x} + {\color{blue} y} + \textcolor[rgb]{1,0.5,0}{z}$'
+expected = '\textcolor{red}{x} + \textcolor{blue}{y} + \textcolor{#FF8000}{z}'
+source = "latex"
+tags = ["latex", "style"]
+origin = "hand-written"

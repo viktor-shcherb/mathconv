@@ -139,7 +139,7 @@ pub struct Verdict {
     /// For a LaTeX input, whether KaTeX and MathJax accept it.
     /// For a LaTeX input, the message of each renderer that rejects it.
     pub input: Option<(Option<String>, Option<String>)>,
-    /// Whether the input came with its document's macro definitions.
+    /// Whether the input uses a macro definition of its document.
     pub preamble: bool,
     /// What reading the output again as LaTeX gives: with the first
     /// difference when it changes.
@@ -209,11 +209,67 @@ pub struct Latex {
     /// renderer and message.
     pub lost: HashMap<(&'static str, String), Example>,
     pub input_mathjax: u64,
+    /// Of the inputs that use their document's macro definitions: how
+    /// many, those that each renderer accepts with the definitions, and
+    /// the outputs that each accepts.
+    pub macro_inputs: u64,
+    pub macro_input_katex: u64,
+    pub macro_input_mathjax: u64,
+    pub macro_katex: u64,
+    pub macro_mathjax: u64,
     /// Outputs read again as LaTeX, and those that give themselves back.
     pub reread: u64,
     pub stable: u64,
     /// Outputs that read again as something else, by first difference.
     pub unstable: HashMap<(String, String), Example>,
+}
+
+impl Latex {
+    /// Counts a LaTeX input: whether each renderer accepts it and,
+    /// where it does, the output.
+    fn add_input(
+        &mut self,
+        id: &str,
+        verdict: &Verdict,
+        (katex_message, mathjax_message): &(Option<String>, Option<String>),
+    ) {
+        let (katex, mathjax) = (katex_message.is_none(), mathjax_message.is_none());
+        for (renderer, message) in [("KaTeX", katex_message), ("MathJax", mathjax_message)] {
+            if let Some(message) = message {
+                let with = if verdict.preamble { "with" } else { "without" };
+                note(
+                    &mut self.input_rejections,
+                    (
+                        renderer,
+                        format!("{with} document macros: {}", input_class(message)),
+                    ),
+                    id,
+                );
+            }
+        }
+        self.inputs += 1;
+        self.input_katex += u64::from(katex);
+        self.input_mathjax += u64::from(mathjax);
+        if verdict.preamble {
+            self.macro_inputs += 1;
+            self.macro_input_katex += u64::from(katex);
+            self.macro_input_mathjax += u64::from(mathjax);
+            self.macro_katex += u64::from(verdict.katex.is_none());
+            self.macro_mathjax += u64::from(verdict.mathjax.is_none());
+        }
+        for (renderer, input, output, kept) in [
+            ("KaTeX", katex, &verdict.katex, &mut self.kept_katex),
+            ("MathJax", mathjax, &verdict.mathjax, &mut self.kept_mathjax),
+        ] {
+            match (input, output) {
+                (true, None) => *kept += 1,
+                (true, Some(message)) => {
+                    note(&mut self.lost, (renderer, message.clone()), id);
+                }
+                (false, _) => {}
+            }
+        }
+    }
 }
 
 /// Counts of the formulas of one group.
@@ -263,41 +319,8 @@ impl Tally {
                 Some(message) => note(&mut latex.rejections, (renderer, message.clone()), id),
             }
         }
-        if let Some((katex_message, mathjax_message)) = &verdict.input {
-            let (katex, mathjax) = (katex_message.is_none(), mathjax_message.is_none());
-            for (renderer, message) in [("KaTeX", katex_message), ("MathJax", mathjax_message)] {
-                if let Some(message) = message {
-                    let with = if verdict.preamble { "with" } else { "without" };
-                    note(
-                        &mut latex.input_rejections,
-                        (
-                            renderer,
-                            format!("{with} document macros: {}", input_class(message)),
-                        ),
-                        id,
-                    );
-                }
-            }
-            latex.inputs += 1;
-            latex.input_katex += u64::from(katex);
-            latex.input_mathjax += u64::from(mathjax);
-            for (renderer, input, output, kept) in [
-                ("KaTeX", katex, &verdict.katex, &mut latex.kept_katex),
-                (
-                    "MathJax",
-                    mathjax,
-                    &verdict.mathjax,
-                    &mut latex.kept_mathjax,
-                ),
-            ] {
-                match (input, output) {
-                    (true, None) => *kept += 1,
-                    (true, Some(message)) => {
-                        note(&mut latex.lost, (renderer, message.clone()), id);
-                    }
-                    (false, _) => {}
-                }
-            }
+        if let Some(input) = &verdict.input {
+            latex.add_input(id, verdict, input);
         }
         match &verdict.reread {
             Reread::NotRead => {}

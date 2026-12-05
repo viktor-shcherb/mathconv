@@ -1,0 +1,4 @@
+input = '<math><mstyle mathcolor="#FF0000"><mi>x</mi></mstyle><mo>+</mo><mstyle mathcolor="blue"><mi>y</mi></mstyle></math>'
+expected = '\textcolor{#FF0000}{x} + \textcolor{blue}{y}'
+tags = ["style"]
+origin = "hand-written"

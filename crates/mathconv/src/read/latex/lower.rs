@@ -5,19 +5,20 @@
 //! a list of one item in a place where any node may stand is that item.
 //! The operators of each row take the forms their positions give them.
 
+use super::commands::Side;
 use super::syntax::{Limits, NONE, Syn, SynId, Syntax, TableKind};
 use crate::ledger::Ledger;
 use crate::read::Build;
 use crate::tables;
 use crate::tree::{
-    Align, Class, Column, Dimensions, Form, Kind, Line, NodeId, Notation, Notations, Operator,
-    OperatorProperties, Slot, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant, Verbatim,
-    VerbatimForm, append_text,
+    Align, Class, Column, Dimensions, Form, Kind, Line, MathStyle, NodeId, Notation, Notations,
+    Operator, OperatorProperties, Slot, Style, TableRole, TextRef, Texts, Token, Tree, UnderOver,
+    Variant, Verbatim, VerbatimForm, append_text,
 };
 
 /// Lowers the LaTeX tree through `build`. Rows of tables keep their
 /// labels when `labels` says so.
-pub fn lower(input: &str, syntax: &Syntax, build: Build<'_>, labels: bool) {
+pub fn lower(input: &str, syntax: &Syntax, build: Build<'_>, labels: bool, display: bool) {
     let Build {
         tree,
         scratch,
@@ -32,6 +33,11 @@ pub fn lower(input: &str, syntax: &Syntax, build: Build<'_>, labels: bool) {
         ledger,
         labels,
         variant: None,
+        math_style: if display {
+            MathStyle::Display
+        } else {
+            MathStyle::Text
+        },
     };
     lowering.root(syntax.root);
 }
@@ -45,6 +51,9 @@ struct Lowering<'a> {
     labels: bool,
     /// The letter style that a font command sets for the letters inside.
     variant: Option<Variant>,
+    /// The math style in which the node being lowered is set, which
+    /// decides whether scripts on a large operator are limits.
+    math_style: MathStyle,
 }
 
 impl Lowering<'_> {
@@ -134,7 +143,40 @@ impl Lowering<'_> {
                     space_before: before,
                     space_after: after,
                     form_fixed: true,
+                    size: 0,
                 };
+                self.leaf(Kind::Token(Token {
+                    class: Class::Operator(operator),
+                    text,
+                    variant: Variant::Normal,
+                }));
+            }
+            Syn::Stretchy { text } => {
+                let mut operator = tables::dictionary_operator(self.text(text), Form::Infix);
+                operator.properties.set(OperatorProperties::STRETCHY, true);
+                self.leaf(Kind::Token(Token {
+                    class: Class::Operator(operator),
+                    text,
+                    variant: Variant::Normal,
+                }));
+            }
+            Syn::Sized { text, size, side } => {
+                // A delimiter of a fixed size keeps the class its command
+                // gives it: opening, closing, relation, or ordinary.
+                let (form, space) = match side {
+                    Side::Open => (Form::Prefix, None),
+                    Side::Close => (Form::Postfix, None),
+                    Side::Middle => (Form::Infix, Some(5)),
+                    Side::Plain => (Form::Infix, Some(0)),
+                };
+                let mut operator = tables::dictionary_operator(self.text(text), form);
+                operator.properties.set(OperatorProperties::STRETCHY, false);
+                operator.form_fixed = true;
+                operator.size = size;
+                if let Some(space) = space {
+                    operator.space_before = space;
+                    operator.space_after = space;
+                }
                 self.leaf(Kind::Token(Token {
                     class: Class::Operator(operator),
                     text,
@@ -165,8 +207,17 @@ impl Lowering<'_> {
                     self.node(base, slot);
                     return;
                 }
-                // Scripts that `\limits` sets below and above are limits.
-                let kind = if limits == Limits::Stacked {
+                // Scripts that `\limits` sets below and above are limits,
+                // as are the scripts of an operator with movable limits in
+                // display style.
+                let stacked = match limits {
+                    Limits::Stacked => true,
+                    Limits::Beside => false,
+                    Limits::Default => {
+                        self.math_style == MathStyle::Display && self.takes_movable_limits(base)
+                    }
+                };
+                let kind = if stacked {
                     Kind::UnderOver(UnderOver {
                         accent_below: false,
                         accent_above: false,
@@ -178,13 +229,30 @@ impl Lowering<'_> {
                     }
                 };
                 let node = self.tree.open(kind);
-                for part in [base, below, above] {
+                self.node(base, Slot::Fixed);
+                let outer = self.math_style;
+                self.math_style = outer.script();
+                for part in [below, above] {
                     self.node(part, Slot::Fixed);
                 }
+                self.math_style = outer;
                 self.tree.close(node);
             }
-            Syn::Fraction { line } => self.fixed_children(id, Kind::Fraction { line }, 2),
-            Syn::Root => self.fixed_children(id, Kind::Root, 2),
+            Syn::Fraction { line } => {
+                let outer = self.math_style;
+                self.math_style = outer.fraction();
+                self.fixed_children(id, Kind::Fraction { line }, 2);
+                self.math_style = outer;
+            }
+            Syn::Root => {
+                let node = self.tree.open(Kind::Root);
+                self.node(self.syntax.child(id, 0), Slot::Fixed);
+                let outer = self.math_style;
+                self.math_style = MathStyle::ScriptScript;
+                self.node(self.syntax.child(id, 1), Slot::Fixed);
+                self.math_style = outer;
+                self.tree.close(node);
+            }
             Syn::UnderOver {
                 accent_below,
                 accent_above,
@@ -196,6 +264,8 @@ impl Lowering<'_> {
                 }));
                 let base = self.syntax.child(id, 0);
                 self.node(base, Slot::Fixed);
+                let outer = self.math_style;
+                self.math_style = outer.script();
                 for (index, accent) in [(1, accent_below), (2, accent_above)] {
                     let item = self.syntax.child(id, index);
                     match self.syntax.kind(item) {
@@ -203,6 +273,7 @@ impl Lowering<'_> {
                         _ => self.node(item, Slot::Fixed),
                     }
                 }
+                self.math_style = outer;
                 self.tree.close(node);
             }
             Syn::Fence => self.fence(id),
@@ -211,9 +282,14 @@ impl Lowering<'_> {
             Syn::Space { width } => {
                 self.leaf(Kind::Space { width });
             }
-            Syn::Style { .. } => {
+            Syn::Style { math_style, colour } => {
+                let node = self.tree.open(Kind::Style(Style { math_style, colour }));
                 let content = self.syntax.first(id);
-                self.node(content, slot);
+                let outer = self.math_style;
+                self.math_style = math_style.unwrap_or(outer);
+                self.node(content, Slot::Fixed);
+                self.math_style = outer;
+                self.tree.close(node);
             }
             Syn::Font { variant } => {
                 let outer = self.variant.replace(variant);
@@ -272,6 +348,24 @@ impl Lowering<'_> {
                 }
                 self.tree.close(node);
             }
+        }
+    }
+
+    /// Whether a base takes its scripts as limits in display style: a
+    /// large operator with movable limits, as a sum is, or a function name
+    /// that takes limits, as `lim` is.
+    fn takes_movable_limits(&self, base: SynId) -> bool {
+        let base = self.sole(base);
+        match self.syntax.kind(base) {
+            Syn::Function { text } => tables::takes_limits(self.text(text)),
+            Syn::Symbol { text } => {
+                tables::operator(self.text(text), Form::Prefix).is_some_and(|entry| {
+                    entry
+                        .properties
+                        .contains(OperatorProperties::MOVABLE_LIMITS)
+                })
+            }
+            _ => false,
         }
     }
 
@@ -370,7 +464,7 @@ impl Lowering<'_> {
     fn identifier_part(&self, child: SynId) -> Option<Part> {
         match self.syntax.kind(child) {
             Syn::Letter { text } | Syn::Number { text } => Some(Part::Text(text)),
-            Syn::Symbol { text, size: 0 } => {
+            Syn::Symbol { text } => {
                 let characters = self.text(text);
                 let ordinary = characters == "_"
                     || [Form::Infix, Form::Prefix, Form::Postfix]
@@ -508,6 +602,7 @@ impl Lowering<'_> {
             space_before: 0,
             space_after: 0,
             form_fixed: false,
+            size: 0,
         };
         self.leaf(Kind::Token(Token {
             class: Class::Operator(operator),
@@ -824,6 +919,11 @@ impl Lowering<'_> {
             layout,
             labelled,
         });
+        // The cells of a matrix are in text style.
+        let outer = self.math_style;
+        if role == TableRole::Matrix {
+            self.math_style = outer.max(MathStyle::Text);
+        }
         for row in rows() {
             if labelled {
                 let tag = self.row_tag(row);
@@ -847,6 +947,7 @@ impl Lowering<'_> {
                 self.tree.settle_forms(cell, texts);
             }
         }
+        self.math_style = outer;
         self.tree.close(table);
     }
 

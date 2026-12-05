@@ -5,8 +5,19 @@
 use super::{At, Inherited, Lowering, RowItems, is_dropped};
 use crate::read::mathml::names::{Attr, Name};
 use crate::tables::is_left_out;
-use crate::tree::{Dimensions, Kind, MAX_SPACE, Notations, Slot, TextRef, Variant};
+use crate::tree::{Dimensions, Kind, MAX_SPACE, Notations, Slot, Style, TextRef, Variant};
 use crate::{FallbackCode, Recorded};
+
+/// Whether a colour attribute names a colour that LaTeX takes: a name of
+/// letters or `#` and three or six hexadecimal digits.
+fn is_colour(value: &str) -> bool {
+    match value.strip_prefix('#') {
+        Some(digits) => {
+            matches!(digits.len(), 3 | 6) && digits.bytes().all(|b| b.is_ascii_hexdigit())
+        }
+        None => !value.is_empty() && value.bytes().all(|b| b.is_ascii_alphabetic()),
+    }
+}
 
 /// The width of a forced line break, in eighteenths of an em: a quad.
 const LINE_BREAK_SPACE: i32 = 18;
@@ -49,17 +60,33 @@ impl Lowering<'_> {
     }
 
     /// An `mstyle` is a row whose `mathvariant` applies to the tokens
-    /// inside it that have none of their own.
+    /// inside it that have none of their own. One that sets a colour,
+    /// with `mathcolor` or `color`, is a `Style` node around the row.
     fn mstyle(&mut self, at: At) {
+        let texts = self.texts();
         let variant = self
             .document
-            .attribute(at.element, Attr::MathVariant, self.texts())
+            .attribute(at.element, Attr::MathVariant, texts)
             .and_then(|name| Variant::from_name(name.trim()));
+        let colour = [Attr::MathColor, Attr::Color]
+            .into_iter()
+            .find_map(|attribute| self.document.attribute_ref(at.element, attribute))
+            .filter(|&colour| is_colour(self.texts().get(colour)))
+            .unwrap_or(TextRef::EMPTY);
         let outer = self.inherited;
         self.inherited = Inherited {
             variant: variant.or(outer.variant),
         };
-        self.row_node(at.id, at.depth, at.slot);
+        if colour == TextRef::EMPTY {
+            self.row_node(at.id, at.depth, at.slot);
+        } else {
+            let style = self.tree.open(Kind::Style(Style {
+                math_style: None,
+                colour,
+            }));
+            self.row_node(at.id, at.depth, Slot::Fixed);
+            self.tree.close(style);
+        }
         self.inherited = outer;
     }
 
@@ -200,7 +227,7 @@ const UNITS: [(&str, i128, i128); 9] = [
 /// [`MAX_SPACE`] either way. A named width such as `thinmathspace`, with
 /// or without `negative` before it, names its width. A number without a
 /// unit is in em; a length that is not understood is 0.
-fn length_width(value: &str) -> i32 {
+pub(super) fn length_width(value: &str) -> i32 {
     let value = value.trim();
     let (negative_name, name) = match value.strip_prefix("negative") {
         Some(rest) => (true, rest),

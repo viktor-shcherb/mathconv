@@ -1,0 +1,6 @@
+input = '\[\sum_i x + \sum\nolimits_i y + \int\limits_0^1 f\]'
+expected = '\sum_i x + \sum\nolimits_i y + \int\limits_0^1 f'
+source = "latex"
+display = true
+tags = ["latex", "under-over", "script"]
+origin = "hand-written"

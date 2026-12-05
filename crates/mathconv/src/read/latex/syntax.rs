@@ -6,6 +6,7 @@
 //! next sibling, so that the parser can wrap items it has already read,
 //! as a script wraps its base and `\over` wraps the items before it.
 
+pub use crate::tree::MathStyle;
 use crate::tree::{FractionLine, TextRef, Variant};
 
 /// Index of a node of the LaTeX tree.
@@ -26,15 +27,6 @@ pub enum Limits {
     Beside,
 }
 
-/// The math style that `\displaystyle` and its kin set.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum MathStyle {
-    Display,
-    Text,
-    Script,
-    ScriptScript,
-}
-
 /// The size of a delimiter that `\big` and its kin set: 1 for `\big` to
 /// 4 for `\Bigg`.
 pub type DelimiterSize = u8;
@@ -52,7 +44,16 @@ pub enum Syn {
     Number { text: TextRef },
     /// A character that is not a letter or a digit, written as itself or
     /// as a command: an operator or a symbol that stands for something.
-    Symbol { text: TextRef, size: DelimiterSize },
+    Symbol { text: TextRef },
+    /// A character that stretches over what is set above or below it, as
+    /// the arrow of `\xrightarrow` does.
+    Stretchy { text: TextRef },
+    /// A delimiter of a fixed size, as `\bigl(` sets it, on its side.
+    Sized {
+        text: TextRef,
+        size: DelimiterSize,
+        side: super::commands::Side,
+    },
     /// A character that the formula sets in an atom class of its own, as
     /// `{,}`, `\mathrel{x}` or `\colon` do: an operator with the space
     /// before and after it, in eighteenths of an em.

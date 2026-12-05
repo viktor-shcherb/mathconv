@@ -20,8 +20,9 @@ pub use under_over::Composed;
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
-    Children, Class, Dimensions, Form, FractionLine, Kind, Line, NodeId, Notations,
-    OperatorProperties, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant, Verbatim,
+    Children, Class, Dimensions, Form, FractionLine, Kind, Line, MathStyle, NodeId, Notations,
+    OperatorProperties, Style, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant,
+    Verbatim,
 };
 use crate::{FallbackCode, Recorded};
 
@@ -85,6 +86,8 @@ pub trait Format: Sized {
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions);
     /// Writes a command or environment kept as its source wrote it.
     fn verbatim(w: &mut Writer<'_, Self>, id: NodeId, verbatim: Verbatim);
+    /// Writes content in a math style or a colour.
+    fn style(w: &mut Writer<'_, Self>, id: NodeId, style: Style);
 }
 
 /// A node that is written as part of a run: pieces of one text, or
@@ -160,6 +163,9 @@ pub struct Writer<'a, F> {
     /// The node that is the whole of a display formula, whose lines take
     /// tags.
     pub whole_display: Option<NodeId>,
+    /// The math style of the whole formula: display style for a display
+    /// formula, text style for an inline one.
+    pub top_style: MathStyle,
     /// A space between items has been asked for and not yet written.
     pending_space: bool,
     last: Last,
@@ -195,6 +201,7 @@ impl<'a, F: Format> Writer<'a, F> {
             fallbacks,
             ledger,
             whole_display: None,
+            top_style: MathStyle::Text,
             pending_space: false,
             last: Last::GroupStart,
             in_script: false,
@@ -205,6 +212,49 @@ impl<'a, F: Format> Writer<'a, F> {
             held: Held::default(),
             format: std::marker::PhantomData,
         }
+    }
+
+    /// Whether node `id` is set in display style.
+    pub fn is_display_style(&self, id: NodeId) -> bool {
+        self.math_style_at(id) == MathStyle::Display
+    }
+
+    /// The math style in which node `id` is set: display style in a
+    /// display formula and text style in an inline one, a smaller style
+    /// in the parts of fractions, in scripts, limits and root indexes, and
+    /// text style in the cells of matrices, as LaTeX sets them, unless a
+    /// `Style` node sets one.
+    pub fn math_style_at(&self, id: NodeId) -> MathStyle {
+        let tree = self.tree;
+        let mut style = self.top_style;
+        let Some(mut node) = tree.root() else {
+            return style;
+        };
+        while node != id {
+            let Some((index, child)) = tree
+                .children(node)
+                .enumerate()
+                .find(|&(_, child)| child <= id && id < tree.end(child))
+            else {
+                return style;
+            };
+            style = match tree.kind(node) {
+                Kind::Fraction { .. } => style.fraction(),
+                Kind::Root if index == 1 => MathStyle::ScriptScript,
+                Kind::Script { .. } | Kind::UnderOver(_) if index > 0 => style.script(),
+                Kind::Table {
+                    role: TableRole::Matrix,
+                    ..
+                } => style.max(MathStyle::Text),
+                Kind::Style(Style {
+                    math_style: Some(set),
+                    ..
+                }) => set,
+                _ => style,
+            };
+            node = child;
+        }
+        style
     }
 
     /// Writes the whole tree.
@@ -235,6 +285,7 @@ impl<'a, F: Format> Writer<'a, F> {
             Kind::Space { width } => F::space(self, width),
             Kind::Row | Kind::Unknown => self.children(id),
             Kind::Verbatim(verbatim) => F::verbatim(self, id, verbatim),
+            Kind::Style(style) => F::style(self, id, style),
             Kind::Fraction { line } => F::fraction(self, id, line),
             Kind::Script {
                 right_pairs,

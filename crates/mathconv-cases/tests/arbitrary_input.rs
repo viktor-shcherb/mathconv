@@ -95,10 +95,13 @@ const FRAGMENTS: &[&str] = &[
     "\u{2003}",
 ];
 
-/// The longest any one conversion may take.
+/// The longest any one conversion may take: linear in the input, with
+/// room for the test build, where the LaTeX reader makes a node of each
+/// letter of a long MathML input read as LaTeX. A conversion that grows
+/// faster than its input exceeds it by far on the long inputs.
 const LIMIT: Limit = Limit {
     fixed: Duration::from_secs(2),
-    per_byte: Duration::ZERO,
+    per_byte: Duration::from_micros(1),
 };
 
 /// Truncation points tried per test case input.

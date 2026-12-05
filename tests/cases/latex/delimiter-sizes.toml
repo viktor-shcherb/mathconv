@@ -1,0 +1,5 @@
+input = '\bigl( x \bigr) + \Bigm| y \bigg\{ z'
+expected = '\bigl(x\bigr) + \Bigm| y\bigg\{ z'
+source = "latex"
+tags = ["latex", "fence"]
+origin = "hand-written"

@@ -573,7 +573,31 @@ impl Lowering<'_> {
                 _ => {}
             }
         }
+        // A delimiter whose least and greatest size are one size of
+        // `\big` to `\Bigg` has that fixed size.
+        let size = |attribute| {
+            self.document
+                .attribute(element, attribute, texts)
+                .map(super::style::length_width)
+        };
+        if let (Some(least), Some(greatest)) = (size(Attr::MinSize), size(Attr::MaxSize))
+            && least == greatest
+        {
+            operator.size = delimiter_size(least);
+        }
         operator
+    }
+}
+
+/// The fixed size of a delimiter of `width` eighteenths of an em: the
+/// size of `\big` to `\Bigg` nearest it, from 1.2 em to 2.5 em, or none.
+fn delimiter_size(width: i32) -> u8 {
+    match width {
+        19..=25 => 1,
+        26..=33 => 2,
+        34..=41 => 3,
+        42..=50 => 4,
+        _ => 0,
     }
 }
 

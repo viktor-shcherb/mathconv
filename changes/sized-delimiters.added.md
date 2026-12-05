@@ -1,0 +1,1 @@
+A delimiter of a fixed size, from MathML with equal `minsize` and `maxsize` of 1.2 em to 2.5 em, is written in LaTeX as `\bigl`, `\Bigr`, `\biggm` and their kin, and a fence with one is not written with `\left` and `\right`.

@@ -1,0 +1,5 @@
+input = '\stackrel{f}{\to} \xrightarrow{g}'
+expected = '\overset{f}{\to}\xrightarrow{g}'
+source = "latex"
+tags = ["latex", "under-over"]
+origin = "hand-written"

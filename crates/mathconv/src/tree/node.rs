@@ -166,6 +166,67 @@ pub enum Kind {
     Verbatim(Verbatim),
     /// Content that could not be converted, written like a row.
     Unknown,
+    /// Children: content, in a math style or a colour that the source
+    /// sets on it.
+    Style(Style),
+}
+
+/// What a `Style` node sets on its content.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Style {
+    /// The math style, or none to keep the style the content has.
+    pub math_style: Option<MathStyle>,
+    /// The colour as the source names it, such as `red`, or empty for
+    /// none.
+    pub colour: TextRef,
+}
+
+/// The four styles of TeX, from the largest: display style, text style,
+/// and the styles of scripts and of scripts of scripts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum MathStyle {
+    Display,
+    Text,
+    Script,
+    ScriptScript,
+}
+
+impl MathStyle {
+    /// The style of a fraction's parts in this style.
+    pub fn fraction(self) -> Self {
+        match self {
+            Self::Display => Self::Text,
+            Self::Text => Self::Script,
+            Self::Script | Self::ScriptScript => Self::ScriptScript,
+        }
+    }
+
+    /// The style of scripts and limits in this style.
+    pub fn script(self) -> Self {
+        match self {
+            Self::Display | Self::Text => Self::Script,
+            Self::Script | Self::ScriptScript => Self::ScriptScript,
+        }
+    }
+
+    fn number(self) -> u32 {
+        match self {
+            Self::Display => 1,
+            Self::Text => 2,
+            Self::Script => 3,
+            Self::ScriptScript => 4,
+        }
+    }
+
+    fn from_number(number: u32) -> Option<Self> {
+        match number {
+            1 => Some(Self::Display),
+            2 => Some(Self::Text),
+            3 => Some(Self::Script),
+            4 => Some(Self::ScriptScript),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -196,7 +257,14 @@ pub struct Operator {
     /// attribute does. Such a form stays when the operator's position in
     /// its row changes.
     pub form_fixed: bool,
+    /// The fixed size of a delimiter, as `\big` to `\Bigg` set it: 0 for
+    /// the natural size, 1 to [`MAX_DELIMITER_SIZE`] for the sizes from
+    /// the smallest.
+    pub size: u8,
 }
+
+/// The largest fixed size of a delimiter, that of `\Bigg`.
+pub const MAX_DELIMITER_SIZE: u8 = 4;
 
 /// The form of an operator. The order is the order of the operator
 /// table.
@@ -550,6 +618,7 @@ const SPACE: u32 = 10;
 const PHANTOM: u32 = 11;
 const VERBATIM: u32 = 12;
 const UNKNOWN: u32 = 13;
+const STYLE: u32 = 14;
 
 /// The bits an operator's properties take in the head word.
 const PROPERTY_BITS: u32 = 6;
@@ -632,7 +701,8 @@ impl Node {
                         .put(u32::from(operator.properties.0), PROPERTY_BITS)
                         .put(u32::from(operator.space_before), 3)
                         .put(u32::from(operator.space_after), 3)
-                        .flag(operator.form_fixed),
+                        .flag(operator.form_fixed)
+                        .put(u32::from(operator.size.min(MAX_DELIMITER_SIZE)), 3),
                 };
                 (head.0, a, b)
             }
@@ -696,6 +766,11 @@ impl Node {
                 (head.0, a, b)
             }
             Kind::Unknown => (UNKNOWN, 0, 0),
+            Kind::Style(style) => {
+                let (a, b) = text_words(style.colour);
+                let number = style.math_style.map_or(0, MathStyle::number);
+                (Packer::new(STYLE).put(number, 3).0, a, b)
+            }
         };
         Node { head, a, b, end: 0 }
     }
@@ -722,6 +797,7 @@ impl Node {
                         space_before: u8::try_from(fields.take(3)).unwrap_or(0),
                         space_after: u8::try_from(fields.take(3)).unwrap_or(0),
                         form_fixed: fields.flag(),
+                        size: u8::try_from(fields.take(3)).unwrap_or(0),
                     }),
                 };
                 Kind::Token(Token {
@@ -791,6 +867,10 @@ impl Node {
                 })
             }
             UNKNOWN => Kind::Unknown,
+            STYLE => Kind::Style(Style {
+                math_style: MathStyle::from_number(fields.take(3)),
+                colour: text_from(self.a, self.b),
+            }),
             _ => Kind::Row,
         }
     }
@@ -821,6 +901,7 @@ mod tests {
                     space_before: 7,
                     space_after: 3,
                     form_fixed: true,
+                    size: 3,
                 }),
                 text,
                 variant: Variant::Stretched,
@@ -873,6 +954,14 @@ mod tests {
                 square_brackets: 0b1000_0000_0000_0010,
             }),
             Kind::Unknown,
+            Kind::Style(Style {
+                math_style: Some(MathStyle::ScriptScript),
+                colour: text,
+            }),
+            Kind::Style(Style {
+                math_style: None,
+                colour: TextRef::EMPTY,
+            }),
         ];
         for kind in kinds {
             assert_eq!(Node::encode(kind).kind(), kind);

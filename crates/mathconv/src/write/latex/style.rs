@@ -1,7 +1,10 @@
 //! Enclosures and phantoms: `Enclosure` and `Phantom` nodes.
 
 use super::Latex;
-use crate::tree::{Dimensions, Kind, Layer, NodeId, Notations, TextRef, Verbatim, VerbatimForm};
+use crate::tree::{
+    Dimensions, FractionLine, Kind, Layer, MathStyle, NodeId, Notations, Style, TextRef, Verbatim,
+    VerbatimForm,
+};
 use crate::write::Writer;
 
 /// Writes the content inside the commands of its notations, the first
@@ -123,5 +126,64 @@ fn rows(w: &mut Writer<'_, Latex>, table: NodeId) {
             }
             w.node(cell);
         }
+    }
+}
+
+/// Writes content in a colour, as `\textcolor{red}{…}`, and in a math
+/// style, as `{\displaystyle …}`, or `\dfrac` and `\tfrac` for a
+/// fraction alone. A math style that the content has anyway is left out.
+pub(super) fn style(w: &mut Writer<'_, Latex>, id: NodeId, style: Style) {
+    let Some(content) = w.tree.children(id).next() else {
+        return;
+    };
+    let colour = w.texts.get(style.colour);
+    if !colour.is_empty() {
+        w.command("\\textcolor");
+        // A colour in a model, `[rgb]{1,0,0}`, is written as it stands.
+        if colour.starts_with('[') {
+            w.out.push_str(colour);
+        } else {
+            w.open_group();
+            w.out.push_str(colour);
+            w.close_group();
+        }
+        w.open_group();
+    }
+    let in_force = w.math_style_at(id);
+    match style.math_style.filter(|&set| set != in_force) {
+        None => w.node(content),
+        Some(set) => {
+            let sole = w.sole(content);
+            let fraction = matches!(
+                w.tree.kind(sole),
+                Kind::Fraction {
+                    line: FractionLine::Normal
+                }
+            );
+            match set {
+                MathStyle::Display if fraction => {
+                    w.command("\\dfrac");
+                    super::fraction::arguments(w, sole);
+                }
+                MathStyle::Text if fraction => {
+                    w.command("\\tfrac");
+                    super::fraction::arguments(w, sole);
+                }
+                _ => {
+                    w.open_group();
+                    w.command(match set {
+                        MathStyle::Display => "\\displaystyle",
+                        MathStyle::Text => "\\textstyle",
+                        MathStyle::Script => "\\scriptstyle",
+                        MathStyle::ScriptScript => "\\scriptscriptstyle",
+                    });
+                    w.node(content);
+                    w.close_group();
+                }
+            }
+        }
+    }
+    if !colour.is_empty() {
+        w.close_group();
     }
 }

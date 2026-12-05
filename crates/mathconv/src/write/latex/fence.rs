@@ -1,7 +1,7 @@
 //! Fences: `Fence` nodes.
 
 use super::{Latex, fraction, table};
-use crate::tree::{Form, FractionLine, Kind, NodeId};
+use crate::tree::{Class, Form, FractionLine, Kind, NodeId, Token};
 use crate::write::Writer;
 
 /// Writes the delimiters around the content, with `\left` and `\right`
@@ -35,7 +35,11 @@ pub(super) fn fence(w: &mut Writer<'_, Latex>, id: NodeId, stretchy: bool) {
             return;
         }
     }
+    // A delimiter of a fixed size keeps it.
     let sized = stretchy
+        && ![parts.open, parts.close]
+            .iter()
+            .any(|&delimiter| has_fixed_size(w, delimiter))
         && w.tree.is_tall(parts.content)
         && [parts.open, parts.close]
             .iter()
@@ -92,5 +96,16 @@ fn sizable(w: &Writer<'_, Latex>, delimiter: NodeId) -> bool {
             | "\u{2309}"
             | "\u{230a}"
             | "\u{230b}"
+    )
+}
+
+/// Whether a delimiter has a fixed size, as `\bigl(` gives it.
+fn has_fixed_size(w: &Writer<'_, Latex>, delimiter: NodeId) -> bool {
+    matches!(
+        w.tree.kind(delimiter),
+        Kind::Token(Token {
+            class: Class::Operator(operator),
+            ..
+        }) if operator.size > 0
     )
 }

@@ -193,8 +193,10 @@ fn compare(
     let (before, after) = measure_both(kind, older, current, formulas, work, None)?;
 
     // Which formulas convert to the same result in both trees.
+    // A file or pair that the compared commit does not have is new: it
+    // is reported and has no limit.
     let mut classes = BTreeMap::new();
-    for cell in after.keys() {
+    for cell in after.keys().filter(|cell| before.contains_key(*cell)) {
         let then = digests(older, formulas, cell)?;
         let now = digests(current, formulas, cell)?;
         classes.insert(cell.clone(), classify(&then, &now)?);
@@ -205,12 +207,13 @@ fn compare(
     let mut limited = Vec::new();
     let mut reported = Vec::new();
     for (cell, now) in &after {
-        let then = before.get(cell).ok_or_else(|| {
-            format!(
-                "the compared commit has no measure for {} {}",
+        let Some(then) = before.get(cell) else {
+            println!(
+                "gate: {} {} is new since the compared commit and has no limit",
                 cell.file, cell.pair
-            )
-        })?;
+            );
+            continue;
+        };
         let row = |note: String, then: &Measure, now: &Measure| Row {
             cell: cell.clone(),
             before: then.value,

@@ -345,6 +345,18 @@ fn write_measures(out: &mut String, indent: &str, pair: &Pair, tally: &Tally) {
             percent(tally.latex.kept_mathjax, tally.latex.input_mathjax)
         );
     }
+    if tally.latex.macro_inputs > 0 {
+        let latex = &tally.latex;
+        let _ = writeln!(
+            out,
+            "{indent}of {} inputs using document macros, inputs with their definitions accepted by KaTeX {}, by MathJax {}; outputs accepted by KaTeX {}, by MathJax {}",
+            latex.macro_inputs,
+            percent(latex.macro_input_katex, latex.macro_inputs),
+            percent(latex.macro_input_mathjax, latex.macro_inputs),
+            percent(latex.macro_katex, latex.macro_inputs),
+            percent(latex.macro_mathjax, latex.macro_inputs)
+        );
+    }
     if tally.latex.reread > 0 {
         let _ = writeln!(
             out,

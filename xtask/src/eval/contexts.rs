@@ -74,20 +74,35 @@ struct Record {
 struct Definition {
     command: String,
     name: String,
+    /// What the definition defines: `macro`, `environment` or `alias`
+    /// with a body; `theorem`, `symbol`, `alphabet` or `incomplete`.
+    form: String,
     #[serde(default)]
     args: u8,
     default: Option<String>,
-    body: Option<String>,
+    #[serde(default)]
+    body: String,
+    /// The parameter text of a `\def`, such as `#1` or `[#1]`.
+    parameters: Option<String>,
 }
 
 impl Definition {
     fn body(&self) -> &str {
-        self.body.as_deref().unwrap_or("")
+        &self.body
     }
 
-    /// The definition as LaTeX, as a preamble holds it; none for a kind
+    /// The parameter text of a `\def`: as the record gives it, or `#1`
+    /// to `#args`.
+    fn parameters(&self) -> String {
+        self.parameters.clone().unwrap_or_else(|| params(self.args))
+    }
+
+    /// The definition as LaTeX, as a preamble holds it; none for a form
     /// of definition that a formula cannot use.
     fn latex(&self) -> Option<String> {
+        if !matches!(self.form.as_str(), "macro" | "alias") {
+            return None;
+        }
         let name = &self.name;
         let body = self.body();
         let args = self.args;
@@ -101,7 +116,7 @@ impl Definition {
                 format!("\\{}{{{name}}}{arguments}{{{body}}}", self.command)
             }
             "def" | "gdef" | "edef" | "xdef" => {
-                format!("\\{}{name}{}{{{body}}}", self.command, params(args))
+                format!("\\{}{name}{}{{{body}}}", self.command, self.parameters())
             }
             "let" => format!("\\let{name}{body}"),
             "DeclareMathOperator" => format!("\\{}{{{name}}}{{{body}}}", self.command),
@@ -120,7 +135,7 @@ impl Definition {
             "let" => format!("\\let{name}{body}"),
             _ => {
                 self.latex()?;
-                format!("\\def{name}{}{{{body}}}", params(self.args))
+                format!("\\def{name}{}{{{body}}}", self.parameters())
             }
         })
     }

@@ -143,13 +143,15 @@ means "nothing here": a missing superscript, a missing root index.
 | `Enclosure` | set of notations                            | content               |
 | `Space`     | width                                       | none                  |
 | `Phantom`   | shown, kept dimensions                      | content               |
+| `Style`     | math style, colour                          | content `Row`         |
 | `Verbatim`  | notation, form, head, argument brackets     | arguments, then the body of an environment |
 | `Unknown`   |                                             | any number of nodes   |
 
 - **`Token`** is one token. Its **class** is *identifier* (`x`),
   *number* (`3.14`), *operator* (`+`, `(`, `∑`) or *function name*.
-  Its **variant** is the letter style. An operator carries its form and
-  its operator properties.
+  Its **variant** is the letter style. An operator carries its form,
+  its operator properties and its **size**: none, or one of the four
+  fixed sizes of LaTeX's `\big` to `\Bigg`.
 - **`Text`** is ordinary text, such as `if`.
 - **`Row`** is a sequence of nodes placed left to right.
 - **`Fraction`** has line *none* when it is drawn without a line, as a
@@ -179,11 +181,19 @@ means "nothing here": a missing superscript, a missing root index.
   widths are allowed.
 - **`Phantom`** sets separately whether the content is **shown** and
   which of its width, height and depth take up space.
-- **`Verbatim`** is reserved for readers of notations such as LaTeX.
-  It keeps a command or environment as written: its **head** (the
-  command or environment name) and the brackets around each argument,
-  with the arguments themselves converted. No current reader produces
-  it.
+- **`Style`** is content set in a math style other than the one it
+  would have, display, text, script or scriptscript, or in a colour,
+  or both. The colour is text as the source gives it: a name, `#RRGGBB`
+  or a colour model in brackets before its value. Without a style of
+  its own, content has the style that its place gives it: display or
+  text style at the top, the next smaller style in a fraction, script
+  style in scripts and limits, scriptscript style in a root index and
+  text style in matrix cells.
+- **`Verbatim`** keeps a command or environment of a notation such as
+  LaTeX as written: its **head** (the command or environment name) and
+  the brackets around each argument, with the arguments themselves
+  converted. The LaTeX reader produces it for a command or environment
+  that it does not know.
 - **`Unknown`** is content that could not be converted. Its children
   are whatever could be lowered from inside it. Writers write it like a
   row; it keeps the fallback visible in the tree.

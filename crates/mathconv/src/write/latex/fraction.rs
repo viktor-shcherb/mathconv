@@ -25,7 +25,7 @@ pub(super) fn binom(w: &mut Writer<'_, Latex>, id: NodeId) {
 }
 
 /// Writes the numerator and the denominator, each in braces.
-fn arguments(w: &mut Writer<'_, Latex>, id: NodeId) {
+pub(super) fn arguments(w: &mut Writer<'_, Latex>, id: NodeId) {
     for child in w.tree.children(id) {
         w.open_group();
         w.node(child);

@@ -13,8 +13,8 @@ use super::{Emitter, Format, Piece, RunKind, Writer, prime_count};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
-    Class, Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token,
-    Tree, UnderOver, Variant, Verbatim,
+    Class, Dimensions, FractionLine, Kind, NodeId, Notations, Style, TableRole, TextRef, Texts,
+    Token, Tree, UnderOver, Variant, Verbatim,
 };
 use crate::write::under_over::{Shape, shape};
 use crate::{Recorded, TextOptions};
@@ -157,6 +157,11 @@ impl Format for Text {
             }
         }
         w.close_delimiter(')');
+    }
+
+    /// Writes the content; plain text has no styles or colours.
+    fn style(w: &mut Writer<'_, Self>, id: NodeId, _style: Style) {
+        w.children(id);
     }
 
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {

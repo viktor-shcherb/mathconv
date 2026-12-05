@@ -101,6 +101,16 @@ pub struct Rewritten {
     pub changed: Vec<Rule>,
 }
 
+impl Rewritten {
+    /// A copy.
+    pub fn clone_tex(&self) -> Self {
+        Self {
+            tex: self.tex.clone(),
+            changed: self.changed.clone(),
+        }
+    }
+}
+
 /// Applies every rule to the reference, for comparing its spelling. A
 /// reference that no rule changes is returned as it is.
 pub fn apply(tex: &str) -> Rewritten {

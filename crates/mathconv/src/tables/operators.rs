@@ -5,7 +5,7 @@ use crate::tree::{Form, OperatorProperties as P};
 
 /// Operator text, form, space before, space after and properties, by text and form.
 #[rustfmt::skip]
-pub(super) static OPERATORS: &[(&str, Form, u8, u8, P)] = &[
+pub(super) const OPERATORS: &[(&str, Form, u8, u8, P)] = &[
     ("!", Form::Prefix, 0, 0, P::SEPARATOR),
     ("!", Form::Postfix, 0, 0, P::SEPARATOR),
     ("!!", Form::Postfix, 0, 0, P::NONE),

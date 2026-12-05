@@ -2,7 +2,8 @@
 //! one base with one subscript and one superscript, as limits do.
 
 use super::{Latex, under_over, variant_command};
-use crate::tree::{Class, Form, Kind, NodeId, Operator, OperatorProperties, Token};
+use crate::tree::{Class, Form, Kind, MathStyle, NodeId, Operator, OperatorProperties, Token};
+use crate::write::under_over::{Limits, limits};
 use crate::write::{Held, Superscript, Writer};
 
 /// Writes a script node: the left pairs, then the base, then the right
@@ -29,9 +30,40 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
             .is_some_and(|((sub, sup), before)| attaches(w, before, sub, sup));
     if !attached {
         base(w, base_id);
+        // In display style LaTeX sets the scripts of an operator with
+        // movable limits below and above it; scripts beside it need
+        // `\nolimits` there, unless the operator is written as an
+        // ordinary item, which takes its scripts beside it anyway.
+        if right_pairs > 0
+            && w.top_style == MathStyle::Display
+            && limits(w, base_id) == Some(Limits::Plain)
+            && !is_written_ordinary(w, base_id)
+            && w.is_display_style(id)
+        {
+            let space = w.take_space();
+            w.command("\\nolimits");
+            if space {
+                w.ask_space();
+            }
+        }
     }
     let followed = after.is_some_and(|next| starts_with_letter_or_digit(w, next));
     pairs(w, tree.children(id).skip(1), right_pairs, false, followed);
+}
+
+/// Whether the base at `id` is an operator written in a group or with a
+/// class command other than `\mathop`, which makes it an item that
+/// takes no limits.
+fn is_written_ordinary(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    let Kind::Token(Token {
+        class: Class::Operator(operator),
+        text,
+        ..
+    }) = w.tree.kind(id)
+    else {
+        return false;
+    };
+    super::class_command(operator, w.texts.get(text)).is_some_and(|command| command != "\\mathop")
 }
 
 /// Writes the script of the `Script` node `id` after a run of letters

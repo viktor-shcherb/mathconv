@@ -739,6 +739,16 @@ and superscripts do not. Any other base takes its items by rule U4.
 | `<munder><mo movablelimits="false">lim</mo><mi>x</mi></munder>`                            | `\lim_x`                 |
 | `<munder><mi>sin</mi><mi>x</mi></munder>`                                                  | `\underset{x}{\sin}`     |
 
+Scripts beside such an operator, as a subscript in the markup sets them,
+are written with `\nolimits` where the operator is in display style, so
+that LaTeX does not set them below and above it; in text style they are
+plain scripts.
+
+| Input                                                                         | Output                |
+|-------------------------------------------------------------------------------|-----------------------|
+| `<math display="block"><msub><mo>∑</mo><mi>i</mi></msub><mi>x</mi></math>`    | `\sum\nolimits_i x`   |
+| `<msub><mo>∑</mo><mi>i</mi></msub><mi>x</mi>`                                 | `\sum_i x`            |
+
 ### U2. Accents use the narrow or the wide command
 
 An accent over a token of one character, or over an accent that is
@@ -786,7 +796,10 @@ A horizontal brace below or above a base is `\underbrace` or
 written as its script. An arrow with an item above it is `\xrightarrow`,
 `\xleftarrow` or `\xmapsto` with that item as the argument; an item
 below goes in square brackets before it. These are the arrows that
-both renderers draw this way; others follow rule U4. A space set as an
+both renderers draw this way, when the arrow stretches, as the operator
+dictionary lets an arrow do; an arrow that the markup keeps from
+stretching, as LaTeX's `\stackrel{f}{\to}` does, and other arrows follow
+rule U4. A space set as an
 item only widens the label and is not written. A base that takes limits,
 such as a sum, carries the brace as a limit (rule U1), so a label beyond
 it follows rule U4.
@@ -801,6 +814,7 @@ a label.
 | `<mover><mo>→</mo><mi>f</mi></mover>`                                                     | `\xrightarrow{f}`   |
 | `<munderover><mo>→</mo><mi>a</mi><mi>b</mi></munderover>`                                 | `\xrightarrow[a]{b}` |
 | `<mover><mo>⇒</mo><mi>f</mi></mover>`                                                     | `\overset{f}{\Rightarrow}` |
+| `<mover><mo stretchy="false">→</mo><mi>f</mi></mover>`                                   | `\overset{f}{\to}`  |
 | `<mover><mrow><mover><mo>∑</mo><mo>⏞</mo></mover></mrow><mn>2</mn></mover>`                | `\overset{2}{\sum^{⏞}}` |
 
 ### U4. Anything else set below or above uses `\underset` and `\overset`
@@ -946,6 +960,55 @@ output: \{W \mid ||W||_F \leq 1\}
 input:  <mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><msup><mo>)</mo><mn>2</mn></msup>
 output: \left(\frac{a}{b}\right)^2
 ```
+
+### B8. A delimiter of a fixed size keeps it
+
+A delimiter of one of the four fixed sizes, from LaTeX's `\big` to
+`\Bigg` or from equal `minsize` and `maxsize` in MathML of 1.2 em to
+2.5 em, is written with the command of that size and of its class:
+`\bigl` for an opening delimiter, `\bigr` for a closing one, `\bigm`
+for one spaced as a relation and `\big` for any other. A fence with
+such a delimiter is not written with `\left` and `\right`. The size
+applies to the delimiters that rule B1 lists and to `/`.
+
+| Input                                                                                     | Output              |
+|-------------------------------------------------------------------------------------------|---------------------|
+| `<mo minsize="1.2em" maxsize="1.2em">(</mo><mi>x</mi><mo minsize="1.2em" maxsize="1.2em">)</mo>` | `\bigl(x\bigr)` |
+| `\Bigl\{ a \Bigr\}`                                                                       | `\Bigl\{a\Bigr\}` |
+
+## Styles and colours
+
+### Y1. A math style is a style switch in braces, or `\dfrac` and `\tfrac`
+
+Content in a math style other than the one it would have, as LaTeX's
+`\displaystyle` and its kin set it, is written in braces after the
+switch, `{\displaystyle …}`; a fraction alone in display or text style
+is `\dfrac` or `\tfrac`. A style that the content has anyway, such as
+display style at the top of a display formula, is left out. The style
+in force is display style at the top of a display formula and text
+style in an inline one, a smaller style in the parts of fractions, in
+scripts and limits and in root indexes, and text style in the cells of
+matrices. The inputs below are LaTeX.
+
+| Input                          | Output                         |
+|--------------------------------|--------------------------------|
+| `$\dfrac{a}{b}$`               | `\dfrac{a}{b}`                 |
+| `\[\dfrac{a}{b}\]`             | `\frac{a}{b}`                  |
+| `${\displaystyle \sum_i x_i}$` | `{\displaystyle \sum_i x_i}`   |
+
+### Y2. A colour is `\textcolor`
+
+Coloured content is `\textcolor{…}{…}` with the colour as its name or
+as `#RRGGBB`, which both renderers take; a colour in the models `rgb`,
+`RGB`, `HTML` or `gray` becomes `#RRGGBB`, and one in another model is
+written in it. The colour switch `\color` of LaTeX becomes the command
+around what it colours.
+
+| Input                                               | Output                    |
+|-----------------------------------------------------|---------------------------|
+| `<mstyle mathcolor="blue"><mi>y</mi></mstyle>`      | `\textcolor{blue}{y}`     |
+| `\textcolor[rgb]{1,0.5,0}{z}`                       | `\textcolor{#FF8000}{z}`  |
+| `{\color{red} x}+y`                                 | `\textcolor{red}{x} + y`  |
 
 ## Text
 
@@ -1337,8 +1400,10 @@ one token per character, so it follows the rules for tokens.
 |----------------------------------------------|--------|
 | `<foo>a+b</foo>`                             | `a + b` |
 
-A `Verbatim` node, which no current reader produces, is written as its
-head followed by its arguments in their recorded brackets.
+A `Verbatim` node, a command or environment of the LaTeX source that the
+reader does not know, is written as its head followed by its arguments
+in their recorded brackets, and an environment's rows with ` & ` and
+` \\ ` before its `\end`.
 
 ## Content markup
 

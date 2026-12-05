@@ -178,8 +178,7 @@ pub fn is_accent_below(accent: char) -> bool {
 }
 
 /// The FNV-1a hash of a name, from byte `skip` on, which the indexes of
-/// [`name_index`] use.
-#[cfg(feature = "read-latex")]
+/// [`name_index`] and of the operator dictionary use.
 pub const fn name_hash(name: &[u8], skip: usize) -> usize {
     let mut hash: u32 = 0x811c_9dc5;
     let mut at = skip;
@@ -385,16 +384,76 @@ pub fn forms(text: &str) -> Forms {
     )
 }
 
+/// The slots of [`OPERATOR_INDEX`], a power of two.
+const OPERATOR_SLOTS: usize = 2048;
+
+/// An open-addressing index of the operator dictionary: for each text,
+/// the position of its first entry, in the slot of its hash or after it.
+#[allow(
+    clippy::indexing_slicing,
+    reason = "the loops stay within their bounds"
+)]
+const OPERATOR_INDEX: [u16; OPERATOR_SLOTS] = {
+    let table = operators::OPERATORS;
+    assert!(table.len() < u16::MAX as usize && table.len() < OPERATOR_SLOTS);
+    let mut index = [u16::MAX; OPERATOR_SLOTS];
+    let mut entry = 0;
+    while entry < table.len() {
+        let text = table[entry].0.as_bytes();
+        let first = entry == 0 || !same_bytes(table[entry - 1].0.as_bytes(), text);
+        if first {
+            let mut slot = name_hash(text, 0) & (OPERATOR_SLOTS - 1);
+            while index[slot] != u16::MAX {
+                slot = (slot + 1) & (OPERATOR_SLOTS - 1);
+            }
+            // The assertion above keeps the position in range.
+            #[allow(clippy::cast_possible_truncation, reason = "the table is small")]
+            let position = entry as u16;
+            index[slot] = position;
+        }
+        entry += 1;
+    }
+    index
+};
+
+/// Whether two byte strings are equal, at compile time.
+#[allow(
+    clippy::indexing_slicing,
+    reason = "the loop stays within both lengths"
+)]
+const fn same_bytes(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut at = 0;
+    while at < a.len() {
+        if a[at] != b[at] {
+            return false;
+        }
+        at += 1;
+    }
+    true
+}
+
 /// The entries of the operator dictionary for an operator, one for each
 /// form that it lists.
 fn entries(text: &str) -> &'static [(&'static str, Form, u8, u8, OperatorProperties)] {
     let table = operators::OPERATORS;
-    let start = table.partition_point(|(known, ..)| compare(known, text).is_lt());
+    let mut slot = name_hash(text.as_bytes(), 0) & (OPERATOR_SLOTS - 1);
+    let start = loop {
+        let Some(&entry) = OPERATOR_INDEX.get(slot) else {
+            return &[];
+        };
+        let Some((known, ..)) = table.get(usize::from(entry)) else {
+            return &[];
+        };
+        if *known == text {
+            break usize::from(entry);
+        }
+        slot = (slot + 1) & (OPERATOR_SLOTS - 1);
+    };
     let rest = table.get(start..).unwrap_or(&[]);
-    let len = rest
-        .iter()
-        .take_while(|(known, ..)| compare(known, text).is_eq())
-        .count();
+    let len = rest.iter().take_while(|(known, ..)| *known == text).count();
     rest.get(..len).unwrap_or(&[])
 }
 
@@ -412,6 +471,7 @@ pub fn dictionary_operator(text: &str, form: Form) -> Operator {
         space_before: entry.map_or(default_space, |e| e.space_before),
         space_after: entry.map_or(default_space, |e| e.space_after),
         form_fixed: false,
+        size: 0,
     }
 }
 
@@ -424,6 +484,7 @@ pub fn operator_in_form(operator: Operator, text: &str, form: Form) -> Operator 
     let set_by_markup = operator.properties.differing(before.properties);
     Operator {
         properties: after.properties.differing(set_by_markup),
+        size: operator.size,
         ..after
     }
 }

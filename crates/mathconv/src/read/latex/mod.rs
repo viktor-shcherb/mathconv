@@ -27,6 +27,8 @@ pub struct Buffers {
     lex: LexBuffers,
     definitions: Vec<Definition>,
     fallbacks: Vec<Recorded>,
+    /// Whether the formula is a display formula.
+    display: bool,
 }
 
 impl Reader for Latex {
@@ -47,10 +49,12 @@ impl Reader for Latex {
             lex,
             definitions,
             fallbacks,
+            display,
         } = buffers;
         definitions.clear();
         fallbacks.clear();
         let delimited = delimited(input);
+        *display = delimited.display;
         let macros = Macros {
             local: definitions,
             preamble: options.preamble.get(),
@@ -74,7 +78,13 @@ impl Reader for Latex {
 
     fn lower(options: &LatexSourceOptions, input: &str, buffers: &mut Buffers, build: Build<'_>) {
         build.fallbacks.append(&mut buffers.fallbacks);
-        lower::lower(input, &buffers.syntax, build, !options.drop_labels);
+        lower::lower(
+            input,
+            &buffers.syntax,
+            build,
+            !options.drop_labels,
+            buffers.display,
+        );
     }
 }
 

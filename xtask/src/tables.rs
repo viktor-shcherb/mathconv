@@ -1281,9 +1281,7 @@ fn operators(
     out.push_str(
         "/// Operator text, form, space before, space after and properties, by text and form.\n",
     );
-    out.push_str(
-        "#[rustfmt::skip]\npub(super) static OPERATORS: &[(&str, Form, u8, u8, P)] = &[\n",
-    );
+    out.push_str("#[rustfmt::skip]\npub(super) const OPERATORS: &[(&str, Form, u8, u8, P)] = &[\n");
     for ((text, rank), (before, after, properties)) in &table {
         let properties = match properties.split_first() {
             None => "P::NONE".to_owned(),

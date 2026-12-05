@@ -1,0 +1,6 @@
+input = '\[{\sum}_j x\]'
+expected = '{\sum}_{j}x'
+source = "latex"
+display = true
+tags = ["latex", "script"]
+origin = "hand-written"

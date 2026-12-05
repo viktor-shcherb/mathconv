@@ -1,0 +1,4 @@
+input = '<math><mo maxsize="1.623em" minsize="1.623em">(</mo><mi>x</mi><mo maxsize="1.623em" minsize="1.623em">)</mo></math>'
+expected = '\Bigl(x\Bigr)'
+tags = ["fence"]
+origin = "hand-written"

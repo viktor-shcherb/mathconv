@@ -672,6 +672,7 @@ impl<'a> Walk<'a, '_> {
                         space_before: 0,
                         space_after: 0,
                         form_fixed: false,
+                        size: 0,
                     }),
                 };
                 self.out.leaf(Kind::Token(Token {

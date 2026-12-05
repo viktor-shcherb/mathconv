@@ -17,8 +17,8 @@ use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
 use crate::tree::{
-    Class, Dimensions, Form, FractionLine, Kind, MAX_SPACE, NodeId, Notations, TableRole, TextRef,
-    Token, Tree, UnderOver, Variant, Verbatim,
+    Class, Dimensions, Form, FractionLine, Kind, MAX_SPACE, MathStyle, NodeId, Notations, Style,
+    TableRole, TextRef, Token, Tree, UnderOver, Variant, Verbatim,
 };
 use crate::{Delimiters, FallbackCode, LatexOptions, Recorded};
 
@@ -40,6 +40,11 @@ impl Emitter for Latex {
     ) {
         delimit(out, options.delimiters, display, |body| {
             let mut writer = Writer::<Latex>::new(tree, texts, body, fallbacks, ledger);
+            writer.top_style = if display {
+                MathStyle::Display
+            } else {
+                MathStyle::Text
+            };
             writer.whole_display = tree.root().filter(|_| display).and_then(|root| {
                 if tree.is_row(root) {
                     tree.whole_content(root)
@@ -141,6 +146,17 @@ impl Format for Latex {
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
         if token.class == Class::FunctionName {
             function_name(w, token, text);
+            return;
+        }
+        if let Class::Operator(operator) = token.class
+            && let Some(command) = size_command(operator, text)
+        {
+            // A delimiter of a fixed size.
+            w.command(command);
+            characters(w, token, text, 0..text.len());
+            if operator.form != Form::Prefix {
+                w.ask_space();
+            }
             return;
         }
         if let Class::Operator(operator) = token.class
@@ -359,6 +375,56 @@ impl Format for Latex {
     fn verbatim(w: &mut Writer<'_, Self>, id: NodeId, verbatim: Verbatim) {
         style::verbatim(w, id, verbatim);
     }
+
+    fn style(w: &mut Writer<'_, Self>, id: NodeId, style: Style) {
+        style::style(w, id, style);
+    }
+}
+
+/// The command that sets a delimiter at its fixed size, by the size and
+/// the class the operator has: `\bigl` for an opening delimiter, `\bigr`
+/// for a closing one, `\bigm` for a relation and `\big` for an ordinary
+/// one; none for the natural size or a character that is no delimiter.
+fn size_command(operator: crate::tree::Operator, text: &str) -> Option<&'static str> {
+    const COMMANDS: [[&str; 4]; 4] = [
+        ["\\bigl", "\\bigr", "\\bigm", "\\big"],
+        ["\\Bigl", "\\Bigr", "\\Bigm", "\\Big"],
+        ["\\biggl", "\\biggr", "\\biggm", "\\bigg"],
+        ["\\Biggl", "\\Biggr", "\\Biggm", "\\Bigg"],
+    ];
+    let sizes = COMMANDS.get(usize::from(operator.size).checked_sub(1)?)?;
+    if !is_sizable_delimiter(text) {
+        return None;
+    }
+    let side = match operator.form {
+        Form::Prefix => 0,
+        Form::Postfix => 1,
+        Form::Infix if operator.space_before >= 4 => 2,
+        Form::Infix => 3,
+    };
+    sizes.get(side).copied()
+}
+
+/// Whether both renderers take the text after `\big` and its kin and
+/// after `\left`: a bracket, a bar or a slash.
+pub(super) fn is_sizable_delimiter(text: &str) -> bool {
+    matches!(
+        text,
+        "(" | ")"
+            | "["
+            | "]"
+            | "{"
+            | "}"
+            | "|"
+            | "/"
+            | "\u{2016}"
+            | "\u{27e8}"
+            | "\u{27e9}"
+            | "\u{2308}"
+            | "\u{2309}"
+            | "\u{230a}"
+            | "\u{230b}"
+    )
 }
 
 /// The command that sets an operator in the atom class its space gives
@@ -366,7 +432,7 @@ impl Format for Latex {
 /// it: `\colon` for a colon spaced as punctuation, `\mathrel`,
 /// `\mathbin`, `\mathop` and `\mathpunct` by the space, and the empty
 /// command, for a group, for an operator without space.
-fn class_command(operator: crate::tree::Operator, text: &str) -> Option<&'static str> {
+pub(super) fn class_command(operator: crate::tree::Operator, text: &str) -> Option<&'static str> {
     let dictionary = tables::dictionary_operator(text, operator.form);
     let space = (operator.space_before, operator.space_after);
     if space == (dictionary.space_before, dictionary.space_after) {
