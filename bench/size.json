@@ -1,5 +1,5 @@
 {
-  "commit": "5efa951b0bfd5b78bb57bca482c91231bbf79adc",
+  "commit": "74f021eab40c48a11e8e82178209241dcbd8df75",
   "date": "2026-12-05",
   "machine": "aarch64-macos",
   "wasm_opt": false,
@@ -11,7 +11,7 @@
         "write-text"
       ],
       "native": 1113264,
-      "wasm_gzipped": 225923
+      "wasm_gzipped": 225975
     },
     {
       "features": [
@@ -19,7 +19,7 @@
         "write-text"
       ],
       "native": 799408,
-      "wasm_gzipped": 152156
+      "wasm_gzipped": 152240
     },
     {
       "features": [
@@ -27,7 +27,7 @@
         "write-latex"
       ],
       "native": 1080176,
-      "wasm_gzipped": 217724
+      "wasm_gzipped": 217817
     }
   ]
 }
