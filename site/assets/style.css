@@ -180,47 +180,42 @@ button {
 .link { color: var(--ac); text-decoration: underline; text-underline-offset: 2px; }
 
 /*
- * Folds: a `details` element whose summary shows on narrow screens and
- * opens its content in place. Where the layout has room, the stylesheet
- * shows the content and hides the summary (see "Unfolded" below); a
- * browser that cannot style the content of a closed `details` keeps the
- * summary there, so the content stays one click away.
+ * Disclosures: the header menu and the version menu. The `summary` is a
+ * button that opens a panel anchored below it. Without JavaScript they
+ * open and close like any `details`; with it they also close on Escape
+ * and on a click elsewhere.
  */
+.fold { position: relative; flex: none; }
 .fold > summary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--ln);
-  border-radius: var(--radius);
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ln-ctl);
+  border-radius: 6px;
   background: var(--sf);
+  color: var(--tx);
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   list-style: none;
   user-select: none;
 }
 .fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::after {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-top: -3px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-}
-.fold[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
-.fold > summary:hover { border-color: var(--ln-ctl); }
-.fold[open] > summary { border-radius: var(--radius) var(--radius) 0 0; }
-.fold > nav {
-  padding: 10px 14px 12px;
+.fold > summary:hover { background: var(--sub); }
+.fold[open] > summary { border-color: var(--ac); background: var(--sub); box-shadow: inset 0 0 0 1px var(--ac); }
+.fold > summary .icon { width: 16px; height: 16px; }
+.fold > :not(summary) {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 6px;
   border: 1px solid var(--ln);
-  border-top: 0;
-  border-radius: 0 0 var(--radius) var(--radius);
+  border-radius: var(--radius);
   background: var(--sf);
+  box-shadow: 0 12px 28px -10px var(--shade);
 }
 
 /* Header */
@@ -232,6 +227,7 @@ button {
 }
 
 .bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px 22px;
@@ -247,7 +243,6 @@ button {
  * a list of the versions, and the same menu at the top of the docs'
  * navigation, where the list opens in place.
  */
-.versions { position: relative; flex: none; }
 .versions > summary {
   position: relative;
   min-height: 0;
@@ -255,31 +250,27 @@ button {
   padding: 4px 6px 4px 7px;
   border-color: var(--ln);
   border-radius: 4px;
-  background: none;
   color: var(--mu);
   font: 500 11px/1 var(--mono);
 }
-.versions[open] > summary { border-radius: 4px; color: var(--tx); }
 .versions > summary:hover { color: var(--tx); border-color: var(--ln-ctl); }
-.versions > summary::after { width: 5px; height: 5px; margin-top: -2px; border-width: 1.5px; }
-.versions[open] > summary::after { margin-top: 2px; }
+.versions[open] > summary { color: var(--tx); }
+/* The chevron tells the badge is a menu. */
+.versions > summary::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-top: -2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.versions[open] > summary::after { margin-top: 2px; transform: rotate(-135deg); }
 /* Small targets reach 40px with an invisible margin. */
 .versions > summary::before { content: ""; position: absolute; inset: -11px -4px; }
-.versions > ul {
-  position: absolute;
-  z-index: 10;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 12rem;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  border: 1px solid var(--ln);
-  border-radius: var(--radius);
-  background: var(--sf);
-  box-shadow: 0 12px 24px -12px var(--shade);
-}
-.versions li a {
+.versions > .version-list { left: 0; min-width: 12rem; }
+.version-list { list-style: none; }
+.version-list a {
   display: block;
   padding: 6px 10px;
   border-radius: 4px;
@@ -288,15 +279,15 @@ button {
   text-decoration: none;
   white-space: nowrap;
 }
-.versions li a:hover { background: var(--sub); }
-.versions li a[aria-current] { color: var(--ac); font-weight: 600; }
+.version-list a:hover { background: var(--sub); }
+.version-list a[aria-current] { color: var(--ac); font-weight: 600; }
 .side-nav .versions { margin: 0 0 18px; }
-.side-nav .versions > summary { justify-content: flex-start; padding: 6px 10px; font-size: 12px; }
+.side-nav .versions > summary { display: flex; padding: 6px 10px; font-size: 12px; }
 .side-nav .versions > summary::before { content: none; }
 .side-nav .versions > summary::after { margin-left: auto; }
 .side-nav .versions > summary .sr { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-family: var(--sans); }
-.side-nav .versions > ul { position: static; margin-top: 6px; box-shadow: none; }
-.side-nav .versions li a { border-left: 0; padding: 6px 10px; color: var(--tx); }
+.side-nav .versions > .version-list { position: static; margin-top: 6px; box-shadow: none; }
+.side-nav .version-list a { border-left: 0; }
 
 /* A note on documentation that is not the latest release's. */
 .version-note {
@@ -308,30 +299,36 @@ button {
   font-size: 14px;
 }
 
-/* On narrow screens the navigation is a menu that drops below the bar. */
-.menu { margin-left: auto; }
-.menu > summary { border-color: var(--ln-ctl); min-height: 32px; padding: 0 10px; font-size: 14px; }
-.menu[open] > summary { border-radius: var(--radius); background: var(--sub); }
-.menu > .site-nav {
-  position: absolute;
-  z-index: 10;
-  top: 100%;
-  left: 0;
+/*
+ * On narrow screens the navigation is a menu: the links of the site and,
+ * on a page of the documentation, its versions and pages, in a panel
+ * under the button that scrolls when it is taller than the window.
+ */
+.menu { position: static; margin-left: auto; }
+.menu > .menu-panel {
+  top: calc(100% - 2px);
   right: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 6px calc(max(var(--gutter), (100% - var(--cap)) / 2) - 14px) 14px;
-  border: 0;
-  border-bottom: 1px solid var(--ln);
-  border-radius: 0;
-  box-shadow: 0 12px 24px -12px var(--shade);
+  width: min(20rem, 100%);
+  max-height: calc(100vh - 72px);
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .site-nav { font-size: 14px; }
 .site-nav a { color: var(--mu); text-decoration: none; white-space: nowrap; }
 .site-nav a:hover { color: var(--tx); text-decoration: underline; }
 .site-nav a[aria-current="page"] { color: var(--tx); }
-.menu .site-nav a { padding: 10px 12px; font-size: 15px; border-left: 2px solid transparent; }
-.menu .site-nav a[aria-current="page"] { border-left-color: var(--ac); font-weight: 500; }
+.menu .site-nav { display: flex; flex-direction: column; }
+.menu .site-nav a { padding: 8px 10px; font-size: 15px; border-radius: 4px; }
+.menu .site-nav a:hover { background: var(--sub); text-decoration: none; }
+.menu .site-nav a[aria-current="page"] { color: var(--ac); font-weight: 600; }
+.menu .site-nav .icon-link { justify-content: flex-start; }
+.menu-docs { margin: 6px 0 0; padding: 12px 4px 4px; border-top: 1px solid var(--ln); font-size: 14px; }
+.menu-docs > .nav-h:first-child { margin-top: 0; }
+.menu-versions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 12px; font-size: 12px; color: var(--mu); }
+.menu-versions .version-list { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; }
+.menu-versions .version-list a { padding: 3px 8px; border: 1px solid var(--ln); font-size: 12px; }
+.menu-versions .version-list a[aria-current] { border-color: var(--ac); }
 
 .theme {
   width: 32px;
@@ -362,7 +359,7 @@ h3 { font: 600 16px/1.4 var(--sans); margin: 0; }
 .lede { font-size: 17px; color: var(--mu); margin: 10px 0 0; }
 .small { font-size: 13px; color: var(--mu); }
 
-.eyebrow, .stat-k, .foot-h, .toc-h, .side-nav .side-nav-h {
+.eyebrow, .stat-k, .foot-h, .toc-h, .nav-h {
   font: 600 11px/1.3 var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -773,25 +770,68 @@ table.figures .l { text-align: left; }
 
 /* Documentation: the navigation, the outline and the article. */
 
-.frame {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px var(--gap);
-}
-.frame > .doc { margin-top: 14px; }
-.side-nav { font-size: 14px; }
-.side-nav ul, .toc ul { list-style: none; margin: 0; padding: 0; }
-.side-nav p { margin: 0 0 8px; }
-.side-nav a, .toc a { display: block; padding: 3px 10px; color: var(--mu); text-decoration: none; border-left: 2px solid var(--ln); }
-.side-nav a:hover, .toc a:hover { color: var(--tx); border-color: var(--mu); }
-.side-nav a[aria-current="page"] { color: var(--tx); border-color: var(--ac); font-weight: 500; }
-.side-nav .side-nav-h { margin: 20px 0 8px; }
-.side-nav > .side-nav-h:first-child { margin-top: 0; }
-.side-nav .side-nav-sub { font-weight: 600; font-size: 12px; color: var(--mu); margin: 12px 0 4px 12px; }
+.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--gap); }
+.side-nav { display: none; font-size: 14px; }
+:is(.side-nav, .menu-docs, .toc) ul { list-style: none; margin: 0; padding: 0; }
+:is(.side-nav, .menu-docs) p { margin: 0 0 8px; }
+:is(.side-nav, .menu-docs, .toc) a { display: block; padding: 3px 10px; color: var(--mu); text-decoration: none; border-left: 2px solid var(--ln); }
+:is(.side-nav, .menu-docs, .toc) a:hover { color: var(--tx); border-color: var(--mu); }
+:is(.side-nav, .menu-docs) a[aria-current="page"] { color: var(--tx); border-color: var(--ac); font-weight: 500; }
+:is(.side-nav, .menu-docs) .nav-h { margin: 20px 0 8px; }
+:is(.side-nav, .menu-docs) .nav-sub { font-weight: 600; font-size: 12px; color: var(--mu); margin: 12px 0 4px 12px; }
+
+/*
+ * The outline. On narrow screens a short outline stands open after the
+ * lede, its top level in up to two columns, and a long one is a bar that
+ * sticks to the top of the window, names the section in view and opens
+ * the outline in a panel. Where the frame has its side column, the
+ * outline sticks there. A long outline shows the subsections of the
+ * current section only. The script marks the section in view.
+ */
+.outline { margin: 0 0 32px; }
 .toc { font-size: 13px; }
-.toc-h { display: none; margin: 0 0 8px; }
-.toc .toc-3 a { padding-left: 22px; }
+.toc-h { margin: 0 0 8px; }
+.toc ul ul a { padding-left: 22px; }
 .toc code { font-size: 0.95em; }
+.toc a[aria-current] { color: var(--tx); border-color: var(--ac); }
+.outline.long ul ul { display: none; }
+.outline.long li.current > ul { display: block; }
+/* Lists that scroll show a shadow at the edge with more items. */
+.toc {
+  --scroll-bg: var(--bg);
+  background:
+    linear-gradient(var(--scroll-bg) 30%, transparent) top / 100% 24px no-repeat local,
+    linear-gradient(transparent, var(--scroll-bg) 70%) bottom / 100% 24px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, var(--shade), transparent) top / 100% 8px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, var(--shade), transparent) bottom / 100% 8px no-repeat scroll,
+    var(--scroll-bg);
+}
+.toc-menu > summary .toc-label { flex: none; white-space: nowrap; font: 600 11px/1.3 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--mu); }
+.toc-menu > summary .toc-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toc-menu > summary::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: -3px 2px 0 auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.toc-menu[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.toc-menu > .toc { --scroll-bg: var(--sf); left: 0; right: 0; max-height: min(60vh, 28rem); overflow-y: auto; padding: 10px 12px; }
+.toc-menu > .toc .toc-h { display: none; }
+
+@media (max-width: 1239px) {
+  .outline:not(.long) .toc { position: static; max-height: none; }
+  .outline:not(.long) ul ul { display: none; }
+  .outline:not(.long) .toc > ul { columns: 2 12rem; column-gap: var(--gap); }
+  .outline:not(.long) .toc li { break-inside: avoid; }
+  .outline.long { position: sticky; top: 8px; z-index: 6; margin: 0 0 24px; }
+  .outline.long .toc-menu > summary { display: flex; width: 100%; min-height: 40px; box-shadow: 0 8px 18px -12px var(--shade); }
+  .outline.long .toc-menu[open] > summary { box-shadow: inset 0 0 0 1px var(--ac); }
+  .frame:has(.outline.long) .doc :is(h2, h3, h4)[id] { scroll-margin-top: 64px; }
+}
 
 .doc > .lede { margin-bottom: 28px; }
 
@@ -1106,11 +1146,11 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
   .foot-about { grid-column: auto; }
 
 
-  .frame { grid-template-columns: var(--side) minmax(0, var(--column)); grid-template-areas: "nav toc" "nav article"; row-gap: 0; }
-  .frame > .doc { grid-area: article; margin-top: 0; }
-  .side-fold, .side-nav { grid-area: nav; }
-  .frame .toc-fold { grid-area: toc; margin-bottom: 14px; }
-  .side-nav { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+  .frame { grid-template-columns: var(--side) minmax(0, var(--column)); grid-template-areas: "nav article"; }
+  .frame > .doc { grid-area: article; }
+  /* A frame without navigation centres its article until the outline gets its column. */
+  .frame:not(:has(> .side-nav)) { grid-template-columns: minmax(0, var(--column)); grid-template-areas: "article"; justify-content: center; }
+  .side-nav { display: block; grid-area: nav; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
 }
 
 @media (min-width: 1240px) {
@@ -1122,9 +1162,10 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
   }
   .col-latex { border-left: 1px solid var(--ln); border-top: 0; }
 
-  .frame { grid-template-columns: var(--side) minmax(0, var(--column)) var(--side); grid-template-areas: "nav article toc"; }
-  .frame .toc-fold, .frame .toc { grid-area: toc; }
-  .frame .toc { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+  .frame, .frame:not(:has(> .side-nav)) { grid-template-columns: var(--side) minmax(0, var(--column)) var(--side); grid-template-areas: "nav article ."; }
+  .frame > .doc { position: relative; }
+  .outline { position: absolute; top: 0; bottom: 0; left: calc(100% + var(--gap)); width: var(--side); margin: 0; }
+  .outline .toc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
 }
 
 @media (min-width: 1600px) {
@@ -1141,21 +1182,27 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
  * summary, as if the `details` element were not there.
  */
 @supports selector(::details-content) {
-  @media (min-width: 900px) {
-    :is(.menu, .side-fold) { display: contents; }
-    :is(.menu, .side-fold) > summary { display: none; }
-    :is(.menu, .side-fold)::details-content { display: contents; content-visibility: visible; }
-    :is(.menu, .side-fold) > :is(.site-nav, .side-nav) { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; flex-direction: row; }
-    .menu .site-nav a { padding: 4px 0; font-size: 14px; border-left: 0; }
-    .menu .site-nav a[aria-current="page"] { font-weight: 400; }
-    .site-nav .icon-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  }
+  .outline:not(.long) .toc-menu { display: contents; }
+  .outline:not(.long) .toc-menu > summary { display: none; }
+  .outline:not(.long) .toc-menu::details-content { display: contents; content-visibility: visible; }
+  .outline:not(.long) .toc-menu > .toc { padding: 0; border: 0; border-radius: 0; box-shadow: none; --scroll-bg: var(--bg); }
+  .outline:not(.long) .toc-menu > .toc .toc-h { display: block; }
   @media (min-width: 1240px) {
-    .frame .toc-fold { display: contents; }
-    .frame .toc-fold > summary { display: none; }
-    .frame .toc-fold::details-content { display: contents; content-visibility: visible; }
-    .frame .toc-fold > nav { padding: 0; border: 0; border-radius: 0; background: none; }
-    .frame .toc-fold .toc-h { display: block; }
+    .outline.long .toc-menu { display: contents; }
+    .outline.long .toc-menu > summary { display: none; }
+    .outline.long .toc-menu::details-content { display: contents; content-visibility: visible; }
+    .outline.long .toc-menu > .toc { padding: 0; border: 0; border-radius: 0; box-shadow: none; --scroll-bg: var(--bg); }
+    .outline.long .toc-menu > .toc .toc-h { display: block; }
+  }
+  @media (min-width: 900px) {
+    .menu, .menu > .menu-panel { display: contents; }
+    .menu > summary, .menu-docs { display: none; }
+    .menu::details-content { display: contents; content-visibility: visible; }
+    .menu .site-nav { flex-direction: row; }
+    .menu .site-nav a { padding: 4px 0; font-size: 14px; border-radius: 0; }
+    .menu .site-nav a:hover { background: none; text-decoration: underline; }
+    .menu .site-nav a[aria-current="page"] { color: var(--tx); font-weight: 400; }
+    .site-nav .icon-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
 }
 
@@ -1165,7 +1212,8 @@ label.example { display: inline-flex; align-items: center; gap: 6px; }
   .menu > summary { min-height: 40px; }
   .site-nav a, .menu .site-nav a { padding-block: 10px; }
   .brand { padding-block: 10px; }
-  .side-nav a, .toc a { padding-block: 10px; }
+  :is(.side-nav, .menu-docs, .toc) a { padding-block: 10px; }
+  .menu-versions .version-list a { padding-block: 10px; }
   .langs label, .foot li a, .crumbs a, .edit a, .mini-foot a, .status .link {
     display: inline-flex;
     align-items: center;

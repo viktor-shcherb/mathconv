@@ -6,7 +6,6 @@ description: Convert MathML to LaTeX that KaTeX and MathJax render, in one
   speed, and known limits.
 input: MathML
 output: LaTeX
-style: docs/guide/10-latex-style.md
 examples: quadratic-formula sum-with-limits matrix-in-parentheses cases subscripts-primes-and-accents content-mathml
 ---
 mathconv turns a MathML formula into the LaTeX a careful author would type: `\frac`, `\sqrt`, `\sum_{k=1}^n`, `\begin{pmatrix}`, with one spelling for each construct whichever tool wrote the MathML. Every output is accepted by KaTeX and MathJax.

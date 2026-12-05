@@ -306,14 +306,18 @@ Security Policy. The pages are:
   content file in `site/conversions/`, so a new reader or writer adds its
   page with one file. The build fills the worked examples, the Python
   calls and the measured figures by running the engine. These pages
-  share the frame of the documentation: a side navigation, here of the
-  conversions and the pages about the one shown, the text column and
-  the outline;
+  share the frame of the documentation, so the article and its outline
+  stand where they stand in the documentation;
 - the documentation, as [Versioned documentation](#versioned-documentation)
   describes: `docs/guide/NN-slug.md` and `docs/internals/NN-slug.md`
   become `/docs/guide/slug/` and `/docs/internals/slug/`, with the side
-  navigation, an outline of the page, links to the previous and next
-  page, and an index at `/docs/`. Markdown is rendered with
+  navigation, which narrow screens find in the header menu, an outline
+  of the page, links to the previous and next page, and an index at
+  `/docs/`. The outline stands after the lede on narrow screens and in a
+  side column on wide ones; a long outline, of more than 8 sections or
+  16 entries, lists the subsections of the section in view only and, on
+  narrow screens, is a bar at the top of the window that opens it in a
+  panel. Markdown is rendered with
   pulldown-cmark, headings get the anchors GitHub gives them, and code is
   highlighted at build time.
 

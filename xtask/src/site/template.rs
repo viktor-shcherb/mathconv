@@ -57,6 +57,9 @@ pub struct Page {
     /// The version menu of the header, when the page has its own; other
     /// pages get the menu that leads to each version's index.
     pub versions: Option<String>,
+    /// The page's own navigation, which the header menu holds on narrow
+    /// screens, such as the pages of the documentation.
+    pub navigation: Option<String>,
     /// Whether the page is an article, such as a page of the documentation,
     /// rather than a page of the site itself; the Open Graph type says so.
     pub article: bool,
@@ -251,11 +254,25 @@ pub fn render(site: &Context, page: &Page) -> Result<String, Error> {
         ),
         ("commit", escape(&site.engine.commit)),
         ("logo", site.logo.clone()),
-        ("nav", navigation(site, &root, &page.section)),
+        ("menu", menu(site, &root, page)),
         ("main", page.main.clone()),
         ("footer", footer(site, &root)),
     ];
     filled(&site.layout, &fill, &page.file())
+}
+
+/// The header menu: the links of the site, and the page's own navigation
+/// below them on narrow screens.
+fn menu(site: &Context, root: &str, page: &Page) -> String {
+    fold(
+        "menu",
+        &format!("{}<span>Menu</span>", Icon::Menu.svg()),
+        &format!(
+            "<div class=\"menu-panel\"><nav class=\"site-nav\" aria-label=\"Site\">{}</nav>{}</div>",
+            navigation(site, root, &page.section),
+            page.navigation.as_deref().unwrap_or_default()
+        ),
+    )
 }
 
 /// The links of the header, with the current section marked.
@@ -357,6 +374,7 @@ pub enum Icon {
     Copy,
     Link,
     Flag,
+    Menu,
 }
 
 impl Icon {
@@ -387,6 +405,7 @@ impl Icon {
                 "<path d=\"M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6\"/>\
                  <path d=\"M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6\"/>",
             ),
+            Icon::Menu => ("stroke", "<path d=\"M4 6.5h16M4 12h16M4 17.5h16\"/>"),
             Icon::Flag => (
                 "stroke",
                 "<path d=\"M5 21V3.5\"/><path d=\"M5 4h12.5l-2.5 4.5 2.5 4.5H5\"/>",
@@ -446,44 +465,82 @@ pub fn stat(label: &str, value: &str, note: &str, href: Option<&str>) -> String 
     )
 }
 
-/// The frame of the documentation and of the conversion pages: the side
-/// navigation `nav`, folded under `summary` on narrow screens, the article
-/// in the text column, and the outline of the page.
-pub fn frame(summary: &str, nav: &str, outline: &str, article: &str) -> String {
-    format!(
-        "<div class=\"frame\">\n{}\n{outline}\n<article class=\"doc\">\n{article}</article>\n</div>\n",
-        fold("side-fold", summary, nav)
-    )
+/// The frame of the documentation and of the conversion pages: a side
+/// column with the navigation `nav`, which may be empty, and the article
+/// in the text column, whose outline takes the other side column.
+pub fn frame(nav: &str, article: &str) -> String {
+    format!("<div class=\"frame\">\n{nav}\n<article class=\"doc\">\n{article}</article>\n</div>\n")
 }
 
-/// A disclosure: `content` folded under `summary` on narrow screens. The
-/// stylesheet unfolds it, hiding the summary, where the layout has room
-/// for the content, so pages read the same without JavaScript.
+/// A disclosure: a button, `summary`, that opens `content` in a panel
+/// anchored to it, and works without JavaScript. The header menu unfolds
+/// into the bar where the layout has room for it.
 pub fn fold(class: &str, summary: &str, content: &str) -> String {
     format!("<details class=\"fold {class}\"><summary>{summary}</summary>{content}</details>")
 }
 
+/// The most top-level sections and the most sections in all that an
+/// outline lists in full; a longer outline is long.
+const SHORT_OUTLINE: (usize, usize) = (8, 16);
+
 /// The outline of a page: links to its sections down to the heading
-/// level `deepest`, folded on narrow screens; nothing for a page without
-/// sections.
+/// level `deepest`, the deeper ones nested under their section; nothing
+/// for a page without sections. It stands in the article after the lede
+/// and takes the side column of the frame where the layout has one. A
+/// long outline lists the subsections of the current section only, and
+/// on narrow screens becomes a bar that sticks to the top of the window
+/// and opens the outline in a panel.
 pub fn outline(headings: &[Heading], deepest: u8) -> String {
-    if !headings.iter().any(|heading| heading.level <= deepest) {
+    let shown: Vec<&Heading> = headings
+        .iter()
+        .filter(|heading| heading.level <= deepest)
+        .collect();
+    let Some(top) = shown.iter().map(|heading| heading.level).min() else {
         return String::new();
-    }
-    let mut html = String::from(
-        "<nav class=\"toc\" aria-label=\"On this page\"><p class=\"toc-h\">On this page</p><ul>",
-    );
-    for heading in headings.iter().filter(|heading| heading.level <= deepest) {
-        let _ = write!(
-            html,
-            "<li class=\"toc-{}\"><a href=\"#{}\">{}</a></li>",
-            heading.level,
+    };
+    let sections = shown.iter().filter(|heading| heading.level == top).count();
+    let long = sections > SHORT_OUTLINE.0 || shown.len() > SHORT_OUTLINE.1;
+    let mut list = String::from("<ul>");
+    let (mut item, mut nested) = (false, false);
+    for heading in shown {
+        let link = format!(
+            "<a href=\"#{}\">{}</a>",
             heading.id,
             strip_links(&heading.html)
         );
+        if heading.level == top || !item {
+            if nested {
+                list.push_str("</ul>");
+                nested = false;
+            }
+            if item {
+                list.push_str("</li>");
+            }
+            let _ = write!(list, "<li>{link}");
+            item = true;
+        } else {
+            if !nested {
+                list.push_str("<ul>");
+                nested = true;
+            }
+            let _ = write!(list, "<li>{link}</li>");
+        }
     }
-    html.push_str("</ul></nav>");
-    fold("toc-fold", "On this page", &html)
+    if nested {
+        list.push_str("</ul>");
+    }
+    list.push_str("</li></ul>");
+    format!(
+        "<div class=\"outline{}\">{}</div>",
+        if long { " long" } else { "" },
+        fold(
+            "toc-menu",
+            "<span class=\"toc-label\">On this page</span><span class=\"toc-now\"></span>",
+            &format!(
+                "<nav class=\"toc\" aria-label=\"On this page\"><p class=\"toc-h\">On this page</p>{list}</nav>"
+            ),
+        )
+    )
 }
 
 /// HTML without its `a` elements, keeping their content.
@@ -554,7 +611,7 @@ mod tests {
     }
 
     #[test]
-    fn the_outline_lists_sections_down_to_a_level_in_a_fold() {
+    fn the_outline_nests_sections_down_to_a_level() {
         let heading = |level, id: &str, html: &str| Heading {
             level,
             id: id.to_owned(),
@@ -563,15 +620,25 @@ mod tests {
         let headings = [
             heading(2, "a", "A <a href=\"x\">link</a>"),
             heading(3, "b", "B"),
+            heading(2, "c", "C"),
         ];
         let shallow = outline(&headings, 2);
+        assert!(shallow.starts_with("<div class=\"outline\"><details class=\"fold toc-menu\">"));
         assert!(
-            shallow.starts_with("<details class=\"fold toc-fold\"><summary>On this page</summary>")
+            shallow.contains(
+                "<ul><li><a href=\"#a\">A link</a></li><li><a href=\"#c\">C</a></li></ul>"
+            )
         );
-        assert!(shallow.contains("<a href=\"#a\">A link</a>"));
         assert!(!shallow.contains("#b"));
-        assert!(outline(&headings, 3).contains("<li class=\"toc-3\"><a href=\"#b\">B</a></li>"));
-        assert_eq!(outline(&headings[1..], 2), "");
+        assert!(
+            outline(&headings, 3).contains(
+                "<li><a href=\"#a\">A link</a><ul><li><a href=\"#b\">B</a></li></ul></li>"
+            )
+        );
+        assert_eq!(outline(&headings[..0], 2), "");
+        let many: Vec<Heading> = (0..9).map(|n| heading(2, &n.to_string(), "S")).collect();
+        assert!(outline(&many, 2).starts_with("<div class=\"outline long\">"));
+        assert!(outline(&many[..8], 2).starts_with("<div class=\"outline\">"));
     }
 
     #[test]

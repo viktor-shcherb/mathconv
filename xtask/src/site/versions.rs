@@ -142,11 +142,25 @@ impl Library {
         }
     }
 
-    /// The version menu. On a page of the documentation, `current` is its
-    /// edition and key, and each entry leads to the same page in that
-    /// version where it exists, otherwise to the version's index; on other
-    /// pages each entry leads to the version's index.
+    /// The version menu: the badge of the version shown, which opens the
+    /// [`choices`](Library::choices).
     pub fn menu(&self, root: &str, current: Option<(usize, &str)>) -> String {
+        let shown = &self.editions[current.map_or(0, |(edition, _)| edition)].version;
+        fold(
+            "versions",
+            &format!(
+                "<span class=\"sr\">Documentation version </span>{}",
+                escape(shown)
+            ),
+            &self.choices(root, current),
+        )
+    }
+
+    /// The versions as a list of links. On a page of the documentation,
+    /// `current` is its edition and key, and each entry leads to the same
+    /// page in that version where it exists, otherwise to the version's
+    /// index; on other pages each entry leads to the version's index.
+    pub fn choices(&self, root: &str, current: Option<(usize, &str)>) -> String {
         let (shown, key) = current.unwrap_or((0, ""));
         let shown = &self.editions[shown].version;
         let latest = &self.latest().version;
@@ -170,14 +184,7 @@ impl Library {
                 escape(&label)
             );
         }
-        fold(
-            "versions",
-            &format!(
-                "<span class=\"sr\">Documentation version </span>{}",
-                escape(shown)
-            ),
-            &format!("<ul>{items}</ul>"),
-        )
+        format!("<ul class=\"version-list\">{items}</ul>")
     }
 
     /// The note at the top of a page that is not the latest release's.

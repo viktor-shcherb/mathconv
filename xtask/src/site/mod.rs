@@ -344,6 +344,7 @@ fn home(site: &Context) -> Result<Page, Error> {
         main: body,
         index: Index::Listed,
         versions: None,
+        navigation: None,
         article: false,
     })
 }
@@ -469,6 +470,7 @@ fn playground(site: &Context) -> Result<Page, Error> {
         main: page.body,
         index: Index::Listed,
         versions: None,
+        navigation: None,
         article: false,
     })
 }
@@ -550,6 +552,7 @@ fn benchmarks(site: &Context) -> Result<Page, Error> {
         main: page.body,
         index: Index::Listed,
         versions: None,
+        navigation: None,
         article: false,
     })
 }
@@ -566,6 +569,7 @@ fn not_found(_site: &Context) -> Result<Page, Error> {
         main: page.body,
         index: Index::Hidden,
         versions: None,
+        navigation: None,
         article: false,
     })
 }

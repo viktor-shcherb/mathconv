@@ -1,8 +1,8 @@
 // Runs in the head of every page before it is drawn: applies the chosen
 // colour theme, marks the page as scripted so that controls which need
 // JavaScript show, forwards playground links of the home page to the
-// playground, and wires the theme button, the menus and the language
-// switch. Without a choice the page follows the system setting.
+// playground, and wires the theme button, the menus, the outline and the
+// language switch. Without a choice the page follows the system setting.
 
 (function () {
   "use strict";
@@ -66,6 +66,81 @@
     });
   }
 
+  // The outline marks the section in view, shows the subsections of that
+  // section when it is long, names it in the bar of narrow screens, keeps
+  // it in view when the outline scrolls, and closes its panel when the
+  // reader picks a section.
+  function wireOutline(outline) {
+    var links = outline.querySelectorAll(".toc a");
+    var list = outline.querySelector(".toc");
+    var now = outline.querySelector(".toc-now");
+    var menu = outline.querySelector("details");
+    var entries = [];
+    for (var i = 0; i < links.length; i++) {
+      var target = document.getElementById(decodeURIComponent(links[i].hash.slice(1)));
+      if (target) {
+        entries.push({ link: links[i], target: target });
+      }
+      links[i].addEventListener("click", function () {
+        if (menu.open && window.getComputedStyle(menu.querySelector("summary")).display !== "none") {
+          menu.open = false;
+        }
+      });
+    }
+    var current = null;
+    function update() {
+      var line = 96;
+      var found = null;
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].target.getBoundingClientRect().top <= line) {
+          found = entries[i];
+        }
+      }
+      if (found === current) {
+        return;
+      }
+      if (current) {
+        current.link.removeAttribute("aria-current");
+      }
+      var open = outline.querySelectorAll("li.current");
+      for (var j = 0; j < open.length; j++) {
+        open[j].classList.remove("current");
+      }
+      current = found;
+      now.textContent = current ? current.link.textContent : "";
+      if (!current) {
+        return;
+      }
+      current.link.setAttribute("aria-current", "location");
+      var item = current.link.closest("li");
+      var section = item.parentElement.closest("li") || item;
+      section.classList.add("current");
+      reveal();
+    }
+    function reveal() {
+      if (current && list.scrollHeight > list.clientHeight) {
+        var top = current.link.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+        if (top < list.scrollTop + 24 || top > list.scrollTop + list.clientHeight - 48) {
+          list.scrollTop = top - list.clientHeight / 3;
+        }
+      }
+    }
+    menu.addEventListener("toggle", reveal);
+    var pending = false;
+    function schedule() {
+      if (!pending) {
+        pending = true;
+        window.requestAnimationFrame(function () {
+          pending = false;
+          update();
+        });
+      }
+    }
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+  }
+
   // The language of the code samples is remembered across visits.
   function wireLanguages() {
     var languageKey = "mathconv-language";
@@ -82,11 +157,15 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    var menus = document.querySelectorAll("details.menu, details.versions");
+    var menus = document.querySelectorAll("details.fold");
     for (var i = 0; i < menus.length; i++) {
       wireMenu(menus[i]);
     }
     wireLanguages();
+    var outline = document.querySelector(".outline");
+    if (outline) {
+      wireOutline(outline);
+    }
     var button = document.getElementById("theme");
     if (!button) {
       return;

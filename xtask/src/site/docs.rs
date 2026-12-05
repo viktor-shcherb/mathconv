@@ -227,8 +227,27 @@ impl Docs {
     /// The side navigation, with the page at `key` marked, below the
     /// version menu.
     fn sidebar(&self, library: &Library, edition: usize, root: &str, key: &str) -> String {
-        let mut html = String::from("<nav class=\"side-nav\" aria-label=\"Documentation\">");
-        html.push_str(&library.menu(root, Some((edition, key))));
+        format!(
+            "<nav class=\"side-nav\" aria-label=\"Documentation\">{}{}</nav>",
+            library.menu(root, Some((edition, key))),
+            self.contents(root, key)
+        )
+    }
+
+    /// The same navigation for the header menu of narrow screens, below
+    /// the links of the site: the versions as a list, then the pages.
+    fn menu_group(&self, library: &Library, edition: usize, root: &str, key: &str) -> String {
+        format!(
+            "<nav class=\"menu-docs\" aria-label=\"Documentation\"><p class=\"nav-h\">Documentation</p>\
+             <div class=\"menu-versions\"><span>Version</span>{}</div>{}</nav>",
+            library.choices(root, Some((edition, key))),
+            self.contents(root, key)
+        )
+    }
+
+    /// The pages as lists by section, with the page at `key` marked.
+    fn contents(&self, root: &str, key: &str) -> String {
+        let mut html = String::new();
         let marked = |this: &str| {
             if this == key {
                 " aria-current=\"page\""
@@ -243,17 +262,13 @@ impl Docs {
             marked("")
         );
         for section in &self.sections {
-            let _ = write!(
-                html,
-                "<p class=\"side-nav-h\">{}</p><ul>",
-                escape(section.title)
-            );
+            let _ = write!(html, "<p class=\"nav-h\">{}</p><ul>", escape(section.title));
             for doc in &section.pages {
                 if let Some((_, _, subheading)) = SUBHEADINGS
                     .iter()
                     .find(|(key, slug, _)| *key == section.key && *slug == doc.slug)
                 {
-                    let _ = write!(html, "<li class=\"side-nav-sub\">{subheading}</li>");
+                    let _ = write!(html, "<li class=\"nav-sub\">{subheading}</li>");
                 }
                 let _ = write!(
                     html,
@@ -265,7 +280,6 @@ impl Docs {
             }
             html.push_str("</ul>");
         }
-        html.push_str("</nav>");
         html
     }
 
@@ -292,15 +306,6 @@ impl Docs {
             }
             sections.push_str("</ul></section>\n");
         }
-        let article = format!(
-            "<h1>Documentation</h1>\n\
-             <p class=\"lede\">The guide explains how to use mathconv and what its output looks \
-             like; the internals describe how it works and how it is tested. The \
-             <a href=\"{root}playground/\">playground</a> runs the converter in the browser, and \
-             the <a href=\"{REPOSITORY}/blob/main/CHANGELOG.md\">changelog</a> lists what changed \
-             in each release.</p>\n{}{sections}",
-            library.notice(edition, "", &root),
-        );
         let headings: Vec<markdown::Heading> = self
             .sections
             .iter()
@@ -310,12 +315,17 @@ impl Docs {
                 html: escape(section.title),
             })
             .collect();
-        let main = template::frame(
-            "Documentation",
-            &self.sidebar(library, edition, &root, ""),
-            &template::outline(&headings, 2),
-            &article,
+        let article = format!(
+            "<h1>Documentation</h1>\n\
+             <p class=\"lede\">The guide explains how to use mathconv and what its output looks \
+             like; the internals describe how it works and how it is tested. The \
+             <a href=\"{root}playground/\">playground</a> runs the converter in the browser, and \
+             the <a href=\"{REPOSITORY}/blob/main/CHANGELOG.md\">changelog</a> lists what changed \
+             in each release.</p>\n{}{}\n{sections}",
+            library.notice(edition, "", &root),
+            template::outline(&headings, 2),
         );
+        let main = template::frame(&self.sidebar(library, edition, &root, ""), &article);
         Ok(Page {
             title: "Documentation · mathconv".to_owned(),
             description:
@@ -328,6 +338,7 @@ impl Docs {
             main,
             index: library.index(edition, ""),
             versions: Some(library.menu(&root, Some((edition, "")))),
+            navigation: Some(self.menu_group(library, edition, &root, "")),
             article: false,
             path,
         })
@@ -373,7 +384,7 @@ impl Docs {
         let article = format!(
             "<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"{root}{base}\">Docs</a> \
              <span aria-hidden=\"true\">/</span> <a href=\"{root}{base}#{section_key}\">{section}</a></nav>\n\
-             <h1>{title}</h1>\n<p class=\"lede\">{summary}</p>\n{note}{body}\
+             <h1>{title}</h1>\n<p class=\"lede\">{summary}</p>\n{note}{outline}\n{body}\
              <nav class=\"pager\" aria-label=\"Previous and next page\">{pager}</nav>\n\
              <p class=\"edit\">{source}</p>\n",
             base = self.base,
@@ -383,13 +394,9 @@ impl Docs {
             body = rendered.html,
             source = library.source(edition, &doc.source),
             note = library.notice(edition, &key, &root),
+            outline = template::outline(&rendered.headings, 3),
         );
-        let main = template::frame(
-            "Documentation",
-            &self.sidebar(library, edition, &root, &key),
-            &template::outline(&rendered.headings, 3),
-            &article,
-        );
+        let main = template::frame(&self.sidebar(library, edition, &root, &key), &article);
         let address = format!("{url}{path}");
         let head = template::structured_data(&serde_json::json!({
             "@context": "https://schema.org",
@@ -421,6 +428,7 @@ impl Docs {
             main,
             index: library.index(edition, &key),
             versions: Some(library.menu(&root, Some((edition, &key)))),
+            navigation: Some(self.menu_group(library, edition, &root, &key)),
             article: true,
             path,
         })
