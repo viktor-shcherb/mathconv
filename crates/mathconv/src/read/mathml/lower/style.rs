@@ -3,8 +3,8 @@
 //! and `mglyph`.
 
 use super::{At, Inherited, Lowering, RowItems, is_dropped};
-use crate::read::mathml::is_left_out;
 use crate::read::mathml::names::{Attr, Name};
+use crate::tables::is_left_out;
 use crate::tree::{Dimensions, Kind, MAX_SPACE, Notations, Slot, TextRef, Variant};
 use crate::{FallbackCode, Recorded};
 

@@ -41,7 +41,7 @@ fn changes(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> bool {
     let named = text.len() >= 2
         && (text.ends_with(FUNCTION_APPLICATION)
             || (token.variant == Variant::Normal
-                && (tables::function_command(text).is_some() || is_spaced_name(text))));
+                && (tables::is_function_name(text) || is_spaced_name(text))));
     // Without function application, a run of one-letter identifiers is
     // a name only when it starts with an upright letter that another
     // letter, or a script on one, follows.
@@ -83,7 +83,7 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
         if let Some(joined) = letters
             .get(..count)
             .and_then(|bytes| std::str::from_utf8(bytes).ok())
-            .filter(|joined| tables::function_command(joined).is_some())
+            .filter(|joined| tables::is_function_name(joined))
         {
             let start = context.scratch.len();
             context.scratch.push_str(joined);
@@ -132,7 +132,7 @@ fn strip_application(token: Token, name: TextRef) -> Action {
 /// name: a known name is, unless it is also a unit, which needs a sign
 /// of use besides.
 fn is_function_use(tree: &Tree, id: NodeId, name: &str, context: &Context) -> bool {
-    tables::function_command(name).is_some()
+    tables::is_function_name(name)
         && (!tables::is_unit_name(name)
             || is_base(tree, id)
             || opens_after(tree, context)
@@ -276,7 +276,9 @@ fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action
     if let Some((letter, base)) = scripted {
         *letters.get_mut(count)? = letter;
         let name = std::str::from_utf8(letters.get(..=count)?).ok()?;
-        tables::function_command(name)?;
+        if !tables::is_function_name(name) {
+            return None;
+        }
         set_mark(context, base, Mark::NameFrom(id));
         return Some(Action::Join {
             kind: Kind::Row,
@@ -285,7 +287,7 @@ fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action
     }
     let name = std::str::from_utf8(letters.get(..count)?).ok()?;
     let opens = upright && opens_at(tree, next, context);
-    if tables::function_command(name).is_none() || !(applied || opens) {
+    if !tables::is_function_name(name) || !(applied || opens) {
         return None;
     }
     let start = context.scratch.len();

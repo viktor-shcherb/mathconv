@@ -22,12 +22,12 @@ mod token;
 mod under_over;
 
 use super::annotation::{self, Formula};
-use super::is_left_out;
 use super::names::Name;
 use super::parse::{Document, Element, ItemData, Text};
 use crate::ledger::Ledger;
 use crate::markup::unknown_references;
 use crate::tables;
+use crate::tables::is_left_out;
 use crate::tree::{Class, Kind, NodeId, Position, Slot, TextRef, Texts, Token, Tree, Variant};
 use crate::{FallbackCode, Recorded};
 use fence::Separators;

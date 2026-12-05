@@ -87,7 +87,7 @@ impl Features {
                     features = features.union(Self::UPRIGHT_LETTER);
                 }
             } else if text.bytes().any(|byte| byte == b' ' || !byte.is_ascii())
-                || tables::function_command(text).is_some()
+                || tables::is_function_name(text)
             {
                 features = features.union(Self::FUNCTION_WORD);
             }

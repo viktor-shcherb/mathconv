@@ -3,11 +3,11 @@
 
 use super::apply::bare_symbol;
 use super::{OPERAND_LEVELS, child_of_kind};
-use crate::read::mathml::is_left_out;
 use crate::read::mathml::lower::{At, Lowering, is_whitespace};
 use crate::read::mathml::names::{Content, Name};
 use crate::read::mathml::operators::{Notation, Operator, OperatorId};
 use crate::read::mathml::parse::ItemData;
+use crate::tables::is_left_out;
 use crate::tree::{Class, FractionLine, Kind, Slot, TextRef, Token, Variant};
 use crate::{FallbackCode, Recorded};
 

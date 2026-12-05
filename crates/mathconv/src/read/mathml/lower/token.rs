@@ -1,10 +1,10 @@
 //! Token elements: `mi`, `mn`, `mo` and `mtext`.
 
 use super::{At, Lowering, is_whitespace};
-use crate::read::mathml::is_left_out;
 use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::Element;
 use crate::tables;
+use crate::tables::is_left_out;
 use crate::tree::{
     Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, Slot,
     TextRef, Texts, Token, UnderOver, Variant, append_text,
@@ -209,17 +209,11 @@ impl Lowering<'_> {
         let name = match found {
             Some('.' | ',' | ';' | ':' | '!' | '?') => Name::Mo,
             Some(character) if tables::is_greek_letter(character) => Name::Mi,
-            // A symbol that has a command of its own. One that math mode
-            // writes as an ASCII character, such as the minus sign or the
-            // en dash, stays text, as does a letter of another alphabet,
-            // such as the dotless i.
-            Some(character)
-                if !character.is_alphabetic()
-                    && tables::symbol(character)
-                        .is_some_and(|command| command.starts_with('\\')) =>
-            {
-                Name::Mo
-            }
+            // A symbol that has a name of its own. One that math writes as
+            // an ASCII character, such as the minus sign or the en dash,
+            // stays text, as does a letter of another alphabet, such as
+            // the dotless i.
+            Some(character) if tables::is_math_symbol(character) => Name::Mo,
             _ => return element,
         };
         element.named(name)

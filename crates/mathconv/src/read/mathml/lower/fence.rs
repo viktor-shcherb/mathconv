@@ -1,9 +1,9 @@
 //! Fenced content: `mfenced`.
 
 use super::{At, Lowering, OperatorItem, RowItems, is_whitespace};
-use crate::read::mathml::is_left_out;
 use crate::read::mathml::names::Attr;
 use crate::tables;
+use crate::tables::is_left_out;
 use crate::tree::{Class, Form, Kind, Operator, OperatorProperties, Slot, TextRef, Token, Variant};
 
 /// The separator characters of an `mfenced` and where the next one is

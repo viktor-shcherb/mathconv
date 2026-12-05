@@ -714,6 +714,14 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
+    /// Writes the control word `\\name`.
+    pub fn control_word(&mut self, name: &str) {
+        self.separate('\\');
+        self.out.push('\\');
+        self.out.push_str(name);
+        self.last = Last::ControlWord;
+    }
+
     pub fn open_group(&mut self) {
         self.separate('{');
         self.out.push('{');

@@ -14,16 +14,6 @@ use crate::tree::{TextRef, Texts};
 use crate::{Delimiters, TakenFrom};
 use names::Attr;
 
-/// Whether a character never reaches the output: a C0 or C1 control
-/// other than the whitespace characters tab, line feed and carriage
-/// return, or one of the invisible format characters that
-/// `command-choices.txt` lists, such as the zero width space and the
-/// byte order mark.
-pub fn is_left_out(character: char) -> bool {
-    (character.is_control() && !matches!(character, '\t' | '\n' | '\r'))
-        || crate::tables::is_dropped(character)
-}
-
 /// What parsing reports about the formula besides its MathML tree.
 pub struct Parsed {
     pub display: bool,

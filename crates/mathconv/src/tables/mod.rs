@@ -2,13 +2,20 @@
 //!
 //! The tables are sorted arrays in the files beside this one, written by
 //! `cargo xtask tables`. Each lookup is a binary search.
+//!
+//! The tables here describe characters, names and operators for every
+//! format: the operator dictionary, the styled letters, the known
+//! function names and the classes of characters. What a single format
+//! spells differently sits in a side table keyed the same way, such as
+//! [`latex`], the LaTeX command of each character.
 
+mod characters;
 mod compositions;
 mod entities;
 mod functions;
+pub mod latex;
 mod letters;
 mod operators;
-mod symbols;
 
 use crate::tree::{Form, Operator, OperatorProperties, Variant};
 
@@ -68,13 +75,11 @@ pub fn space_character_width(character: char) -> Option<i32> {
         .map(|(_, width)| *width)
 }
 
-/// The control word of a known function name, such as `\sin` for `sin`.
-pub fn function_command(name: &str) -> Option<&'static str> {
+/// Whether a name is a known function name, such as `sin`.
+pub fn is_function_name(name: &str) -> bool {
     functions::FUNCTIONS
-        .binary_search_by(|(known, _)| compare(known, name))
-        .ok()
-        .and_then(|i| functions::FUNCTIONS.get(i))
-        .map(|(_, command)| *command)
+        .binary_search_by(|known| compare(known, name))
+        .is_ok()
 }
 
 /// Whether LaTeX sets the items below and above a known function name
@@ -88,60 +93,37 @@ pub fn is_unit_name(name: &str) -> bool {
     functions::UNITS.binary_search(&name).is_ok()
 }
 
-/// The LaTeX command of a character outside ASCII.
-pub fn symbol(character: char) -> Option<&'static str> {
-    symbols::SYMBOLS
-        .binary_search_by(|(known, _)| known.cmp(&character))
-        .ok()
-        .and_then(|i| symbols::SYMBOLS.get(i))
-        .map(|(_, command)| *command)
-}
-
-/// Whether the character is a Greek letter that has a command, such as
-/// `\\pi`.
+/// Whether the character is a Greek letter of mathematics, such as `π`.
 pub fn is_greek_letter(character: char) -> bool {
-    ('\u{370}'..='\u{3ff}').contains(&character)
-        && character.is_alphabetic()
-        && symbol(character).is_some()
+    ('\u{370}'..='\u{3ff}').contains(&character) && in_ranges(characters::GREEK_LETTERS, character)
 }
 
-/// The LaTeX command of a character outside ASCII that is an identifier,
-/// where it differs from [`symbol`]: the bottom element `\bot` is an
-/// identifier, and the relation `\perp` is not.
-pub fn identifier_symbol(character: char) -> Option<&'static str> {
-    symbols::IDENTIFIER_SYMBOLS
-        .binary_search_by(|(known, _)| known.cmp(&character))
-        .ok()
-        .and_then(|i| symbols::IDENTIFIER_SYMBOLS.get(i))
-        .map(|(_, command)| *command)
-}
-
-/// Whether a renderer rejects the character of the symbol table inside
-/// `\text`, so that only math mode draws it.
-pub fn is_math_only(character: char) -> bool {
-    // Text is mostly of characters below the first of them.
-    symbols::MATH_ONLY
-        .first()
-        .is_some_and(|first| character >= *first)
-        && symbols::MATH_ONLY.binary_search(&character).is_ok()
-}
-
-/// Whether no renderer can show the character, so that the output
-/// leaves it out and records it.
-pub fn is_omitted(character: char) -> bool {
-    in_ranges(symbols::OMITTED, character)
+/// Whether the character is a symbol of mathematics that has a name of
+/// its own, such as `≤`, as opposed to a letter or to a character that
+/// math writes as an ASCII one, such as the minus sign.
+pub fn is_math_symbol(character: char) -> bool {
+    in_ranges(characters::MATH_SYMBOLS, character)
 }
 
 /// Whether the character changes nothing of what is drawn, so that
 /// lowering leaves it out of every token and text.
 pub fn is_dropped(character: char) -> bool {
-    in_ranges(symbols::DROPPED, character)
+    in_ranges(characters::DROPPED, character)
+}
+
+/// Whether a character never reaches the output: a C0 or C1 control
+/// other than the whitespace characters tab, line feed and carriage
+/// return, or one of the invisible format characters that
+/// `command-choices.txt` lists, such as the zero width space and the
+/// byte order mark.
+pub fn is_left_out(character: char) -> bool {
+    (character.is_control() && !matches!(character, '\t' | '\n' | '\r')) || is_dropped(character)
 }
 
 /// Whether the character lies in one of the sorted ranges. Most
 /// characters a formula holds lie below the first range, and the test
 /// ends there for them.
-fn in_ranges(ranges: &[(char, char)], character: char) -> bool {
+pub(super) fn in_ranges(ranges: &[(char, char)], character: char) -> bool {
     if ranges.first().is_none_or(|(first, _)| character < *first) {
         return false;
     }
@@ -149,13 +131,6 @@ fn in_ranges(ranges: &[(char, char)], character: char) -> bool {
     end.checked_sub(1)
         .and_then(|i| ranges.get(i))
         .is_some_and(|(_, last)| character <= *last)
-}
-
-/// The spacing commands with their widths in eighteenths of an em, by
-/// width: the command for negative space first, then the others from
-/// the narrowest.
-pub fn spaces() -> &'static [(i32, &'static str)] {
-    symbols::SPACES
 }
 
 /// The character that Unicode composes from a base character and a
@@ -359,10 +334,13 @@ mod tests {
     #[test]
     fn tables_are_sorted_by_their_search_keys() {
         assert!(sorted(entities::ENTITIES, |(name, _)| *name));
-        assert!(sorted(symbols::SYMBOLS, |(character, _)| *character));
-        assert!(sorted(symbols::IDENTIFIER_SYMBOLS, |(character, _)| {
-            *character
-        }));
+        for ranges in [
+            characters::DROPPED,
+            characters::GREEK_LETTERS,
+            characters::MATH_SYMBOLS,
+        ] {
+            assert!(sorted(ranges, |(first, _)| *first));
+        }
         assert!(sorted(compositions::DECOMPOSITIONS, |(composed, ..)| {
             *composed
         }));
@@ -370,7 +348,7 @@ mod tests {
         assert!(sorted(letters::PLAIN, |(plain, variant, _)| (
             *plain, *variant
         )));
-        assert!(sorted(functions::FUNCTIONS, |(name, _)| *name));
+        assert!(sorted(functions::FUNCTIONS, |name| *name));
         assert!(sorted(functions::UNITS, |name| *name));
         assert!(sorted(operators::OPERATORS, |(text, form, ..)| (
             *text, *form
@@ -381,10 +359,14 @@ mod tests {
     fn lookups_find_known_entries() {
         assert_eq!(entity("alpha"), Some("\u{3b1}"));
         assert_eq!(entity("nosuchname"), None);
-        assert_eq!(symbol('\u{2264}'), Some("\\leq"));
-        assert_eq!(symbol('\u{22a5}'), Some("\\perp"));
-        assert_eq!(identifier_symbol('\u{22a5}'), Some("\\bot"));
-        assert_eq!(identifier_symbol('\u{2264}'), None);
+        assert!(is_math_symbol('\u{2264}'));
+        assert!(
+            !is_math_symbol('\u{2212}'),
+            "the minus sign is written as `-`"
+        );
+        assert!(!is_math_symbol('\u{131}'), "the dotless i is a letter");
+        assert!(is_greek_letter('\u{3c0}'));
+        assert!(!is_greek_letter('p'));
         assert_eq!(plain_letter('\u{1d431}'), Some(('x', Variant::Bold)));
         assert_eq!(plain_letter('\u{211d}'), Some(('R', Variant::DoubleStruck)));
         assert_eq!(styled_letter('x', Variant::Bold), Some('\u{1d431}'));
@@ -425,9 +407,9 @@ mod tests {
                 "{cannot} cannot end an operand"
             );
         }
-        assert_eq!(function_command("sin"), Some("\\sin"));
-        assert_eq!(function_command("Pr"), Some("\\Pr"));
-        assert_eq!(function_command("sgn"), None);
+        assert!(is_function_name("sin"));
+        assert!(is_function_name("Pr"));
+        assert!(!is_function_name("sgn"));
         assert!(is_unit_name("min"));
         assert!(!is_unit_name("sin"));
         assert_eq!(compose('e', '\u{301}'), Some('\u{e9}'));

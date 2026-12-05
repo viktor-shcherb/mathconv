@@ -9523,25 +9523,6 @@ pub(super) static OMITTED: &[(char, char)] = &[
     ('\u{100000}', '\u{10fffd}'),
 ];
 
-/// Ranges of characters that change nothing of what is drawn, which lowering leaves out, by first character.
-#[rustfmt::skip]
-pub(super) static DROPPED: &[(char, char)] = &[
-    ('\u{ad}', '\u{ad}'),
-    ('\u{34f}', '\u{34f}'),
-    ('\u{61c}', '\u{61c}'),
-    ('\u{180e}', '\u{180e}'),
-    ('\u{200b}', '\u{200f}'),
-    ('\u{202a}', '\u{202e}'),
-    ('\u{2060}', '\u{2060}'),
-    ('\u{2066}', '\u{206f}'),
-    ('\u{fe00}', '\u{fe0f}'),
-    ('\u{feff}', '\u{feff}'),
-    ('\u{1bca0}', '\u{1bca3}'),
-    ('\u{e0001}', '\u{e0001}'),
-    ('\u{e0020}', '\u{e007f}'),
-    ('\u{e0100}', '\u{e01ef}'),
-];
-
 /// The characters of the symbol table that a renderer rejects inside `\text`, sorted.
 #[rustfmt::skip]
 pub(super) static MATH_ONLY: &[char] = &[

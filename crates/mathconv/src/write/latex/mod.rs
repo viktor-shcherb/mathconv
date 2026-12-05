@@ -222,7 +222,7 @@ impl Format for Latex {
     /// eighteenth. A negative space is the negative command, as many times
     /// as comes nearest to its width, and at least once.
     fn space(w: &mut Writer<'_, Self>, width: i32) {
-        let commands = tables::spaces();
+        let commands = tables::latex::spaces();
         let negative = commands.iter().find(|(width, _)| *width < 0);
         let positive = || commands.iter().filter(|(width, _)| *width > 0);
         let mut rest = width.clamp(-MAX_SPACE, MAX_SPACE);
@@ -426,8 +426,8 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
 /// Writes a function name: the control word of a known name, otherwise
 /// `\operatorname` with the name in a group.
 fn function_name(w: &mut Writer<'_, Latex>, token: Token, text: &str) {
-    if let Some(command) = tables::function_command(text) {
-        w.command(command);
+    if tables::is_function_name(text) {
+        w.control_word(text);
     } else {
         w.command("\\operatorname");
         w.open_group();
@@ -538,7 +538,7 @@ fn plain(w: &mut Writer<'_, Latex>, id: NodeId) {
 /// show, and a combining mark that KaTeX cannot read there.
 fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
     match character {
-        _ if tables::is_omitted(character) => return true,
+        _ if tables::latex::is_omitted(character) => return true,
         '\u{300}'..='\u{36f}' if unreadable_mark(w.out, character) => return true,
         '#' => w.command("\\#"),
         '$' => w.command("\\$"),
@@ -562,7 +562,7 @@ fn text_char(w: &mut Writer<'_, Latex>, character: char) -> bool {
             w.char_in_place(' ');
         }
         // A Greek letter in text is the letter of math, as authors type it.
-        _ if tables::is_math_only(character) || tables::is_greek_letter(character) => {
+        _ if tables::latex::is_math_only(character) || tables::is_greek_letter(character) => {
             math_in_text(w, character);
         }
         _ => w.char(character),
@@ -620,7 +620,7 @@ fn spelling(character: char, class: Class) -> Spelling {
     match (character, class) {
         // Letters and digits, most of what is written, are themselves.
         _ if character.is_ascii_alphanumeric() => Spelling::Char(character),
-        _ if tables::is_omitted(character) => Spelling::Omitted,
+        _ if tables::latex::is_omitted(character) => Spelling::Omitted,
         (',', Class::Number) => Spelling::Command("{,}"),
         // A space of any width between digits groups them.
         (space, Class::Number) if space.is_whitespace() => Spelling::Command("\\,"),
@@ -662,10 +662,10 @@ fn spelling(character: char, class: Class) -> Spelling {
 /// identifier where the table has one, otherwise the general command.
 fn symbol(character: char, class: Class) -> Option<&'static str> {
     match class {
-        Class::Identifier => tables::identifier_symbol(character),
+        Class::Identifier => tables::latex::identifier_symbol(character),
         _ => None,
     }
-    .or_else(|| tables::symbol(character))
+    .or_else(|| tables::latex::symbol(character))
 }
 
 /// Writes the characters in `range` of the text in the style command,
