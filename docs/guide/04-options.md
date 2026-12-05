@@ -5,9 +5,8 @@ The source and target formats of a conversion and every option they take: math d
 ## Formats
 
 Each conversion has a **source format**, the format of its input, and a
-**target format**, the format of its output. The source format is
-`mathml`, and the target formats are `latex` and `text`. The defaults
-are `mathml` and `latex`.
+**target format**, the format of its output.
+<!-- formats:start -->The source format is `mathml`, and the target formats are `latex` and `text`. The defaults are `mathml` and `latex`.<!-- formats:end -->
 
 ```python
 import mathconv
@@ -25,11 +24,13 @@ Each option belongs to a format and is passed as a keyword argument to
 `Converter` or `mathconv.convert`. Passing an option that does not
 belong to the chosen formats raises `ValueError`.
 
+<!-- options:start -->
 | Option               | Belongs to                    | Values                          | Default  |
 |----------------------|-------------------------------|---------------------------------|----------|
 | `delimiters`         | `latex`                       | `"none"`, `"dollar"`, `"paren"` | `"none"` |
 | `drop_labels`        | `mathml`                      | `True`, `False`                 | `False`  |
 | `prefer_carried_tex` | `mathml`, with target `latex` | `True`, `False`                 | `False`  |
+<!-- options:end -->
 
 ### `delimiters`
 

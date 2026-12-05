@@ -28,6 +28,7 @@ export function init(source?: ModuleSource): Promise<void>;
  */
 export function initSync(source: BufferSource | WebAssembly.Module): void;
 
+// formats:start
 /** The source formats. */
 export type Source = "mathml";
 
@@ -63,6 +64,7 @@ export type FallbackCode =
   | "unsupported-notation"
   | "depth-limit"
   | "size-limit";
+// formats:end
 
 /** A part of the input that a conversion could not convert. */
 export interface Fallback {

@@ -300,6 +300,23 @@ pub enum FallbackCode {
 }
 
 impl FallbackCode {
+    /// Every code, in the order of the documentation.
+    pub const ALL: [FallbackCode; 13] = [
+        FallbackCode::NoMath,
+        FallbackCode::ExtraMath,
+        FallbackCode::UnknownElement,
+        FallbackCode::ContentMarkup,
+        FallbackCode::ElementaryMath,
+        FallbackCode::Glyph,
+        FallbackCode::ChildCount,
+        FallbackCode::ErrorElement,
+        FallbackCode::UnknownEntity,
+        FallbackCode::UnmappedCharacter,
+        FallbackCode::UnsupportedNotation,
+        FallbackCode::DepthLimit,
+        FallbackCode::SizeLimit,
+    ];
+
     pub fn name(self) -> &'static str {
         match self {
             FallbackCode::NoMath => "no-math",

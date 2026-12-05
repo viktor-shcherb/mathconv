@@ -5,6 +5,7 @@ mod check;
 mod download;
 mod eval;
 mod features;
+mod formats;
 mod fuzz;
 mod npm;
 mod python;
@@ -69,6 +70,10 @@ commands:
                    build the npm package into target/npm, pack it and run its
                    tests; with --release, print the npm version of the release
                    that the tag names and the dist-tag it is published under
+  formats [--check]
+                   write the formats and options of the options guide and of
+                   the TypeScript declarations from the engine; with --check,
+                   fail if they differ
   tables [--check] regenerate the tables from the pinned unicode.xml;
                    with --check, fail if the committed tables differ
   site [--working-tree] [--serve [port]]
@@ -96,6 +101,8 @@ fn main() -> ExitCode {
             ("npm", arguments) => npm::run(arguments),
             ("throughput", arguments) => throughput::run(arguments),
             ("site", arguments) => site::run(arguments),
+            ("formats", []) => formats::run(false),
+            ("formats", [flag]) if flag == "--check" => formats::run(true),
             ("tables", []) => tables::run(false),
             ("tables", [flag]) if flag == "--check" => tables::run(true),
             _ => Err(USAGE.into()),

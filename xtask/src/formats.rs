@@ -1,0 +1,228 @@
+//! `cargo xtask formats`: writes what the documentation and the npm
+//! package say about the formats from the engine's declaration of them:
+//! the formats sentence and the table of options of the options guide, and
+//! the format, option and fallback types of the TypeScript declarations.
+//! With `--check` it fails when a file differs; `cargo xtask check` runs it
+//! so.
+
+use std::fmt::Write as _;
+use std::fs;
+
+use mathconv::{FORMATS, FallbackCode, FormatInfo, OptionInfo, Role, Values};
+
+use crate::{Error, replace_marked, root};
+
+/// The options guide and its marked sections.
+const GUIDE: &str = "docs/guide/04-options.md";
+/// The TypeScript declarations of the npm package.
+const DECLARATIONS: &str = "crates/mathconv-wasm/npm/index.d.ts";
+
+pub fn run(check: bool) -> Result<(), Error> {
+    let mut stale = Vec::new();
+    for (path, sections) in [
+        (
+            GUIDE,
+            vec![
+                ("<!-- formats:start -->", "<!-- formats:end -->", sentence()),
+                ("<!-- options:start -->\n", "<!-- options:end -->", table()),
+            ],
+        ),
+        (
+            DECLARATIONS,
+            vec![("// formats:start\n", "// formats:end", declarations())],
+        ),
+    ] {
+        let file = root().join(path);
+        let text = fs::read_to_string(&file)?;
+        let mut updated = text.clone();
+        for (start, end, content) in sections {
+            updated = replace_marked(&updated, start, end, &content)
+                .map_err(|error| format!("{path}: {error}"))?;
+        }
+        if updated == text {
+            continue;
+        }
+        if check {
+            stale.push(path);
+        } else {
+            fs::write(&file, updated)?;
+        }
+    }
+    if stale.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "{} differ from the formats of the engine; run `cargo xtask formats`",
+            stale.join(" and ")
+        )
+        .into())
+    }
+}
+
+fn of_role(role: Role) -> impl Iterator<Item = &'static FormatInfo> {
+    FORMATS.iter().filter(move |format| format.role == role)
+}
+
+/// The names, in backticks, joined as a list in a sentence.
+fn listed<'a>(names: impl Iterator<Item = &'a str>) -> String {
+    let names: Vec<String> = names.map(|name| format!("`{name}`")).collect();
+    match names.split_last() {
+        Some((last, [])) => last.clone(),
+        Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+        None => String::new(),
+    }
+}
+
+/// The default format of a role: the first one declared.
+fn default(role: Role) -> &'static str {
+    of_role(role).next().map_or("", |format| format.name)
+}
+
+/// The sentences of the guide that name the formats and the defaults.
+fn sentence() -> String {
+    let part = |role: Role| {
+        let count = of_role(role).count();
+        let names = listed(of_role(role).map(|format| format.name));
+        if count == 1 {
+            format!("{} format is {names}", role.name())
+        } else {
+            format!("{} formats are {names}", role.name())
+        }
+    };
+    format!(
+        "The {}, and the {}. The defaults are `{}` and `{}`.",
+        part(Role::Source),
+        part(Role::Target),
+        default(Role::Source),
+        default(Role::Target)
+    )
+}
+
+/// The targets that take carried TeX, which an option that needs it
+/// names.
+fn carried_tex_targets() -> String {
+    listed(
+        of_role(Role::Target)
+            .filter(|format| format.takes_carried_tex)
+            .map(|format| format.name),
+    )
+}
+
+/// Every option with the format it belongs to, in the order of the
+/// declaration.
+fn options() -> impl Iterator<Item = (&'static FormatInfo, &'static OptionInfo)> {
+    FORMATS
+        .iter()
+        .flat_map(|format| format.options.iter().map(move |option| (format, option)))
+}
+
+/// The table of options of the guide, in Python's spelling, sorted by
+/// option.
+fn table() -> String {
+    let mut rows = vec![[
+        "Option".to_owned(),
+        "Belongs to".to_owned(),
+        "Values".to_owned(),
+        "Default".to_owned(),
+    ]];
+    let mut options: Vec<_> = options().collect();
+    options.sort_by_key(|(_, option)| option.name);
+    for (format, option) in options {
+        let mut belongs = format!("`{}`", format.name);
+        if option.needs_carried_tex {
+            write!(belongs, ", with target {}", carried_tex_targets()).ok();
+        }
+        let python = |value: &str| match option.values {
+            Values::Bool if value == "true" => "`True`".to_owned(),
+            Values::Bool => "`False`".to_owned(),
+            Values::Choice(_) => format!("`\"{value}\"`"),
+        };
+        let values = match option.values {
+            Values::Bool => "`True`, `False`".to_owned(),
+            Values::Choice(names) => names
+                .iter()
+                .map(|name| python(name))
+                .collect::<Vec<_>>()
+                .join(", "),
+        };
+        rows.push([
+            format!("`{}`", option.name),
+            belongs,
+            values,
+            python(option.default),
+        ]);
+    }
+    let widths: Vec<usize> = (0..4)
+        .map(|column| {
+            rows.iter()
+                .map(|row| row[column].chars().count())
+                .max()
+                .unwrap_or(0)
+        })
+        .collect();
+    let mut table = String::new();
+    for (index, row) in rows.iter().enumerate() {
+        let cells: Vec<String> = row
+            .iter()
+            .zip(&widths)
+            .map(|(cell, width)| format!(" {cell:width$} "))
+            .collect();
+        writeln!(table, "|{}|", cells.join("|")).ok();
+        if index == 0 {
+            let rules: Vec<String> = widths.iter().map(|width| "-".repeat(width + 2)).collect();
+            writeln!(table, "|{}|", rules.join("|")).ok();
+        }
+    }
+    table
+}
+
+/// The TypeScript types of the formats, the options and the fallback
+/// codes.
+fn declarations() -> String {
+    let union = |names: Vec<String>| names.join(" | ");
+    let quoted = |role| {
+        union(
+            of_role(role)
+                .map(|format| format!("\"{}\"", format.name))
+                .collect(),
+        )
+    };
+    let mut out = format!(
+        "/** The source formats. */\nexport type Source = {};\n\n\
+         /** The target formats. */\nexport type Target = {};\n\n\
+         /** The formats of a conversion and the options of the engine. */\n\
+         export interface Options {{\n  \
+         /** The source format; `{}` by default. */\n  source?: Source;\n  \
+         /** The target format; `{}` by default. */\n  target?: Target;\n",
+        quoted(Role::Source),
+        quoted(Role::Target),
+        default(Role::Source),
+        default(Role::Target),
+    );
+    for (format, option) in options() {
+        let mut comment = option.summary.to_owned();
+        if let Values::Choice(_) = option.values {
+            write!(comment, "; `{}` by default", option.default).ok();
+        }
+        if option.needs_carried_tex {
+            write!(comment, "; target {} only", carried_tex_targets()).ok();
+        } else if of_role(format.role).count() > 1 {
+            write!(comment, "; {} `{}` only", format.role.name(), format.name).ok();
+        }
+        let kind = match option.values {
+            Values::Bool => "boolean".to_owned(),
+            Values::Choice(names) => {
+                union(names.iter().map(|name| format!("\"{name}\"")).collect())
+            }
+        };
+        write!(out, "  /** {comment}. */\n  {}?: {kind};\n", option.name).ok();
+    }
+    out.push_str("}\n\n/** The codes of the fallbacks. */\nexport type FallbackCode =\n");
+    let codes: Vec<String> = FallbackCode::ALL
+        .iter()
+        .map(|code| format!("  | \"{}\"", code.name()))
+        .collect();
+    out.push_str(&codes.join("\n"));
+    out.push_str(";\n");
+    out
+}
