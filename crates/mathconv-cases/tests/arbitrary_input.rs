@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use mathconv::{Converter, FallbackCode, Source, Target, Workspace};
+use mathconv::{Converter, FallbackCode, Target, Workspace};
 use mathconv_cases::checks::{self, Limit};
 use mathconv_cases::{Case, case_paths};
 
@@ -180,6 +180,10 @@ fn long_inputs_convert_in_bounded_time() {
         format!("<math>{}{}", "<mrow>".repeat(n), "</mi>".repeat(n)),
         format!("<math>{}{}", "<foo>".repeat(n), "</bar>".repeat(n)),
         format!("<math>{}", "<mrow><mi>x</mi>".repeat(n)),
+        format!(
+            "<math display=\"block\">{}",
+            "<msub><mo>\u{2211}</mo><mi>i</mi></msub>".repeat(n)
+        ),
         format!("<math><mi>{}</mi></math>", "&alpha;".repeat(n)),
         format!("<math><mtext>{}</mtext></math>", "\u{2003}".repeat(n)),
         format!("<math><mi {}>x</mi></math>", "a='b' ".repeat(n)),
@@ -201,7 +205,11 @@ fn deep_nesting_is_cut_at_the_depth_limit() {
     let depth = 100_000;
     let input = format!("<math>{}<mi>x</mi>", "<mrow>".repeat(depth));
     let mut workspace = Workspace::new();
-    let converter = Converter::new(Source::default(), Target::default()).unwrap();
+    // The limit is the MathML reader's; a build without it has nothing
+    // to check.
+    let Ok(converter) = Converter::from_names("mathml", Target::default().name(), []) else {
+        return;
+    };
     let result = converter.convert(&input, &mut workspace);
     assert_eq!(result.output, "x");
     let codes: Vec<_> = result.fallbacks.iter().map(|f| f.code).collect();

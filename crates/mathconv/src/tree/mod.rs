@@ -21,10 +21,12 @@ pub const MAX_TREE_DEPTH: u32 = 1024;
 pub const FUNCTION_APPLICATION: char = '\u{2061}';
 
 pub use features::Features;
+#[cfg(feature = "read-latex")]
+pub use node::Notation;
 pub use node::{
     Align, Class, Column, Dimensions, Form, FractionLine, Kind, Layer, Line, MAX_SPACE, MathStyle,
-    NodeId, Notation, Notations, Operator, OperatorProperties, Position, Style, TableRole, TextRef,
-    Texts, Token, UnderOver, Variant, Verbatim, VerbatimForm, append_text,
+    NodeId, Notations, Operator, OperatorProperties, Position, Style, TableRole, TextRef, Texts,
+    Token, UnderOver, Variant, Verbatim, VerbatimForm, append_text,
 };
 
 use crate::tables;

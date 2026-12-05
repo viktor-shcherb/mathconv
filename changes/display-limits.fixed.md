@@ -1,1 +1,0 @@
-In LaTeX output of a display formula, scripts beside a sum or other operator with movable limits take `\nolimits`, so that they stay beside it, and an arrow that the markup keeps from stretching takes its label with `\overset`.

@@ -35,10 +35,9 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
         // `\nolimits` there, unless the operator is written as an
         // ordinary item, which takes its scripts beside it anyway.
         if right_pairs > 0
-            && w.top_style == MathStyle::Display
+            && w.math_style() == MathStyle::Display
             && limits(w, base_id) == Some(Limits::Plain)
             && !is_written_ordinary(w, base_id)
-            && w.is_display_style(id)
         {
             let space = w.take_space();
             w.command("\\nolimits");

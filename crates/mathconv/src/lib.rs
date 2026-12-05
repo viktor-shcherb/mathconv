@@ -1,5 +1,5 @@
 //! mathconv converts mathematical formulas from one format to another:
-//! MathML to LaTeX or to plain Unicode text.
+//! MathML or LaTeX to LaTeX or to plain Unicode text.
 //!
 //! Each reader and each writer is built by a Cargo feature of its own,
 //! named `read-<format>` or `write-<format>`, and the default features
@@ -8,10 +8,13 @@
 //! ```
 //! use mathconv::{Converter, Source, Target, Workspace};
 //!
+//! # #[cfg(all(feature = "read-mathml", feature = "write-latex"))]
+//! # {
 //! let converter = Converter::new(Source::default(), Target::default())?;
 //! let mut workspace = Workspace::new();
 //! let result = converter.convert("<math><mi>x</mi><mo>+</mo><mn>1</mn></math>", &mut workspace);
 //! assert_eq!(result.output, "x + 1");
+//! # }
 //! # Ok::<(), mathconv::ConfigError>(())
 //! ```
 

@@ -1,0 +1,1 @@
+In LaTeX output of a display formula, scripts that MathML sets beside a sum or another operator with movable limits are written with `\nolimits`, so that LaTeX keeps them beside it: `<msub><mo>∑</mo><mi>i</mi></msub>` in a display formula gave `\sum_i` and now gives `\sum\nolimits_i`.

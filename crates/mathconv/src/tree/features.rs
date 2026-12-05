@@ -10,7 +10,7 @@ use crate::tables;
 /// changes or goes, and a token stored without its text counts as having
 /// every trait that depends on text.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Features(u8);
+pub struct Features(u16);
 
 impl Features {
     pub const NONE: Self = Self(0);
@@ -34,6 +34,8 @@ impl Features {
     /// An operator token whose text starts with a bracket or a vertical
     /// bar.
     pub const DELIMITER: Self = Self(1 << 7);
+    /// A `Style` node.
+    pub const STYLE: Self = Self(1 << 8);
 
     /// The traits that depend on the text of a token.
     const TOKEN_TEXT: Self = Self(
@@ -59,6 +61,7 @@ impl Features {
         match kind {
             Kind::Table { .. } => Self::TABLE,
             Kind::Phantom { .. } => Self::PHANTOM,
+            Kind::Style(_) => Self::STYLE,
             Kind::Row if !root => Self::INNER_ROW,
             Kind::Token(token) => texts.map_or(Self::TOKEN_TEXT, |texts| {
                 Self::of_token(token, texts.get(token.text))

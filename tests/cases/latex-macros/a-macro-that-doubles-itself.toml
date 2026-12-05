@@ -1,0 +1,6 @@
+input = '\def\a{\a\a}\a'
+expected = ''
+source = "latex"
+tags = ["latex:macros"]
+origin = "fuzzing"
+fallbacks = ["macro-limit"]

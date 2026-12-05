@@ -149,7 +149,7 @@ pub(super) fn style(w: &mut Writer<'_, Latex>, id: NodeId, style: Style) {
         }
         w.open_group();
     }
-    let in_force = w.math_style_at(id);
+    let in_force = w.math_style();
     match style.math_style.filter(|&set| set != in_force) {
         None => w.node(content),
         Some(set) => {

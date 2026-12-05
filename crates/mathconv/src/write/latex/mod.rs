@@ -40,11 +40,11 @@ impl Emitter for Latex {
     ) {
         delimit(out, options.delimiters, display, |body| {
             let mut writer = Writer::<Latex>::new(tree, texts, body, fallbacks, ledger);
-            writer.top_style = if display {
+            writer.set_top_style(if display {
                 MathStyle::Display
             } else {
                 MathStyle::Text
-            };
+            });
             writer.whole_display = tree.root().filter(|_| display).and_then(|root| {
                 if tree.is_row(root) {
                     tree.whole_content(root)

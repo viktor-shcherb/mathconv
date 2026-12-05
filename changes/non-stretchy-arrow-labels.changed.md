@@ -1,0 +1,1 @@
+In LaTeX output, an arrow that MathML keeps from stretching takes its label with `\overset`: `<mover><mo stretchy="false">→</mo><mi>f</mi></mover>` gave `\xrightarrow{f}` and now gives `\overset{f}{\to}`.

@@ -13,10 +13,12 @@ use crate::tree::{TextRef, Texts, append_text};
 /// The most frames of macro bodies and arguments in use at once.
 pub const MAX_EXPANSION_DEPTH: usize = 64;
 
-/// The most bytes of macro bodies that one formula reads. Expansion
-/// stops when they are used up, so a macro that expands to itself, or
-/// to more and more of itself, still ends in bounded time.
-pub const MAX_EXPANDED_BYTES: usize = 1 << 20;
+/// The most bytes of macro bodies that one formula reads, and the most
+/// macro expansions it makes. Expansion stops when either is used up, so
+/// a macro that expands to itself, or to more and more of itself, still
+/// ends in bounded time and output.
+pub const MAX_EXPANDED_BYTES: usize = 1 << 16;
+pub const MAX_EXPANSIONS: u32 = 4096;
 
 /// What a token is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -113,8 +115,9 @@ pub struct Lexer<'a> {
     pub scratch: &'a mut String,
     pub macros: Macros<'a>,
     buffers: &'a mut LexBuffers,
-    /// Bytes of macro bodies read so far.
+    /// Bytes of macro bodies read so far, and macros expanded.
     expanded: usize,
+    expansions: u32,
 }
 
 impl<'a> Lexer<'a> {
@@ -144,6 +147,7 @@ impl<'a> Lexer<'a> {
             macros,
             buffers,
             expanded: 0,
+            expansions: 0,
         }
     }
 
@@ -386,6 +390,7 @@ impl<'a> Lexer<'a> {
         };
         let cost = definition.cost();
         if self.expanded.saturating_add(cost) > MAX_EXPANDED_BYTES
+            || self.expansions >= MAX_EXPANSIONS
             || self.buffers.frames.len() + 2 > MAX_EXPANSION_DEPTH
         {
             let text = texts.get(tok.text);
@@ -400,6 +405,7 @@ impl<'a> Lexer<'a> {
             return true;
         }
         self.expanded += cost.max(1);
+        self.expansions += 1;
         match definition.meaning {
             Meaning::Alias(target) => {
                 // A command made equal to another by `\let` reads as that

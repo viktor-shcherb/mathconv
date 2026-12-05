@@ -502,6 +502,7 @@ mod tests {
 
     #[test]
     fn tables_are_sorted_by_their_search_keys() {
+        #[cfg(feature = "read-mathml")]
         assert!(sorted(entities::ENTITIES, |(name, _)| *name));
         for ranges in [
             characters::DROPPED,
@@ -526,8 +527,11 @@ mod tests {
 
     #[test]
     fn lookups_find_known_entries() {
-        assert_eq!(entity("alpha"), Some("\u{3b1}"));
-        assert_eq!(entity("nosuchname"), None);
+        #[cfg(feature = "read-mathml")]
+        {
+            assert_eq!(entity("alpha"), Some("\u{3b1}"));
+            assert_eq!(entity("nosuchname"), None);
+        }
         assert!(is_math_symbol('\u{2264}'));
         assert!(
             !is_math_symbol('\u{2212}'),

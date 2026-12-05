@@ -20,9 +20,9 @@ pub use under_over::Composed;
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
-    Children, Class, Dimensions, Form, FractionLine, Kind, Line, MathStyle, NodeId, Notations,
-    OperatorProperties, Style, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant,
-    Verbatim,
+    Children, Class, Dimensions, Features, Form, FractionLine, Kind, Line, MathStyle, NodeId,
+    Notations, OperatorProperties, Style, TableRole, TextRef, Texts, Token, Tree, UnderOver,
+    Variant, Verbatim,
 };
 use crate::{FallbackCode, Recorded};
 
@@ -165,7 +165,13 @@ pub struct Writer<'a, F> {
     pub whole_display: Option<NodeId>,
     /// The math style of the whole formula: display style for a display
     /// formula, text style for an inline one.
-    pub top_style: MathStyle,
+    top_style: MathStyle,
+    /// The innermost node being written that sets the math style of its
+    /// children, and the math style of the node being written. The writer follows math styles only in a
+    /// display formula and in a tree with a `Style` node, where the
+    /// output depends on them; elsewhere the style is `None`.
+    parent: NodeId,
+    style: Option<MathStyle>,
     /// A space between items has been asked for and not yet written.
     pending_space: bool,
     last: Last,
@@ -202,6 +208,8 @@ impl<'a, F: Format> Writer<'a, F> {
             ledger,
             whole_display: None,
             top_style: MathStyle::Text,
+            parent: NodeId::MAX,
+            style: None,
             pending_space: false,
             last: Last::GroupStart,
             in_script: false,
@@ -214,47 +222,63 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
-    /// Whether node `id` is set in display style.
-    pub fn is_display_style(&self, id: NodeId) -> bool {
-        self.math_style_at(id) == MathStyle::Display
+    /// Sets the math style of the whole formula.
+    pub fn set_top_style(&mut self, style: MathStyle) {
+        self.top_style = style;
+        let follows = style == MathStyle::Display || self.tree.features().meets(Features::STYLE);
+        self.style = follows.then_some(style);
     }
 
-    /// The math style in which node `id` is set: display style in a
-    /// display formula and text style in an inline one, a smaller style
-    /// in the parts of fractions, in scripts, limits and root indexes, and
-    /// text style in the cells of matrices, as LaTeX sets them, unless a
-    /// `Style` node sets one.
-    pub fn math_style_at(&self, id: NodeId) -> MathStyle {
-        let tree = self.tree;
-        let mut style = self.top_style;
-        let Some(mut node) = tree.root() else {
-            return style;
+    /// The math style in which the node being written is set: display
+    /// style in a display formula and text style in an inline one, a
+    /// smaller style in the parts of fractions, in scripts, limits and
+    /// root indexes, and text style in the cells of matrices, as LaTeX
+    /// sets them, unless a `Style` node sets one. Where the writer does
+    /// not follow math styles, the style of the whole formula.
+    pub fn math_style(&self) -> MathStyle {
+        self.style.unwrap_or(self.top_style)
+    }
+
+    /// Writes node `id`, a node whose kind sets the math style of its
+    /// children, with `write`, following its math style where the writer
+    /// follows math styles. Nodes of other kinds keep the style around
+    /// them and are not followed.
+    fn styled(&mut self, id: NodeId, write: impl FnOnce(&mut Self)) {
+        let Some(style) = self.style else {
+            write(self);
+            return;
         };
-        while node != id {
-            let Some((index, child)) = tree
-                .children(node)
-                .enumerate()
-                .find(|&(_, child)| child <= id && id < tree.end(child))
-            else {
-                return style;
-            };
-            style = match tree.kind(node) {
-                Kind::Fraction { .. } => style.fraction(),
-                Kind::Root if index == 1 => MathStyle::ScriptScript,
-                Kind::Script { .. } | Kind::UnderOver(_) if index > 0 => style.script(),
-                Kind::Table {
-                    role: TableRole::Matrix,
-                    ..
-                } => style.max(MathStyle::Text),
-                Kind::Style(Style {
-                    math_style: Some(set),
-                    ..
-                }) => set,
-                _ => style,
-            };
-            node = child;
+        let outer = (self.parent, self.style);
+        self.style = Some(self.style_of(id, style));
+        self.parent = id;
+        write(self);
+        (self.parent, self.style) = outer;
+    }
+
+    /// The math style of node `id`, a descendant of the node whose
+    /// children are being written, which is set in `style`.
+    fn style_of(&self, id: NodeId, style: MathStyle) -> MathStyle {
+        let parent = self.parent;
+        if parent == NodeId::MAX {
+            return self.top_style;
         }
-        style
+        let tree = self.tree;
+        // Whether `id` lies in the first child of the parent.
+        let in_first = id < tree.end(parent.saturating_add(1));
+        match tree.kind(parent) {
+            Kind::Fraction { .. } => style.fraction(),
+            Kind::Root if !in_first => MathStyle::ScriptScript,
+            Kind::Script { .. } | Kind::UnderOver(_) if !in_first => style.script(),
+            Kind::Table {
+                role: TableRole::Matrix,
+                ..
+            } => style.max(MathStyle::Text),
+            Kind::Style(Style {
+                math_style: Some(set),
+                ..
+            }) => set,
+            _ => style,
+        }
     }
 
     /// Writes the whole tree.
@@ -285,16 +309,18 @@ impl<'a, F: Format> Writer<'a, F> {
             Kind::Space { width } => F::space(self, width),
             Kind::Row | Kind::Unknown => self.children(id),
             Kind::Verbatim(verbatim) => F::verbatim(self, id, verbatim),
-            Kind::Style(style) => F::style(self, id, style),
-            Kind::Fraction { line } => F::fraction(self, id, line),
+            Kind::Style(style) => self.styled(id, |w| F::style(w, id, style)),
+            Kind::Fraction { line } => self.styled(id, |w| F::fraction(w, id, line)),
             Kind::Script {
                 right_pairs,
                 left_pairs,
-            } => F::script(self, id, right_pairs, left_pairs),
-            Kind::UnderOver(under_over) => F::under_over(self, id, under_over),
-            Kind::Root => F::root(self, id),
+            } => self.styled(id, |w| F::script(w, id, right_pairs, left_pairs)),
+            Kind::UnderOver(under_over) => self.styled(id, |w| F::under_over(w, id, under_over)),
+            Kind::Root => self.styled(id, |w| F::root(w, id)),
             Kind::Fence { stretchy } => F::fence(self, id, stretchy),
-            Kind::Table { role, layout, .. } => F::table(self, id, role, layout),
+            Kind::Table { role, layout, .. } => {
+                self.styled(id, |w| F::table(w, id, role, layout));
+            }
             Kind::Enclosure { notations, names } => F::enclosure(self, id, notations, names),
             Kind::Phantom { shown, kept } => F::phantom(self, id, shown, kept),
         }
