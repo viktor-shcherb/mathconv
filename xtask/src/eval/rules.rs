@@ -113,6 +113,11 @@ pub fn apply_for_drawing(tex: &str) -> Rewritten {
     apply_rules(tex, &Rule::DRAWING)
 }
 
+/// Applies only the given rules.
+pub fn apply_only(tex: &str, rules: &[Rule]) -> Rewritten {
+    apply_rules(tex, rules)
+}
+
 fn apply_rules(tex: &str, rules: &[Rule]) -> Rewritten {
     let original = tokens(tex);
     let mut current = original.clone();

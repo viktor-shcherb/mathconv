@@ -1,0 +1,5 @@
+input = '\let\eps\varepsilon \eps'
+expected = '\varepsilon'
+source = "latex"
+tags = ["latex:macros"]
+origin = "hand-written"

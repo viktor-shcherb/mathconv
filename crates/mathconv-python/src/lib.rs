@@ -310,7 +310,7 @@ enum Gil {
 /// caller's references keep it alive.
 fn convert_texts<T>(
     py: Python<'_>,
-    engine: Engine,
+    engine: &Engine,
     texts: &[Cow<'_, str>],
     gil: Gil,
     build: impl FnOnce(&Results) -> T,
@@ -336,7 +336,7 @@ fn convert_texts<T>(
 }
 
 /// Converts one formula to a `str`.
-fn convert_one<'py>(engine: Engine, input: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyString>> {
+fn convert_one<'py>(engine: &Engine, input: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyString>> {
     let py = input.py();
     let string = string_of(input.clone())?;
     Ok(convert_texts(
@@ -368,16 +368,20 @@ impl Converter {
 
     /// Converts one formula to a string.
     fn convert<'py>(&self, text: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyString>> {
-        convert_one(self.engine, text)
+        convert_one(&self.engine, text)
     }
 
     /// Converts one formula to a `Result`.
     fn result(&self, text: &Bound<'_, PyAny>) -> PyResult<Outcome> {
         let py = text.py();
         let string = string_of(text.clone())?;
-        convert_texts(py, self.engine, &[text_of(&string)], Gil::Keep, |results| {
-            results.outcome(py)
-        })
+        convert_texts(
+            py,
+            &self.engine,
+            &[text_of(&string)],
+            Gil::Keep,
+            |results| results.outcome(py),
+        )
     }
 
     /// Converts formulas to strings, in input order.
@@ -385,7 +389,7 @@ impl Converter {
         let py = texts.py();
         let strings = strings_of(texts)?;
         let texts: Vec<Cow<'_, str>> = strings.iter().map(text_of).collect();
-        convert_texts(py, self.engine, &texts, Gil::Release, |results| {
+        convert_texts(py, &self.engine, &texts, Gil::Release, |results| {
             results.outputs(py)
         })
     }
@@ -395,7 +399,7 @@ impl Converter {
         let py = texts.py();
         let strings = strings_of(texts)?;
         let texts: Vec<Cow<'_, str>> = strings.iter().map(text_of).collect();
-        convert_texts(py, self.engine, &texts, Gil::Release, |results| {
+        convert_texts(py, &self.engine, &texts, Gil::Release, |results| {
             results.outcomes(py)
         })
     }
@@ -410,7 +414,7 @@ fn convert<'py>(
     target: &str,
     options: Option<&Bound<'_, PyDict>>,
 ) -> PyResult<Bound<'py, PyString>> {
-    convert_one(engine(source, target, options)?, text)
+    convert_one(&engine(source, target, options)?, text)
 }
 
 #[pymodule(name = "_mathconv")]

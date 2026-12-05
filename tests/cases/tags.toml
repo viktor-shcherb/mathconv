@@ -11,6 +11,13 @@ parse = "tolerant parsing: prefixes, case, entities, unclosed and misordered tag
 annotation = "annotation selection and carried TeX"
 display = "the display flag and the delimiters option"
 
+# Reading LaTeX
+
+latex = "the LaTeX reader: delimiters, commands, groups and spelling"
+"latex:macros" = "macro definitions in the formula and in the preamble option"
+"latex:environments" = "environments and the tables they make"
+"latex:text" = "text mode: text commands, escapes and formulas inside text"
+
 # Tokens, text and rows
 
 token = "identifiers, numbers, operators, variants and characters"
@@ -84,6 +91,10 @@ fallback = "content that is not converted, and its fallback codes"
 "fallback:unsupported-notation" = "an menclose notation the target format cannot draw"
 "fallback:depth-limit" = "nesting deeper than 256 levels"
 "fallback:size-limit" = "an input longer than 256 MiB"
+"fallback:unknown-command" = "a LaTeX command the reader does not know"
+"fallback:unknown-environment" = "a LaTeX environment the reader does not know"
+"fallback:unbalanced-group" = "a brace, `&`, `\\\\` or `\\right` without its partner"
+"fallback:macro-limit" = "macro expansion beyond the bounds of the reader"
 
 # Target formats
 

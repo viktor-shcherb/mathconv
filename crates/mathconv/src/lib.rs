@@ -19,7 +19,7 @@
 // some shared code serves; the default build still reports dead code.
 #![cfg_attr(not(feature = "default"), allow(dead_code))]
 
-#[cfg(not(feature = "read-mathml"))]
+#[cfg(not(any(feature = "read-mathml", feature = "read-latex")))]
 compile_error!("mathconv needs a reader: enable a `read-<format>` feature, such as `read-mathml`");
 #[cfg(not(any(feature = "write-latex", feature = "write-text")))]
 compile_error!("mathconv needs a writer: enable a `write-<format>` feature, such as `write-latex`");
@@ -37,8 +37,9 @@ mod workspace;
 mod write;
 
 pub use formats::{
-    ConfigError, Delimiters, FORMATS, FormatInfo, FormatOptions, LatexOptions, MathMlOptions,
-    NameError, OptionInfo, OptionValue, Role, Source, Target, TextOptions, Values,
+    ConfigError, Delimiters, FORMATS, FormatInfo, FormatOptions, LatexOptions, LatexSourceOptions,
+    MathMlOptions, NameError, OptionInfo, OptionValue, Preamble, Role, Source, Target, TextOptions,
+    Values,
 };
 pub use workspace::Workspace;
 
@@ -50,7 +51,7 @@ use tree::{TextRef, Texts};
 pub const MAX_INPUT_LEN: usize = 1 << 28;
 
 /// Converts formulas from a source format to a target format.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Converter {
     source: Source,
     target: Target,
@@ -83,10 +84,11 @@ impl Converter {
     }
 
     fn of(source: Source, target: Target) -> Self {
+        let rules = rewrite::rules_for(source.name(), target.name());
         Self {
             source,
             target,
-            rules: rewrite::rules_for(source.name(), target.name()),
+            rules,
         }
     }
 
@@ -121,7 +123,7 @@ impl Converter {
     /// Runs the stages of a conversion, leaving the output and the
     /// fallbacks in the workspace. Returns the display flag and where the
     /// output came from.
-    fn run(self, input: &str, workspace: &mut Workspace) -> (bool, TakenFrom) {
+    fn run(&self, input: &str, workspace: &mut Workspace) -> (bool, TakenFrom) {
         let fail = |workspace: &mut Workspace, code| {
             workspace.fallbacks.push(Recorded {
                 code,
@@ -293,6 +295,10 @@ pub enum FallbackCode {
     ChildCount,
     ErrorElement,
     UnknownEntity,
+    UnknownCommand,
+    UnknownEnvironment,
+    UnbalancedGroup,
+    MacroLimit,
     UnmappedCharacter,
     UnsupportedNotation,
     DepthLimit,
@@ -301,7 +307,7 @@ pub enum FallbackCode {
 
 impl FallbackCode {
     /// Every code, in the order of the documentation.
-    pub const ALL: [FallbackCode; 13] = [
+    pub const ALL: [FallbackCode; 17] = [
         FallbackCode::NoMath,
         FallbackCode::ExtraMath,
         FallbackCode::UnknownElement,
@@ -311,6 +317,10 @@ impl FallbackCode {
         FallbackCode::ChildCount,
         FallbackCode::ErrorElement,
         FallbackCode::UnknownEntity,
+        FallbackCode::UnknownCommand,
+        FallbackCode::UnknownEnvironment,
+        FallbackCode::UnbalancedGroup,
+        FallbackCode::MacroLimit,
         FallbackCode::UnmappedCharacter,
         FallbackCode::UnsupportedNotation,
         FallbackCode::DepthLimit,
@@ -328,6 +338,10 @@ impl FallbackCode {
             FallbackCode::ChildCount => "child-count",
             FallbackCode::ErrorElement => "error-element",
             FallbackCode::UnknownEntity => "unknown-entity",
+            FallbackCode::UnknownCommand => "unknown-command",
+            FallbackCode::UnknownEnvironment => "unknown-environment",
+            FallbackCode::UnbalancedGroup => "unbalanced-group",
+            FallbackCode::MacroLimit => "macro-limit",
             FallbackCode::UnmappedCharacter => "unmapped-character",
             FallbackCode::UnsupportedNotation => "unsupported-notation",
             FallbackCode::DepthLimit => "depth-limit",

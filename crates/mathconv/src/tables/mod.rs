@@ -15,7 +15,7 @@ mod compositions;
 #[cfg(feature = "read-mathml")]
 mod entities;
 mod functions;
-#[cfg(feature = "write-latex")]
+#[cfg(any(feature = "read-latex", feature = "write-latex"))]
 pub mod latex;
 mod letters;
 mod operators;
@@ -147,6 +147,45 @@ pub fn compose(base: char, mark: char) -> Option<char> {
         .ok()
         .and_then(|i| compositions::COMPOSITIONS.get(i))
         .map(|(_, _, composed)| *composed)
+}
+
+/// The most combining accents at the end of one token that become
+/// nested `UnderOver` nodes. The bound keeps the math tree within the
+/// depth that later stages expect.
+#[cfg(any(feature = "read-mathml", feature = "read-latex"))]
+pub const MAX_ACCENTS: usize = 4;
+
+/// Whether a character is a combining mark.
+#[cfg(any(feature = "read-mathml", feature = "read-latex"))]
+pub fn is_combining(character: char) -> bool {
+    matches!(character, '\u{300}'..='\u{36f}' | '\u{20d0}'..='\u{20ff}')
+}
+
+/// Whether a character is a combining mark that the operator dictionary
+/// lists as an accent.
+#[cfg(any(feature = "read-mathml", feature = "read-latex"))]
+pub fn is_combining_accent(character: char) -> bool {
+    let mut buffer = [0; 4];
+    is_combining(character)
+        && operator(character.encode_utf8(&mut buffer), Form::Postfix)
+            .is_some_and(|entry| entry.properties.contains(OperatorProperties::ACCENT))
+}
+
+/// Whether a combining accent is set below its base.
+#[cfg(any(feature = "read-mathml", feature = "read-latex"))]
+pub fn is_accent_below(accent: char) -> bool {
+    matches!(accent, '\u{331}' | '\u{332}')
+}
+
+/// The character that negates a relation, as `\not` does, such as U+2260
+/// for `=`.
+#[cfg(feature = "read-latex")]
+pub fn negate(relation: char) -> Option<char> {
+    compositions::NEGATIONS
+        .binary_search_by(|(known, _)| known.cmp(&relation))
+        .ok()
+        .and_then(|i| compositions::NEGATIONS.get(i))
+        .map(|(_, negated)| *negated)
 }
 
 /// The base character and combining mark of a character that Unicode

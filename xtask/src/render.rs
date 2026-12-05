@@ -213,6 +213,9 @@ struct Item {
     output: String,
     display: bool,
     reference: Option<String>,
+    /// The input, when it is LaTeX: a renderer that rejects it is not
+    /// asked to accept the output, which keeps what it does not know.
+    source_tex: Option<String>,
 }
 
 /// Strings that leave state behind when a renderer keeps it between
@@ -359,6 +362,9 @@ pub fn check() -> Result<(), Error> {
     let mut requests = Vec::new();
     for item in &items {
         requests.push(json!({ "tex": item.output, "display": item.display }));
+        if let Some(tex) = &item.source_tex {
+            requests.push(json!({ "tex": tex, "display": item.display }));
+        }
         if let Some(reference) = &item.reference {
             requests.push(json!({ "look": [item.output, reference], "display": item.display }));
         }
@@ -367,11 +373,15 @@ pub fn check() -> Result<(), Error> {
     let mut failures = 0;
     for item in &items {
         let accepted = answers.next().ok_or("missing answer")?;
-        for (renderer, message) in [
-            ("KaTeX", &accepted["katex"]),
-            ("MathJax", &accepted["mathjax"]),
-        ] {
-            if let Some(message) = message.as_str() {
+        let input = match &item.source_tex {
+            Some(_) => Some(answers.next().ok_or("missing answer")?),
+            None => None,
+        };
+        for (renderer, key) in [("KaTeX", "katex"), ("MathJax", "mathjax")] {
+            let input_rejected = input.as_ref().is_some_and(|input| !input[key].is_null());
+            if let Some(message) = accepted[key].as_str()
+                && !input_rejected
+            {
                 failures += 1;
                 report(item, &format!("{renderer} rejects the output: {message}"));
             }
@@ -439,6 +449,7 @@ fn case_items() -> Result<Vec<Item>, Error> {
             output: without_delimiters(&outcome.output, case.delimiters, outcome.display),
             display: outcome.display,
             reference: case.reference.clone(),
+            source_tex: (case.source == "latex").then(|| latex_body(&case.input)),
         });
     }
     Ok(items)
@@ -518,7 +529,23 @@ fn example(origin: String, input: &str, output: &str) -> Item {
         output: output.to_owned(),
         display: input.starts_with(r#"<math display="block">"#),
         reference: None,
+        source_tex: None,
     }
+}
+
+/// The body of a LaTeX input in math delimiters; an input in a display
+/// environment, or without delimiters, as it stands.
+fn latex_body(input: &str) -> String {
+    let input = input.trim();
+    for (open, close) in [("$$", "$$"), ("$", "$"), ("\\[", "\\]"), ("\\(", "\\)")] {
+        if let Some(body) = input
+            .strip_prefix(open)
+            .and_then(|rest| rest.strip_suffix(close))
+        {
+            return body.to_owned();
+        }
+    }
+    input.to_owned()
 }
 
 /// The blocks of combining marks: the Combining Diacritical Marks with

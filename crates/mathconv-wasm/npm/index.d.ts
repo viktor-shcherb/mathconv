@@ -30,7 +30,7 @@ export function initSync(source: BufferSource | WebAssembly.Module): void;
 
 // formats:start
 /** The source formats. */
-export type Source = "mathml";
+export type Source = "mathml" | "latex";
 
 /** The target formats. */
 export type Target = "latex" | "text";
@@ -45,6 +45,8 @@ export interface Options {
   prefer_carried_tex?: boolean;
   /** Leaves out the labels of table rows, such as equation numbers. */
   drop_labels?: boolean;
+  /** LaTeX macro definitions, such as `\newcommand`, that every formula of the converter can use; source `latex` only. */
+  preamble?: string;
   /** The math delimiters around the body; `none` by default; target `latex` only. */
   delimiters?: "none" | "dollar" | "paren";
 }
@@ -60,6 +62,10 @@ export type FallbackCode =
   | "child-count"
   | "error-element"
   | "unknown-entity"
+  | "unknown-command"
+  | "unknown-environment"
+  | "unbalanced-group"
+  | "macro-limit"
   | "unmapped-character"
   | "unsupported-notation"
   | "depth-limit"

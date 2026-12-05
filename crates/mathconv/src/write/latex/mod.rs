@@ -18,7 +18,7 @@ use crate::tables;
 use crate::tree::Texts;
 use crate::tree::{
     Class, Dimensions, Form, FractionLine, Kind, MAX_SPACE, NodeId, Notations, TableRole, TextRef,
-    Token, Tree, UnderOver, Variant,
+    Token, Tree, UnderOver, Variant, Verbatim,
 };
 use crate::{Delimiters, FallbackCode, LatexOptions, Recorded};
 
@@ -141,6 +141,27 @@ impl Format for Latex {
     fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
         if token.class == Class::FunctionName {
             function_name(w, token, text);
+            return;
+        }
+        if let Class::Operator(operator) = token.class
+            && operator.form_fixed
+            && let Some(command) = class_command(operator, text)
+        {
+            // An operator set in an atom class other than its own.
+            if command == "\\colon" {
+                w.command(command);
+            } else {
+                if !command.is_empty() {
+                    w.command(command);
+                }
+                w.open_group();
+                characters(w, token, text, 0..text.len());
+                w.close_group();
+                return;
+            }
+            for (offset, _) in text.char_indices() {
+                w.ledger.written(token.text, offset);
+            }
             return;
         }
         let lone_bar = text == "|"
@@ -334,6 +355,31 @@ impl Format for Latex {
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {
         style::phantom(w, id, shown, kept);
     }
+
+    fn verbatim(w: &mut Writer<'_, Self>, id: NodeId, verbatim: Verbatim) {
+        style::verbatim(w, id, verbatim);
+    }
+}
+
+/// The command that sets an operator in the atom class its space gives
+/// it, when that space differs from the one the operator dictionary gives
+/// it: `\colon` for a colon spaced as punctuation, `\mathrel`,
+/// `\mathbin`, `\mathop` and `\mathpunct` by the space, and the empty
+/// command, for a group, for an operator without space.
+fn class_command(operator: crate::tree::Operator, text: &str) -> Option<&'static str> {
+    let dictionary = tables::dictionary_operator(text, operator.form);
+    let space = (operator.space_before, operator.space_after);
+    if space == (dictionary.space_before, dictionary.space_after) {
+        return None;
+    }
+    Some(match space {
+        (2, 6) if text == ":" => "\\colon",
+        (5, 5) => "\\mathrel",
+        (4, 4) => "\\mathbin",
+        (3, 3) => "\\mathop",
+        (0, 3) => "\\mathpunct",
+        _ => "",
+    })
 }
 
 /// The most accents that a letter of a token takes.

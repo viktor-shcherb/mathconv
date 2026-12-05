@@ -1,0 +1,5 @@
+input = '\left( \frac{a}{b} \right)'
+expected = '\left(\frac{a}{b}\right)'
+source = "latex"
+tags = ["latex", "fence"]
+origin = "hand-written"

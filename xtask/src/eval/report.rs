@@ -1,6 +1,6 @@
 //! The README coverage table and the scorecard.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 
 use super::html;
@@ -51,6 +51,17 @@ const COLUMNS: &[Column] = &[
         header: "Accepted by MathJax",
         right: true,
         cell: |pair| rendered(pair, pair.total.latex.mathjax),
+    },
+    Column {
+        header: "Idempotent",
+        right: true,
+        cell: |pair| {
+            if pair.renders {
+                percent(pair.total.latex.stable, pair.total.latex.reread)
+            } else {
+                "-".to_owned()
+            }
+        },
     },
     Column {
         header: "Looks like author's LaTeX",
@@ -116,17 +127,27 @@ pub fn table(pairs: &[Pair]) -> String {
         .iter()
         .map(|c| if c.right { "---:" } else { "---" }.to_owned())
         .collect()));
-    for pair in pairs {
+    // A pair whose source format the corpus does not hold has no row.
+    let measured = pairs.iter().filter(|pair| pair.total.formulas > 0);
+    for pair in measured.clone() {
         out.push_str(&row(COLUMNS.iter().map(|c| (c.cell)(pair)).collect()));
     }
-    let evaluated = pairs.first().map_or(0, |pair| pair.total.formulas);
+    // Each formula is converted to every target; it counts once.
+    let mut by_source: BTreeMap<&str, u64> = BTreeMap::new();
+    for pair in measured {
+        let count = by_source.entry(pair.source).or_default();
+        *count = (*count).max(pair.total.formulas);
+    }
+    let evaluated: u64 = by_source.values().sum();
     let _ = write!(
         out,
         "\nMeasured on {} formulas held out for testing from the \
          [mathconv corpus]({DATASET_URL}/tree/{REVISION}) at revision `{}`. \
          *Fully converted*: nothing was left unconverted. *Accepted*: the \
-         renderer displays the LaTeX without error. *Looks like*: where the \
-         source also gives LaTeX, both look the same in MathJax.\n",
+         renderer displays the LaTeX without error. *Idempotent*: the LaTeX \
+         output, converted again from LaTeX, comes out unchanged. *Looks \
+         like*: where the source also gives LaTeX, both look the same in \
+         MathJax.\n",
         thousands(evaluated),
         REVISION.get(..12).unwrap_or(REVISION),
     );
@@ -179,6 +200,16 @@ fn write_tally(out: &mut String, indent: &str, pair: &Pair, tally: &Tally, top: 
     if !pair.renders {
         return;
     }
+    write_top(
+        out,
+        indent,
+        "outputs that change when read again (output `token` vs again `token`: formulas, examples)",
+        &tally.latex.unstable,
+        top,
+        &|(output, again): &(String, String)| {
+            format!("`{}` vs `{}`", visible(output), visible(again))
+        },
+    );
     write_top(
         out,
         indent,
@@ -284,6 +315,21 @@ fn write_measures(out: &mut String, indent: &str, pair: &Pair, tally: &Tally) {
         percent(tally.latex.katex, tally.formulas),
         percent(tally.latex.mathjax, tally.formulas)
     );
+    if tally.latex.inputs > 0 {
+        let _ = writeln!(
+            out,
+            "{indent}inputs accepted by KaTeX {}, by MathJax {}",
+            percent(tally.latex.input_katex, tally.latex.inputs),
+            percent(tally.latex.input_mathjax, tally.latex.inputs)
+        );
+    }
+    if tally.latex.reread > 0 {
+        let _ = writeln!(
+            out,
+            "{indent}idempotent: read again as LaTeX, the output comes out unchanged {}",
+            percent(tally.latex.stable, tally.latex.reread)
+        );
+    }
     for (kind, agreement) in &tally.latex.agreement {
         write_agreement(out, indent, kind, agreement);
     }

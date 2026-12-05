@@ -110,10 +110,23 @@ def test_options_of_other_formats_do_not_change_the_result():
 # construction errors
 
 
+def test_latex_source_normalises_latex_and_writes_text():
+    assert mathconv.convert(r"$a \le \frac12$", source="latex") == r"a \leq \frac{1}{2}"
+    assert mathconv.convert(r"\[a \le b\]", source="latex", target="text") == "a ≤ b"
+
+
+def test_preamble_defines_macros_for_every_formula():
+    converter = mathconv.Converter(source="latex", preamble=r"\newcommand{\R}{\mathbb{R}}")
+    assert converter.convert_batch([r"$x \in \R$", r"$\R^2$"]) == [
+        r"x \in \mathbb{R}",
+        r"\mathbb{R}^2",
+    ]
+
+
 @pytest.mark.parametrize(
     "arguments",
     [
-        {"source": "latex"},
+        {"source": "tex"},
         {"source": "MathML"},
         {"target": "html"},
         {"target": ""},
@@ -137,7 +150,13 @@ def test_error_message_names_the_problem():
 
 
 @pytest.mark.parametrize(
-    "arguments", [{"drop_labels": 1}, {"prefer_carried_tex": "yes"}, {"delimiters": None}]
+    "arguments",
+    [
+        {"drop_labels": 1},
+        {"prefer_carried_tex": "yes"},
+        {"delimiters": None},
+        {"source": "latex", "preamble": 1},
+    ],
 )
 def test_option_of_the_wrong_type_raises_type_error(arguments):
     with pytest.raises(TypeError):

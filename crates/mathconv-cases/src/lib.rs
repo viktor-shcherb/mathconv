@@ -67,6 +67,8 @@ pub struct Case {
     pub fallbacks: Vec<String>,
     /// A reference TeX that the output must match.
     pub reference: Option<String>,
+    /// The source format.
+    pub source: String,
     /// Whether the target format is LaTeX.
     pub latex_target: bool,
     /// The markers around the LaTeX output.
@@ -119,6 +121,9 @@ impl Case {
             .map(str::to_owned)
             .collect();
         let reference = string(&document, "reference")?.map(str::to_owned);
+        let source = string(&document, "source")?
+            .unwrap_or(declared_default(Role::Source))
+            .to_owned();
         let target = string(&document, "target")?.unwrap_or(declared_default(Role::Target));
         let latex_target = target == "latex";
         let (converter, delimiters) = converter(&document)?;
@@ -131,6 +136,7 @@ impl Case {
             taken_from,
             fallbacks,
             reference,
+            source,
             latex_target,
             delimiters,
             converter,
@@ -140,12 +146,12 @@ impl Case {
     /// The converter the case asks for; none when this build of the
     /// engine leaves out one of its formats, so that the case does not
     /// apply.
-    pub fn converter(&self) -> Option<Converter> {
-        self.converter
+    pub fn converter(&self) -> Option<&Converter> {
+        self.converter.as_ref()
     }
 
     /// Converts the input of the case with `converter`, the case's own.
-    pub fn convert(&self, converter: Converter, workspace: &mut Workspace) -> Outcome {
+    pub fn convert(&self, converter: &Converter, workspace: &mut Workspace) -> Outcome {
         Outcome::of(&converter.convert(&self.input, workspace))
     }
 }

@@ -416,6 +416,12 @@ pub enum Layer {
 impl Notations {
     pub const EMPTY: Self = Self(0);
 
+    /// The notations of a set of bits, bit `n` standing for notation `n`
+    /// of the list of names.
+    pub fn from_bits(bits: u32) -> Self {
+        Self(bits & ((1 << NOTATIONS.len()) - 1))
+    }
+
     /// The notation of a name, if it is one.
     pub fn from_name(name: &str) -> Option<Self> {
         NOTATIONS

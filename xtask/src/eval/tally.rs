@@ -136,6 +136,22 @@ pub struct Verdict {
     pub katex: Option<String>,
     pub mathjax: Option<String>,
     pub reference: Option<Reference>,
+    /// For a LaTeX input, whether KaTeX and MathJax accept it.
+    pub input: Option<(bool, bool)>,
+    /// What reading the output again as LaTeX gives: with the first
+    /// difference when it changes.
+    pub reread: Reread<(String, String)>,
+}
+
+/// What converting a LaTeX output again as LaTeX gives.
+#[derive(Clone, Debug)]
+pub enum Reread<T> {
+    /// The output was not read again.
+    NotRead,
+    /// The output again.
+    Stable,
+    /// Something else.
+    Changed(T),
 }
 
 /// The comparison with the reference TeX of one kind.
@@ -178,6 +194,15 @@ pub struct Latex {
     pub rejections: HashMap<(&'static str, String), Example>,
     /// By kind of reference.
     pub agreement: BTreeMap<String, Agreement>,
+    /// LaTeX inputs, and those that each renderer accepts.
+    pub inputs: u64,
+    pub input_katex: u64,
+    pub input_mathjax: u64,
+    /// Outputs read again as LaTeX, and those that give themselves back.
+    pub reread: u64,
+    pub stable: u64,
+    /// Outputs that read again as something else, by first difference.
+    pub unstable: HashMap<(String, String), Example>,
 }
 
 /// Counts of the formulas of one group.
@@ -225,6 +250,22 @@ impl Tally {
             match message {
                 None => *accepted += 1,
                 Some(message) => note(&mut latex.rejections, (renderer, message.clone()), id),
+            }
+        }
+        if let Some((katex, mathjax)) = verdict.input {
+            latex.inputs += 1;
+            latex.input_katex += u64::from(katex);
+            latex.input_mathjax += u64::from(mathjax);
+        }
+        match &verdict.reread {
+            Reread::NotRead => {}
+            Reread::Stable => {
+                latex.reread += 1;
+                latex.stable += 1;
+            }
+            Reread::Changed(difference) => {
+                latex.reread += 1;
+                note(&mut latex.unstable, difference.clone(), id);
             }
         }
         let Some(reference) = &verdict.reference else {

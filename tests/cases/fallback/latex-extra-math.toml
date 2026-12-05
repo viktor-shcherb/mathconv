@@ -1,0 +1,6 @@
+input = '$a$ and $b$'
+expected = 'a'
+source = "latex"
+fallbacks = ["extra-math"]
+tags = ["fallback", "fallback:extra-math"]
+origin = "hand-written"

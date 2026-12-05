@@ -243,21 +243,27 @@ README.
 
 A corpus is a JSON Lines file, a gzip-compressed one (`.jsonl.gz`), or a
 directory whose `.jsonl` and `.jsonl.gz` row files are read in name
-order; files ending in `.documents.jsonl` and hidden files are skipped.
-Each line is an object with at least the fields `id`, `mathml` and
-`source`, as in the public corpus. Three optional fields add
-measurements:
+order; files ending in `.documents.jsonl` and hidden files are skipped,
+and files ending in `.contexts.jsonl` hold the macro definitions of
+documents. Each line is an object with the fields `id` and `source` and
+a formula in one of two forms: `mathml`, as in the first corpus
+revisions, or `format` with `formula`, where a LaTeX formula also gives
+its `delimiter`, such as `$` or an environment name, its `context`,
+`inline` or `display`, and optionally `document_context`, the `id` of
+the record of its document's definitions. A LaTeX formula is converted
+in its delimiters, with those definitions as the `preamble` option.
+Three optional fields add measurements:
 
 | Field      | Holds |
 |------------|-------|
 | `producer` | the tool or publisher that wrote the MathML; the scorecard groups by it as well as by `source` |
-| `tex`      | reference TeX for the formula, or null |
-| `tex_kind` | `author` for TeX written by a person, `normalised` for TeX produced by a tool that rewrites it |
+| `tex`      | reference TeX for the formula, or null; a LaTeX formula is its own reference |
+| `tex_kind` | `author` for TeX written by a person, `normalised` for TeX produced by a tool that rewrites it; for a LaTeX formula, `written_by` gives it |
 
 The command streams the files, skips a pair of `source` and `id` that
 repeats within a file, and converts each remaining formula for every
-pair of a source format and a target format that the engine supports,
-with default options. For the LaTeX target it also sends every output
+pair from its source format to a target format that the engine
+supports, with default options. For the LaTeX target it also sends every output
 to the render check. It prints a **scorecard** and writes it to
 `target/eval/scorecard.txt`.
 
@@ -273,6 +279,12 @@ each `producer` value, the scorecard gives:
   release build with one reused workspace;
 - for the LaTeX target, the share of outputs **accepted** by KaTeX and
   by MathJax, with the settings of the [render check](#conversion-checks);
+  for LaTeX input, the share of inputs they accept;
+- for the LaTeX target, the share of outputs that are **idempotent**:
+  converted again as LaTeX, in the mode the output is for, they come
+  out unchanged. For MathML input this is the chain from MathML through
+  LaTeX and the LaTeX reader; the scorecard lists the first difference
+  of each output that changes;
 - for formulas with a `tex` field, separately for each `tex_kind`, the
   agreement with the reference at two levels, which the
   [visual comparison](#visual-comparison) and the
@@ -538,11 +550,13 @@ the renderers.
 
 ### The coverage table
 
-The README holds a table with one row per supported pair: the formulas
-of the evaluation sample, the share converted without fallback, the
-share accepted by KaTeX and by MathJax with the settings of the
+The README holds a table with one row per supported pair whose source
+format the evaluation sample holds: the formulas of the evaluation
+sample, the share converted without fallback, the share accepted by
+KaTeX and by MathJax with the settings of the
 [render check](#conversion-checks) (a dash for a target that is not
-LaTeX), and the share that looks like the reference, within the
+LaTeX), the share of LaTeX outputs that are idempotent, and the share
+that looks like the reference, within the
 tolerance of the [visual comparison](#visual-comparison), for each
 reference kind (a dash when the corpus has no reference of that kind).
 These are the measures of the scorecard, described in
@@ -556,11 +570,14 @@ coverage includes the new table. Each column is one entry in the
 means adding an entry.
 
 The corpus is pinned in `xtask/src/eval.rs` by the commit of the
-dataset and the SHA-256 checksum of `data/formulas.jsonl` at that
-commit. The file is downloaded into `target/xtask/` and verified. To
-move to a newer corpus, set both constants to the new commit and the
-checksum of its file, run `cargo xtask eval`, and commit the new table
-with the new constants.
+dataset and the path and SHA-256 checksum of each file of the
+evaluation sample at that commit: its rows and, for LaTeX rows, the file
+of its documents' macro definitions, whose name ends in
+`.contexts.jsonl`. The files are downloaded into `target/xtask/` and
+verified. To move to a newer corpus, set the commit and the files with
+their checksums, run `cargo xtask eval`, and commit the new table with
+the new constants; a revision whose sample holds LaTeX rows adds the
+rows of the LaTeX pairs to the table, and the website a page for each.
 
 ## Arbitrary input
 

@@ -1,0 +1,5 @@
+input = '|x| = \begin{cases} x & x \ge 0 \\ -x & \text{otherwise} \end{cases}'
+expected = '|x| = \begin{cases}x & x \geq 0 \\ -x & \text{otherwise}\end{cases}'
+source = "latex"
+tags = ["latex:environments", "table"]
+origin = "hand-written"

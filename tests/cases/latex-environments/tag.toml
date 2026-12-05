@@ -1,0 +1,6 @@
+input = '$$E = mc^2 \tag{1}$$'
+expected = 'E = mc^2 \tag*{(1)}'
+source = "latex"
+display = true
+tags = ["latex:environments", "display"]
+origin = "hand-written"

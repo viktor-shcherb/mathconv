@@ -1,0 +1,5 @@
+input = '\begin{array}{l|r} a & b \\ \hline c & d \end{array}'
+expected = '\begin{array}{l|r}a & b \\\hline c & d\end{array}'
+source = "latex"
+tags = ["latex:environments", "table"]
+origin = "hand-written"

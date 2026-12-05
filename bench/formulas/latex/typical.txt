@@ -1,0 +1,240 @@
+$\Omega(1/poly(n))$
+$x_i\pm v$
+$f_{\cal P}(\epsilon)$
+$f(n)\in \Theta(g(n))$
+$(\mathcal{X},\rho)$
+\[ [[i]]^{\mathcal{E}} = \lambda M : \text{Model} \bullet M\ i. \]
+\[\max(0, 1-3d_{pq})^{n-2},\]
+$\alpha \le \alpha'$
+$S^n \to S$
+$\oplus\mathbf{P}$
+$O(const^n)$
+$\equiv_{L}$
+$f_1^ \prime +f_2^ \prime \geq (2/3)(f_1^ \prime +f_2^ \prime +f_3^ \prime ) \geq (2/3)(f_1^* + f_2^*)$
+$\left( {\begin{array}{*{20}{c}}   4 \\    2  \end{array}} \right) \cdot \left( {\begin{array}{*{20}{c}}   4 \\    2  \end{array}} \right) = 36$
+$width(\varphi) := \max_{\theta \in Subf(\varphi)} |Free(\theta)|$
+$q_i \cdots q_j$
+\[ \mathbb{C}[\overline{G\cdot F_1}]_d\longrightarrow \mathbb{C}[\overline{G\cdot F_2}]_d \]
+$S_i = a \; b^{x_i} \; c$
+$\overline{\mathsf{VP}}$
+$BC \to XC$
+$m'(n) := t(m(n)) \cdot m(n)$
+$k=\lceil\Delta/2\rceil$
+$ (u,e_{uv},e_{vu},v) $
+$\{A_1, \ldots, A_n\}$
+$M_{ij} \neq 0$
+$n\in\{1,2,\dots\}$
+$s_3=\{(c_3,f_1),(c_3,f_2) ...(c_3,f_m)\}$
+$V=\{v_1, v_2,...,v_n\}$
+$\{<i,j>|i,j\in I, i\neq j\}$
+\[|s_1 \leadsto v| + |w \leadsto t_1| + |s_2 \leadsto v| + |w \leadsto t_2| + (2-C) |v \leadsto w|.\]
+$G = (I,O,V,p)$
+$NEXP \not\subset TC^0$
+$\prod_i \frac{1-x_i}{2}$
+$[2^{n^{b/c}}, n^b]$
+$2 ≤ a ≤ \min(r, n−1)$
+$\forall x_1,\, x_2$
+$\langle .\rangle$
+$M_{ij}\leq 0$
+$\forall e:E\;(|e|=2)$
+$X \rightarrow a \mid aX \mid aXX$
+$I_{[12]}$
+$\mu_{\theta} \sim \operatorname{normal}(0, 100)$
+$y=\beta x^\gamma\times\eta$
+$o(\delta)/\delta\longrightarrow 0$
+$p^n_{11}$
+$\hat{\text{mean}}(X)=0$
+$squarefeet$
+\[P\big(\underline{F}(X_1, \dots, X_n; \alpha) \leq \mu - 2\sigma < \mu + 2\sigma \leq  \bar{F}(X_1, \dots, X_n; \alpha) \big) = 1-\alpha.\]
+$N_n=\max(Y_1,Y_2,dotsc,Y_n)$
+$P(D_jH_b|X$
+$P, \mu, K_3$
+$\phi_0=0$
+$\mathcal{P}_1$
+$\Lambda_i$
+$B \sim \mathcal{N}(\mu,\sigma^2)$
+$\{1,...,8\}$
+$f \equiv \text{hinge loss}$
+$N\sim Poisson(\beta)$
+$\texttt{python}$
+$\theta_{\beta}$
+$Gini(N)=1-\sum_{k=1}^{K}p_{k}^2$
+\begin{equation} \nabla_{\phi}\mathbb{E}_{q_{\phi}(z)}[f(z)] = \mathbb{E}_{q_{\phi}(z)}[f(z) \nabla_{q_{\phi}(z)}\ln q_{\phi}(z)]  \end{equation}
+$H_\sigma \subset H_\tau$
+$E[\sum_{i = 1}^{n}Y] = \sum_{i = 1}^{n}E[Y]$
+$z=\dfrac{x-\mu}{\sigma}$
+\[S V^\prime B = TDW^\prime\tag{1}\]
+$P(y,z|\theta)$
+\[\frac{1}{C}\varphi\left(\left\{y_i-A\sin\left(\frac{x_i}{B}\right)\right\}/C\right)\]
+\[\text{Inverting Binomial Sampling Distribution CDF} \]
+\[P(Y\leq y) = \cases {\int_{-\sqrt{y}}^{\sqrt{y}}f_X(x)dx\;\;\; |x|\leq 1 \\ \\ \int_1^{\sqrt{y}}f_X(x)dx\;\;\; x\geq 1} \\\]
+$\mathbf{u}^T  = (u_1, \ldots, u_n)$
+\[ \frac{\theta}{1+\theta^2} = -\frac{1}{2+\xi} \iff \xi = - 2 - \frac{1}{\theta} - \theta \]
+$e_t=\alpha+\hat{\rho}e_{t-1}+\eta_t$
+$P(X = 10) = 0.1267$
+$n \cdot 1/n \cdot o(1)=o(1)$
+$b_\text{Age}$
+$H_0\colon \text{Corr}(y_t,x_s)=0$
+\[\hat{\lambda}=\frac{0}{50}= 0\]
+\[\pmb \mu_t = \pmb \Phi \pmb \mu_{t-1} + \pmb \epsilon_t\]
+\[ E(Y_i)=\Phi(\frac{x_{i}^{'}{\beta}}{\sigma})(x_{i}^{'}{\beta} + \sigma\lambda_i) \]
+$f(t + O(1)) + O(1)$
+$R - L > 1$
+$b_i \in \Sigma$
+\[T((n-1)s+b) = T((n-2)s+b) + \log{((n-1)s+b)}\]
+$t,r,t',r',t'',r''$
+$a \geq 2$
+\[    T = \Bigl\{(R,m) \in \mathcal{P}(M) \times M \mid \Bigl(\bigcup_{(p,q) \in S}R^pmR^q\Bigr) \cap P \not= \emptyset \Bigr\}. \]
+$Rb \to bR$
+$i + 2j + 3 < k$
+$if(succ(0))then(true)else(false)$
+$(a,\lceil \tfrac{t}{s} a \rceil)$
+$y \in \{0,1\}^{2k}$
+$\mathcal{P}_1$
+$\{x^{(1)}, \cdots , x^{(m)}\}$
+$\Lambda_i$
+$T'(\xi \in (n - \alpha(n), n)$
+$x_1 \lor x_2 \lor \cdots \lor x_n$
+$\mathrm{deg}(v)$
+$O(n log( n))$
+$[-1,1]\times[-1,1]\times[0,1]$
+$T_\mathrm{avg}(N) = \Omega(f(N))$
+$x_1,\ldots,x_n \in \{0,1\}^n$
+\[ \frac{2^a}{a+1} \leq \binom{a}{\lfloor a/2 \rfloor} \leq 2^a. \]
+$\lambda p_{e \to a}.\,b_a$
+\[\Psi(w) = \sum_i \left(\left(\sum_j NN_w(A_{ij},B_{ij},C_{ij})\right) - Q_i\right)^2.\]
+\[y_i (x_i w + b) - 1 \ge 0\]
+$f: E(G) \to E(H)$
+$a\oplus b=\overline{\overline{(\overline{(a+b)}+\overline{(\overline a+\overline b)})}}$
+$G=(U=\{U_1, U_2,\cdots\}, V=\{V_1, V_2,\cdots\} , E)$
+\[B \rightarrow cBd|\epsilon\]
+$O(\min(L, rN \lg L))$
+$G^* \in \{G_E, G_O\}$
+$x \in B \}$
+$\Pr[v_i = 10-v_1] = 1/9$
+$\alpha(1-\alpha)$
+$i = i_{n-1} 2^{n-1} + \cdots + i_0$
+$v_1v_2, v_2v_3, v_1v_3$
+$\langle .\rangle$
+\[L(\theta_0, \ldots, \theta_N, \alpha_1, \ldots, \alpha_N)\]
+$f()_{\text{comparable}}$
+\[ E=\frac{\sum_{p,q}C_{p}^{*}C_{q}H_{pq}}{\sum_{p,q}C_{p}^{*}C_{q}\delta_{pq}} .\]
+\[\Gamma^{r}{}_{\theta\theta}=-r\]
+$v_{\Omega}^{>}(t)$
+$Y=y\partial_{t}+t\partial_{y}$
+$W = \int_{[0, h]} F\, dx = mgh/2$
+\[W_{mech}=\int \vec F \cdot \vec v \ dt \]
+\[ \ddot{t}^2-\ddot{x}^2=-a'^2 \quad . \qquad (2)\]
+$a{_{in}}^{(j)}(b{_{in}}^{(j)})$
+\[\boldsymbol{\nabla}^2f(x,y)=f_{xx}+f_{yy}=0.\tag{3}\]
+$(1/r)^{12}$
+\[d\tau=dt\sqrt{1-{v^2\over c^2}}=0.38yr\sqrt{1-0.9^2}=0.1649yr\]
+$|n_0(t)\rangle \langle n_0(t)|$
+$\Delta p = ma \Delta t = m\Delta v$
+\[ \frac{\partial L}{\partial q_k} =  \frac{\partial L}{\partial\theta_r} =  \frac{\partial}{\partial\theta_r} \cos(\theta_r) =  -\sin\theta_r \]
+$-5.1m/s^2$
+$-X~<~T~<~X$
+$P_\mu^k=\mathbb{I}$
+\[\frac{\mu m_1g}{\Sigma_{i=1}^{4}m_i}>1\]
+$\Omega=\rho/\rho_{\text{critical}}$
+\[ \langle \phi(x);\phi(y) \rangle = \frac{C(n_{y-x})}{\|y-x\|^{(d-1)/2}} e^{-\nu(n_{y-x})\|y-x\|}\, (1+o(1)), \]
+$2000/80=25$
+$\mathrm{SU(N})$
+$p_1, p_2, ... p_i, ... p_n$
+\begin{equation} \mathcal{Z}(N+1,+)= \sum_{S_1}...\sum_{S_N} e^{K(S_1S_2+S_2S_3+...+S_{N-1}S_N}e^{KS_N} \end{equation}
+$\langle,\rangle : \mathfrak{g}^\ast\times \mathfrak{g}\to \mathbb{R}$
+$\eta^T\eta$
+$(1-\frac{2M}r)^{-1}$
+\[ ε= -{{dΦ} \over {dt} }\]
+\[U_1=A_1e^{i(kz-\omega t)}\]
+\[U(r)=kr^{-n}+ \frac{L^2}{2\mu r^2}.\]
+\[V=\frac{nRT_1}{P_1} \tag{3a}\]
+\[I = \pmatrix{ \frac{m}{6} a^2 & & \\ & \frac{m}{6} a^2 & \\ & & \frac{m}{6} a^2 } \]
+${\rm \frac{1}{m\cdot s}}$
+\begin{equation} (q_1,p_1)=\phi^{t_1-t_0}_{H}(q_0,p_0).\tag{4} \end{equation}
+$T_{c}[\rho]$
+$N_{\mbox{red}}/N_{\mbox{balls}}$
+$-\hat {a}^{+}| \rangle$
+\[ S_{\mu\nu\rho\sigma}(\vec{x},0)=S_{\rho\sigma\mu\nu}(0,\vec{x})=S_{\rho\sigma\mu\nu}(-\vec{x},0)=S_{\rho\sigma\mu\nu}(\vec{x},0), \]
+\[\delta f=\sqrt{\left(\frac{\partial f}{\partial a}\delta a\right)^2+\left(\frac{\partial f}{\partial b}\delta b\right)^2}.\]
+\[Z(\tau, \bar\tau) = \chi_0(\tau) \bar \chi_0(\bar \tau) + \sum_{(h,\bar h) \ne (0,0)}n_{h,\bar h} \chi_h(\tau) \bar \chi_{\bar h}(\bar \tau)\]
+$\frac{1}{r}\frac{\partial}{\partial r}\left(r\frac{\partial u}{\partial r}\right) + \frac{1}{r^2}\frac{\partial^2 u}{\partial \theta^2} = 0$
+$A_1 \land \cdots \land  A_n \to B$
+$ \rho_B $
+$a_1 = \ldots$
+$\vec{A} \times \vec{A} = 0$
+$\frac{40 \times 10^6 \mbox{ m}}{2\pi}\approx 6,366,197 \mbox{ m}$
+$ S_x\neq S_y $
+$T \subseteq Y$
+$S = 2\pi \int y ~\text{d}s$
+$|\sqrt{x}-\sqrt{y}|=\sqrt{y}-\sqrt{x}$
+$0^\circ, 30^\circ 45^\circ, 90^\circ$
+$f(x)=\frac{1}{x\sigma\sqrt{2\pi}}\exp\left(-\frac{1}{2}\left(\frac{\ln x-\mu}{\sigma}\right)^2\right)$
+$(\phi_k \circ \phi^{-1})(x_1, \ldots, x_d) = x_k$
+$\mathcal{P}_1$
+$\alpha_2 = \frac{1}{2}+m$
+$ \lambda \cdot A = M^B_C(\lambda (M^B_C)^{-1}(A))$
+$\Lambda_i$
+$\delta=0.02$
+$ms^{-2}=\frac {kg\ ms^{-2}}{kg}=ms^{-2}$
+$ | e \rangle $
+\[|f_Y(y)dy|=|f_X(g^{-1}(y))dx|\]
+$\sum_{\iota \in \Iota} \varphi_\iota(p) = 1$
+$\begin{pmatrix}1 & t \\ 0 & 1 \end{pmatrix}$
+$\begin{align} \begin{bmatrix} -P & PA^{T} \\ AP & -P - \gamma BB^{T}\end{bmatrix} < 0,  \gamma \leq 1\\ \end{align}$
+$\hbox{H}_2\hbox{S} + 2\hbox{OH}^- \to 2\hbox{H}_2\hbox{O} + \hbox{S}^{2-}$
+$c = \sqrt {\frac{K}{\rho}} $
+$\tau =\left(\frac{I_{t}}{I_{i}} \right)$
+$\!E=(\!7,\!5)$
+$ d1=\frac{\ln\left(\frac{F}{K}\right)+\left(\mu+\frac{1}{2}\sigma^2\right)(T-t)}{\sigma \sqrt{T-t}} $
+$ T : (0, y) \rightarrow \left( {1 \over 0}, {y \over 0} \right) = (\pm \infty, \pm \infty), $
+$K=\Z/3\Z$
+$\vec v\in V$
+$\lim_{x \to x_0} [f(x) - f(x_0)]$
+$x=\pm\frac{\sqrt{50}}{\sqrt3}$
+$f \in \mathcal{F}(U)$
+$|4x+2| > |2x-3|$
+$(f^{-1})'  = \tfrac{1}{f' \circ f^{-1}}$
+$y=Ae^{(p+iq)x}+Be^{(p-iq)x}\,$
+$x_j=jA/n$
+$\omega_0 = ic/2m \plusmn \sqrt{(c/m)^2 /4 - k/m}$
+$\bigcup_{i=1}^m I_i \subseteq \bigcup_{i=1}^n 3*I_{k_i}$
+$\frac{a^{\Delta x} - 1}{\Delta x}$
+$  {\ddot \phi} -  \phi'' +  \sin \phi = 0. $
+$\tan 9^\circ = 1 + \sqrt{5} - (\sqrt{5} + 2)\sqrt{(5 - 2\sqrt{5})}$
+$  \lambda M^{1/2} - K^* M^{1/2} = \begin{pmatrix} \sqrt{3} \lambda - 17.3 & 11.5 \\ 14.1 & \sqrt{2} \lambda - 24.7  \end{pmatrix}  $
+$ \begin{align}  u(x,y) & := \sum_{m,n=1}^\infty a_{mn}X_m(x)Y_n(y) \\  & = \sum_{m,n=1}^\infty a_{mn}\sinh \frac{m\pi x}{L}\sin \frac{n\pi y}{M} \end{align} $
+$z_{n - 1}$
+$\mathcal{V}(t)=\exp\left(\mathcal{L}t\right).$
+$K'(t' = 0)$
+$ F = m_1 f_1 = m_2 f_2 $
+$u_2(a,x_2) \ne 0$
+$(0,0),[A_1,B_1];$
+$C_c (H_{lc)$
+$w_{k+1}=(1+z/2)/(1-z/2)w_k$
+$= 8(-80 + 144 - 64)$
+$ Z(p,D) = \mathbf{1}^{\mathsf{T}}Dp = \sum_{i=1}^{n}d_ip_i. $
+$ \displaystyle \vec{H}=\int_{mass(system)} \vec{r} \times \vec{U} dm$
+$ y = f(x) = +x$
+$ { \langle\mathbf{u}\rangle := \cfrac{1}{V}\int_{\Omega} \mathbf{u}(\mathbf{x})~\text{dV} ~. } $
+$W_{equi} \geq 10000 $
+$d_n=6f[x_{n-1},x_n,x_n]$
+$E\,\mathrm d\beta$
+$\frac {\text{mean  difference}} {\text{standard deviation}} $
+$0.5\hbar \omega$
+$\text {m = x − n} $
+$~\mathbf{\Gamma } = \mathbf{\Gamma } (x,y,z,t).$
+$\tfrac{V_S}{V_P}=\tfrac{N_S}{N_P}=\tfrac{I_P}{I_S}$
+$     X=\displaystyle \bigcup_{i\in I} \, \{ S_i \} = \{ S_1,S_2,S_3 \} $
+$t = 7.999999999999999.$
+$\Sigma{(X-\bar{X})^2} = 198$
+$\dot Q= \sigma A\epsilon T^{4}$
+$g(x)=\sum_{i=0}^{n-1}a_ix^i$
+$ y_{p} = Ae^x + Be^{-x} \! $
+$\vec v\in V$
+$  \mathcal{E}:\boldsymbol{\sigma}^T = 0 ~. $
+$\displaystyle{g(t)}$
+$k = -1(10^{-9})T^4 + 1(10^{-7})T^3 + 0.0003T^2 - 0.0941T +28.634$
+$(\mathbb P^2)^n$
+$V_{bi} = - \int_{-x_p}^{x_n} E dx$
+$ \displaystyle I_{AD}=2624400mm^4 $

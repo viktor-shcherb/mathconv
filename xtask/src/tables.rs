@@ -22,6 +22,9 @@ const COMMAND_CHOICES: &str = "xtask/tables/command-choices.txt";
 /// data of `unicode.xml` marks none.
 const ACCENTS: &str = "xtask/tables/accents.txt";
 const PUNCTUATION: &str = "xtask/tables/punctuation.txt";
+/// The character that a control word reads as, where several characters
+/// are written with it or `unicode.xml` does not offer it.
+const COMMAND_READINGS: &str = "xtask/tables/command-readings.txt";
 
 /// The document that lists the known function names.
 const FUNCTION_NAMES_DOCUMENT: &str = "docs/guide/09-concepts.md";
@@ -89,9 +92,18 @@ pub fn run(check: bool) -> Result<(), Error> {
     let choices = read_choices()?;
     let (list, accepted) = renderer_commands(&document, &choices)?;
     check_choices(&choices, &accepted)?;
+    let readings = read_readings()?;
+    if let Some(command) = readings.keys().find(|command| !accepted.contains(*command)) {
+        return Err(
+            format!("{COMMAND_READINGS}: `{command}` is not accepted by both renderers").into(),
+        );
+    }
     check_function_names()?;
     let tables = root().join("crates/mathconv/src/tables");
-    let (latex, characters) = symbols(&document, &accepted, &choices)?;
+    let (mut latex, characters, forward) = symbols(&document, &accepted, &choices)?;
+    latex.push_str(&command_readings(
+        &document, &accepted, &readings, &forward,
+    )?);
     let files = [
         (root().join(RENDERER_COMMANDS), list),
         (tables.join("latex/commands.rs"), latex),
@@ -139,6 +151,7 @@ fn renderer_commands(
     choices: &Choices,
 ) -> Result<(String, BTreeSet<String>), Error> {
     let mut candidates: BTreeSet<String> = choices.fragments().cloned().collect();
+    candidates.extend(read_readings()?.into_keys());
     for node in character_elements(document) {
         let combining = is_combining(node);
         for name in OFFERED {
@@ -397,6 +410,124 @@ fn check_choices(choices: &Choices, accepted: &BTreeSet<String>) -> Result<(), E
     Ok(())
 }
 
+/// Reads the readings of commands: lines of a control word and the code
+/// point of the character it reads as, such as `\le U+2264`.
+fn read_readings() -> Result<BTreeMap<String, char>, Error> {
+    read_list(COMMAND_READINGS)?
+        .iter()
+        .map(|line| {
+            let bad = || format!("{COMMAND_READINGS}: malformed line `{line}`");
+            let (command, point) = line.split_once(' ').ok_or_else(bad)?;
+            let character = point
+                .trim()
+                .strip_prefix("U+")
+                .and_then(code_point)
+                .ok_or_else(bad)?;
+            if !is_control_word(command) {
+                return Err(bad().into());
+            }
+            Ok((command.to_owned(), character))
+        })
+        .collect()
+}
+
+/// The table of readings: each control word that both renderers accept
+/// with the character it reads as, by command. A command reads as the
+/// character the readings list gives it; otherwise as the one character
+/// that the LaTeX column writes with it; otherwise as the one character
+/// that `unicode.xml` offers it for, ASCII characters included. A
+/// command that several characters share needs a line in the list.
+/// Combining marks, which are written as accents, are left out.
+fn command_readings(
+    document: &Document,
+    accepted: &BTreeSet<String>,
+    listed: &BTreeMap<String, char>,
+    forward: &BTreeMap<char, String>,
+) -> Result<String, Error> {
+    let mut written: BTreeMap<String, BTreeSet<char>> = BTreeMap::new();
+    let mut offered: BTreeMap<String, BTreeSet<char>> = BTreeMap::new();
+    for node in character_elements(document) {
+        let Some(character) = characters(node).as_deref().and_then(single) else {
+            continue;
+        };
+        if MATH_ALPHANUMERICS.contains(&character) || is_combining(node) {
+            continue;
+        }
+        for command in OFFERED.into_iter().flat_map(|name| child_texts(node, name)) {
+            if is_control_word(command) && accepted.contains(command) {
+                offered
+                    .entry(command.to_owned())
+                    .or_default()
+                    .insert(character);
+            }
+        }
+    }
+    for (character, command) in forward {
+        if is_control_word(command) {
+            written
+                .entry(command.clone())
+                .or_default()
+                .insert(*character);
+        }
+    }
+    let mut table = BTreeMap::new();
+    let mut undecided = Vec::new();
+    let commands: BTreeSet<&String> = offered.keys().chain(written.keys()).collect();
+    for command in commands {
+        let character = match (
+            listed.get(command),
+            written
+                .get(command)
+                .map(|set| set.iter().copied().collect::<Vec<_>>()),
+            offered
+                .get(command)
+                .map(|set| set.iter().copied().collect::<Vec<_>>()),
+        ) {
+            (Some(character), ..) => *character,
+            (None, Some(written), _) if written.len() == 1 => written[0],
+            (None, None, Some(offered)) if offered.len() == 1 => offered[0],
+            (None, written, offered) => {
+                let several = written.or(offered).unwrap_or_default();
+                undecided.push(format!(
+                    "{command} ({})",
+                    several
+                        .iter()
+                        .map(|c| format!("U+{:04X}", u32::from(*c)))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ));
+                continue;
+            }
+        };
+        table.insert(command.clone(), character);
+    }
+    for (command, character) in listed {
+        table.insert(command.clone(), *character);
+    }
+    if !undecided.is_empty() {
+        return Err(format!(
+            "several characters for one command; choose one in {COMMAND_READINGS}: {}",
+            undecided.join("; ")
+        )
+        .into());
+    }
+    let mut out = String::from(
+        "\n/// The character that each control word reads as, by command.\n\
+         #[rustfmt::skip]\n\
+         pub(super) static READINGS: &[(&str, char)] = &[\n",
+    );
+    for (command, character) in &table {
+        writeln!(
+            out,
+            "    ({}, {}),",
+            string_literal(command),
+            char_literal(*character)
+        )?;
+    }
+    out.push_str("];\n");
+    Ok(out)
+}
+
 /// Reads a list file: one entry per line, `#` starts a comment line.
 fn read_list(path: &str) -> Result<BTreeSet<String>, Error> {
     let text = std::fs::read_to_string(root().join(path))?;
@@ -563,13 +694,13 @@ fn child_texts<'a>(node: Node<'a, '_>, name: &'a str) -> impl Iterator<Item = &'
 /// character with several commands that both renderers accept needs a
 /// choice. The second table holds the commands of characters that are
 /// written differently as identifiers.
-/// Returns the LaTeX column, `latex.rs`, and the classes of characters
-/// that every format shares, `characters.rs`.
+/// Returns the LaTeX column, `latex.rs`, the classes of characters that
+/// every format shares, `characters.rs`, and the column itself.
 fn symbols(
     document: &Document,
     accepted: &BTreeSet<String>,
     choices: &Choices,
-) -> Result<(String, String), Error> {
+) -> Result<(String, String, BTreeMap<char, String>), Error> {
     let mut table = BTreeMap::new();
     let mut listed = BTreeSet::new();
     let mut undecided = Vec::new();
@@ -647,7 +778,8 @@ fn symbols(
     }
     out.push_str("];\n\n");
     append_other_tables(&mut out, choices, &table)?;
-    Ok((out, character_classes(choices, &table)?))
+    let classes = character_classes(choices, &table)?;
+    Ok((out, classes, table))
 }
 
 /// The classes of characters that readers and writers of every format
@@ -982,6 +1114,7 @@ const COMPOSING_MARKS: [char; 10] = [
 /// of the combining marks of accents, by base and mark.
 fn compositions(document: &Document) -> Result<String, Error> {
     let mut table = BTreeMap::new();
+    let mut negations = BTreeMap::new();
     for node in character_elements(document) {
         let (Some(composed), Some(data)) = (
             characters(node).as_deref().and_then(single),
@@ -993,6 +1126,9 @@ fn compositions(document: &Document) -> Result<String, Error> {
             continue;
         };
         let parts: Vec<Option<char>> = decomposition.split(' ').map(code_point).collect();
+        if let [Some(base), Some('\u{338}')] = parts[..] {
+            negations.insert(base, composed);
+        }
         if let [Some(base), Some(mark)] = parts[..]
             && COMPOSING_MARKS.contains(&mark)
             && !COMPOSING_MARKS.contains(&base)
@@ -1033,6 +1169,21 @@ fn compositions(document: &Document) -> Result<String, Error> {
             char_literal(composed),
             char_literal(base),
             char_literal(mark)
+        )?;
+    }
+    out.push_str(
+        "];\n\n/// Relations with the character that negates each, as `\\\\not`\n\
+         /// draws it with a slash, by relation.\n\
+         #[cfg(feature = \"read-latex\")]\n\
+         #[rustfmt::skip]\n\
+         pub(super) static NEGATIONS: &[(char, char)] = &[\n",
+    );
+    for (base, negated) in negations {
+        writeln!(
+            out,
+            "    ({}, {}),",
+            char_literal(base),
+            char_literal(negated)
         )?;
     }
     out.push_str("];\n");

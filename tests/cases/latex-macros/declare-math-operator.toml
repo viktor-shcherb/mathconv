@@ -1,0 +1,5 @@
+input = '\DeclareMathOperator{\rank}{rank} \rank A'
+expected = '\operatorname{rank} A'
+source = "latex"
+tags = ["latex:macros"]
+origin = "hand-written"

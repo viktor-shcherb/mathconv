@@ -23,8 +23,8 @@ pub const FUNCTION_APPLICATION: char = '\u{2061}';
 pub use features::Features;
 pub use node::{
     Align, Class, Column, Dimensions, Form, FractionLine, Kind, Layer, Line, MAX_SPACE, NodeId,
-    Notations, Operator, OperatorProperties, Position, TableRole, TextRef, Texts, Token, UnderOver,
-    Variant, append_text,
+    Notation, Notations, Operator, OperatorProperties, Position, TableRole, TextRef, Texts, Token,
+    UnderOver, Variant, Verbatim, VerbatimForm, append_text,
 };
 
 use crate::tables;
@@ -500,6 +500,17 @@ pub struct Children<'a> {
     tree: &'a Tree,
     next: NodeId,
     end: NodeId,
+}
+
+impl<'a> Children<'a> {
+    /// The children of node `id` that come before its child `end`.
+    pub fn until(tree: &'a Tree, id: NodeId, end: NodeId) -> Self {
+        Children {
+            tree,
+            next: id.saturating_add(1),
+            end,
+        }
+    }
 }
 
 impl Iterator for Children<'_> {

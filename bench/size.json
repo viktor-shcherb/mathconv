@@ -1,5 +1,5 @@
 {
-  "commit": "74f021eab40c48a11e8e82178209241dcbd8df75",
+  "commit": "6adc9f1a8a42c4cf04bd8a9d932348a2c55c3173",
   "date": "2026-12-05",
   "machine": "aarch64-macos",
   "wasm_opt": false,
@@ -7,27 +7,48 @@
     {
       "features": [
         "read-mathml",
+        "read-latex",
         "write-latex",
         "write-text"
       ],
-      "native": 1113264,
-      "wasm_gzipped": 225975
+      "native": 1245552,
+      "wasm_gzipped": 265811
     },
     {
       "features": [
-        "read-mathml",
+        "read-latex",
+        "write-latex",
         "write-text"
       ],
-      "native": 799408,
-      "wasm_gzipped": 152240
+      "native": 897840,
+      "wasm_gzipped": 178569
     },
     {
       "features": [
         "read-mathml",
+        "write-latex",
+        "write-text"
+      ],
+      "native": 1129808,
+      "wasm_gzipped": 227018
+    },
+    {
+      "features": [
+        "read-mathml",
+        "read-latex",
+        "write-text"
+      ],
+      "native": 915184,
+      "wasm_gzipped": 193144
+    },
+    {
+      "features": [
+        "read-mathml",
+        "read-latex",
         "write-latex"
       ],
-      "native": 1080176,
-      "wasm_gzipped": 217817
+      "native": 1195952,
+      "wasm_gzipped": 257070
     }
   ]
 }

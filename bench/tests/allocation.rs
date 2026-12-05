@@ -60,7 +60,12 @@ fn allocations() -> u64 {
 /// The allocations of the second pass over the benchmark set, per pair.
 /// The engine's design rule is zero. Lower an entry when the engine
 /// allocates less, and never raise one.
-const RECORDED: [(&str, u64); 2] = [("mathml-latex", 0), ("mathml-text", 0)];
+const RECORDED: [(&str, u64); 4] = [
+    ("mathml-latex", 0),
+    ("mathml-text", 0),
+    ("latex-latex", 0),
+    ("latex-text", 0),
+];
 
 #[test]
 fn reused_workspace_does_not_allocate() {
@@ -80,7 +85,7 @@ fn reused_workspace_does_not_allocate() {
         let mut counts = Vec::new();
         let mut warm_up = 0;
         for pass in 0..2 {
-            for file in &files {
+            for file in files.iter().filter(|file| file.is_for(pair)) {
                 let before = allocations();
                 for formula in &file.formulas {
                     pair.converter.convert(formula, &mut workspace);

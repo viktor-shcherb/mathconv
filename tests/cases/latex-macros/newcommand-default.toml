@@ -1,0 +1,5 @@
+input = '\newcommand{\vect}[1][x]{\mathbf{#1}} \vect + \vect[y]'
+expected = '\mathbf{x} + \mathbf{y}'
+source = "latex"
+tags = ["latex:macros"]
+origin = "hand-written"

@@ -1,0 +1,6 @@
+input = '\def\a{\a\a}\a'
+expected = ''
+source = "latex"
+fallbacks = ["macro-limit"]
+tags = ["fallback", "fallback:macro-limit"]
+origin = "hand-written"

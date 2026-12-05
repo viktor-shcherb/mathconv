@@ -1,0 +1,5 @@
+input = '\def\half{\frac12} \half x'
+expected = '\frac{1}{2}x'
+source = "latex"
+tags = ["latex:macros"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '\int\limits_0^1 f'
+expected = '\int\limits_0^1 f'
+source = "latex"
+tags = ["latex", "under-over"]
+origin = "hand-written"

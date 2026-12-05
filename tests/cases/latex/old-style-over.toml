@@ -1,0 +1,5 @@
+input = '{a \over b} + {n \choose k}'
+expected = '\frac{a}{b} + \binom{n}{k}'
+source = "latex"
+tags = ["latex", "fraction"]
+origin = "hand-written"

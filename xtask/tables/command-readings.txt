@@ -1,0 +1,81 @@
+# The character that a LaTeX control word reads as, where the LaTeX
+# column writes several characters with the command, unicode.xml offers
+# the command for several characters, or unicode.xml does not offer the
+# command at all. Each line: the control word and a code point. Every
+# command here is accepted by both renderers alone in math mode, and
+# draws the character it reads as.
+#
+# A command that several characters share reads as the character that
+# the operator dictionary and the rewrite rules treat as that symbol:
+# the Greek letter rather than the sign or the Latin letter of the same
+# shape, the mathematical bracket rather than the CJK one, the operator
+# rather than the geometric shape. `cargo xtask tables` fails for a
+# shared command without a line here.
+
+# Greek letters, not the signs of the same shape.
+\Delta U+0394
+\Omega U+03A9
+\Upsilon U+03A5
+\mu U+03BC
+\varepsilon U+03B5
+
+# Operators and relations.
+\ast U+2217
+\cdot U+22C5
+\circ U+2218
+\in U+2208
+\models U+22A8
+\perp U+22A5
+\bullet U+2219
+\barwedge U+22BC
+
+# Brackets of mathematics.
+\langle U+27E8
+\rangle U+27E9
+
+# Arrows.
+\circlearrowleft U+21BA
+\circlearrowright U+21BB
+\rightsquigarrow U+219D
+
+# Shapes.
+\Box U+25A1
+\bigcirc U+25EF
+\blacksquare U+25A0
+\blacktriangle U+25B4
+\blacktriangleleft U+25C2
+\blacktriangleright U+25B8
+\triangleleft U+25C3
+\triangleright U+25B9
+\diagdown U+2572
+\diagup U+2571
+
+# Commands that unicode.xml does not offer, which draw the character of
+# another command: aliases in both renderers.
+\lt U+003C
+\gt U+003E
+\gets U+2190
+\land U+2227
+\lor U+2228
+\lvert U+007C
+\rvert U+007C
+\lVert U+2016
+\rVert U+2016
+\dotsc U+2026
+\dotso U+2026
+\dotsb U+22EF
+\dotsm U+22EF
+\dotsi U+22EF
+\owns U+220B
+\leadsto U+219D
+\restriction U+21BE
+\lhd U+22B2
+\rhd U+22B3
+\unlhd U+22B4
+\unrhd U+22B5
+\omicron U+03BF
+\varpropto U+221D
+\smallfrown U+2322
+\shortmid U+2223
+\Diamond U+25C7
+\intop U+222B

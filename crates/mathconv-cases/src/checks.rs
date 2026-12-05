@@ -7,7 +7,7 @@ use std::str::CharIndices;
 use std::time::{Duration, Instant};
 
 use mathconv::{
-    Converter, FORMATS, OptionInfo, OptionValue, Source, TakenFrom, Target, Values, Workspace,
+    Converter, FORMATS, OptionInfo, OptionValue, Role, Source, TakenFrom, Target, Values, Workspace,
 };
 
 use crate::Outcome;
@@ -36,8 +36,8 @@ pub fn converters() -> Vec<(Converter, Target)> {
     let mut converters = Vec::new();
     for source in Source::ALL {
         for target in Target::ALL {
-            for source_option in variations(source.name()) {
-                for target_option in variations(target.name()) {
+            for source_option in variations(source.name(), Role::Source) {
+                for target_option in variations(target.name(), Role::Target) {
                     let options = source_option.into_iter().chain(target_option);
                     if let Ok(converter) =
                         Converter::from_names(source.name(), target.name(), options)
@@ -51,12 +51,16 @@ pub fn converters() -> Vec<(Converter, Target)> {
     converters
 }
 
+/// A value of an option that takes any text: a preamble that defines
+/// macros with and without arguments.
+const SAMPLE_TEXT: &str = "\\newcommand{\\R}{\\mathbb{R}}\\def\\pair#1#2{(#1, #2)}";
+
 /// The defaults of a format's options, then each option set to each of
 /// its other values in turn.
-fn variations(format: &str) -> Vec<Option<(&'static str, OptionValue<'static>)>> {
+fn variations(format: &str, role: Role) -> Vec<Option<(&'static str, OptionValue<'static>)>> {
     let options: &[OptionInfo] = FORMATS
         .iter()
-        .find(|info| info.name == format)
+        .find(|info| info.name == format && info.role == role)
         .map_or(&[], |info| info.options);
     let mut variations = vec![None];
     for option in options {
@@ -73,6 +77,7 @@ fn variations(format: &str) -> Vec<Option<(&'static str, OptionValue<'static>)>>
                     .filter(|name| **name != option.default)
                     .map(|name| Some((option.name, OptionValue::Text(name)))),
             ),
+            Values::Text => variations.push(Some((option.name, OptionValue::Text(SAMPLE_TEXT)))),
         }
     }
     variations

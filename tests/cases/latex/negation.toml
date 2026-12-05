@@ -1,0 +1,5 @@
+input = 'a \not= b'
+expected = 'a \neq b'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

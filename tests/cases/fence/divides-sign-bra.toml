@@ -1,4 +1,4 @@
 input = '<math><mo>⟨</mo><mi>k</mi><mo>∣</mo></math>'
-expected = '\langle k|'
+expected = '\langle k{\mid}'
 tags = ["fence", "rule:pair-fences"]
 origin = "hand-written"

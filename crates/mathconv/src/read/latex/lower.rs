@@ -1,0 +1,997 @@
+//! Lowering: the LaTeX tree into the math tree.
+//!
+//! Rows come out flat, as the rule that flattens rows leaves them: a list
+//! that stands as an item of another list adds its items to that row, and
+//! a list of one item in a place where any node may stand is that item.
+//! The operators of each row take the forms their positions give them.
+
+use super::syntax::{Limits, NONE, Syn, SynId, Syntax, TableKind};
+use crate::ledger::Ledger;
+use crate::read::Build;
+use crate::tables;
+use crate::tree::{
+    Align, Class, Column, Dimensions, Form, Kind, Line, NodeId, Notation, Notations, Operator,
+    OperatorProperties, Slot, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant, Verbatim,
+    VerbatimForm, append_text,
+};
+
+/// Lowers the LaTeX tree through `build`. Rows of tables keep their
+/// labels when `labels` says so.
+pub fn lower(input: &str, syntax: &Syntax, build: Build<'_>, labels: bool) {
+    let Build {
+        tree,
+        scratch,
+        fallbacks: _,
+        ledger,
+    } = build;
+    let mut lowering = Lowering {
+        input,
+        syntax,
+        tree,
+        scratch,
+        ledger,
+        labels,
+        variant: None,
+    };
+    lowering.root(syntax.root);
+}
+
+struct Lowering<'a> {
+    input: &'a str,
+    syntax: &'a Syntax,
+    tree: &'a mut Tree,
+    scratch: &'a mut String,
+    ledger: &'a mut Ledger,
+    labels: bool,
+    /// The letter style that a font command sets for the letters inside.
+    variant: Option<Variant>,
+}
+
+impl Lowering<'_> {
+    fn text(&self, text: TextRef) -> &str {
+        Texts {
+            input: self.input,
+            scratch: self.scratch,
+        }
+        .get(text)
+    }
+
+    /// Appends a node without children, entering the characters of a
+    /// token or text in the ledger.
+    fn leaf(&mut self, kind: Kind) -> NodeId {
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        if let Kind::Token(Token { text, .. }) | Kind::Text { text, .. } = kind {
+            self.ledger.enter(text, texts);
+        }
+        self.tree.text_leaf(kind, texts)
+    }
+
+    /// The formula: a labelled table of one line when it carries a tag.
+    fn root(&mut self, root: SynId) {
+        let tags = self.tags(root);
+        if tags != NONE && self.labels && self.syntax.kind(root) == Syn::List {
+            let layout = self.tree.add_layout(
+                [Column {
+                    align: Align::Center,
+                    line_after: Line::None,
+                }],
+                [],
+            );
+            let table = self.tree.open(Kind::Table {
+                role: TableRole::Equations,
+                layout,
+                labelled: true,
+            });
+            self.label(tags);
+            self.node(root, Slot::Row);
+            self.tree.close(table);
+            return;
+        }
+        self.node(root, Slot::Row);
+    }
+
+    /// The first tag among the items of a list, or none.
+    fn tags(&self, list: SynId) -> SynId {
+        if self.syntax.kind(list) != Syn::List {
+            return NONE;
+        }
+        self.syntax
+            .children(list)
+            .find(|&child| matches!(self.syntax.kind(child), Syn::Tag { .. }))
+            .unwrap_or(NONE)
+    }
+
+    /// Lowers node `id` into `slot`.
+    #[allow(clippy::too_many_lines, reason = "one arm per kind of node")]
+    fn node(&mut self, id: SynId, slot: Slot) {
+        match self.syntax.kind(id) {
+            Syn::List => self.list(id, slot),
+            Syn::Letter { text } if self.text(text).chars().any(tables::is_left_out) => {
+                self.symbol(text, slot);
+            }
+            Syn::Letter { text } => self.marked(text, slot, Self::letter),
+            Syn::Number { text } => {
+                let variant = self.variant.unwrap_or(Variant::Normal);
+                self.leaf(Kind::Token(Token {
+                    class: Class::Number,
+                    text,
+                    variant,
+                }));
+            }
+            Syn::Symbol { text, .. } => self.marked(text, slot, Self::symbol),
+            Syn::Spaced {
+                text,
+                before,
+                after,
+            } => {
+                let entry = tables::dictionary_operator(self.text(text), Form::Infix);
+                let operator = Operator {
+                    form: Form::Infix,
+                    properties: entry.properties,
+                    space_before: before,
+                    space_after: after,
+                    form_fixed: true,
+                };
+                self.leaf(Kind::Token(Token {
+                    class: Class::Operator(operator),
+                    text,
+                    variant: Variant::Normal,
+                }));
+            }
+            Syn::Operator { text } => {
+                let mut operator = tables::dictionary_operator(self.text(text), Form::Infix);
+                operator.properties.set(OperatorProperties::STRETCHY, false);
+                self.leaf(Kind::Token(Token {
+                    class: Class::Operator(operator),
+                    text,
+                    variant: Variant::Normal,
+                }));
+            }
+            Syn::Function { text } => {
+                self.leaf(Kind::Token(Token {
+                    class: Class::FunctionName,
+                    text,
+                    variant: Variant::Normal,
+                }));
+            }
+            Syn::Script { limits } => {
+                let base = self.syntax.child(id, 0);
+                let below = self.syntax.child(id, 1);
+                let above = self.syntax.child(id, 2);
+                if self.syntax.is_empty_list(below) && self.syntax.is_empty_list(above) {
+                    self.node(base, slot);
+                    return;
+                }
+                // Scripts that `\limits` sets below and above are limits.
+                let kind = if limits == Limits::Stacked {
+                    Kind::UnderOver(UnderOver {
+                        accent_below: false,
+                        accent_above: false,
+                    })
+                } else {
+                    Kind::Script {
+                        right_pairs: 1,
+                        left_pairs: 0,
+                    }
+                };
+                let node = self.tree.open(kind);
+                for part in [base, below, above] {
+                    self.node(part, Slot::Fixed);
+                }
+                self.tree.close(node);
+            }
+            Syn::Fraction { line } => self.fixed_children(id, Kind::Fraction { line }, 2),
+            Syn::Root => self.fixed_children(id, Kind::Root, 2),
+            Syn::UnderOver {
+                accent_below,
+                accent_above,
+                stretchy,
+            } => {
+                let node = self.tree.open(Kind::UnderOver(UnderOver {
+                    accent_below,
+                    accent_above,
+                }));
+                let base = self.syntax.child(id, 0);
+                self.node(base, Slot::Fixed);
+                for (index, accent) in [(1, accent_below), (2, accent_above)] {
+                    let item = self.syntax.child(id, index);
+                    match self.syntax.kind(item) {
+                        Syn::Symbol { text, .. } if accent => self.mark(text, stretchy),
+                        _ => self.node(item, Slot::Fixed),
+                    }
+                }
+                self.tree.close(node);
+            }
+            Syn::Fence => self.fence(id),
+            Syn::Text { variant } => self.text_node(id, variant, slot),
+            Syn::TextRun { text } => self.text_run(text, Variant::Normal),
+            Syn::Space { width } => {
+                self.leaf(Kind::Space { width });
+            }
+            Syn::Style { .. } => {
+                let content = self.syntax.first(id);
+                self.node(content, slot);
+            }
+            Syn::Font { variant } => {
+                let outer = self.variant.replace(variant);
+                let content = self.syntax.first(id);
+                self.font_content(content, slot, variant);
+                self.variant = outer;
+            }
+            Syn::Phantom {
+                shown,
+                width,
+                height,
+                depth,
+            } => {
+                let node = self.tree.open(Kind::Phantom {
+                    shown,
+                    kept: Dimensions {
+                        width,
+                        height,
+                        depth,
+                    },
+                });
+                self.node(self.syntax.first(id), Slot::Fixed);
+                self.tree.close(node);
+            }
+            Syn::Enclosure { notations } => {
+                let node = self.tree.open(Kind::Enclosure {
+                    notations: Notations::from_bits(notations),
+                    names: TextRef::EMPTY,
+                });
+                self.node(self.syntax.first(id), Slot::Fixed);
+                self.tree.close(node);
+            }
+            Syn::Table { kind, columns } => self.table(id, kind, columns),
+            Syn::TableRow { .. } | Syn::Tag { .. } => {
+                if slot != Slot::Item {
+                    self.tree.leaf(Kind::Row);
+                }
+            }
+            Syn::Verbatim {
+                head,
+                environment,
+                square_brackets,
+            } => {
+                let node = self.tree.open(Kind::Verbatim(Verbatim {
+                    notation: Notation::Latex,
+                    form: if environment {
+                        VerbatimForm::Environment
+                    } else {
+                        VerbatimForm::Command
+                    },
+                    head,
+                    square_brackets,
+                }));
+                for child in self.syntax.children(id) {
+                    self.node(child, Slot::Row);
+                }
+                self.tree.close(node);
+            }
+        }
+    }
+
+    /// Lowers the first `count` children of `id` in fixed places of a
+    /// node of `kind`.
+    fn fixed_children(&mut self, id: SynId, kind: Kind, count: usize) {
+        let node = self.tree.open(kind);
+        for index in 0..count {
+            let child = self.syntax.child(id, index);
+            self.node(child, Slot::Fixed);
+        }
+        self.tree.close(node);
+    }
+
+    /// Lowers a list: its items join the row around it in an item slot;
+    /// elsewhere it is a row, or its one item in a fixed slot.
+    fn list(&mut self, id: SynId, slot: Slot) {
+        if slot == Slot::Item {
+            self.items(id);
+            return;
+        }
+        let row = self.tree.open(Kind::Row);
+        self.items(id);
+        self.tree.close(row);
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        self.tree.settle_forms(row, texts);
+        if slot == Slot::Fixed && self.tree.has_one_child(row) && self.tree.next_id() > row {
+            let only = row.saturating_add(1);
+            if !self.tree.is_row(only) || slot == Slot::Fixed {
+                self.tree.unwrap(row);
+            }
+        }
+    }
+
+    /// Lowers the items of a list as items of the node being built.
+    fn items(&mut self, id: SynId) {
+        for child in self.syntax.children(id) {
+            if matches!(self.syntax.kind(child), Syn::Tag { .. }) {
+                continue;
+            }
+            self.node(child, Slot::Item);
+        }
+    }
+
+    /// Lowers the content of a font command: letters side by side in an
+    /// upright or other style that is not italic are one identifier, as
+    /// `\mathrm{dx}` names one thing.
+    fn font_content(&mut self, content: SynId, slot: Slot, variant: Variant) {
+        if variant == Variant::Italic || self.syntax.kind(content) != Syn::List {
+            self.node(content, slot);
+            return;
+        }
+        // Letters with the digits, ordinary symbols and accented letters
+        // among them are one identifier, as `\mathrm{k_10}` writes one.
+        let mut letters = 0;
+        let joins = self.syntax.children(content).count() > 1
+            && self.syntax.children(content).all(|child| {
+                letters += usize::from(matches!(self.syntax.kind(child), Syn::Letter { .. }));
+                self.identifier_part(child).is_some()
+            });
+        if !joins || letters == 0 {
+            self.node(content, slot);
+            return;
+        }
+        let start = self.scratch.len();
+        for child in self.syntax.children(content) {
+            match self.identifier_part(child) {
+                Some(Part::Text(text)) => append_text(self.scratch, self.input, text),
+                Some(Part::Char(character)) => self.scratch.push(character),
+                None => {}
+            }
+        }
+        self.leaf(Kind::Token(Token {
+            class: Class::Identifier,
+            text: TextRef::scratch(start, self.scratch.len()),
+            variant,
+        }));
+    }
+
+    /// The only child of a list, or the node itself.
+    fn sole(&self, id: SynId) -> SynId {
+        let first = self.syntax.first(id);
+        if self.syntax.kind(id) == Syn::List && first != NONE && self.syntax.next(first) == NONE {
+            first
+        } else {
+            id
+        }
+    }
+
+    /// What a child of a styled run adds to an identifier: a letter, a
+    /// digit, an ordinary symbol, or a letter with an accent that
+    /// composes with it; none for anything else.
+    fn identifier_part(&self, child: SynId) -> Option<Part> {
+        match self.syntax.kind(child) {
+            Syn::Letter { text } | Syn::Number { text } => Some(Part::Text(text)),
+            Syn::Symbol { text, size: 0 } => {
+                let characters = self.text(text);
+                let ordinary = characters == "_"
+                    || [Form::Infix, Form::Prefix, Form::Postfix]
+                        .iter()
+                        .all(|&form| tables::operator(characters, form).is_none());
+                (ordinary && !characters.is_empty()).then_some(Part::Text(text))
+            }
+            Syn::UnderOver {
+                accent_below: false,
+                accent_above: true,
+                ..
+            } => {
+                let base = self.sole(self.syntax.child(child, 0));
+                let below = self.syntax.child(child, 1);
+                let accent = self.syntax.child(child, 2);
+                let (Syn::Letter { text: base }, Syn::Symbol { text: mark, .. }) =
+                    (self.syntax.kind(base), self.syntax.kind(accent))
+                else {
+                    return None;
+                };
+                if !self.syntax.is_empty_list(below) {
+                    return None;
+                }
+                let mut base = self.text(base).chars();
+                let mut mark = self.text(mark).chars();
+                let (Some(letter), None, Some(mark), None) =
+                    (base.next(), base.next(), mark.next(), mark.next())
+                else {
+                    return None;
+                };
+                let combining = super::parse::combining_accent(mark).unwrap_or(mark);
+                tables::compose(letter, combining).map(Part::Char)
+            }
+            _ => None,
+        }
+    }
+
+    /// Lowers a symbol: a letter-like character is an identifier, a
+    /// character of the operator dictionary an operator, anything else an
+    /// identifier. A bracket written plainly does not stretch.
+    fn symbol(&mut self, text: TextRef, slot: Slot) {
+        let characters = self.text(text);
+        if characters.chars().any(tables::is_left_out) {
+            // Control characters and invisible format characters never
+            // reach the output.
+            let kept = self.without_left_out(text);
+            if kept.start() == kept.end() {
+                // A place that needs a node keeps an empty row.
+                if slot != Slot::Item {
+                    self.tree.leaf(Kind::Row);
+                }
+                return;
+            }
+            self.symbol(kept, slot);
+            return;
+        }
+        let mut chars = characters.chars();
+        let first = chars.next();
+        let single = chars.next().is_none();
+        let letter_like = first.is_some_and(|c| {
+            single
+                && (c.is_alphabetic()
+                    || matches!(
+                        c,
+                        '\u{221e}' | '\u{2202}' | '\u{2207}' | '\u{2205}' | '\u{2300}'
+                    ))
+        });
+        let listed = tables::operator(characters, Form::Infix).is_some();
+        if letter_like || (!listed && !is_prime(characters)) {
+            let variant = match self.variant {
+                Some(variant) => variant,
+                None if single => Variant::Italic,
+                None => Variant::Normal,
+            };
+            self.leaf(Kind::Token(Token {
+                class: Class::Identifier,
+                text,
+                variant,
+            }));
+            return;
+        }
+        let mut operator = tables::dictionary_operator(characters, Form::Infix);
+        operator.properties.set(OperatorProperties::STRETCHY, false);
+        self.leaf(Kind::Token(Token {
+            class: Class::Operator(operator),
+            text,
+            variant: Variant::Normal,
+        }));
+    }
+
+    /// Lowers the mark of an accent: an operator with the accent
+    /// property.
+    fn mark(&mut self, text: TextRef, stretchy: Option<bool>) {
+        let mut operator = tables::dictionary_operator(self.text(text), Form::Postfix);
+        operator.properties.set(OperatorProperties::ACCENT, true);
+        if let Some(stretchy) = stretchy {
+            operator
+                .properties
+                .set(OperatorProperties::STRETCHY, stretchy);
+        }
+        self.leaf(Kind::Token(Token {
+            class: Class::Operator(operator),
+            text,
+            variant: Variant::Normal,
+        }));
+    }
+
+    /// Lowers a fence of stretchy delimiters.
+    fn fence(&mut self, id: SynId) {
+        let node = self.tree.open(Kind::Fence { stretchy: true });
+        let open = self.syntax.child(id, 0);
+        let content = self.syntax.child(id, 1);
+        let close = self.syntax.child(id, 2);
+        self.delimiter(open, Form::Prefix);
+        let row = self.tree.open(Kind::Row);
+        self.items(content);
+        self.tree.close(row);
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        self.tree.settle_forms(row, texts);
+        self.delimiter(close, Form::Postfix);
+        self.tree.close(node);
+    }
+
+    fn delimiter(&mut self, id: SynId, form: Form) {
+        let text = match self.syntax.kind(id) {
+            Syn::Symbol { text, .. } => text,
+            _ => TextRef::EMPTY,
+        };
+        let operator = Operator {
+            form,
+            properties: OperatorProperties::STRETCHY.union(OperatorProperties::FENCE),
+            space_before: 0,
+            space_after: 0,
+            form_fixed: false,
+        };
+        self.leaf(Kind::Token(Token {
+            class: Class::Operator(operator),
+            text,
+            variant: Variant::Normal,
+        }));
+    }
+
+    /// Lowers a letter: an identifier in the letter style in force.
+    fn letter(&mut self, text: TextRef, _slot: Slot) {
+        let variant = self.variant.unwrap_or(Variant::Italic);
+        self.leaf(Kind::Token(Token {
+            class: Class::Identifier,
+            text,
+            variant,
+        }));
+    }
+
+    /// Lowers the text of a letter or symbol that may end in combining
+    /// accents, as `lower` lowers text without them. Each of the last
+    /// [`tables::MAX_ACCENTS`] accents that follows other text becomes the
+    /// item of an `UnderOver` node over what comes before it, the last
+    /// accent outermost; accents before those stay in the text.
+    fn marked(&mut self, text: TextRef, slot: Slot, lower: fn(&mut Self, TextRef, Slot)) {
+        let mut accents = [(0, '\0'); tables::MAX_ACCENTS];
+        let mut count = 0;
+        let mut rest = self.text(text);
+        while count < tables::MAX_ACCENTS
+            && let Some(last) = rest.chars().next_back()
+            && rest.chars().nth(1).is_some()
+            && tables::is_combining_accent(last)
+        {
+            let split = rest.len() - last.len_utf8();
+            if let Some(place) = accents.get_mut(count) {
+                *place = (split, last);
+            }
+            count += 1;
+            rest = rest.get(..split).unwrap_or("");
+        }
+        if count == 0 {
+            lower(self, text, slot);
+            return;
+        }
+        let base_len = rest.len();
+        let accents = accents.get(..count).unwrap_or(&[]);
+        let mut nodes = [0; tables::MAX_ACCENTS];
+        for (node, &(_, accent)) in nodes.iter_mut().zip(accents) {
+            let below = tables::is_accent_below(accent);
+            *node = self.tree.open(Kind::UnderOver(UnderOver {
+                accent_below: below,
+                accent_above: !below,
+            }));
+        }
+        lower(self, text.slice(0, base_len), Slot::Fixed);
+        for (&node, &(split, accent)) in nodes.iter().zip(accents).rev() {
+            let mark = text.slice(split, split + accent.len_utf8());
+            if tables::is_accent_below(accent) {
+                self.mark(mark, None);
+                self.tree.leaf(Kind::Row);
+            } else {
+                self.tree.leaf(Kind::Row);
+                self.mark(mark, None);
+            }
+            self.tree.close(node);
+        }
+    }
+
+    /// Lowers text: its runs become text, and the formulas inside it are
+    /// items beside them. A formula that is one symbol which text cannot
+    /// write, such as `$\lambda$`, is a character of the text.
+    fn text_node(&mut self, id: SynId, variant: Variant, slot: Slot) {
+        let start = self.scratch.len();
+        let mut pending: Option<TextRef> = None;
+        let mut items = 0;
+        let row = (slot != Slot::Item).then(|| self.tree.open(Kind::Row));
+        let syntax = self.syntax;
+        let mut current_start = start;
+        for piece in syntax.children(id) {
+            let character = self.text_character(piece);
+            match (self.syntax.kind(piece), character) {
+                (Syn::TextRun { text }, _) | (_, Some(text)) => {
+                    pending = Some(match pending {
+                        None => text,
+                        Some(so_far)
+                            if so_far.is_scratch() == text.is_scratch()
+                                && so_far.end() == text.start() =>
+                        {
+                            so_far.extended_to(text.end())
+                        }
+                        Some(so_far) => {
+                            current_start = self.scratch.len();
+                            append_text(self.scratch, self.input, so_far);
+                            append_text(self.scratch, self.input, text);
+                            TextRef::scratch(current_start, self.scratch.len())
+                        }
+                    });
+                }
+                (Syn::Text { variant: inner }, _) => {
+                    if let Some(text) = pending.take() {
+                        self.text_run(text, variant);
+                        items += 1;
+                    }
+                    self.text_node(piece, inner, Slot::Item);
+                    items += 1;
+                }
+                _ => {
+                    if let Some(text) = pending.take() {
+                        self.text_run(text, variant);
+                        items += 1;
+                    }
+                    let outer = self.variant.take();
+                    self.node(piece, Slot::Item);
+                    self.variant = outer;
+                    items += 1;
+                }
+            }
+        }
+        if let Some(text) = pending.take() {
+            self.text_run(text, variant);
+            items += 1;
+        }
+        let _ = (items, current_start);
+        if let Some(row) = row {
+            self.tree.close(row);
+            if slot == Slot::Fixed && self.tree.has_one_child(row) {
+                self.tree.unwrap(row);
+            }
+        }
+    }
+
+    /// The character that a formula inside text stands for, when it is
+    /// one symbol that text writes as math: a Greek letter or a symbol
+    /// with a command.
+    fn text_character(&self, piece: SynId) -> Option<TextRef> {
+        if self.syntax.kind(piece) != Syn::List {
+            return None;
+        }
+        let mut children = self.syntax.children(piece);
+        let only = children.next()?;
+        if children.next().is_some() {
+            return None;
+        }
+        let Syn::Symbol { text, .. } = self.syntax.kind(only) else {
+            return None;
+        };
+        let mut characters = self.text(text).chars();
+        let character = characters.next()?;
+        let symbol = characters.next().is_none()
+            && !character.is_ascii_alphanumeric()
+            && (tables::is_greek_letter(character)
+                || tables::is_math_symbol(character)
+                || matches!(character, '<' | '>' | '\\' | '~' | '^'));
+        symbol.then_some(text)
+    }
+
+    /// Lowers a run of text; whitespace alone is a space.
+    fn text_run(&mut self, text: TextRef, variant: Variant) {
+        let characters = self.text(text);
+        if characters.is_empty() {
+            return;
+        }
+        if characters.chars().all(char::is_whitespace) {
+            self.leaf(Kind::Space { width: 6 });
+            return;
+        }
+        // Control characters never reach the output.
+        let text = if characters.chars().any(tables::is_left_out) {
+            self.without_left_out(text)
+        } else {
+            text
+        };
+        self.leaf(Kind::Text { text, variant });
+    }
+
+    /// Lowers the label of a row from its tag: the tag's text in
+    /// parentheses, or as it stands for `\tag*`.
+    fn label(&mut self, tag: SynId) {
+        let row = self.tree.open(Kind::Row);
+        if tag != NONE {
+            let starred = matches!(self.syntax.kind(tag), Syn::Tag { starred: true });
+            let content = self.syntax.first(tag);
+            if !starred {
+                let open = self.scratch_text("(");
+                self.leaf(Kind::Text {
+                    text: open,
+                    variant: Variant::Normal,
+                });
+            }
+            self.node(content, Slot::Item);
+            if !starred {
+                let close = self.scratch_text(")");
+                self.leaf(Kind::Text {
+                    text: close,
+                    variant: Variant::Normal,
+                });
+            }
+        }
+        self.tree.close(row);
+    }
+
+    fn scratch_text(&mut self, text: &str) -> TextRef {
+        let start = self.scratch.len();
+        self.scratch.push_str(text);
+        TextRef::scratch(start, self.scratch.len())
+    }
+
+    /// Records the characters of a tag that is left out.
+    fn drop_tag(&mut self, tag: SynId) {
+        let syntax = self.syntax;
+        match syntax.kind(tag) {
+            Syn::TextRun { text }
+            | Syn::Letter { text }
+            | Syn::Number { text }
+            | Syn::Symbol { text, .. } => {
+                let texts = Texts {
+                    input: self.input,
+                    scratch: self.scratch,
+                };
+                for character in texts.get(text).chars() {
+                    self.ledger.left_out("table-labels", character);
+                }
+            }
+            _ => {
+                for child in syntax.children(tag) {
+                    self.drop_tag(child);
+                }
+            }
+        }
+    }
+
+    /// Copies the characters of `text` that reach the output to the
+    /// scratch buffer and records the others as left out: control
+    /// characters and invisible format characters.
+    fn without_left_out(&mut self, text: TextRef) -> TextRef {
+        let start = self.scratch.len();
+        let mut offset = 0;
+        while let Some(character) = self
+            .text(text)
+            .get(offset..)
+            .and_then(|rest| rest.chars().next())
+        {
+            offset += character.len_utf8();
+            if tables::is_left_out(character) {
+                self.ledger.left_out("dropped-characters", character);
+            } else {
+                self.scratch.push(character);
+            }
+        }
+        TextRef::scratch(start, self.scratch.len())
+    }
+
+    /// Lowers a table.
+    fn table(&mut self, id: SynId, kind: TableKind, spec: TextRef) {
+        let syntax = self.syntax;
+        // A row break after the last row starts no row.
+        let mut count = syntax.children(id).count();
+        if count > 1
+            && syntax
+                .children(id)
+                .last()
+                .is_some_and(|last| self.is_blank_row(last))
+        {
+            count -= 1;
+        }
+        let rows = || syntax.children(id).take(count);
+        let width = rows()
+            .map(|row| syntax.children(row).count())
+            .max()
+            .unwrap_or(0);
+        // `eqnarray` makes two cells of each row.
+        let width = if kind == TableKind::Eqnarray && width > 0 {
+            2
+        } else {
+            width
+        };
+        if width == 0 {
+            self.tree.leaf(Kind::Row);
+            return;
+        }
+        let tagged = rows().any(|row| self.row_tag(row) != NONE);
+        if tagged && !self.labels {
+            for row in rows() {
+                let tag = self.row_tag(row);
+                if tag != NONE {
+                    self.drop_tag(tag);
+                }
+            }
+        }
+        let labelled = tagged && self.labels;
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        let columns = Columns {
+            kind,
+            spec: texts.get(spec).chars().peekable(),
+            index: 0,
+            width,
+        };
+        let row_lines = rows()
+            .take(count.saturating_sub(1))
+            .map(|row| match syntax.kind(row) {
+                Syn::TableRow { line_after: 1, .. } => Line::Solid,
+                Syn::TableRow { line_after: 2, .. } => Line::Dashed,
+                _ => Line::None,
+            });
+        let layout = self.tree.add_layout(columns, row_lines);
+        let role = match kind {
+            TableKind::Aligned | TableKind::Eqnarray | TableKind::Gathered => TableRole::Equations,
+            TableKind::Matrix | TableKind::Array | TableKind::Cases => TableRole::Matrix,
+        };
+        let table = self.tree.open(Kind::Table {
+            role,
+            layout,
+            labelled,
+        });
+        for row in rows() {
+            if labelled {
+                let tag = self.row_tag(row);
+                self.label(tag);
+            }
+            if kind == TableKind::Eqnarray {
+                self.eqnarray_cells(row);
+                continue;
+            }
+            let mut cells = syntax.children(row);
+            for _ in 0..width {
+                let cell = self.tree.open(Kind::Row);
+                if let Some(content) = cells.next() {
+                    self.items(content);
+                }
+                self.tree.close(cell);
+                let texts = Texts {
+                    input: self.input,
+                    scratch: self.scratch,
+                };
+                self.tree.settle_forms(cell, texts);
+            }
+        }
+        self.tree.close(table);
+    }
+
+    /// The tag of a row: the first that one of its cells holds.
+    fn row_tag(&self, row: SynId) -> SynId {
+        self.syntax
+            .children(row)
+            .map(|cell| self.tags(cell))
+            .find(|&tag| tag != NONE)
+            .unwrap_or(NONE)
+    }
+
+    /// The cells of a row of `eqnarray`: the left-hand side, and the
+    /// relation with the right-hand side in one cell.
+    fn eqnarray_cells(&mut self, row: SynId) {
+        let syntax = self.syntax;
+        let mut cells = syntax.children(row);
+        let first = self.tree.open(Kind::Row);
+        if let Some(content) = cells.next() {
+            self.items(content);
+        }
+        self.tree.close(first);
+        let second = self.tree.open(Kind::Row);
+        for content in cells {
+            self.items(content);
+        }
+        self.tree.close(second);
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        self.tree.settle_forms(first, texts);
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        self.tree.settle_forms(second, texts);
+    }
+
+    /// Whether a row holds one empty cell.
+    fn is_blank_row(&self, row: SynId) -> bool {
+        let mut cells = self.syntax.children(row);
+        cells
+            .next()
+            .is_some_and(|cell| self.syntax.is_empty_list(cell))
+            && cells.next().is_none()
+    }
+}
+
+/// A part of an identifier that a styled run joins.
+enum Part {
+    Text(TextRef),
+    Char(char),
+}
+
+/// The columns of a table of `width` columns, by the kind of table. The
+/// columns of an `array` come from its column specification: `l`, `c` and
+/// `r`, with `|` for a solid line and `:` for a dashed line after a
+/// column; paragraph columns are aligned left, and `@{…}` and `!{…}` are
+/// skipped. Columns that the specification does not give are centred.
+struct Columns<'s> {
+    kind: TableKind,
+    spec: std::iter::Peekable<std::str::Chars<'s>>,
+    index: usize,
+    width: usize,
+}
+
+impl Columns<'_> {
+    /// The alignment of the next column of the specification and the
+    /// line after it.
+    fn next_in_spec(&mut self) -> Option<(Align, Line)> {
+        let mut depth = 0_u32;
+        let align = loop {
+            let character = self.spec.next()?;
+            match character {
+                '{' => depth += 1,
+                '}' => depth = depth.saturating_sub(1),
+                _ if depth > 0 => {}
+                'l' | 'p' | 'm' | 'b' => break Align::Left,
+                'c' => break Align::Center,
+                'r' => break Align::Right,
+                _ => {}
+            }
+        };
+        // Paragraph columns take a width in braces.
+        if self.spec.peek() == Some(&'{') {
+            let mut depth = 0_u32;
+            for character in self.spec.by_ref() {
+                match character {
+                    '{' => depth += 1,
+                    '}' => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
+                if depth == 0 {
+                    break;
+                }
+            }
+        }
+        let mut line = Line::None;
+        while let Some(&character) = self.spec.peek() {
+            match character {
+                '|' => line = Line::Solid,
+                ':' => line = Line::Dashed,
+                ' ' => {}
+                _ => break,
+            }
+            self.spec.next();
+        }
+        Some((align, line))
+    }
+}
+
+impl Iterator for Columns<'_> {
+    type Item = Column;
+
+    fn next(&mut self) -> Option<Column> {
+        if self.index >= self.width {
+            return None;
+        }
+        let index = self.index;
+        self.index += 1;
+        let (align, line_after) = match self.kind {
+            TableKind::Matrix | TableKind::Gathered => (Align::Center, Line::None),
+            TableKind::Aligned | TableKind::Eqnarray if index.is_multiple_of(2) => {
+                (Align::Right, Line::None)
+            }
+            TableKind::Cases | TableKind::Aligned | TableKind::Eqnarray => {
+                (Align::Left, Line::None)
+            }
+            TableKind::Array => self.next_in_spec().unwrap_or((Align::Center, Line::None)),
+        };
+        // No line follows the last column.
+        let line_after = if self.index == self.width {
+            Line::None
+        } else {
+            line_after
+        };
+        Some(Column { align, line_after })
+    }
+}
+
+/// Whether text is primes only.
+fn is_prime(text: &str) -> bool {
+    !text.is_empty()
+        && text
+            .chars()
+            .all(|c| matches!(c, '\'' | '\u{2032}'..='\u{2034}' | '\u{2057}'))
+}

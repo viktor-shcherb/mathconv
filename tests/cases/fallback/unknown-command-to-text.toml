@@ -1,0 +1,7 @@
+input = '\foo{x}[y] + y'
+expected = 'foo(x)[y] + y'
+source = "latex"
+fallbacks = ["unknown-command"]
+target = "text"
+tags = ["fallback", "fallback:unknown-command", "output:text"]
+origin = "hand-written"

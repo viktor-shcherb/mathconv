@@ -1,7 +1,7 @@
 //! Enclosures and phantoms: `Enclosure` and `Phantom` nodes.
 
 use super::Latex;
-use crate::tree::{Dimensions, Layer, NodeId, Notations, TextRef};
+use crate::tree::{Dimensions, Kind, Layer, NodeId, Notations, TextRef, Verbatim, VerbatimForm};
 use crate::write::Writer;
 
 /// Writes the content inside the commands of its notations, the first
@@ -65,4 +65,63 @@ pub(super) fn phantom(w: &mut Writer<'_, Latex>, id: NodeId, shown: bool, kept: 
     w.open_group();
     w.children(id);
     w.close_group();
+}
+
+/// Writes a command or environment as its source wrote it: the head, then
+/// each argument in braces or in the square brackets it had, then the
+/// rows of an environment's body, which closes with `\end`.
+pub(super) fn verbatim(w: &mut Writer<'_, Latex>, id: NodeId, verbatim: Verbatim) {
+    let head = w.texts.get(verbatim.head);
+    let (arguments, body) = w.verbatim_parts(id, verbatim);
+    if verbatim.form == VerbatimForm::Environment {
+        w.command("\\begin");
+        w.open_group();
+        w.out.push_str(head);
+        w.close_group();
+    } else {
+        w.command(head);
+    }
+    for (index, argument) in arguments.enumerate() {
+        let square = index < 16 && verbatim.square_brackets & (1 << index) != 0;
+        if square {
+            super::square_argument(w, argument);
+        } else {
+            w.open_group();
+            if matches!(w.tree.kind(argument), Kind::Table { .. }) {
+                rows(w, argument);
+            } else {
+                w.node(argument);
+            }
+            w.close_group();
+        }
+    }
+    if let Some(body) = body {
+        w.row_start();
+        rows(w, body);
+        w.cancel_space();
+        w.out.push_str("\\end");
+        w.open_group();
+        w.out.push_str(head);
+        w.close_group();
+    }
+}
+
+/// Writes the rows of a table as the cells of the body or argument of a
+/// command kept as written: `&` between cells, `\\` between rows.
+fn rows(w: &mut Writer<'_, Latex>, table: NodeId) {
+    for (index, row) in w.tree.rows(table).enumerate() {
+        if index > 0 {
+            w.ask_space();
+            w.command("\\\\");
+            w.row_start();
+        }
+        for (column, cell) in row.cells.enumerate() {
+            if column > 0 {
+                w.ask_space();
+                w.char('&');
+                w.ask_space();
+            }
+            w.node(cell);
+        }
+    }
 }

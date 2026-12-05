@@ -21,7 +21,7 @@ use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
     Children, Class, Dimensions, Form, FractionLine, Kind, Line, NodeId, Notations,
-    OperatorProperties, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant,
+    OperatorProperties, TableRole, TextRef, Texts, Token, Tree, UnderOver, Variant, Verbatim,
 };
 use crate::{FallbackCode, Recorded};
 
@@ -83,6 +83,8 @@ pub trait Format: Sized {
     fn table(w: &mut Writer<'_, Self>, id: NodeId, role: TableRole, layout: u32);
     fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations, names: TextRef);
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions);
+    /// Writes a command or environment kept as its source wrote it.
+    fn verbatim(w: &mut Writer<'_, Self>, id: NodeId, verbatim: Verbatim);
 }
 
 /// A node that is written as part of a run: pieces of one text, or
@@ -231,7 +233,8 @@ impl<'a, F: Format> Writer<'a, F> {
             Kind::Token(token) => self.token(token),
             Kind::Text { text, variant } => F::text(self, text, variant),
             Kind::Space { width } => F::space(self, width),
-            Kind::Row | Kind::Unknown | Kind::Verbatim(_) => self.children(id),
+            Kind::Row | Kind::Unknown => self.children(id),
+            Kind::Verbatim(verbatim) => F::verbatim(self, id, verbatim),
             Kind::Fraction { line } => F::fraction(self, id, line),
             Kind::Script {
                 right_pairs,
@@ -380,6 +383,24 @@ impl<'a, F: Format> Writer<'a, F> {
             self.before,
             (next < self.tree.end(self.row)).then_some(next),
         )
+    }
+
+    /// The arguments of a `Verbatim` node and the body of an environment:
+    /// the table of rows that is its last child.
+    pub fn verbatim_parts(&self, id: NodeId, verbatim: Verbatim) -> (Children<'a>, Option<NodeId>) {
+        let tree = self.tree;
+        let mut arguments = tree.children(id);
+        let body = match verbatim.form {
+            crate::tree::VerbatimForm::Environment => {
+                let body = tree.children(id).last();
+                if let Some(body) = body {
+                    arguments = Children::until(tree, id, body);
+                }
+                body
+            }
+            crate::tree::VerbatimForm::Command => None,
+        };
+        (arguments, body)
     }
 
     /// Whether a table of this layout can be written as `cases`: at
@@ -701,19 +722,21 @@ impl<'a, F: Format> Writer<'a, F> {
     }
 
     /// Says that the output ends with the row separator `\\` or with
-    /// `\begin{…}`, where LaTeX reads an optional argument. A `[` that
-    /// comes next is written `{[}`, so that it is not taken for the
-    /// start of that argument.
+    /// `\begin{…}`, where LaTeX reads an optional argument and `\\` a
+    /// star. A `[` or `*` that comes next is written in braces, so that it
+    /// is not taken for the start of that argument or for the star.
     pub fn row_start(&mut self) {
         self.last = Last::RowStart;
     }
 
     /// Writes one character as an item.
     pub fn char(&mut self, character: char) {
-        let guarded = self.last == Last::RowStart && character == '[';
+        let guarded = self.last == Last::RowStart && matches!(character, '[' | '*');
         self.separate(character);
         if guarded {
-            self.out.push_str("{[}");
+            self.out.push('{');
+            self.out.push(character);
+            self.out.push('}');
             self.last = Last::Char('}');
         } else {
             self.out.push(character);

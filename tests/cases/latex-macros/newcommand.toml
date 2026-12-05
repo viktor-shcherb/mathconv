@@ -1,0 +1,5 @@
+input = '\newcommand{\pair}[2]{(#1, #2)} \pair{a}{b}'
+expected = '(a, b)'
+source = "latex"
+tags = ["latex:macros"]
+origin = "hand-written"

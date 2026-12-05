@@ -60,7 +60,7 @@ fn main() -> ExitCode {
 fn cells(directory: &str, mut each: impl FnMut(&FormulaFile, &Pair)) -> Result<(), String> {
     let pairs = pairs()?;
     for file in load(Path::new(directory))? {
-        for pair in &pairs {
+        for pair in pairs.iter().filter(|pair| file.is_for(pair)) {
             each(&file, pair);
         }
     }
@@ -108,8 +108,8 @@ fn select(directory: &str, file: &str, pair: &str) -> Result<(FormulaFile, Pair)
         .ok_or_else(|| format!("no benchmark file {file}"))?;
     let pair = pairs()?
         .into_iter()
-        .find(|candidate| candidate.name == pair)
-        .ok_or_else(|| format!("no pair {pair}"))?;
+        .find(|candidate| candidate.name == pair && file.is_for(candidate))
+        .ok_or_else(|| format!("no pair {pair} for {}", file.name))?;
     Ok((file, pair))
 }
 

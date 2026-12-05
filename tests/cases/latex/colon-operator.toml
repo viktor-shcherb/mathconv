@@ -1,0 +1,5 @@
+input = 'f\colon A \to B'
+expected = 'f \colon A \to B'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

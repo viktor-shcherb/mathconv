@@ -112,11 +112,13 @@ a markup format changes those checks for its target in the same change.
 ## Coverage, speed and size
 
 The benchmark driver, the gate and CodSpeed run every pair of the
-build, so the new pairs are benchmarked as soon as they exist. The
-coverage table of the README has a row for every pair. The corpus holds
-MathML with reference TeX, and the evaluation converts its `mathml`
-field; a reader of another format needs inputs in that format before
-its pairs can be evaluated. KaTeX and MathJax judge only LaTeX output.
+build on the files of its source format: a new reader adds its files
+in `bench/formulas/<format>/`, listed in the manifest, with a row for
+each new pair in the allocation check. The coverage table of the README
+has a row for every pair whose source format the evaluation sample
+holds; the evaluation converts each row with the pairs of its `format`,
+and a LaTeX row with the macro definitions of its document. KaTeX and
+MathJax judge only LaTeX output, and LaTeX input.
 
 `cargo xtask size` measures what the new feature adds; commit the
 measurement of the `size` job as `bench/size.json` and run

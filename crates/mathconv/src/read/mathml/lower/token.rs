@@ -163,10 +163,10 @@ impl Lowering<'_> {
             return text;
         };
         let mut base = letter;
-        let mut marks = [None; MAX_ACCENTS];
+        let mut marks = [None; tables::MAX_ACCENTS];
         let mut count = 0;
         while let Some((next, mark)) = tables::decompose(base)
-            && is_accent(mark)
+            && tables::is_combining_accent(mark)
             && let Some(slot) = marks.get_mut(count)
         {
             *slot = Some(mark);
@@ -228,19 +228,19 @@ impl Lowering<'_> {
     }
 
     /// Lowers token text that may end in combining accents. Each of the
-    /// last [`MAX_ACCENTS`] accents that follows other text becomes the
+    /// last [`tables::MAX_ACCENTS`] accents that follows other text becomes the
     /// item of an `UnderOver` node over what comes before it, the last
     /// accent outermost; accents before those stay in the text of the
     /// base.
     fn marked(&mut self, at: At, text: TextRef, variant: Option<Variant>) {
         // The accents from the end, each with its offset in the text.
-        let mut accents = [(0, '\0'); MAX_ACCENTS];
+        let mut accents = [(0, '\0'); tables::MAX_ACCENTS];
         let mut count = 0;
         let mut rest = self.texts().get(text);
-        while count < MAX_ACCENTS
+        while count < tables::MAX_ACCENTS
             && let Some(last) = rest.chars().next_back()
             && rest.chars().nth(1).is_some()
-            && is_accent(last)
+            && tables::is_combining_accent(last)
         {
             let split = rest.len() - last.len_utf8();
             if let Some(slot) = accents.get_mut(count) {
@@ -251,9 +251,9 @@ impl Lowering<'_> {
         }
         let base_len = rest.len();
         let accents = accents.get(..count).unwrap_or(&[]);
-        let mut nodes = [0; MAX_ACCENTS];
+        let mut nodes = [0; tables::MAX_ACCENTS];
         for (node, &(_, accent)) in nodes.iter_mut().zip(accents) {
-            let below = is_below(accent);
+            let below = tables::is_accent_below(accent);
             *node = self.tree.open(Kind::UnderOver(UnderOver {
                 accent_below: below,
                 accent_above: !below,
@@ -268,7 +268,7 @@ impl Lowering<'_> {
             let mark = text.slice(split, split + accent.len_utf8());
             let operator = tables::dictionary_operator(self.texts().get(mark), Form::Postfix);
             let item = token(Class::Operator(operator), mark, Variant::Normal);
-            if is_below(accent) {
+            if tables::is_accent_below(accent) {
                 self.leaf(item);
                 self.tree.leaf(Kind::Row);
             } else {
@@ -585,20 +585,6 @@ fn token(class: Class, text: TextRef, variant: Variant) -> Kind {
     })
 }
 
-/// The most accents at the end of one token that become nested
-/// `UnderOver` nodes. The bound keeps the math tree within the depth
-/// that later stages expect.
-const MAX_ACCENTS: usize = 4;
-
-/// Whether a character is a combining mark that the operator dictionary
-/// lists as an accent.
-fn is_accent(character: char) -> bool {
-    let mut buffer = [0; 4];
-    is_combining(character)
-        && tables::operator(character.encode_utf8(&mut buffer), Form::Postfix)
-            .is_some_and(|entry| entry.properties.contains(OperatorProperties::ACCENT))
-}
-
 /// Whether no step that cleans token text changes the character: a
 /// printable ASCII character, or a character outside ASCII that is no
 /// character left out, invisible operator, space character, right single
@@ -611,19 +597,9 @@ fn is_plain(character: char) -> bool {
             || is_invisible_operator(character)
             || tables::space_character_width(character).is_some()
             || matches!(character, '\u{2019}' | '\u{b0}')
-            || is_combining(character)
+            || tables::is_combining(character)
             || tables::plain_letter(character).is_some()
             || tables::decompose(character).is_some())
-}
-
-/// Whether an accent is set below its base.
-fn is_below(accent: char) -> bool {
-    matches!(accent, '\u{331}' | '\u{332}')
-}
-
-/// Whether a character is a combining mark.
-fn is_combining(character: char) -> bool {
-    matches!(character, '\u{300}'..='\u{36f}' | '\u{20d0}'..='\u{20ff}')
 }
 
 /// Function application, invisible times, invisible separator and

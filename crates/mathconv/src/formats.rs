@@ -65,6 +65,8 @@ pub enum Values {
     Bool,
     /// One of these names.
     Choice(&'static [&'static str]),
+    /// Any text.
+    Text,
 }
 
 impl Values {
@@ -72,14 +74,14 @@ impl Values {
     pub fn type_name(self) -> &'static str {
         match self {
             Values::Bool => "bool",
-            Values::Choice(_) => "str",
+            Values::Choice(_) | Values::Text => "str",
         }
     }
 }
 
 /// The options of one format: their declaration, and how a value given
 /// by name sets them.
-pub trait FormatOptions: Copy {
+pub trait FormatOptions: Clone {
     /// The options with their defaults.
     const DEFAULT: Self;
     const INFO: &'static [OptionInfo];
@@ -133,6 +135,81 @@ impl FormatOptions for MathMlOptions {
             "drop_labels" => self.drop_labels = on,
             _ => {}
         }
+    }
+}
+
+/// Options of the `latex` source.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct LatexSourceOptions {
+    /// Leave out the labels of lines, the equation numbers of `\tag`,
+    /// which are written by default.
+    pub drop_labels: bool,
+    /// Definitions of macros that every formula can use, read once.
+    pub preamble: Preamble,
+}
+
+impl FormatOptions for LatexSourceOptions {
+    const DEFAULT: Self = Self {
+        drop_labels: false,
+        preamble: Preamble::NONE,
+    };
+    const INFO: &'static [OptionInfo] = &[
+        OptionInfo {
+            name: "drop_labels",
+            values: Values::Bool,
+            default: "false",
+            summary: "Leaves out the labels of table rows, such as equation numbers",
+            needs_carried_tex: false,
+        },
+        OptionInfo {
+            name: "preamble",
+            values: Values::Text,
+            default: "",
+            summary: "LaTeX macro definitions, such as `\\newcommand`, that every formula \
+                      of the converter can use",
+            needs_carried_tex: false,
+        },
+    ];
+
+    fn set(&mut self, name: &str, value: OptionValue<'_>) {
+        match (name, value) {
+            ("drop_labels", OptionValue::Bool(on)) => self.drop_labels = on,
+            ("preamble", OptionValue::Text(text)) => self.preamble = Preamble::read(text),
+            _ => {}
+        }
+    }
+}
+
+/// The macro definitions of a preamble, read once and shared by the
+/// formulas of a converter and its clones.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Preamble(Option<std::sync::Arc<PreambleDefinitions>>);
+
+#[cfg(feature = "read-latex")]
+type PreambleDefinitions = crate::read::latex::macros::Preamble;
+#[cfg(not(feature = "read-latex"))]
+type PreambleDefinitions = String;
+
+impl Preamble {
+    /// No definitions.
+    pub const NONE: Self = Self(None);
+
+    /// Reads the definitions of `text`; text without any is none.
+    pub fn read(text: &str) -> Self {
+        if text.trim().is_empty() {
+            return Self::NONE;
+        }
+        #[cfg(feature = "read-latex")]
+        let definitions = crate::read::latex::macros::Preamble::read(text);
+        #[cfg(not(feature = "read-latex"))]
+        let definitions = text.to_owned();
+        Self(Some(std::sync::Arc::new(definitions)))
+    }
+
+    /// The definitions, if there are any.
+    #[cfg(feature = "read-latex")]
+    pub(crate) fn get(&self) -> Option<&PreambleDefinitions> {
+        self.0.as_deref()
     }
 }
 
@@ -318,7 +395,7 @@ impl std::error::Error for NameError {}
 /// Checks `value` against the option `info` declares.
 fn check(info: &OptionInfo, value: OptionValue<'_>) -> Result<(), NameError> {
     match (info.values, value) {
-        (Values::Bool, OptionValue::Bool(_)) => Ok(()),
+        (Values::Bool, OptionValue::Bool(_)) | (Values::Text, OptionValue::Text(_)) => Ok(()),
         (Values::Choice(names), OptionValue::Text(chosen)) if names.contains(&chosen) => Ok(()),
         (Values::Choice(names), OptionValue::Text(chosen)) => Err(NameError::UnknownValue {
             option: info.name,
@@ -343,18 +420,14 @@ fn set_option<O: FormatOptions>(options: &mut O, name: &str, value: OptionValue<
 }
 
 /// The format of `role` named `name`, with its default options.
-fn named<T: Copy>(
+fn named<T: Clone>(
     role: Role,
     name: &str,
     built: &[T],
-    name_of: impl Fn(T) -> &'static str,
+    name_of: impl Fn(&T) -> &'static str,
 ) -> Result<T, NameError> {
-    if let Some(format) = built
-        .iter()
-        .copied()
-        .find(|&format| name_of(format) == name)
-    {
-        return Ok(format);
+    if let Some(format) = built.iter().find(|format| name_of(format) == name) {
+        return Ok(format.clone());
     }
     match FORMATS
         .iter()
@@ -427,7 +500,7 @@ macro_rules! formats {
         }
     ) => {
         /// The source format of a conversion, with its options.
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        #[derive(Clone, Debug, PartialEq, Eq)]
         pub enum Source {
             $( #[cfg(feature = $source_feature)] $Source($SourceOptions), )+
         }
@@ -465,7 +538,7 @@ macro_rules! formats {
             ];
 
             /// The name of the format.
-            pub fn name(self) -> &'static str {
+            pub fn name(&self) -> &'static str {
                 match self {
                     $( #[cfg(feature = $source_feature)] Source::$Source(_) => $source, )+
                 }
@@ -477,14 +550,14 @@ macro_rules! formats {
                 }
             }
 
-            pub(crate) fn prefers_carried_tex(self) -> bool {
+            pub(crate) fn prefers_carried_tex(&self) -> bool {
                 match self {
                     $( #[cfg(feature = $source_feature)] Source::$Source(options) => <$reader as Reader>::prefers_carried_tex(options), )+
                 }
             }
 
             pub(crate) fn parse(
-                self,
+                &self,
                 input: &str,
                 buffers: &mut ReaderBuffers,
                 scratch: &mut String,
@@ -497,7 +570,7 @@ macro_rules! formats {
                 }
             }
 
-            pub(crate) fn lower(self, input: &str, buffers: &mut ReaderBuffers, build: Build<'_>) {
+            pub(crate) fn lower(&self, input: &str, buffers: &mut ReaderBuffers, build: Build<'_>) {
                 match self {
                     $( #[cfg(feature = $source_feature)] Source::$Source(options) => {
                         <$reader as Reader>::lower(options, input, &mut buffers.$Source, build);
@@ -520,7 +593,7 @@ macro_rules! formats {
             ];
 
             /// The name of the format.
-            pub fn name(self) -> &'static str {
+            pub fn name(&self) -> &'static str {
                 match self {
                     $( #[cfg(feature = $target_feature)] Target::$Target(_) => $target, )+
                 }
@@ -574,6 +647,7 @@ macro_rules! formats {
 formats! {
     sources {
         "mathml", "read-mathml": MathMl(MathMlOptions) => crate::read::mathml::MathMl;
+        "latex", "read-latex": Latex(LatexSourceOptions) => crate::read::latex::Latex;
     }
     targets {
         "latex", "write-latex": Latex(LatexOptions) => crate::write::latex::Latex;
@@ -586,7 +660,7 @@ impl Default for Source {
     fn default() -> Self {
         Self::ALL
             .first()
-            .copied()
+            .cloned()
             .unwrap_or_else(|| unreachable!("a build has at least one reader"))
     }
 }
@@ -609,8 +683,8 @@ mod tests {
     fn every_built_format_is_listed_once_and_built() {
         let names: Vec<&str> = Source::ALL
             .iter()
-            .map(|source| source.name())
-            .chain(Target::ALL.iter().map(|target| target.name()))
+            .map(Source::name)
+            .chain(Target::ALL.iter().map(Target::name))
             .collect();
         let built: Vec<&str> = FORMATS
             .iter()

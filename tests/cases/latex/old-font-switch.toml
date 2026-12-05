@@ -1,0 +1,5 @@
+input = '{\rm d}x + {\bf v}'
+expected = '\mathrm{d}x + \mathbf{v}'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '\text{50\% \& more}'
+expected = '\text{50\% \& more}'
+source = "latex"
+tags = ["latex:text", "text"]
+origin = "hand-written"

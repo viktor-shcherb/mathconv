@@ -1,0 +1,1 @@
+A LaTeX reader, `source="latex"` with the Cargo feature `read-latex`, converts one LaTeX formula, bare or in its delimiters or display environment, to every target; LaTeX to LaTeX writes the formula in the library's one style. The `preamble` option carries a document's macro definitions, read once per converter.

@@ -1,0 +1,5 @@
+input = '''\text{caf\'e na\"ive}'''
+expected = '\text{café naïve}'
+source = "latex"
+tags = ["latex:text", "text"]
+origin = "hand-written"

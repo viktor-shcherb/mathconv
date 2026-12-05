@@ -1,0 +1,6 @@
+input = '\begin{eqnarray} a &=& b \end{eqnarray}'
+expected = '\begin{aligned}a & = b\end{aligned}'
+source = "latex"
+display = true
+tags = ["latex:environments", "table", "display"]
+origin = "hand-written"

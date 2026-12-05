@@ -1,0 +1,5 @@
+input = '''f'(x)^2 + x_i^{n+1}'''
+expected = '''f'(x)^2 + x_i^{n+1}'''
+source = "latex"
+tags = ["latex", "script"]
+origin = "hand-written"

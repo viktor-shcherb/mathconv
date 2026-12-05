@@ -5,6 +5,8 @@
 //! markup scanner for formats written in XML, the character tables and the
 //! tree builder.
 
+#[cfg(feature = "read-latex")]
+pub mod latex;
 #[cfg(feature = "read-mathml")]
 pub mod mathml;
 
@@ -17,7 +19,7 @@ use crate::{FallbackCode, Recorded, TakenFrom};
 /// the math tree.
 pub trait Reader {
     /// The options of the format, as declared in [`crate::formats`].
-    type Options: Copy;
+    type Options;
     /// What the reader keeps between its two steps and reuses from one
     /// conversion to the next, such as its syntax tree. It lives in the
     /// workspace.
@@ -29,7 +31,7 @@ pub trait Reader {
     /// for TeX that the formula carries and returns the first that the
     /// function accepts.
     fn parse(
-        options: Self::Options,
+        options: &Self::Options,
         input: &str,
         buffers: &mut Self::Buffers,
         scratch: &mut String,
@@ -37,10 +39,10 @@ pub trait Reader {
     ) -> Option<Parsed>;
 
     /// Lowers the parsed formula into a valid math tree.
-    fn lower(options: Self::Options, input: &str, buffers: &mut Self::Buffers, build: Build<'_>);
+    fn lower(options: &Self::Options, input: &str, buffers: &mut Self::Buffers, build: Build<'_>);
 
     /// Whether the options ask for carried TeX instead of a conversion.
-    fn prefers_carried_tex(_options: Self::Options) -> bool {
+    fn prefers_carried_tex(_options: &Self::Options) -> bool {
         false
     }
 }

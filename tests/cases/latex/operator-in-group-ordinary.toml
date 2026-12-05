@@ -1,0 +1,5 @@
+input = 'a{+}b'
+expected = 'a{+}b'
+source = "latex"
+tags = ["latex", "row"]
+origin = "hand-written"

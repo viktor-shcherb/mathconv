@@ -72,7 +72,7 @@ fn push_part(part: &str, text: &mut String, records: &mut Vec<u32>) {
 /// lengths are given, in order. `take` writes what the caller needs of
 /// each conversion to the text and the records; the text is returned.
 fn convert_each(
-    engine: Engine,
+    engine: &Engine,
     lengths: &[u32],
     mut take: impl FnMut(&Conversion<'_>, &mut String, &mut Vec<u32>),
 ) -> JsValue {
@@ -122,7 +122,7 @@ impl Converter {
     /// Converts the input at the start of the input buffer, `length`
     /// bytes long, and returns its output.
     pub fn convert(&self, length: u32) -> JsValue {
-        convert_each(self.engine, &[length], |conversion, text, _| {
+        convert_each(&self.engine, &[length], |conversion, text, _| {
             text.push_str(conversion.output);
         })
     }
@@ -131,7 +131,7 @@ impl Converter {
     /// returns their outputs joined; `lengths` then holds the length of
     /// each output in UTF-16 code units.
     pub fn convert_batch(&self, lengths: &mut [u32]) -> JsValue {
-        let joined = convert_each(self.engine, lengths, |conversion, text, records| {
+        let joined = convert_each(&self.engine, lengths, |conversion, text, records| {
             push_part(conversion.output, text, records);
         });
         BUFFERS.with_borrow(|buffers| {
@@ -150,7 +150,7 @@ impl Converter {
     /// from and the number of fallbacks, then the lengths of the code and
     /// the detail of each fallback. Lengths are in UTF-16 code units.
     pub fn results(&self, lengths: &[u32]) -> Array {
-        let joined = convert_each(self.engine, lengths, |conversion, text, records| {
+        let joined = convert_each(&self.engine, lengths, |conversion, text, records| {
             push_part(conversion.output, text, records);
             records.push(u32::from(conversion.display));
             push_part(conversion.taken_from.name(), text, records);

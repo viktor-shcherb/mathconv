@@ -1,9 +1,21 @@
 //! The LaTeX column of the character tables: the command of each
-//! character, and what LaTeX renderers can draw.
+//! character, the character of each command, and what LaTeX renderers
+//! can draw.
 
 mod commands;
 
 use super::in_ranges;
+
+/// The character that a control word reads as, by its name without the
+/// backslash, such as `≤` for `le`.
+#[cfg(feature = "read-latex")]
+pub fn reading(name: &str) -> Option<char> {
+    commands::READINGS
+        .binary_search_by(|(known, _)| known.get(1..).unwrap_or("").bytes().cmp(name.bytes()))
+        .ok()
+        .and_then(|i| commands::READINGS.get(i))
+        .map(|(_, character)| *character)
+}
 
 /// The LaTeX command of a character outside ASCII.
 pub fn symbol(character: char) -> Option<&'static str> {
@@ -60,6 +72,19 @@ mod tests {
                 _ => true,
             }));
         }
+    }
+
+    #[test]
+    #[cfg(feature = "read-latex")]
+    fn readings_are_sorted_and_found() {
+        assert!(commands::READINGS.windows(2).all(|pair| match pair {
+            [a, b] => a.0.get(1..) < b.0.get(1..),
+            _ => true,
+        }));
+        assert_eq!(reading("le"), Some('\u{2264}'));
+        assert_eq!(reading("leq"), Some('\u{2264}'));
+        assert_eq!(reading("alpha"), Some('\u{3b1}'));
+        assert_eq!(reading("frac"), None);
     }
 
     #[test]

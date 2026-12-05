@@ -1,0 +1,5 @@
+input = 'a \le b \ne c \rightarrow d'
+expected = 'a \leq b \neq c \to d'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"

@@ -32,7 +32,7 @@ impl Reader for MathMl {
     /// The `math` elements after it are counted, and recorded as the
     /// fallback `extra-math`.
     fn parse(
-        _options: MathMlOptions,
+        _options: &MathMlOptions,
         input: &str,
         buffers: &mut Buffers,
         scratch: &mut String,
@@ -59,7 +59,7 @@ impl Reader for MathMl {
         })
     }
 
-    fn lower(options: MathMlOptions, input: &str, buffers: &mut Buffers, build: Build<'_>) {
+    fn lower(options: &MathMlOptions, input: &str, buffers: &mut Buffers, build: Build<'_>) {
         lower::lower(
             input,
             &buffers.document,
@@ -69,7 +69,7 @@ impl Reader for MathMl {
         );
     }
 
-    fn prefers_carried_tex(options: MathMlOptions) -> bool {
+    fn prefers_carried_tex(options: &MathMlOptions) -> bool {
         options.prefer_carried_tex
     }
 }

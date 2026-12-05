@@ -14,7 +14,7 @@ use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
     Class, Dimensions, FractionLine, Kind, NodeId, Notations, TableRole, TextRef, Texts, Token,
-    Tree, UnderOver, Variant,
+    Tree, UnderOver, Variant, Verbatim,
 };
 use crate::write::under_over::{Shape, shape};
 use crate::{Recorded, TextOptions};
@@ -113,6 +113,50 @@ impl Format for Text {
 
     fn enclosure(w: &mut Writer<'_, Self>, id: NodeId, notations: Notations, names: TextRef) {
         style::enclosure(w, id, notations, names);
+    }
+
+    /// Writes a command kept as written as its name applied to its
+    /// arguments, as `name(a, b)`, and an environment as its name applied
+    /// to its rows, separated by `; `, with `, ` between cells.
+    fn verbatim(w: &mut Writer<'_, Self>, id: NodeId, verbatim: Verbatim) {
+        let head = w.texts.get(verbatim.head);
+        let name = head.strip_prefix('\\').unwrap_or(head);
+        let (arguments, body) = w.verbatim_parts(id, verbatim);
+        let mut arguments = arguments.peekable();
+        if arguments.peek().is_none() && body.is_none() {
+            if w.last_char().is_some_and(char::is_alphanumeric) {
+                w.ask_space();
+            }
+            w.command(name);
+            return;
+        }
+        open_call(w, name);
+        let mut first = true;
+        for argument in arguments {
+            if !first {
+                w.char_in_place(',');
+                w.ask_space();
+            }
+            first = false;
+            w.node(argument);
+        }
+        if let Some(body) = body {
+            for (index, row) in w.tree.rows(body).enumerate() {
+                if !first {
+                    w.char_in_place(if index > 0 { ';' } else { ',' });
+                    w.ask_space();
+                }
+                first = false;
+                for (column, cell) in row.cells.enumerate() {
+                    if column > 0 {
+                        w.char_in_place(',');
+                        w.ask_space();
+                    }
+                    w.node(cell);
+                }
+            }
+        }
+        w.close_delimiter(')');
     }
 
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {

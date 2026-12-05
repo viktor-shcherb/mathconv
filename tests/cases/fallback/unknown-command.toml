@@ -1,0 +1,6 @@
+input = '\foo{x} + y'
+expected = '\foo{x} + y'
+source = "latex"
+fallbacks = ["unknown-command"]
+tags = ["fallback", "fallback:unknown-command"]
+origin = "hand-written"

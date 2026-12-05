@@ -1,0 +1,6 @@
+input = '\begin{foo} a & b \end{foo}'
+expected = '\begin{foo}a & b\end{foo}'
+source = "latex"
+fallbacks = ["unknown-environment"]
+tags = ["fallback", "fallback:unknown-environment"]
+origin = "hand-written"

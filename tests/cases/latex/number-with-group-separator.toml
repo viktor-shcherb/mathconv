@@ -1,0 +1,5 @@
+input = '1{,}5'
+expected = '1{,}5'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

@@ -23,6 +23,17 @@ is 5.
 | `malformed.txt` | 87 | synthetic broken markup: truncated, unclosed and misordered tags, bad entities, stray text, unusual structure |
 | `pathological.txt` | 12 | synthetic formulas that stress one dimension: nesting up to and beyond the depth limit, a row of 3,001 children, 1,100 entity references, a text run of 16,000 characters, 300 attributes |
 
+Formulas of the other source formats sit in a directory named after
+their format, and only the pairs from that format convert them. The
+LaTeX files, in `bench/formulas/latex/`, hold formulas in their math
+delimiters as authors write them:
+
+| File | Formulas | Holds |
+|------|----------|-------|
+| `latex/typical.txt` | 240 | real formulas of 8 to 160 characters from Stack Exchange posts and Wikimedia pages, without document macros |
+| `latex/large.txt` | 15 | real formulas of 1,500 to 6,000 characters from the same sources |
+| `latex/pathological.txt` | 16 | synthetic formulas that stress one dimension: groups nested up to and beyond the depth limit, 1,000 unclosed groups, a macro that doubles itself, a macro of nine arguments used 300 times, a text of 16,000 characters, a 30 by 30 matrix |
+
 `bench/formulas/manifest.toml` lists every file and, for each line, its
 source: a row of the public corpus, with its document, source and
 licence, or a described synthetic formula. A test checks that every
@@ -141,7 +152,7 @@ compatible crate:
 
 | Benchmark | Measures |
 |-----------|----------|
-| `convert_file` | the whole file converted with a workspace that earlier conversions have grown, one benchmark for each file of the benchmark set and each pair: `convert_file::scripts/mathml-latex` |
+| `convert_file` | the whole file converted with a workspace that earlier conversions have grown, one benchmark for each file of the benchmark set and each pair from its source format: `convert_file::scripts/mathml-latex`, `convert_file::latex-typical/latex-text` |
 | `one_token` | the fixed cost of one call, on a formula of one element |
 | `typical_formula` | one call on a formula of five elements, the median of the set |
 | `typical_formula_fresh_workspace` | the same call with a new workspace, which grows its buffers |
@@ -280,14 +291,15 @@ committed measurement; `cargo xtask size --docs` writes it from that
 file, and `cargo xtask check` fails when the two differ.
 
 <!-- size:start -->
-Measured at 74f021eab40c on 2026-12-05; native code for aarch64-macos, WebAssembly not optimised with wasm-opt.
+Measured at 6adc9f1a8a42 on 2026-12-05; native code for aarch64-macos, WebAssembly not optimised with wasm-opt.
 
 | Feature | Native code, stripped | WebAssembly module, gzipped |
 | --- | ---: | ---: |
-| `read-mathml` | in every build, as the only reader | in every build, as the only reader |
-| `write-latex` | 313,856 bytes | 73,735 bytes |
-| `write-text` | 33,088 bytes | 8,158 bytes |
-| every format | 1,113,264 bytes | 225,975 bytes |
+| `read-mathml` | 347,712 bytes | 87,242 bytes |
+| `read-latex` | 115,744 bytes | 38,793 bytes |
+| `write-latex` | 330,368 bytes | 72,667 bytes |
+| `write-text` | 49,600 bytes | 8,741 bytes |
+| every format | 1,245,552 bytes | 265,811 bytes |
 <!-- size:end -->
 
 ## The allocation check

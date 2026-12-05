@@ -1,0 +1,5 @@
+input = 'x̂'
+expected = '\hat{x}'
+source = "latex"
+tags = ["latex", "under-over"]
+origin = "hand-written"

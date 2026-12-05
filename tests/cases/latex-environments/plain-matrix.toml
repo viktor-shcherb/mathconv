@@ -1,0 +1,5 @@
+input = '\pmatrix{1 & 0 \cr 0 & 1}'
+expected = '\begin{pmatrix}1 & 0 \\ 0 & 1\end{pmatrix}'
+source = "latex"
+tags = ["latex:environments", "table"]
+origin = "hand-written"

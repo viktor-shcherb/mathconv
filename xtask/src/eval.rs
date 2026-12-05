@@ -8,9 +8,14 @@
 //! evaluation. `--split` evaluates a whole split of the corpus instead
 //! and leaves the README alone.
 //!
-//! Besides the fallbacks of each conversion, the LaTeX output of every
-//! formula goes through the render check, and the output of a formula
-//! that carries reference TeX is compared with the reference.
+//! A corpus row holds a formula in one source format: MathML, in the
+//! `mathml` field, or any format named by its `format` field with the
+//! formula in `formula`. Each formula is converted by every pair whose
+//! source is its format. Besides the fallbacks of each conversion, the
+//! LaTeX output of every formula goes through the render check, is read
+//! again as LaTeX to check that it stays the same, and is compared with
+//! the reference: the TeX that a MathML formula carries, or the LaTeX
+//! input itself.
 
 mod cache;
 mod html;
@@ -24,14 +29,16 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use mathconv::{Converter, MathMlOptions, Source, Target, Workspace};
+use mathconv::{
+    Converter, LatexSourceOptions, MathMlOptions, OptionValue, Source, Target, Workspace,
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::render::Difference;
 use crate::{Error, download, root};
 use cache::RenderCache;
-use tally::{Comparison, Exclusion, Reference, Tally, Texts, Verdict};
+use tally::{Comparison, Exclusion, Reference, Reread, Tally, Texts, Verdict};
 
 /// Commit of the Hugging Face dataset `viktor-shcherb/mathconv-corpus`
 /// that the pinned files come from.
@@ -43,11 +50,13 @@ struct Pinned {
     sha256: &'static str,
 }
 
-/// The evaluation sample, drawn from the test split.
-const EVALUATION: Pinned = Pinned {
+/// The files of the evaluation sample, drawn from the test split: its
+/// rows, and the macro definitions of their documents in a file whose
+/// name ends in `.contexts.jsonl`.
+const EVALUATION: &[Pinned] = &[Pinned {
     path: "data/evaluation.jsonl",
     sha256: "b9e58ebde61fb76f50bbb7e8e7efd9476bc343cbd7afcb241f9a0ae8ac56910c",
-};
+}];
 
 const DATASET_URL: &str = "https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus";
 const README: &str = "README.md";
@@ -114,16 +123,193 @@ pub enum Mode {
     Local(PathBuf),
 }
 
-/// One row of a corpus file; other fields are ignored.
+/// One row of a corpus file, in either layout; other fields are
+/// ignored.
 #[derive(Deserialize)]
-struct Formula {
+struct RawRow {
     id: String,
-    mathml: String,
     source: String,
     producer: Option<String>,
+    /// A MathML formula, in the layout of the published MathML corpus.
+    mathml: Option<String>,
     /// Reference TeX and what kind it is: `author` or `normalised`.
     tex: Option<String>,
     tex_kind: Option<String>,
+    /// The format and the formula, in the layout that names the format.
+    format: Option<String>,
+    formula: Option<String>,
+    /// The delimiter that enclosed the formula in its document, such as
+    /// `$$` or an environment name.
+    delimiter: Option<String>,
+    /// `display` or `inline`.
+    context: Option<String>,
+    /// `author` for a formula a person wrote.
+    written_by: Option<String>,
+    /// The record of the macro definitions of the formula's document.
+    document_context: Option<String>,
+}
+
+/// One formula to evaluate.
+struct Formula {
+    id: String,
+    source: String,
+    producer: Option<String>,
+    /// The source format.
+    format: String,
+    /// The input, as the converter receives it.
+    input: String,
+    /// Reference TeX and what kind it is; for a LaTeX input, the input.
+    tex: Option<String>,
+    tex_kind: Option<String>,
+    /// The preamble of the formula's document, for a LaTeX input.
+    preamble: Option<std::rc::Rc<str>>,
+}
+
+impl Formula {
+    /// The formula of a row, with the preamble of its document from
+    /// `contexts`; none for a row of neither layout.
+    fn of(row: RawRow, contexts: &Contexts) -> Option<Self> {
+        if let Some(mathml) = row.mathml {
+            return Some(Self {
+                id: row.id,
+                source: row.source,
+                producer: row.producer,
+                format: "mathml".to_owned(),
+                input: mathml,
+                tex: row.tex,
+                tex_kind: row.tex_kind,
+                preamble: None,
+            });
+        }
+        let format = row.format?;
+        let formula = row.formula?;
+        let latex = format == "latex";
+        let preamble = row
+            .document_context
+            .as_ref()
+            .and_then(|id| contexts.get(id))
+            .cloned();
+        let (input, body) = if latex {
+            delimit(&formula, row.delimiter.as_deref(), row.context.as_deref())
+        } else {
+            (formula.clone(), formula)
+        };
+        let tex = latex.then(|| match &preamble {
+            Some(preamble) => format!("{preamble}\n{body}"),
+            None => body,
+        });
+        let kind = row.written_by.as_deref().map(|written_by| {
+            if written_by == "author" {
+                "author"
+            } else {
+                "normalised"
+            }
+        });
+        Some(Self {
+            id: row.id,
+            source: row.source,
+            producer: row.producer,
+            format,
+            input,
+            tex,
+            tex_kind: latex.then(|| kind.unwrap_or("author").to_owned()),
+            preamble,
+        })
+    }
+}
+
+/// The LaTeX input of a formula from its document, with the delimiters
+/// it had there, and the formula as a renderer takes it: the body, with
+/// an environment that is the delimiter kept around it.
+fn delimit(formula: &str, delimiter: Option<&str>, context: Option<&str>) -> (String, String) {
+    let display = context == Some("display");
+    let (open, close) = match delimiter {
+        Some("$" | "m" | "\\(") => ("$", "$"),
+        Some("$$" | "\\[" | "md" | "me" | "md/mrow") => ("$$", "$$"),
+        Some(name)
+            if name.chars().all(|c| c.is_ascii_alphabetic() || c == '*') && name.len() > 1 =>
+        {
+            let input = format!("\\begin{{{name}}}{formula}\\end{{{name}}}");
+            return (input.clone(), input);
+        }
+        _ if display => ("$$", "$$"),
+        _ => ("$", "$"),
+    };
+    (format!("{open}{formula}{close}"), formula.to_owned())
+}
+
+/// The preambles of the documents of a corpus, by the identifier of the
+/// record that holds their definitions.
+type Contexts = std::collections::HashMap<String, std::rc::Rc<str>>;
+
+/// One record of macro definitions of a document.
+#[derive(Deserialize)]
+struct Context {
+    id: String,
+    #[serde(default)]
+    definitions: Vec<Definition>,
+}
+
+/// One definition of a context record.
+#[derive(Deserialize)]
+struct Definition {
+    command: String,
+    name: String,
+    #[serde(default)]
+    args: u8,
+    default: Option<String>,
+    body: Option<String>,
+}
+
+impl Definition {
+    /// The definition as LaTeX, as a preamble holds it; none for a kind
+    /// of definition that a formula cannot use.
+    fn latex(&self) -> Option<String> {
+        let name = &self.name;
+        let body = self.body.as_deref().unwrap_or("");
+        let args = self.args;
+        Some(match self.command.trim_end_matches('*') {
+            "newcommand" | "renewcommand" | "providecommand" | "DeclareRobustCommand" => {
+                let arguments = match (args, &self.default) {
+                    (0, _) => String::new(),
+                    (_, Some(default)) => format!("[{args}][{default}]"),
+                    (_, None) => format!("[{args}]"),
+                };
+                format!("\\{}{{{name}}}{arguments}{{{body}}}", self.command)
+            }
+            "def" | "gdef" | "edef" | "xdef" => {
+                let params: String = (1..=args)
+                    .flat_map(|n| ['#', char::from(b'0' + n % 10)])
+                    .collect();
+                format!("\\{}{name}{params}{{{body}}}", self.command)
+            }
+            "let" => format!("\\let{name}{body}"),
+            "DeclareMathOperator" => format!("\\{}{{{name}}}{{{body}}}", self.command),
+            _ => return None,
+        })
+    }
+}
+
+/// Reads the context records of the `.contexts.jsonl` files of a corpus.
+fn read_contexts(files: &[PathBuf]) -> Result<Contexts, Error> {
+    let mut contexts = Contexts::new();
+    for path in files {
+        for line in open(path)?.lines() {
+            let line = line?;
+            if line.trim().is_empty() {
+                continue;
+            }
+            let context: Context = serde_json::from_str(&line)
+                .map_err(|e| format!("{}: not a context record: {e}", path.display()))?;
+            let preamble: Vec<String> = context
+                .definitions
+                .iter()
+                .filter_map(Definition::latex)
+                .collect();
+            contexts.insert(context.id, preamble.join("\n").into());
+        }
+    }
+    Ok(contexts)
 }
 
 /// The results of one source-to-target pair.
@@ -157,6 +343,8 @@ struct Outcome {
     /// The output without labels, which is compared with the reference.
     compared: String,
     display: bool,
+    /// For a LaTeX output, what reading it again as LaTeX gives.
+    reread: Reread<String>,
 }
 
 /// Runs the evaluation the mode asks for. With `report`, also writes the
@@ -180,12 +368,24 @@ pub fn run(mode: &Mode, report: bool) -> Result<(), Error> {
     {
         return matches_readme(&table);
     }
-    let files = match mode {
-        Mode::Local(path) => corpus_files(path)?,
-        Mode::Update | Mode::Check => vec![download(&EVALUATION)?],
-        Mode::Split(split) => vec![download(&split.file())?],
+    let (files, contexts) = match mode {
+        Mode::Local(path) => (corpus_files(path)?, read_contexts(&context_files(path)?)?),
+        Mode::Update | Mode::Check => {
+            let mut rows = Vec::new();
+            let mut contexts = Vec::new();
+            for file in EVALUATION {
+                let path = download(file)?;
+                if file.path.ends_with(".contexts.jsonl") {
+                    contexts.push(path);
+                } else {
+                    rows.push(path);
+                }
+            }
+            (rows, read_contexts(&contexts)?)
+        }
+        Mode::Split(split) => (vec![download(&split.file())?], Contexts::new()),
     };
-    let pairs = evaluate(&files, measure)?;
+    let pairs = evaluate(&files, &contexts, measure)?;
     if report {
         println!("report: {}", html::write(&pairs)?.display());
     }
@@ -296,8 +496,30 @@ fn is_row_file(path: &Path) -> bool {
             let rows = name
                 .strip_suffix(".jsonl")
                 .or_else(|| name.strip_suffix(".jsonl.gz"));
-            rows.is_some_and(|stem| !stem.ends_with(".documents")) && !name.starts_with('.')
+            rows.is_some_and(|stem| !stem.ends_with(".documents") && !stem.ends_with(".contexts"))
+                && !name.starts_with('.')
         })
+}
+
+/// The context files of a corpus directory: its `.contexts.jsonl` files,
+/// which hold the macro definitions of documents.
+fn context_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
+    if !path.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(path)? {
+        let file = entry?.path();
+        if file
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.ends_with(".contexts.jsonl") && !name.starts_with('.'))
+        {
+            files.push(file);
+        }
+    }
+    files.sort();
+    Ok(files)
 }
 
 /// Throughput is measured on a release build, so a debug build of the
@@ -319,32 +541,69 @@ fn rerun_in_release(mode: &Mode, report: bool) -> Result<(), Error> {
     crate::run("cargo", &[&["run"], arguments.as_slice()].concat())
 }
 
-/// Converts every formula of the corpus files for every supported pair,
-/// reading them in chunks so that memory stays bounded. A source and
-/// identifier repeated within a file are skipped.
-fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
+/// The converters of one pair: with the default options, and with the
+/// labels of lines left out, for the comparison with the reference.
+struct Converters {
+    converter: Converter,
+    unlabelled: Converter,
+}
+
+impl Converters {
+    /// The converters of a pair, with `preamble` for a LaTeX source.
+    fn of(source: &Source, target: Target, preamble: Option<&str>) -> Option<Self> {
+        let with = |source: Source| {
+            let source = match (source, preamble) {
+                (Source::Latex(options), Some(preamble)) => {
+                    let mut options = options;
+                    mathconv::FormatOptions::set(
+                        &mut options,
+                        "preamble",
+                        OptionValue::Text(preamble),
+                    );
+                    Source::Latex(options)
+                }
+                (source, _) => source,
+            };
+            Converter::new(source, target).ok()
+        };
+        Some(Self {
+            converter: with(source.clone())?,
+            unlabelled: with(without_labels(source.clone()))?,
+        })
+    }
+}
+
+/// The converters of every supported pair, with the empty tally of each.
+fn pairs() -> (Vec<(Source, Target, Converters)>, Vec<Pair>) {
     let mut converters = Vec::new();
-    for &source in Source::ALL {
+    let mut pairs = Vec::new();
+    for source in Source::ALL {
         for &target in Target::ALL {
-            if let (Ok(converter), Ok(unlabelled)) = (
-                Converter::new(source, target),
-                Converter::new(without_labels(source), target),
-            ) {
-                converters.push((converter, unlabelled, source.name(), target.name()));
+            if let Some(pair) = Converters::of(source, target, None) {
+                converters.push((source.clone(), target, pair));
+                pairs.push(Pair {
+                    source: source.name(),
+                    target: target.name(),
+                    renders: target.name() == "latex",
+                    total: Tally::default(),
+                    by_source: BTreeMap::new(),
+                    by_producer: BTreeMap::new(),
+                });
             }
         }
     }
-    let mut pairs: Vec<Pair> = converters
-        .iter()
-        .map(|&(_, _, source, target)| Pair {
-            source,
-            target,
-            renders: target == "latex",
-            total: Tally::default(),
-            by_source: BTreeMap::new(),
-            by_producer: BTreeMap::new(),
-        })
-        .collect();
+    (converters, pairs)
+}
+
+/// Converts every formula of the corpus files for every supported pair
+/// whose source is its format, reading them in chunks so that memory stays
+/// bounded. A source and identifier repeated within a file are skipped.
+fn evaluate(files: &[PathBuf], contexts: &Contexts, measure: bool) -> Result<Vec<Pair>, Error> {
+    let (converters, mut pairs) = pairs();
+    // Converters with the preamble of a document, made when first needed.
+    let mut with_preamble: std::collections::HashMap<(usize, *const u8), Converters> =
+        std::collections::HashMap::new();
+    let reader = Converter::from_names("latex", "latex", []).ok();
     let mut cache = RenderCache::open()?;
     let mut workspace = Workspace::new();
     for path in files {
@@ -359,8 +618,11 @@ fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
                 if line.trim().is_empty() {
                     continue;
                 }
-                let formula: Formula = serde_json::from_str(&line)
+                let row: RawRow = serde_json::from_str(&line)
                     .map_err(|e| format!("{}: not a corpus row: {e}", path.display()))?;
+                let Some(formula) = Formula::of(row, contexts) else {
+                    continue;
+                };
                 if seen.insert((formula.source.clone(), formula.id.clone())) {
                     chunk.push(formula);
                 }
@@ -368,20 +630,58 @@ fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
             if chunk.is_empty() {
                 break;
             }
-            for ((converter, unlabelled, _, _), pair) in converters.iter().zip(&mut pairs) {
-                if measure {
-                    time(*converter, &chunk, &mut workspace, pair);
-                }
-                let outcomes: Vec<Outcome> = chunk
+            for (index, ((source, target, base), pair)) in
+                converters.iter().zip(&mut pairs).enumerate()
+            {
+                let formulas: Vec<&Formula> = chunk
                     .iter()
-                    .map(|formula| outcome(*converter, *unlabelled, formula, &mut workspace))
+                    .filter(|formula| formula.format == source.name())
+                    .collect();
+                if formulas.is_empty() {
+                    continue;
+                }
+                let mut pick = |formula: &Formula| -> Converters {
+                    let Some(preamble) = &formula.preamble else {
+                        return Converters {
+                            converter: base.converter.clone(),
+                            unlabelled: base.unlabelled.clone(),
+                        };
+                    };
+                    let key = (index, preamble.as_ptr());
+                    let converters = with_preamble.entry(key).or_insert_with(|| {
+                        Converters::of(source, *target, Some(preamble)).unwrap_or(Converters {
+                            converter: base.converter.clone(),
+                            unlabelled: base.unlabelled.clone(),
+                        })
+                    });
+                    Converters {
+                        converter: converters.converter.clone(),
+                        unlabelled: converters.unlabelled.clone(),
+                    }
+                };
+                let chosen: Vec<Converters> =
+                    formulas.iter().map(|formula| pick(formula)).collect();
+                if measure {
+                    time(&formulas, &chosen, &mut workspace, pair);
+                }
+                let outcomes: Vec<Outcome> = formulas
+                    .iter()
+                    .zip(&chosen)
+                    .map(|(formula, converters)| {
+                        outcome(
+                            converters,
+                            reader.as_ref().filter(|_| pair.renders),
+                            formula,
+                            &mut workspace,
+                        )
+                    })
                     .collect();
                 let verdicts = if pair.renders {
-                    judge(&chunk, &outcomes, &mut cache)?
+                    judge(&formulas, &outcomes, &mut cache)?
                 } else {
                     Vec::new()
                 };
-                for (index, (formula, outcome)) in chunk.iter().zip(&outcomes).enumerate() {
+                for (index, (formula, outcome)) in formulas.iter().zip(&outcomes).enumerate() {
                     let verdict = verdicts.get(index);
                     pair.each(formula, |tally| {
                         tally.add(&formula.id, &outcome.codes, verdict);
@@ -397,11 +697,16 @@ fn evaluate(files: &[PathBuf], measure: bool) -> Result<Vec<Pair>, Error> {
     Ok(pairs)
 }
 
-/// Converts the chunk once more and adds the time to the tallies.
-fn time(converter: Converter, chunk: &[Formula], workspace: &mut Workspace, pair: &mut Pair) {
-    for formula in chunk {
+/// Converts the formulas once more and adds the time to the tallies.
+fn time(
+    formulas: &[&Formula],
+    converters: &[Converters],
+    workspace: &mut Workspace,
+    pair: &mut Pair,
+) {
+    for (formula, converters) in formulas.iter().zip(converters) {
         let start = Instant::now();
-        let result = converter.convert(&formula.mathml, workspace);
+        let result = converters.converter.convert(&formula.input, workspace);
         std::hint::black_box(result.output.len());
         let elapsed: Duration = start.elapsed();
         pair.each(formula, |tally| tally.elapsed += elapsed);
@@ -418,20 +723,27 @@ fn without_labels(source: Source) -> Source {
             drop_labels: true,
             ..options
         }),
+        Source::Latex(options) => Source::Latex(LatexSourceOptions {
+            drop_labels: true,
+            ..options
+        }),
     }
 }
 
+/// Converts a formula. With `reader`, the LaTeX output is converted again
+/// as LaTeX, which must give it back unchanged.
 fn outcome(
-    converter: Converter,
-    unlabelled: Converter,
+    converters: &Converters,
+    reader: Option<&Converter>,
     formula: &Formula,
     workspace: &mut Workspace,
 ) -> Outcome {
-    let compared = unlabelled
-        .convert(&formula.mathml, workspace)
+    let compared = converters
+        .unlabelled
+        .convert(&formula.input, workspace)
         .output
         .to_owned();
-    let result = converter.convert(&formula.mathml, workspace);
+    let result = converters.converter.convert(&formula.input, workspace);
     let mut codes: Vec<(&'static str, String)> = result
         .fallbacks
         .iter()
@@ -439,29 +751,60 @@ fn outcome(
         .collect();
     codes.sort_unstable();
     codes.dedup();
+    let output = result.output.to_owned();
+    let display = result.display;
+    // The output is read again in the mode it was written for.
+    let reread = reader.map(|reader| {
+        let input = if display {
+            format!("\\[{output}\\]")
+        } else {
+            output.clone()
+        };
+        let again = reader.convert(&input, workspace).output.to_owned();
+        if again == output {
+            Reread::Stable
+        } else {
+            Reread::Changed(again)
+        }
+    });
+    let reread = reread.unwrap_or(Reread::NotRead);
     Outcome {
         codes,
-        output: result.output.to_owned(),
+        output,
         compared,
-        display: result.display,
+        display,
+        reread,
     }
 }
 
-/// Asks the renderers about the LaTeX outputs of the chunk and compares
-/// the drawings of the outputs with those of their references.
+/// Asks the renderers about the LaTeX outputs of the formulas and their
+/// LaTeX inputs, and compares the drawings of the outputs with those of
+/// their references.
 fn judge(
-    chunk: &[Formula],
+    formulas: &[&Formula],
     outcomes: &[Outcome],
     cache: &mut RenderCache,
 ) -> Result<Vec<Verdict>, Error> {
     let mut requests = Vec::new();
-    let mut rewrites = Vec::with_capacity(chunk.len());
-    for (formula, outcome) in chunk.iter().zip(outcomes) {
+    let mut rewrites = Vec::with_capacity(formulas.len());
+    for (formula, outcome) in formulas.iter().zip(outcomes) {
         requests.push(json!({ "tex": outcome.output, "display": outcome.display }));
-        let rewritten = formula
-            .tex
-            .as_deref()
-            .map(|tex| (rules::apply(tex), rules::apply_for_drawing(tex)));
+        let latex = formula.format == "latex";
+        if latex && let Some(tex) = &formula.tex {
+            requests.push(json!({ "tex": tex, "display": outcome.display }));
+        }
+        let rewritten = formula.tex.as_deref().map(|tex| {
+            if latex {
+                // A LaTeX input is compared as it stands, but for its
+                // tags, which the output compared leaves out too.
+                (
+                    rules::apply_only(tex, &[rules::Rule::Tags]),
+                    rules::apply_only(tex, &[rules::Rule::Tags]),
+                )
+            } else {
+                (rules::apply(tex), rules::apply_for_drawing(tex))
+            }
+        });
         if let Some((_, drawn)) = &rewritten {
             requests
                 .push(json!({ "look": [outcome.compared, drawn.tex], "display": outcome.display }));
@@ -469,9 +812,15 @@ fn judge(
         rewrites.push(rewritten);
     }
     let mut answers = cache.ask(&requests)?.into_iter();
-    let mut verdicts = Vec::with_capacity(chunk.len());
-    for ((formula, outcome), rewritten) in chunk.iter().zip(outcomes).zip(rewrites) {
+    let mut verdicts = Vec::with_capacity(formulas.len());
+    for ((formula, outcome), rewritten) in formulas.iter().zip(outcomes).zip(rewrites) {
         let accepted = answers.next().ok_or("missing answer")?;
+        let input = if formula.format == "latex" && formula.tex.is_some() {
+            let answer = answers.next().ok_or("missing answer")?;
+            Some((answer["katex"].is_null(), answer["mathjax"].is_null()))
+        } else {
+            None
+        };
         let reference = match (&formula.tex, rewritten) {
             (Some(tex), Some((spelled, drawn))) => {
                 let looked = answers.next().ok_or("missing answer")?;
@@ -488,6 +837,15 @@ fn judge(
             katex: rejection(&accepted["katex"]),
             mathjax: rejection(&accepted["mathjax"]),
             reference,
+            input,
+            reread: match &outcome.reread {
+                Reread::NotRead => Reread::NotRead,
+                Reread::Stable => Reread::Stable,
+                Reread::Changed(again) => Reread::Changed(reference::first_difference(
+                    &reference::normalise(&outcome.output),
+                    &reference::normalise(again),
+                )),
+            },
         });
     }
     Ok(verdicts)

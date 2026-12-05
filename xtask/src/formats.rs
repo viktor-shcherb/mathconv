@@ -73,6 +73,15 @@ fn listed<'a>(names: impl Iterator<Item = &'a str>) -> String {
     }
 }
 
+/// The names, in backticks, separated by commas, as a table cell lists
+/// them.
+fn listed_with_commas<'a>(names: impl Iterator<Item = &'a str>) -> String {
+    names
+        .map(|name| format!("`{name}`"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// The default format of a role: the first one declared.
 fn default(role: Role) -> &'static str {
     of_role(role).next().map_or("", |format| format.name)
@@ -108,12 +117,22 @@ fn carried_tex_targets() -> String {
     )
 }
 
-/// Every option with the format it belongs to, in the order of the
-/// declaration.
-fn options() -> impl Iterator<Item = (&'static FormatInfo, &'static OptionInfo)> {
-    FORMATS
-        .iter()
-        .flat_map(|format| format.options.iter().map(move |option| (format, option)))
+/// Every option with the formats it belongs to, in the order of the
+/// declaration: formats that declare an option of the same name share it.
+fn options() -> Vec<(Vec<&'static FormatInfo>, &'static OptionInfo)> {
+    let mut options: Vec<(Vec<&'static FormatInfo>, &'static OptionInfo)> = Vec::new();
+    for format in FORMATS {
+        for option in format.options {
+            match options
+                .iter_mut()
+                .find(|(_, known)| known.name == option.name)
+            {
+                Some((formats, _)) => formats.push(format),
+                None => options.push((vec![format], option)),
+            }
+        }
+    }
+    options
 }
 
 /// The table of options of the guide, in Python's spelling, sorted by
@@ -125,20 +144,21 @@ fn table() -> String {
         "Values".to_owned(),
         "Default".to_owned(),
     ]];
-    let mut options: Vec<_> = options().collect();
+    let mut options = options();
     options.sort_by_key(|(_, option)| option.name);
-    for (format, option) in options {
-        let mut belongs = format!("`{}`", format.name);
+    for (formats, option) in options {
+        let mut belongs = listed_with_commas(formats.iter().map(|format| format.name));
         if option.needs_carried_tex {
             write!(belongs, ", with target {}", carried_tex_targets()).ok();
         }
         let python = |value: &str| match option.values {
             Values::Bool if value == "true" => "`True`".to_owned(),
             Values::Bool => "`False`".to_owned(),
-            Values::Choice(_) => format!("`\"{value}\"`"),
+            Values::Choice(_) | Values::Text => format!("`\"{value}\"`"),
         };
         let values = match option.values {
             Values::Bool => "`True`, `False`".to_owned(),
+            Values::Text => "any `str`".to_owned(),
             Values::Choice(names) => names
                 .iter()
                 .map(|name| python(name))
@@ -199,18 +219,26 @@ fn declarations() -> String {
         default(Role::Source),
         default(Role::Target),
     );
-    for (format, option) in options() {
+    for (formats, option) in options() {
         let mut comment = option.summary.to_owned();
         if let Values::Choice(_) = option.values {
             write!(comment, "; `{}` by default", option.default).ok();
         }
+        let role = formats.first().map_or(Role::Source, |format| format.role);
         if option.needs_carried_tex {
             write!(comment, "; target {} only", carried_tex_targets()).ok();
-        } else if of_role(format.role).count() > 1 {
-            write!(comment, "; {} `{}` only", format.role.name(), format.name).ok();
+        } else if of_role(role).count() > formats.len() {
+            write!(
+                comment,
+                "; {} {} only",
+                role.name(),
+                listed(formats.iter().map(|format| format.name))
+            )
+            .ok();
         }
         let kind = match option.values {
             Values::Bool => "boolean".to_owned(),
+            Values::Text => "string".to_owned(),
             Values::Choice(names) => {
                 union(names.iter().map(|name| format!("\"{name}\"")).collect())
             }

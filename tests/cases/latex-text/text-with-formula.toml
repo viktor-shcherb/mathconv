@@ -1,0 +1,5 @@
+input = '\text{for $x$ real}'
+expected = '\text{for }x\text{ real}'
+source = "latex"
+tags = ["latex:text", "text"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '\mathrm{ab}\mathrm{c}'
+expected = '\mathrm{ab}\mathrm{c}'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

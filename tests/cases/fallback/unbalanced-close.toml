@@ -1,0 +1,6 @@
+input = 'a} + b'
+expected = 'a + b'
+source = "latex"
+fallbacks = ["unbalanced-group"]
+tags = ["fallback", "fallback:unbalanced-group"]
+origin = "hand-written"

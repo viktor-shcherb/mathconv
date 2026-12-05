@@ -45,6 +45,12 @@ test("carried TeX is taken when preferred", () => {
   assert.equal(new Converter().result(annotated).output, "x");
 });
 
+test("the latex source reads LaTeX and the preamble defines macros", () => {
+  assert.equal(convert("$a \\le \\frac12$", { source: "latex" }), "a \\leq \\frac{1}{2}");
+  const converter = new Converter({ source: "latex", preamble: "\\newcommand{\\R}{\\mathbb{R}}" });
+  assert.equal(converter.convert("$x \\in \\R$"), "x \\in \\mathbb{R}");
+});
+
 test("drop_labels leaves out row labels", () => {
   const labelled =
     "<math><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>a</mi></mtd></mlabeledtr></mtable></math>";

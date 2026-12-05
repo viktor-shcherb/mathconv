@@ -1,0 +1,5 @@
+input = '\R^n \to \Z'
+expected = '\mathbb{R}^n \to \mathbb{Z}'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

@@ -170,6 +170,1506 @@ source = "copernicus-jats"
 origin = "https://doi.org/10.5194/wcd-7-1009-2026"
 licence = "CC-BY-4.0"
 
+[[document]]
+id = 29
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/40585"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 30
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Calculus/Change_of_variables&oldid=4057893"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 31
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/269043"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 32
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/48359"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 33
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Nonlinear_finite_elements/Euler_Bernoulli_beams&oldid=2463824"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 34
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=History_of_Topics_in_Special_Relativity/Stress-energy_tensor_%28matter%29&oldid=2521451"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 35
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Probability/Transformation_of_Random_Variables&oldid=4367784"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 36
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/641062"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 37
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=History_of_Topics_in_Special_Relativity/Lorentz_transformation_%28general%29&oldid=2744195"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 38
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/101460"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 39
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Math_for_Non-Geeks/_Computing_derivatives&oldid=4619133"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 40
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/857"
+licence = "CC-BY-SA-2.5"
+
+[[document]]
+id = 41
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/276193"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 42
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/583900"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 43
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/56319"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 44
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/17437"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 45
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/44073"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 46
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/1013"
+licence = "CC-BY-SA-2.5"
+
+[[document]]
+id = 47
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/42103"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 48
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/46090"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 49
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/47689"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 50
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/47039"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 51
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/22034"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 52
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/34810"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 53
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/25700"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 54
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/32601"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 55
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/8288"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 56
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/16645"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 57
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/18747"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 58
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/50354"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 59
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/47716"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 60
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/39006"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 61
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/25873"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 62
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/31260"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 63
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/51499"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 64
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/52539"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 65
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/48776"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 66
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/49020"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 67
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/47447"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 68
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/5885"
+licence = "CC-BY-SA-2.5"
+
+[[document]]
+id = 69
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/2517"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 70
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/44230"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 71
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/25967"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 72
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/22345"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 73
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/41093"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 74
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/19907"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 75
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/14964"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 76
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/27048"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 77
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/44316"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 78
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/41013"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 79
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/52527"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 80
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/17923"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 81
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/29399"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 82
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/q/18190"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 83
+source = "stackexchange-cstheory"
+origin = "https://cstheory.stackexchange.com/a/22534"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 84
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/56434"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 85
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/205548"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 86
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/108989"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 87
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/447355"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 88
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/444763"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 89
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/60047"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 90
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/157566"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 91
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/572655"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 92
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/28626"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 93
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/57892"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 94
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/578799"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 95
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/117670"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 96
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/136762"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 97
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/128771"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 98
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/638679"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 99
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/441605"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 100
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/270783"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 101
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/592446"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 102
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/460016"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 103
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/447473"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 104
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/166560"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 105
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/453636"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 106
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/195137"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 107
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/550049"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 108
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/513965"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 109
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/241907"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 110
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/342831"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 111
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/380677"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 112
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/552522"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 113
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/335400"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 114
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/266698"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 115
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/438842"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 116
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/186038"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 117
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/360287"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 118
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/432396"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 119
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/582950"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 120
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/604116"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 121
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/a/427907"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 122
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/451706"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 123
+source = "stackexchange-stats"
+origin = "https://stats.stackexchange.com/q/589156"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 124
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/79308"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 125
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/143121"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 126
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/126560"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 127
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/79462"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 128
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/35690"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 129
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/14138"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 130
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/29778"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 131
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/160370"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 132
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/76267"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 133
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/156776"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 134
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/105841"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 135
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/82715"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 136
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/62823"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 137
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/108933"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 138
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/30055"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 139
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/66065"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 140
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/13188"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 141
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/90254"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 142
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/21616"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 143
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/160028"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 144
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/76111"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 145
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/141162"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 146
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/129230"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 147
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/104526"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 148
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/19347"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 149
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/129313"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 150
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/156150"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 151
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/151626"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 152
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/138263"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 153
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/16756"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 154
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/126681"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 155
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/20090"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 156
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/5004"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 157
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/13447"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 158
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/152037"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 159
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/q/54030"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 160
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/150353"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 161
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/150094"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 162
+source = "stackexchange-cs"
+origin = "https://cs.stackexchange.com/a/164474"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 163
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/397415"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 164
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/621306"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 165
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/59788"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 166
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/595010"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 167
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/761666"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 168
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/680562"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 169
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/146441"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 170
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/267554"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 171
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/377522"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 172
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/762276"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 173
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/444610"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 174
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/798928"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 175
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/689341"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 176
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/130835"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 177
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/81762"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 178
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/7565"
+licence = "CC-BY-SA-2.5"
+
+[[document]]
+id = 179
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/715206"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 180
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/446866"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 181
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/807457"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 182
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/794284"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 183
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/199607"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 184
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/297966"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 185
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/564111"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 186
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/71500"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 187
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/203653"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 188
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/384056"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 189
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/183921"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 190
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/356536"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 191
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/394041"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 192
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/703717"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 193
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/550841"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 194
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/425740"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 195
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/285316"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 196
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/581236"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 197
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/781999"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 198
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/476923"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 199
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/98230"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 200
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/183281"
+licence = "CC-BY-SA-3.0"
+
+[[document]]
+id = 201
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/a/503751"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 202
+source = "stackexchange-physics"
+origin = "https://physics.stackexchange.com/q/565628"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 203
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Mathematics_Foundations/12.5_Partial_Differential_Equations&oldid=4540084"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 204
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Logic_for_Computer_Scientists/Propositional_Logic/Horn_clauses&oldid=4626582"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 205
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Quantum_theory_of_observation/Entanglement&oldid=3986718"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 206
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Math_for_Non-Geeks/Explicit_and_recursive_description&oldid=4681917"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 207
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Physics_with_Calculus/Mechanics/Scalar_and_Vector_Quantities&oldid=4645670"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 208
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Meteorology/Dynamics/Kinematics&oldid=4659500"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 209
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Linear_Algebra/Sets%2C_Functions%2C_Relations&oldid=4650311"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 210
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=General_Topology/Compact_spaces&oldid=4344086"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 211
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Calculus_of_Variations/CHAPTER_I&oldid=4051733"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 212
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Math_for_Non-Geeks/_Uniform_continuity&oldid=4619106"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 213
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Trigonometry/The_Unit_Circle&oldid=3839659"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 214
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Financial_Math_FM/Stochastic_Interest&oldid=4219210"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 215
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Differentiable_Manifolds/Bases_of_tangent_and_cotangent_spaces_and_the_differentials&oldid=4446026"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 216
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Real_Analysis/Darboux_Integral&oldid=4660767"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 217
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Fractals/Mathematics/periodic_points_of_complex_quadratic_map&oldid=4294874"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 218
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Math_for_Non-Geeks/Vector_space_structure_on_matrices&oldid=4635313"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 219
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=SPM/Bayesian_Parameter_Averaging_%28BPA%29&oldid=2682222"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 220
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Fundamental_Actuarial_Mathematics/Present_Value_Random_Variables_for_Long-Term_Insurance_Coverages&oldid=4218369"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 221
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=OCR_A-Level_Physics/The_SI_System_of_Units&oldid=3825313"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 222
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Differentiable_Manifolds/Maximal_atlases%2C_second-countable_spaces_and_partitions_of_unity&oldid=2835029"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 223
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Abstract_Algebra/Projective_line&oldid=4618555"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 224
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=LMIs_in_Control/Matrix_and_LMI_Properties_and_Tools/Schur_Stabilizability&oldid=4011181"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 225
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=General_Chemistry/Reactions_of_Acids_and_Bases&oldid=3293127"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 226
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Acoustics/Noise_in_Hydraulic_Systems&oldid=4624487"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 227
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Acoustics/Filter_Design_and_Implementation&oldid=3547097"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 228
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Mathematics_Worksheet/Equations_of_Straight_Line&oldid=3333709"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 229
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Financial_Derivatives/Basic_Derivatives_Contracts&oldid=4429404"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 230
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Projective_Geometry/Transformations_of_the_projective_plane&oldid=4596037"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 231
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Math_for_Non-Geeks/Inner_direct_sum&oldid=4632783"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 232
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Linear_Algebra/Definition_and_Examples_of_Vector_Spaces&oldid=3824571"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 233
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Timeless_Theorems_of_Mathematics/Differentiability_Implies_Continuity&oldid=4315192"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 234
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Calculus/Optimization&oldid=3823300"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 235
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Topics_in_Abstract_Algebra/Sheaf_theory&oldid=4415352"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 236
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=A-level_Mathematics/CIE/Pure_Mathematics_2/Algebra&oldid=4030910"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 237
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Ordinary_Differential_Equations/Homogenous_1&oldid=1979709"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 238
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=Classical_Mechanics/Lagrangian&oldid=4645680"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 239
+source = "wikimedia-wikibooks-en"
+origin = "https://en.wikibooks.org/w/index.php?title=A-level_Physics/Forces%2C_Fields_and_Energy/Oscillations&oldid=4662438"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 240
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Measure_Theory/Markov_and_Hardy-Littlewood&oldid=2601631"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 241
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Calculus/Derivatives&oldid=2717842"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 242
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Advanced_Classical_Mechanics/Continuum_Mechanics&oldid=2607179"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 243
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Exact_Trigonometric_Values&oldid=2388224"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 244
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=University_of_Florida/Eml4507/Team_7_Report_6&oldid=2214088"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 245
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Partial_differential_equations/Poisson_Equation&oldid=2616529"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 246
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Robotic_Mechanics_and_Modeling/Kinematics&oldid=2190988"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 247
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Open_Quantum_Systems/The_Lindblad_Form&oldid=2399235"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 248
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=PlanetPhysics/Simple_Derivation_of_the_Lorentz_Transformation&oldid=2206123"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 249
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=PlanetPhysics/Difference_Between_Mass_and_Weight&oldid=2205971"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 250
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Elasticity/Polynomial_solutions&oldid=2325163"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 251
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Line_%28geometry%29&oldid=2532939"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 252
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=PlanetPhysics/Complex_Valued_Continuous_Functions_With_Compact_Support_on_Hlc&oldid=2205237"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 253
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Numerical_Analysis/stability_of_Multistep_methods&oldid=2716902"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 254
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Quartic_function&oldid=2844183"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 255
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Probability_Dilation_Theory/Normalized_Probability_Dilation_Paper&oldid=2840069"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 256
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Fluid_Mechanics_for_Mechanical_Engineers/Integral_Analysis_of_Fluid_Flow&oldid=2703786"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 257
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Functions_%28mathematics%29/Graphs&oldid=2460144"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 258
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Micromechanics_of_composites/Average_displacement_in_a_RVE&oldid=1711550"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 259
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Equirectangular_projection/SPH2EQUI&oldid=2742993"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 260
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Cubic_Spline_Interpolation&oldid=2776155"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 261
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Statistical_mechanics_and_thermodynamics&oldid=2721688"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 262
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Cohen%27s_d&oldid=2844800"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 263
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=PlanetPhysics/Rayleigh_Ritz_Method&oldid=2206109"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 264
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Algebra_1/Unit_3%3A_Linear_and_Literal_Equations%2C_and_how_to_solve_them&oldid=2820992"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 265
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Physics/Essays/Fedosin/Gravitational_field_strength&oldid=2695760"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 266
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=OpenStax_University_Physics/V2&oldid=1955720"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 267
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Functional_analysis/Set_theory&oldid=2674000"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 268
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Least-Squares_Method&oldid=1811300"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 269
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Physics_equations/Equations&oldid=2721765"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 270
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Interpolation_and_Extrapolation&oldid=2190798"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 271
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=University_of_Florida/Egm4313/s12.team11.R3&oldid=1824221"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 272
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Measure_Theory/L2_Inner_Product_Space&oldid=2606387"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 273
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Micromechanics_of_composites/Balance_of_angular_momentum&oldid=1932991"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 274
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=University_of_Florida/Egm6341/s10.Team2/HW5&oldid=2013291"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 275
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Nonlinear_finite_elements/Homework_4/Solutions&oldid=1872066"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 276
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=WikiJournal_of_Science/Pentagram_map&oldid=2846822"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 277
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=Materials_Science_and_Engineering/Doctoral_review_questions/Daily_Discussion_Topics/01132008&oldid=1425134"
+licence = "CC-BY-SA-4.0"
+
+[[document]]
+id = 278
+source = "wikimedia-wikiversity-en"
+origin = "https://en.wikiversity.org/w/index.php?title=University_of_Florida/Egm3520/s13.team5.r5&oldid=2190963"
+licence = "CC-BY-SA-4.0"
+
 [[file]]
 name = "content.txt"
 about = "Synthetic content markup: rate laws, rules and function definitions shaped like those of systems-biology models, content generated from TeX, constructors, malformed applications, and large and deeply nested applications."
@@ -2404,4 +3904,296 @@ real = [
   { line = 1198, id = "50766cdc48194879", document = 26 },
   { line = 1199, id = "5495528fc88acc32", document = 26 },
   { line = 1200, id = "54c270cf59ab70e4", document = 26 },
+]
+
+[[file]]
+name = "latex/large.txt"
+about = "LaTeX formulas of 1500 to 6000 characters from Stack Exchange posts and Wikimedia pages."
+formulas = 15
+real = [
+  { line = 1, id = "980e1af5436ea1f4", document = 29 },
+  { line = 2, id = "260277acfa579ba9", document = 30 },
+  { line = 3, id = "8d71434c87166bc8", document = 31 },
+  { line = 4, id = "808dadada30fe9ea", document = 32 },
+  { line = 5, id = "e2cc26213770e6f9", document = 33 },
+  { line = 6, id = "239d70afcefa28c3", document = 34 },
+  { line = 7, id = "838604932e34d372", document = 35 },
+  { line = 8, id = "b67569d377b9b634", document = 36 },
+  { line = 9, id = "c7b9a94ad3780a38", document = 37 },
+  { line = 10, id = "488298d81515a0b2", document = 38 },
+  { line = 11, id = "c54bce06b3074519", document = 39 },
+  { line = 12, id = "369a93a3f41c2278", document = 40 },
+  { line = 13, id = "0847a9325de3b8df", document = 41 },
+  { line = 14, id = "94ec1b53c08dd975", document = 42 },
+  { line = 15, id = "1220f5f8021f2cc7", document = 43 },
+]
+
+[[file]]
+name = "latex/pathological.txt"
+about = "LaTeX inputs that stress a single dimension: nesting to the depth limit and beyond, wide rows, unbalanced groups, long text, macro expansion and its limits."
+formulas = 16
+synthetic = [
+  { line = 1, about = "group nested 200 deep" },
+  { line = 2, about = "group nested 255 deep, just inside the depth limit" },
+  { line = 3, about = "group nested 300 deep, beyond the depth limit" },
+  { line = 4, about = "superscript chain nested 120 deep" },
+  { line = 5, about = "fraction nested 100 deep in the denominator" },
+  { line = 6, about = "row of 3001 letters and 3000 plus signs" },
+  { line = 7, about = "macro that doubles itself, stopped by the expansion limits" },
+  { line = 8, about = "one text command holding about 16000 characters" },
+  { line = 9, about = "number of 6000 digits" },
+  { line = 10, about = "1000 groups that never close" },
+  { line = 11, about = "500 nested left and right delimiters" },
+  { line = 12, about = "matrix of 30 by 30 cells" },
+  { line = 13, about = "macro of nine arguments used 300 times" },
+  { line = 14, about = "array with a column specification of 100 columns" },
+  { line = 15, about = "500 primes" },
+  { line = 16, about = "root over an argument of 10001 items" },
+]
+
+[[file]]
+name = "latex/typical.txt"
+about = "LaTeX formulas of 8 to 160 characters from Stack Exchange posts and Wikimedia pages, in their delimiters, without document macros."
+formulas = 240
+real = [
+  { line = 1, id = "043699e8b580b6ad", document = 44 },
+  { line = 2, id = "04c266c49e7fd98c", document = 45 },
+  { line = 3, id = "0c350da9614cb8ba", document = 46 },
+  { line = 4, id = "0e907b1749a60e74", document = 47 },
+  { line = 5, id = "115ce197f8f94e01", document = 48 },
+  { line = 6, id = "11ab6d15d7220c0a", document = 49 },
+  { line = 7, id = "1cd5e12f64149631", document = 50 },
+  { line = 8, id = "1de3fb17db9f7c96", document = 51 },
+  { line = 9, id = "2377fbf5232c4daf", document = 52 },
+  { line = 10, id = "27e48f5a8b585bf8", document = 53 },
+  { line = 11, id = "4c95d1009c726494", document = 54 },
+  { line = 12, id = "4cb0e365767b80d4", document = 55 },
+  { line = 13, id = "58e33c24e02d44c8", document = 56 },
+  { line = 14, id = "65383cd66f928117", document = 57 },
+  { line = 15, id = "6810e68a7feb0928", document = 58 },
+  { line = 16, id = "68fbc90e0e99bf42", document = 59 },
+  { line = 17, id = "6ef88b1f8542fcee", document = 60 },
+  { line = 18, id = "7ac01ae0ce2a1792", document = 61 },
+  { line = 19, id = "876e889e55baf20e", document = 62 },
+  { line = 20, id = "87f8a478b3f344eb", document = 63 },
+  { line = 21, id = "892d0b1662625fb1", document = 64 },
+  { line = 22, id = "98f10af75790a2f6", document = 65 },
+  { line = 23, id = "9a931677a78c2a36", document = 66 },
+  { line = 24, id = "9bc063c4be55bdcb", document = 67 },
+  { line = 25, id = "a35a8f9627790ff0", document = 68 },
+  { line = 26, id = "a5deeed8fb656bf9", document = 69 },
+  { line = 27, id = "af56eca9bb9787cd", document = 70 },
+  { line = 28, id = "b63652ea9376fb55", document = 71 },
+  { line = 29, id = "c90c68fe488ce32d", document = 72 },
+  { line = 30, id = "cf881583f28a329a", document = 73 },
+  { line = 31, id = "cf9f83b163519d14", document = 74 },
+  { line = 32, id = "d427f915e8a403ea", document = 75 },
+  { line = 33, id = "d6586c87f76357b0", document = 76 },
+  { line = 34, id = "db56004194ae6ad8", document = 77 },
+  { line = 35, id = "df0a76bfa754d569", document = 78 },
+  { line = 36, id = "ea76a2bb54ecd4fd", document = 79 },
+  { line = 37, id = "f07ddb21580b24ef", document = 80 },
+  { line = 38, id = "f0a10060262bf1f1", document = 81 },
+  { line = 39, id = "fa518876fdf03fa8", document = 82 },
+  { line = 40, id = "ffba12f057be4365", document = 83 },
+  { line = 41, id = "008373ba445d19bc", document = 84 },
+  { line = 42, id = "05e072f588b68122", document = 85 },
+  { line = 43, id = "08801ac9f78f18bb", document = 86 },
+  { line = 44, id = "088cb4c5971cdf9c", document = 87 },
+  { line = 45, id = "0ef98bdf4c5084ab", document = 88 },
+  { line = 46, id = "1290baf0657c9745", document = 89 },
+  { line = 47, id = "166dac31eabd2535", document = 90 },
+  { line = 48, id = "1d8c0763f7e0b77f", document = 91 },
+  { line = 49, id = "2af77f34a60b3625", document = 92 },
+  { line = 50, id = "2cd66588569817f6", document = 93 },
+  { line = 51, id = "38d4808ca77ac313", document = 94 },
+  { line = 52, id = "3e2aa7401edbfb95", document = 95 },
+  { line = 53, id = "41b72350c895f9dd", document = 96 },
+  { line = 54, id = "494bbeea7642cd26", document = 97 },
+  { line = 55, id = "54a2113511cfe463", document = 98 },
+  { line = 56, id = "5d9a6250319073e0", document = 99 },
+  { line = 57, id = "61387f4b2b3a4ed7", document = 100 },
+  { line = 58, id = "62885139e1d4a555", document = 101 },
+  { line = 59, id = "6ac33c74601174d1", document = 102 },
+  { line = 60, id = "7c5e5da36b4a7bb4", document = 103 },
+  { line = 61, id = "7ef6ecbf02592400", document = 104 },
+  { line = 62, id = "80d1fbf69a040ad5", document = 105 },
+  { line = 63, id = "8568b12309ddce53", document = 106 },
+  { line = 64, id = "9bf20c412758def8", document = 107 },
+  { line = 65, id = "a3309dd3afb84350", document = 108 },
+  { line = 66, id = "b2b27ab1b417aceb", document = 109 },
+  { line = 67, id = "ba9788ae619aaac7", document = 110 },
+  { line = 68, id = "bbeceb6b9dd81411", document = 111 },
+  { line = 69, id = "c8d215c4d9af3054", document = 112 },
+  { line = 70, id = "cb9a7bfc459fe6f9", document = 113 },
+  { line = 71, id = "cd0fa1393e55dc79", document = 114 },
+  { line = 72, id = "d020d98e5b0236c5", document = 115 },
+  { line = 73, id = "d4ba84f6b39467f8", document = 116 },
+  { line = 74, id = "d6250c2658ff218b", document = 117 },
+  { line = 75, id = "e1f3a280ea90f6cb", document = 118 },
+  { line = 76, id = "e8858d795d031cdd", document = 119 },
+  { line = 77, id = "eef9db2e4e38208f", document = 120 },
+  { line = 78, id = "f388a4356eed07f5", document = 121 },
+  { line = 79, id = "faf34075979065ce", document = 122 },
+  { line = 80, id = "fc8f1173ca886629", document = 123 },
+  { line = 81, id = "0748606cb3330fc7", document = 124 },
+  { line = 82, id = "082a78dbbc499a0d", document = 125 },
+  { line = 83, id = "0d392aa26f939e48", document = 126 },
+  { line = 84, id = "12829ed7c84a0f05", document = 127 },
+  { line = 85, id = "197af2e8ad7d8431", document = 128 },
+  { line = 86, id = "2b198a8d72695ace", document = 129 },
+  { line = 87, id = "2ce0111986f28ec2", document = 130 },
+  { line = 88, id = "2ffab867a983c22e", document = 131 },
+  { line = 89, id = "30515350e143cfa1", document = 132 },
+  { line = 90, id = "37ace93a817cf2fc", document = 133 },
+  { line = 91, id = "3d5a650c74b82d76", document = 134 },
+  { line = 92, id = "3dc29ae91c9c5949", document = 135 },
+  { line = 93, id = "41b72350c895f9dd", document = 136 },
+  { line = 94, id = "477d2342f9d51ea8", document = 137 },
+  { line = 95, id = "494bbeea7642cd26", document = 138 },
+  { line = 96, id = "4e0480621af88251", document = 139 },
+  { line = 97, id = "6197f21a17b3f67d", document = 140 },
+  { line = 98, id = "6c62607417cf4d6d", document = 141 },
+  { line = 99, id = "70eb6d87bacc6f48", document = 142 },
+  { line = 100, id = "79a97538c5296c40", document = 143 },
+  { line = 101, id = "7ed5e088a35e138c", document = 144 },
+  { line = 102, id = "80b058376a5a142c", document = 145 },
+  { line = 103, id = "8c9b004f7669d5bd", document = 129 },
+  { line = 104, id = "8f47e7e994a0de4d", document = 146 },
+  { line = 105, id = "9a1231bde5d67b55", document = 147 },
+  { line = 106, id = "a12122c92b0fb2d5", document = 148 },
+  { line = 107, id = "a5c0edaab81f0b66", document = 149 },
+  { line = 108, id = "a8e1d3918943f288", document = 150 },
+  { line = 109, id = "ac6d8a98e9ef73f6", document = 151 },
+  { line = 110, id = "b8f858ee85165ad5", document = 152 },
+  { line = 111, id = "c229a24c4abcdfc2", document = 153 },
+  { line = 112, id = "c4c5da9400e6bbc3", document = 154 },
+  { line = 113, id = "c7e2f0049e65bc92", document = 155 },
+  { line = 114, id = "c9bf0893bcf7930c", document = 156 },
+  { line = 115, id = "e1dc94c6daadca8e", document = 157 },
+  { line = 116, id = "e992556f4bf1807e", document = 158 },
+  { line = 117, id = "ed338a5816272652", document = 159 },
+  { line = 118, id = "f07ddb21580b24ef", document = 160 },
+  { line = 119, id = "f1ededde8caa3208", document = 161 },
+  { line = 120, id = "f86dbb239fed12d5", document = 162 },
+  { line = 121, id = "0246f8a0b524f1c4", document = 163 },
+  { line = 122, id = "0569488830cc9cec", document = 164 },
+  { line = 123, id = "0ff2114bb9bbf992", document = 165 },
+  { line = 124, id = "119fe50eb3a19951", document = 166 },
+  { line = 125, id = "1e175d4749fe39ab", document = 167 },
+  { line = 126, id = "203c9d2e6f9044fe", document = 168 },
+  { line = 127, id = "2516cb529b49364a", document = 169 },
+  { line = 128, id = "2b3bba2f114b23b2", document = 170 },
+  { line = 129, id = "2e0c111ae0c1acc1", document = 171 },
+  { line = 130, id = "41d3c9c5598d6ce2", document = 172 },
+  { line = 131, id = "4d41f5d9092f218f", document = 173 },
+  { line = 132, id = "55de8ff025d9f99f", document = 174 },
+  { line = 133, id = "65ebd248914a8039", document = 175 },
+  { line = 134, id = "6bf9c7f8c196f7f8", document = 176 },
+  { line = 135, id = "6c891458f1de12ef", document = 177 },
+  { line = 136, id = "77005b1b00c65df0", document = 178 },
+  { line = 137, id = "7938bf94efc553fd", document = 179 },
+  { line = 138, id = "81fda263d729f4e8", document = 180 },
+  { line = 139, id = "8212bbd174a50b21", document = 181 },
+  { line = 140, id = "891953b511b01a84", document = 182 },
+  { line = 141, id = "8fe043086679950b", document = 183 },
+  { line = 142, id = "9122c71d6d314217", document = 184 },
+  { line = 143, id = "95a6417b905017b2", document = 185 },
+  { line = 144, id = "9661563da3ab1ff8", document = 186 },
+  { line = 145, id = "9d451eed0c736582", document = 187 },
+  { line = 146, id = "9d6520ccc06667de", document = 188 },
+  { line = 147, id = "aeb7398dc41e9d76", document = 189 },
+  { line = 148, id = "b31f4c6458dd34df", document = 190 },
+  { line = 149, id = "b38e5f23c0b0262f", document = 191 },
+  { line = 150, id = "bac4333580055f59", document = 192 },
+  { line = 151, id = "c124745bca125a37", document = 193 },
+  { line = 152, id = "c23d4fccb1194365", document = 194 },
+  { line = 153, id = "c5901488b1a13586", document = 195 },
+  { line = 154, id = "d0a67d90c8f8cc3d", document = 196 },
+  { line = 155, id = "deb07ffb54e1f2bc", document = 197 },
+  { line = 156, id = "e2c0cbb7cb9a094f", document = 198 },
+  { line = 157, id = "f143d29a7f9d60c5", document = 199 },
+  { line = 158, id = "f7094dd4c291372d", document = 200 },
+  { line = 159, id = "f73c10267be86297", document = 201 },
+  { line = 160, id = "f8b46e499c8fcd7f", document = 202 },
+  { line = 161, id = "014622c4cb83084b", document = 203 },
+  { line = 162, id = "11b970cbe94e956c", document = 204 },
+  { line = 163, id = "1c24ff0435ae67e6", document = 205 },
+  { line = 164, id = "20c217aae1fbc8c4", document = 206 },
+  { line = 165, id = "2375b6a30fbeab25", document = 207 },
+  { line = 166, id = "288db10a75a8c5bd", document = 208 },
+  { line = 167, id = "2d401fc8ab304071", document = 209 },
+  { line = 168, id = "2e9800645f3627ba", document = 210 },
+  { line = 169, id = "305e8596f9cf59c1", document = 211 },
+  { line = 170, id = "306780ff3085b2dc", document = 212 },
+  { line = 171, id = "368011d90af09c79", document = 213 },
+  { line = 172, id = "3a9fa12b0b3fe741", document = 214 },
+  { line = 173, id = "3c4bb1731a48919e", document = 215 },
+  { line = 174, id = "41b72350c895f9dd", document = 216 },
+  { line = 175, id = "4676a075c7d9aba4", document = 217 },
+  { line = 176, id = "47eefa2c3328e3b4", document = 218 },
+  { line = 177, id = "494bbeea7642cd26", document = 219 },
+  { line = 178, id = "4c558735896d93bc", document = 220 },
+  { line = 179, id = "55c8f9311d2482e9", document = 221 },
+  { line = 180, id = "607dc772f18c6d40", document = 205 },
+  { line = 181, id = "712d66c112c8e069", document = 35 },
+  { line = 182, id = "9b5f0898c6398a8a", document = 222 },
+  { line = 183, id = "ababb83e193f229f", document = 223 },
+  { line = 184, id = "b0af583d85b47642", document = 224 },
+  { line = 185, id = "b1e0219c3d6f2870", document = 225 },
+  { line = 186, id = "baaaac347fd10608", document = 226 },
+  { line = 187, id = "bc22b279fb24786e", document = 227 },
+  { line = 188, id = "c9c2299beaa4ff39", document = 228 },
+  { line = 189, id = "cacf5e8756df7d99", document = 229 },
+  { line = 190, id = "cc8ed2ed8c8793a1", document = 230 },
+  { line = 191, id = "d7e426c8af8a2b67", document = 231 },
+  { line = 192, id = "db9712ed79c758bd", document = 232 },
+  { line = 193, id = "e6fc0d19b9509f7c", document = 233 },
+  { line = 194, id = "ebb6eecd5d8880de", document = 234 },
+  { line = 195, id = "ebe53eb5d5385d35", document = 235 },
+  { line = 196, id = "f188de700e6811fe", document = 236 },
+  { line = 197, id = "f56fa67e76b32822", document = 39 },
+  { line = 198, id = "f816aacc3f32619c", document = 237 },
+  { line = 199, id = "f8cb682bb6269ed6", document = 238 },
+  { line = 200, id = "fbbb1a19c88bbed7", document = 239 },
+  { line = 201, id = "005e6e376fe43348", document = 240 },
+  { line = 202, id = "016fe391e3893ec1", document = 241 },
+  { line = 203, id = "0344b0e1e6795ff4", document = 242 },
+  { line = 204, id = "056492064f6bed92", document = 243 },
+  { line = 205, id = "0beb8dd9e831e9e8", document = 244 },
+  { line = 206, id = "0e514d80f653d048", document = 245 },
+  { line = 207, id = "44d381b9556d8f36", document = 246 },
+  { line = 208, id = "4c81f442a0f195c1", document = 247 },
+  { line = 209, id = "4fa6042e76e94a18", document = 248 },
+  { line = 210, id = "506c1490e2f38f82", document = 249 },
+  { line = 211, id = "69ff372071a38055", document = 250 },
+  { line = 212, id = "6a71d00da883d811", document = 251 },
+  { line = 213, id = "716fd16dd5cb9189", document = 252 },
+  { line = 214, id = "735f6adbe2439843", document = 253 },
+  { line = 215, id = "7710e8ea544793b0", document = 254 },
+  { line = 216, id = "776c622768207f87", document = 255 },
+  { line = 217, id = "79a56ff6c7a0a081", document = 256 },
+  { line = 218, id = "8b58bd00a8bbf50e", document = 257 },
+  { line = 219, id = "8f97609a37711f30", document = 258 },
+  { line = 220, id = "94fb86fe69760f87", document = 259 },
+  { line = 221, id = "974f20efb6df40ec", document = 260 },
+  { line = 222, id = "9f84b1c14e38ea0e", document = 261 },
+  { line = 223, id = "a0668394d36a44aa", document = 262 },
+  { line = 224, id = "a3dcd83d95a62437", document = 263 },
+  { line = 225, id = "a9ec91e073e4076e", document = 264 },
+  { line = 226, id = "ab7c1e862b7a9b36", document = 265 },
+  { line = 227, id = "bfbb486497ace357", document = 266 },
+  { line = 228, id = "c8240d80adb3d9d4", document = 267 },
+  { line = 229, id = "cf33a07a799beacc", document = 241 },
+  { line = 230, id = "d289dd41f164943a", document = 268 },
+  { line = 231, id = "d59d166e0cff3922", document = 269 },
+  { line = 232, id = "d6ee7075e7f7a2ac", document = 270 },
+  { line = 233, id = "d716a78c62ee4394", document = 271 },
+  { line = 234, id = "db9712ed79c758bd", document = 272 },
+  { line = 235, id = "dd76d7e21a17f348", document = 273 },
+  { line = 236, id = "e778d77c3cbfc2d3", document = 274 },
+  { line = 237, id = "eb00c9afccd88c63", document = 275 },
+  { line = 238, id = "f4ae2892de924e63", document = 276 },
+  { line = 239, id = "fa05555898bc8052", document = 277 },
+  { line = 240, id = "fa79ee6791cdd721", document = 278 },
 ]

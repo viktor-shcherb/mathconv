@@ -18,12 +18,7 @@ use std::sync::LazyLock;
 
 use divan::Bencher;
 use mathconv::Workspace;
-use mathconv_bench::{FormulaFile, Pair, load, pairs};
-
-/// A formula of one element.
-const TOKEN: &str = "<math><mi>x</mi></math>";
-/// A formula of five elements, the median of the benchmark set.
-const TYPICAL: &str = "<math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></math>";
+use mathconv_bench::{FormulaFile, Pair, load, pairs, samples};
 
 static FILES: LazyLock<Vec<FormulaFile>> = LazyLock::new(|| {
     load(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/formulas")))
@@ -45,7 +40,8 @@ impl fmt::Debug for Cell {
             .file
             .name
             .strip_suffix(".txt")
-            .unwrap_or(&self.file.name);
+            .unwrap_or(&self.file.name)
+            .replace('/', "-");
         write!(f, "{name}/{}", self.pair.name)
     }
 }
@@ -62,7 +58,12 @@ impl fmt::Debug for Format {
 fn cells() -> Vec<Cell> {
     FILES
         .iter()
-        .flat_map(|file| PAIRS.iter().map(move |pair| Cell { file, pair }))
+        .flat_map(|file| {
+            PAIRS
+                .iter()
+                .filter(|pair| file.is_for(pair))
+                .map(move |pair| Cell { file, pair })
+        })
         .collect()
 }
 
@@ -107,13 +108,13 @@ fn convert_file(bencher: Bencher, cell: &Cell) {
 #[divan::bench(args = formats())]
 fn one_token(bencher: Bencher, format: &Format) {
     bencher
-        .with_inputs(|| warm(format.0, TOKEN))
+        .with_inputs(|| warm(format.0, samples(format.0.source).0))
         .bench_local_refs(|workspace| {
             black_box(
                 format
                     .0
                     .converter
-                    .convert(black_box(TOKEN), workspace)
+                    .convert(black_box(samples(format.0.source).0), workspace)
                     .output
                     .len(),
             )
@@ -124,13 +125,13 @@ fn one_token(bencher: Bencher, format: &Format) {
 #[divan::bench(args = formats())]
 fn typical_formula(bencher: Bencher, format: &Format) {
     bencher
-        .with_inputs(|| warm(format.0, TYPICAL))
+        .with_inputs(|| warm(format.0, samples(format.0.source).1))
         .bench_local_refs(|workspace| {
             black_box(
                 format
                     .0
                     .converter
-                    .convert(black_box(TYPICAL), workspace)
+                    .convert(black_box(samples(format.0.source).1), workspace)
                     .output
                     .len(),
             )
@@ -146,7 +147,7 @@ fn typical_formula_fresh_workspace(bencher: Bencher, format: &Format) {
             format
                 .0
                 .converter
-                .convert(black_box(TYPICAL), &mut workspace)
+                .convert(black_box(samples(format.0.source).1), &mut workspace)
                 .output
                 .len(),
         )

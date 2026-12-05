@@ -1,0 +1,6 @@
+input = '\[x+1\]'
+expected = 'x + 1'
+source = "latex"
+display = true
+tags = ["latex", "display"]
+origin = "hand-written"

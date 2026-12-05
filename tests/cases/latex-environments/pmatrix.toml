@@ -1,0 +1,5 @@
+input = '\begin{pmatrix} a & b \\ c & d \end{pmatrix}'
+expected = '\begin{pmatrix}a & b \\ c & d\end{pmatrix}'
+source = "latex"
+tags = ["latex:environments", "table"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '\frac12 + \sqrt[3]{x}'
+expected = '\frac{1}{2} + \sqrt[3]{x}'
+source = "latex"
+tags = ["latex", "fraction", "root"]
+origin = "hand-written"

@@ -19,6 +19,7 @@
 \Cap
 \Cup
 \Delta
+\Diamond
 \Doteq
 \Downarrow
 \Finv
@@ -150,6 +151,11 @@
 \doteqdot
 \dotplus
 \dots
+\dotsb
+\dotsc
+\dotsi
+\dotsm
+\dotso
 \dot{}
 \doublebarwedge
 \downarrow
@@ -177,6 +183,7 @@
 \geq
 \geqq
 \geqslant
+\gets
 \gg
 \ggg
 \gimel
@@ -185,6 +192,7 @@
 \gneqq
 \gnsim
 \grave{}
+\gt
 \gtrapprox
 \gtrdot
 \gtreqless
@@ -205,10 +213,13 @@
 \infty
 \int
 \intercal
+\intop
 \iota
 \jmath
 \kappa
+\lVert
 \lambda
+\land
 \langle
 \lbrace
 \lbrack
@@ -216,6 +227,7 @@
 \ldotp
 \ldots
 \le
+\leadsto
 \leftarrow
 \leftarrowtail
 \leftharpoondown
@@ -237,6 +249,7 @@
 \lesssim
 \lfloor
 \lgroup
+\lhd
 \ll
 \llcorner
 \lll
@@ -252,9 +265,12 @@
 \longrightarrow
 \looparrowleft
 \looparrowright
+\lor
 \lozenge
 \lrcorner
+\lt
 \ltimes
+\lvert
 \lvertneqq
 \maltese
 \mapsto
@@ -329,6 +345,7 @@
 \oiint
 \oint
 \omega
+\omicron
 \ominus
 \oplus
 \oslash
@@ -336,6 +353,7 @@
 \overleftarrow{}
 \overleftrightarrow{}
 \overrightarrow{}
+\owns
 \parallel
 \partial
 \perp
@@ -357,12 +375,15 @@
 \psi
 \qquad
 \quad
+\rVert
 \rangle
 \rbrace
 \rbrack
 \rceil
+\restriction
 \rfloor
 \rgroup
+\rhd
 \rho
 \rightarrow
 \rightarrowtail
@@ -376,12 +397,15 @@
 \risingdotseq
 \rmoustache
 \rtimes
+\rvert
 \searrow
 \setminus
 \sharp
+\shortmid
 \sigma
 \sim
 \simeq
+\smallfrown
 \smile
 \space
 \spadesuit
@@ -437,6 +461,8 @@
 \underleftrightarrow{}
 \underline{}
 \underrightarrow{}
+\unlhd
+\unrhd
 \uparrow
 \updownarrow
 \upharpoonleft
@@ -451,6 +477,7 @@
 \varnothing
 \varphi
 \varpi
+\varpropto
 \varrho
 \varsigma
 \varsubsetneqq
