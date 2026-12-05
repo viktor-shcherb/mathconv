@@ -12,6 +12,7 @@
 //! ```
 
 mod ledger;
+mod markup;
 mod read;
 mod rewrite;
 mod tables;

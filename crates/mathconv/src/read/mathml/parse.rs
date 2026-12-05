@@ -1,13 +1,12 @@
 //! The tolerant MathML parser and the MathML tree it produces.
 //!
-//! The parser reads the input bytes once. It finds the next `<` with a
-//! byte search and treats everything before it as text, in which it
-//! finds the next `&` the same way. It accepts
-//! XML and HTML5 MathML and repairs unclosed and misordered tags.
+//! The shared markup scanner splits the input into text and tags; the
+//! parser recognises MathML's names in them and builds the tree, repairing
+//! unclosed and misordered tags.
 
 use super::lower::MAX_DEPTH;
 use super::names::{Attr, Name};
-use crate::tables;
+use crate::markup::{self, Attribute, Markup, Scanner, Tag};
 use crate::tree::{TextRef, Texts};
 
 /// The elements of the first `math` element, with their attributes and
@@ -16,7 +15,7 @@ use crate::tree::{TextRef, Texts};
 #[derive(Debug, Default)]
 pub struct Document {
     items: Vec<Item>,
-    attributes: Vec<Attribute>,
+    attributes: Vec<Attribute<Attr>>,
     /// Indices of the open elements while parsing.
     open: Vec<u32>,
     /// The number of `math` elements that follow the first one.
@@ -72,12 +71,6 @@ impl Element {
     pub fn with_name(self, name: Name) -> Self {
         Self { name, ..self }
     }
-}
-
-#[derive(Clone, Copy, Debug)]
-struct Attribute {
-    name: Attr,
-    value: TextRef,
 }
 
 impl Document {
@@ -178,8 +171,6 @@ pub fn parse(input: &str, document: &mut Document, scratch: &mut String) {
     document.extra_math = 0;
     let mut parser = Parser {
         input,
-        bytes: input.as_bytes(),
-        position: 0,
         document,
         scratch,
         merge_target: None,
@@ -191,8 +182,6 @@ pub fn parse(input: &str, document: &mut Document, scratch: &mut String) {
 
 struct Parser<'a> {
     input: &'a str,
-    bytes: &'a [u8],
-    position: usize,
     document: &'a mut Document,
     scratch: &'a mut String,
     /// The text item that following text joins, while no element has
@@ -211,153 +200,34 @@ struct Parser<'a> {
 /// matching a closing tag takes bounded time.
 const MAX_KEPT_DEPTH: usize = MAX_DEPTH as usize + 1;
 
-/// One tag read from the input.
-struct Tag {
-    local_name: TextRef,
-    closing: bool,
-    self_closing: bool,
-    attributes_start: usize,
-}
-
 impl Parser<'_> {
     fn run(&mut self) {
-        while self.position < self.bytes.len() {
-            let start = self.position;
-            let next = self.find_byte(start, b'<').unwrap_or(self.bytes.len());
-            if next > start {
-                self.text(start, next, true);
+        let mut scanner = Scanner::new(self.input);
+        while !scanner.at_end() {
+            let (start, end) = scanner.text();
+            if end > start {
+                self.text(start, end, true);
             }
-            self.position = next;
-            if next < self.bytes.len() && self.markup() {
-                self.closed = true;
+            if scanner.at_end() {
+                break;
+            }
+            let attributes_start = self.document.attributes.len();
+            match scanner.markup(&mut self.document.attributes, self.scratch, Attr::of) {
+                Markup::Tag(tag) => {
+                    if self.apply(&tag, attributes_start) {
+                        self.closed = true;
+                    }
+                }
+                Markup::Text { start, end } => self.text(start, end, false),
+                Markup::Skipped => {}
             }
         }
         self.close_all();
     }
 
-    /// Reads the markup at a `<`. Returns true when the root element closed.
-    fn markup(&mut self) -> bool {
-        let start = self.position;
-        // Only a tag follows `<` directly by a name; the rest start with
-        // `<!` or `<?`.
-        if !matches!(self.byte(start + 1), Some(b'!' | b'?')) {
-            if let Some(tag) = self.tag() {
-                return self.apply(&tag);
-            }
-            // A `<` that starts no markup is text.
-            self.text(start, start + 1, false);
-            self.position = start + 1;
-        } else if self.starts_with(start, b"<!--") {
-            self.position = self
-                .find_from(start + 4, b"-->")
-                .map_or(self.bytes.len(), |end| end + 3);
-        } else if self.starts_with(start, b"<![CDATA[") {
-            let end = self
-                .find_from(start + 9, b"]]>")
-                .unwrap_or(self.bytes.len());
-            self.text(start + 9, end, false);
-            self.position = (end + 3).min(self.bytes.len());
-        } else {
-            self.position = self
-                .find_byte(start + 2, b'>')
-                .map_or(self.bytes.len(), |end| end + 1);
-        }
-        false
-    }
-
-    /// Reads a tag at a `<`, storing its attributes at the end of the
-    /// attribute array. Returns `None` when no name follows.
-    fn tag(&mut self) -> Option<Tag> {
-        let mut position = self.position + 1;
-        let closing = self.byte(position) == Some(b'/');
-        if closing {
-            position += 1;
-        }
-        if !self.byte(position).is_some_and(|b| b.is_ascii_alphabetic()) {
-            return None;
-        }
-        let mut local_start = position;
-        while let Some(b) = self.byte(position)
-            && !b.is_ascii_whitespace()
-            && b != b'/'
-            && b != b'>'
-        {
-            position += 1;
-            if b == b':' {
-                local_start = position;
-            }
-        }
-        let position_after_name = position;
-        let attributes_start = self.document.attributes.len();
-        let mut self_closing = false;
-        loop {
-            position = self.skip_while(position, |b| b.is_ascii_whitespace());
-            match self.byte(position) {
-                None => break,
-                Some(b'>') => {
-                    position += 1;
-                    break;
-                }
-                Some(b'/') => {
-                    self_closing = self.byte(position + 1) == Some(b'>');
-                    position += 1;
-                }
-                Some(_) => position = self.attribute(position, closing),
-            }
-        }
-        self.position = position;
-        Some(Tag {
-            local_name: TextRef::input(local_start, position_after_name),
-            closing,
-            self_closing,
-            attributes_start,
-        })
-    }
-
-    /// Reads one attribute starting at `position` and returns the position
-    /// after it. Attributes of closing tags, and attributes the reader
-    /// does not use, are read and not stored.
-    fn attribute(&mut self, position: usize, discard: bool) -> usize {
-        let name_start = position;
-        let mut position = self.skip_while(position, |b| {
-            !b.is_ascii_whitespace() && b != b'=' && b != b'>' && b != b'/'
-        });
-        if position == name_start {
-            // A stray `=` is skipped.
-            return position + 1;
-        }
-        let name = if discard {
-            None
-        } else {
-            Attr::of(self.input.get(name_start..position).unwrap_or(""))
-        };
-        let mut value = TextRef::EMPTY;
-        let after_name = self.skip_while(position, |b| b.is_ascii_whitespace());
-        if self.byte(after_name) == Some(b'=') {
-            position = self.skip_while(after_name + 1, |b| b.is_ascii_whitespace());
-            let (value_start, value_end, next) =
-                if let Some(quote @ (b'"' | b'\'')) = self.byte(position) {
-                    let end = self
-                        .find_byte(position + 1, quote)
-                        .unwrap_or(self.bytes.len());
-                    (position + 1, end, (end + 1).min(self.bytes.len()))
-                } else {
-                    let end = self.skip_while(position, |b| !b.is_ascii_whitespace() && b != b'>');
-                    (position, end, end)
-                };
-            if name.is_some() {
-                value = decode(self.input, value_start, value_end, self.scratch).0;
-            }
-            position = next;
-        }
-        if let Some(name) = name {
-            self.document.attributes.push(Attribute { name, value });
-        }
-        position
-    }
-
-    /// Applies a tag to the tree. Returns true when the root element closed.
-    fn apply(&mut self, tag: &Tag) -> bool {
+    /// Applies a tag, whose attributes start at `attributes_start`, to
+    /// the tree. Returns true when the root element closed.
+    fn apply(&mut self, tag: &Tag, attributes_start: usize) -> bool {
         let local = self
             .input
             .get(tag.local_name.start()..tag.local_name.end())
@@ -372,18 +242,18 @@ impl Parser<'_> {
             if name == Name::Math {
                 self.document.extra_math = self.document.extra_math.saturating_add(1);
             }
-            self.document.attributes.truncate(tag.attributes_start);
+            self.document.attributes.truncate(attributes_start);
             return false;
         }
         let started = !self.document.items.is_empty();
         if !started && name != Name::Math {
-            self.document.attributes.truncate(tag.attributes_start);
+            self.document.attributes.truncate(attributes_start);
             return false;
         }
         if self.in_token() {
             if name == Name::Other {
                 // Other markup inside a token element only adds its text.
-                self.document.attributes.truncate(tag.attributes_start);
+                self.document.attributes.truncate(attributes_start);
                 return false;
             }
             if !self.token_becomes_row(name) {
@@ -391,7 +261,7 @@ impl Parser<'_> {
             }
         }
         if self.document.open.len() > MAX_KEPT_DEPTH {
-            self.document.attributes.truncate(tag.attributes_start);
+            self.document.attributes.truncate(attributes_start);
             if !tag.self_closing {
                 self.ignored += 1;
             }
@@ -403,8 +273,8 @@ impl Parser<'_> {
             data: ItemData::Element(Element {
                 name,
                 local_name: tag.local_name,
-                attributes_start: count(tag.attributes_start),
-                attributes_len: count(self.document.attributes.len() - tag.attributes_start),
+                attributes_start: count(attributes_start),
+                attributes_len: count(self.document.attributes.len() - attributes_start),
             }),
             end: id.saturating_add(1),
         });
@@ -539,7 +409,8 @@ impl Parser<'_> {
         let raw = TextRef::input(start, end);
         let piece_has_entities = decode_entities
             && self
-                .bytes
+                .input
+                .as_bytes()
                 .get(start..end)
                 .is_some_and(|piece| piece.contains(&b'&'));
         let target = self.merge_target.and_then(|i| {
@@ -550,7 +421,7 @@ impl Parser<'_> {
         });
         let Some((index, previous)) = target else {
             let (text, unknown_entities) = if piece_has_entities {
-                decode(self.input, start, end, self.scratch)
+                markup::decode(self.input, start, end, self.scratch)
             } else {
                 (raw, false)
             };
@@ -591,7 +462,7 @@ impl Parser<'_> {
                     begin
                 };
             let unknown = if piece_has_entities {
-                decode(self.input, start, end, self.scratch).1
+                markup::decode(self.input, start, end, self.scratch).1
             } else {
                 self.scratch
                     .push_str(self.input.get(start..end).unwrap_or(""));
@@ -604,48 +475,6 @@ impl Parser<'_> {
             item.data = ItemData::Text(joined);
         }
     }
-
-    fn byte(&self, position: usize) -> Option<u8> {
-        self.bytes.get(position).copied()
-    }
-
-    fn starts_with(&self, position: usize, prefix: &[u8]) -> bool {
-        self.bytes.get(position..).is_some_and(|rest| {
-            rest.len() >= prefix.len()
-                && rest
-                    .iter()
-                    .zip(prefix)
-                    .all(|(a, b)| a.eq_ignore_ascii_case(b))
-        })
-    }
-
-    /// The position of the next `byte` at or after `from`.
-    fn find_byte(&self, from: usize, byte: u8) -> Option<usize> {
-        let found = self.bytes.get(from..)?.iter().position(|&b| b == byte)?;
-        Some(from + found)
-    }
-
-    /// The position of the next occurrence of `needle` at or after `from`.
-    fn find_from(&self, from: usize, needle: &[u8]) -> Option<usize> {
-        let rest = self.bytes.get(from..)?;
-        let first = *needle.first()?;
-        let mut offset = 0;
-        while let Some(found) = rest.get(offset..)?.iter().position(|&b| b == first) {
-            let at = offset + found;
-            if rest.get(at..)?.starts_with(needle) {
-                return Some(from + at);
-            }
-            offset = at + 1;
-        }
-        None
-    }
-
-    fn skip_while(&self, mut position: usize, keep: impl Fn(u8) -> bool) -> usize {
-        while self.byte(position).is_some_and(&keep) {
-            position += 1;
-        }
-        position
-    }
 }
 
 /// Converts a length of a document array to an index. The arrays stay
@@ -653,90 +482,4 @@ impl Parser<'_> {
 /// [`crate::MAX_INPUT_LEN`] bytes.
 fn count(len: usize) -> u32 {
     u32::try_from(len).unwrap_or(u32::MAX)
-}
-
-/// Decodes the input range `start..end`, replacing entities and character
-/// references. Text with references is written to the end of `scratch`.
-/// Returns the decoded text and whether a reference was kept as literal
-/// text because it names no character.
-fn decode(input: &str, start: usize, end: usize, scratch: &mut String) -> (TextRef, bool) {
-    let Some(raw) = input.get(start..end) else {
-        return (TextRef::EMPTY, false);
-    };
-    if !raw.contains('&') {
-        return (TextRef::input(start, end), false);
-    }
-    let scratch_start = scratch.len();
-    let mut unknown = false;
-    for_each_reference(raw, |written, meaning| match meaning {
-        Meaning::Literal => scratch.push_str(written),
-        Meaning::Unknown => {
-            unknown = true;
-            scratch.push_str(written);
-        }
-        Meaning::Character(character) => scratch.push(character),
-        Meaning::Entity(text) => scratch.push_str(text),
-    });
-    (TextRef::scratch(scratch_start, scratch.len()), unknown)
-}
-
-/// Calls `found` with the range of each reference in `raw` that names
-/// no character.
-pub fn unknown_references(raw: &str, mut found: impl FnMut(usize, usize)) {
-    let mut offset = 0;
-    for_each_reference(raw, |written, meaning| {
-        if let Meaning::Unknown = meaning {
-            found(offset, offset + written.len());
-        }
-        offset += written.len();
-    });
-}
-
-/// What a piece of text between references, or a reference, stands for.
-enum Meaning {
-    /// Itself: text without references, or an `&` that starts none.
-    Literal,
-    /// A reference that names no character; it stays as written.
-    Unknown,
-    Character(char),
-    Entity(&'static str),
-}
-
-/// Splits `raw` into pieces, each as written with its meaning.
-fn for_each_reference<'a>(raw: &'a str, mut piece: impl FnMut(&'a str, Meaning)) {
-    let mut rest = raw;
-    while let Some(amp) = rest.find('&') {
-        piece(rest.get(..amp).unwrap_or(""), Meaning::Literal);
-        let after = rest.get(amp + 1..).unwrap_or("");
-        let name_len = after
-            .bytes()
-            .position(|b| !(b.is_ascii_alphanumeric() || b == b'#'))
-            .unwrap_or(after.len());
-        let name = after.get(..name_len).unwrap_or("");
-        if name.is_empty() || after.as_bytes().get(name_len) != Some(&b';') {
-            piece("&", Meaning::Literal);
-            rest = after;
-            continue;
-        }
-        let meaning = match name.strip_prefix('#') {
-            Some(number) => character_reference(number).map(Meaning::Character),
-            None => tables::entity(name).map(Meaning::Entity),
-        };
-        piece(
-            rest.get(amp..amp + name_len + 2).unwrap_or(""),
-            meaning.unwrap_or(Meaning::Unknown),
-        );
-        rest = after.get(name_len + 1..).unwrap_or("");
-    }
-    piece(rest, Meaning::Literal);
-}
-
-/// The character of a numeric reference body such as `#945` or `#x3B1`
-/// without its `#`.
-fn character_reference(number: &str) -> Option<char> {
-    let value = match number.strip_prefix(['x', 'X']) {
-        Some(hex) => u32::from_str_radix(hex, 16).ok()?,
-        None => number.parse().ok()?,
-    };
-    char::from_u32(value).filter(|&c| c != '\0')
 }
