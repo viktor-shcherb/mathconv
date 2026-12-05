@@ -192,8 +192,9 @@ pub struct Operator {
     pub space_before: u8,
     /// Space after the operator, in eighteenths of an em, at most 7.
     pub space_after: u8,
-    /// Whether the `form` attribute gave the form. Such a form stays
-    /// when the operator's position in its row changes.
+    /// Whether the source stated the form, as the MathML `form`
+    /// attribute does. Such a form stays when the operator's position in
+    /// its row changes.
     pub form_fixed: bool,
 }
 
