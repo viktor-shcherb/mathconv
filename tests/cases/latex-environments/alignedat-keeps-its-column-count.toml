@@ -1,0 +1,6 @@
+input = '''\begin{alignedat}{2} a &= b & c &= d \end{alignedat}'''
+expected = '\begin{alignedat}{2}a & = b & c & = d\end{alignedat}'
+source = "latex"
+tags = ["latex:environments"]
+fallbacks = ["unknown-environment"]
+origin = "hand-written"

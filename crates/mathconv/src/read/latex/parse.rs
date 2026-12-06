@@ -1622,6 +1622,18 @@ impl<'a> Parser<'a> {
             }
         } else {
             self.record(FallbackCode::UnknownEnvironment, name_text);
+            // The column count of `alignat` and `alignedat` is an
+            // argument, kept in its braces.
+            let mut parts = Builder::EMPTY;
+            if count {
+                let next = self.lex.next_raw_nonspace();
+                if next.kind == TokKind::Open {
+                    let argument = self.verbatim_argument(next);
+                    parts.push(self.syntax, argument);
+                } else {
+                    self.lex.back(next);
+                }
+            }
             let (first, stop) = self.list(stops);
             let table = self.rows(
                 first,
@@ -1631,12 +1643,13 @@ impl<'a> Parser<'a> {
                 stops,
                 name_text,
             );
+            parts.push(self.syntax, table);
             let node = self.syntax.add(Syn::Verbatim {
                 head: name_text,
                 environment: true,
                 square_brackets: 0,
             });
-            self.syntax.set_first(node, table);
+            self.syntax.set_first(node, parts.first);
             node
         }
     }

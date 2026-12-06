@@ -1,0 +1,7 @@
+input = '''\begin{alignat}{2} a &= b &\quad c &= d \\ e &= f & g &= h \end{alignat}'''
+expected = '\begin{alignat}{2}a & = b & \quad c & = d \\e & = f & g & = h\end{alignat}'
+source = "latex"
+tags = ["latex:environments"]
+fallbacks = ["unknown-environment"]
+display = true
+origin = "hand-written"
