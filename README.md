@@ -90,7 +90,7 @@ sites, Wikipedia and common converters
 
 | From | To | Formulas | Fully converted | Accepted by KaTeX | Accepted by MathJax | Idempotent | Looks like author's LaTeX | Looks like normalised LaTeX |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | latex | 19,820 | 99.1% | 100.0% | 100.0% | 97.4% | 88.8% | 76.9% |
+| mathml | latex | 19,820 | 99.1% | 100.0% | 100.0% | 97.6% | 88.8% | 76.9% |
 | mathml | text | 19,820 | 99.5% | - | - | - | - | - |
 | latex | latex | 16,323 | 96.7% | 97.5% | 97.5% | 99.8% | 92.8% | 85.9% |
 | latex | text | 16,323 | 96.8% | - | - | - | - | - |

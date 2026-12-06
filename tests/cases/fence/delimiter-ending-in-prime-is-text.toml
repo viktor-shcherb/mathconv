@@ -1,4 +1,4 @@
 input = '''<math><mfenced open="′" close="%′"><mi>a</mi></mfenced><msup><mi/><mn>2</mn></msup></math>'''
-expected = '''\text{′}a\text{\%′}^2'''
+expected = '\text{′}a\text{\%′}{}^2'
 tags = ["fence"]
 origin = "hand-written"

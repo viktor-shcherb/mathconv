@@ -1,0 +1,4 @@
+input = '<math><mi>f</mi><msup><mrow/><mo>′</mo></msup><mo>(</mo><mi>x</mi><mo>)</mo></math>'
+expected = '''f'(x)'''
+tags = ["script"]
+origin = "hand-written"

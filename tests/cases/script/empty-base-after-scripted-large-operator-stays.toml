@@ -1,4 +1,4 @@
 input = '<math><mo>∑</mo><msub><mrow/><mi>j</mi></msub><msub><mrow/><mi>k</mi></msub></math>'
-expected = '\sum_j {}_k'
+expected = '\sum {}_j{}_k'
 tags = ["script"]
 origin = "hand-written"

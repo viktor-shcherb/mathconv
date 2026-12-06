@@ -1,4 +1,4 @@
 input = '''<math><mfenced open="(" close="″"><mi>x</mi></mfenced><msup><mi/><mn>2</mn></msup></math>'''
-expected = '''(x\text{″}^2'''
+expected = '(x\text{″}{}^2'
 tags = ["fence"]
 origin = "hand-written"

@@ -1,0 +1,1 @@
+In LaTeX output, scripts on an empty base keep their empty group, so they stay where the source sets them: `a = {}^1 b` gave `a =^1 b` and now gives `a = {}^{1}b`. Only primes or a degree sign attach to a preceding identifier, number or fence, as in `f'` and `90^{\circ}`.

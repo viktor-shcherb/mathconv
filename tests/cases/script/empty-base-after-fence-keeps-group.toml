@@ -1,4 +1,4 @@
 input = '<math><mo>(</mo><mi>a</mi><mo>)</mo><msup><mi/><mn>2</mn></msup></math>'
-expected = '(a)^2'
+expected = '(a){}^2'
 tags = ["script"]
 origin = "hand-written"

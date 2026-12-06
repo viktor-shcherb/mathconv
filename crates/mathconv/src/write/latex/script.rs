@@ -2,7 +2,7 @@
 //! one base with one subscript and one superscript, as limits do.
 
 use super::{Latex, under_over, variant_command};
-use crate::tree::{Class, Form, Kind, MathStyle, NodeId, Operator, OperatorProperties, Token};
+use crate::tree::{Class, Kind, MathStyle, NodeId, Token};
 use crate::write::under_over::{Limits, limits};
 use crate::write::{Held, Superscript, Writer};
 
@@ -10,8 +10,8 @@ use crate::write::{Held, Superscript, Writer};
 /// pairs. Each pair of left scripts follows an empty group, and the base
 /// follows them. A right pair after the first written one also follows
 /// an empty group, so that it does not join the scripts before it. An
-/// empty base with no left scripts is left out when its scripts attach
-/// to the item before the node (see [`attaches`]).
+/// empty base is an empty group, left out only when its scripts are a
+/// mark that attaches to the item before the node (see [`attaches`]).
 pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, left_pairs: u32) {
     let tree = w.tree;
     let Some(base_id) = tree.children(id).next() else {
@@ -92,52 +92,35 @@ fn first_pair(
     None
 }
 
-/// Whether scripts `sub` and `sup` can attach to node `before`, the item
-/// before an empty base, without an empty group between them. That holds
-/// when `before` is a token that is not an operator or is one that takes
-/// scripts (see [`takes_scripts`]), a text, a fence, or a script with one
-/// pair and a base, and when the new scripts do not clash with the
-/// scripts that the output so far ends with: they may not repeat a
-/// script it carries, and a subscript may not follow its superscript,
-/// primes included.
+/// Whether scripts `sub` and `sup` on an empty base attach to node
+/// `before`, the item before it in the same row, without the empty group
+/// between them. That holds only for a mark that the author attaches to
+/// that item: a superscript of primes or a degree sign with no
+/// subscript, after an identifier, a number or a fence that carries no
+/// superscript yet. Any other empty base keeps its group, as it changes
+/// where TeX sets the scripts.
 fn attaches(w: &Writer<'_, Latex>, before: NodeId, sub: NodeId, sup: NodeId) -> bool {
-    let held = w.held();
-    let (added_below, added_above) = (!w.is_blank(sub), !w.is_blank(sup));
-    let clash = (held.subscript && added_below)
-        || (held.superscript != Superscript::None && (added_above || added_below));
-    !clash
+    w.is_blank(sub)
+        && w.held().superscript == Superscript::None
+        && (w.is_primes(sup) || is_degree(w, sup))
         && match w.tree.kind(before) {
-            Kind::Token(Token { class, text, .. }) => {
-                let operator = match class {
-                    Class::Operator(operator) => takes_scripts(operator),
-                    _ => true,
-                };
-                operator && !w.texts.get(text).is_empty()
-            }
-            Kind::Text { text, .. } => !w.texts.get(text).is_empty(),
+            Kind::Token(Token {
+                class: Class::Identifier | Class::Number,
+                text,
+                ..
+            }) => !w.texts.get(text).is_empty(),
             Kind::Fence { .. } => true,
-            Kind::Script {
-                right_pairs: 1,
-                left_pairs: _,
-            } => w
-                .tree
-                .children(before)
-                .next()
-                .is_some_and(|base| !w.is_blank(base)),
             _ => false,
         }
 }
 
-/// Whether an operator carries scripts of its own: a large operator, which
-/// takes limits, and a relation or an arrow, which the dictionary sets
-/// apart with thick space on both sides and over which marks are set.
-/// Any other operator, such as a sign, is no base for a script that
-/// stands on an empty group.
-fn takes_scripts(operator: Operator) -> bool {
-    operator
-        .properties
-        .contains(OperatorProperties::LARGE_OPERATOR)
-        || (operator.form == Form::Infix && operator.space_before >= 5 && operator.space_after >= 5)
+/// Whether node `id` is a degree sign: the ring operator or the degree
+/// character, alone.
+fn is_degree(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    match w.tree.kind(w.sole(id)) {
+        Kind::Token(Token { text, .. }) => matches!(w.texts.get(text), "\u{2218}" | "\u{b0}"),
+        _ => false,
+    }
 }
 
 /// Whether node `id` is written starting with a Latin letter or a digit

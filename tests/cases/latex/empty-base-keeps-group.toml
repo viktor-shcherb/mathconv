@@ -1,0 +1,5 @@
+input = '''a {}^1 b + a = {}^1 b + f{}' + {}_6^{14}C + 90{}^\circ'''
+expected = '''a{}^{1}b + a = {}^{1}b + f' + {}_6^{14}C + 90^{\circ}'''
+source = "latex"
+tags = ["latex", "script"]
+origin = "hand-written"

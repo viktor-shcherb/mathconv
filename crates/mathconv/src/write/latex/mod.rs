@@ -660,9 +660,10 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
             Spelling::Command(command) | Spelling::Text(command) => {
                 // The degree sign is written as a superscript, on an
                 // empty group unless it can attach to the item before it,
-                // as a script on an empty base does.
+                // as a script on an empty base does: one that carries no
+                // script yet.
                 let attached = character == '\u{b0}'
-                    && w.held.superscript == Superscript::None
+                    && w.held == Held::default()
                     && matches!(w.last, Last::Char(c) if c.is_alphanumeric() || matches!(c, ')' | ']' | '|'));
                 w.command(
                     command

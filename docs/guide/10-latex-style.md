@@ -258,10 +258,10 @@ Some characters are written the way authors usually type them:
 
 - the micro sign is `\mu`;
 - the degree sign is the ring operator as a superscript on an empty
-  base, which rule G7 attaches to the preceding item, and a token whose
-  text begins with the degree sign is split: the degree sign is written
-  as above and the rest of the text as a token of its own, in the letter
-  style the whole text would have had;
+  base, which rule G7 attaches to a preceding number, identifier or
+  fence, and a token whose text begins with the degree sign is split:
+  the degree sign is written as above and the rest of the text as a
+  token of its own, in the letter style the whole text would have had;
 - the minus sign, and the en dash, figure dash and non-breaking hyphen
   of a token, are `-`; the dash of a text stays a dash;
 - the code points that the mathematical alphanumeric blocks leave
@@ -489,39 +489,30 @@ the scripts.
 |--------------------------------------------------------------------------------|--------------|
 | `<mmultiscripts><mi>C</mi><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts>` | `{}_6^{14}C` |
 
-### G7. An empty base attaches to the preceding item
+### G7. An empty base keeps its group
 
-Marks such as the degree sign are written as scripts on an empty base.
-Such a script, without left scripts, attaches to the preceding item in
-the row, and the empty base is not written, when that item is a token
-other than an operator, a text, a fence, or a script with one pair, and
-the scripts do not clash with the scripts that the written item ends
-with: it holds no script of the same kind, and no subscript would follow
-its superscript. Primes count as a superscript (rule C6), and so does a
-degree sign inside token text, so consecutive degree signs are each a
-ring on its own empty group. What the item ends with is whatever was
-written last, such as a prime at the end of a token or the subscript of
-the last item inside a fence without a closing delimiter. An operator
-that carries scripts of its own is such a token too: a large operator,
-which takes limits, and a relation or an arrow, which has thick space on
-both sides in the operator dictionary. Otherwise, including at the start
-of a row, after any other operator, such as a sign, and after an item
-that holds a script of the same kind, the script follows an empty group
-so that it does not attach to the preceding item.
+A script on an empty base is written on an empty group, `{}`, because
+TeX sets scripts that attach to the preceding item in a different place:
+beside an empty base after a relation, but as limits of a large
+operator. The one exception is a mark that the author attaches to the
+preceding item: a superscript made only of primes or of a degree sign,
+with no subscript and no left scripts, directly after an identifier, a
+number or a fence in the same row that carries no superscript yet. That
+mark attaches, and the empty base is not written. A degree sign inside
+token text follows the same rule, so consecutive degree signs are each
+a ring on its own empty group.
 
 | Input                                                         | Output          |
 |---------------------------------------------------------------|-----------------|
 | `<mn>90</mn><msup><mi/><mo>∘</mo></msup>`                    | `90^{\circ}`    |
 | `<mn>90</mn><mo>°</mo>`                                      | `90^{\circ}`    |
 | `<mn>90</mn><mo>°</mo><mo>°</mo>`                            | `90^{\circ}{}^{\circ}` |
-| `<mi>a°</mi><msup><mi/><mn>2</mn></msup>`                     | `\mathrm{a}{}^{\circ}{}^2` |
-| `<msub><mi>x</mi><mn>1</mn></msub><msup><mi/><mo>∘</mo></msup>` | `x_1^{\circ}` |
-| `<msup><mi>x</mi><mn>2</mn></msup><msup><mi/><mo>∘</mo></msup>` | `x^2{}^{\circ}` |
+| `<mi>f</mi><msup><mrow/><mo>′</mo></msup>`                    | `f'`            |
+| `<msub><mi>x</mi><mn>1</mn></msub><msup><mi/><mo>∘</mo></msup>` | `x_1{}^{\circ}` |
 | `<msup><mi>x</mi><mn>2</mn></msup><msub><mi/><mn>1</mn></msub>` | `x^2{}_1`       |
-| `<mfenced open="(" close=""><msub><mi>x</mi><mn>1</mn></msub></mfenced><msub><mi/><mn>2</mn></msub>` | `(x_1{}_2` |
-| `<mo>+</mo><msup><mi/><mn>2</mn></msup>`                      | `+{}^2`         |
-| `<mo>∑</mo><msubsup><mrow/><mi>i</mi><mi>n</mi></msubsup>`    | `\sum_i^n`      |
-| `<mi>a</mi><mo>=</mo><msup><mrow/><mi>f</mi></msup><mi>b</mi>`  | `a =^f b`       |
+| `<mo>(</mo><mi>a</mi><mo>)</mo><msup><mi/><mn>2</mn></msup>`  | `(a){}^2`       |
+| `<mo>∑</mo><msubsup><mrow/><mi>i</mi><mi>n</mi></msubsup>`    | `\sum {}_i^n`   |
+| `<mi>a</mi><mo>=</mo><msup><mrow/><mi>f</mi></msup><mi>b</mi>`  | `a = {}^{f}b`   |
 
 ### G8. Several pairs of scripts on one side
 
