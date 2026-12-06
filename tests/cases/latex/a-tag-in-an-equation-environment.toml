@@ -1,0 +1,6 @@
+input = '\begin{equation} E = mc^2 \tag{1} \end{equation}'
+expected = 'E = mc^2 \tag*{(1)}'
+source = "latex"
+display = true
+tags = ["latex", "table"]
+origin = "hand-written"

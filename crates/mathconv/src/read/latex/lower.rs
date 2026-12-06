@@ -79,7 +79,16 @@ impl Lowering<'_> {
     }
 
     /// The formula: a labelled table of one line when it carries a tag.
-    fn root(&mut self, root: SynId) {
+    fn root(&mut self, mut root: SynId) {
+        // The body of an environment such as `equation` is the one list
+        // of the formula, and its tag the formula's.
+        while self.syntax.kind(root) == Syn::List {
+            let mut children = self.syntax.children(root);
+            match (children.next(), children.next()) {
+                (Some(only), None) if self.syntax.kind(only) == Syn::List => root = only,
+                _ => break,
+            }
+        }
         let tags = self.tags(root);
         if tags != NONE && self.labels && self.syntax.kind(root) == Syn::List {
             let layout = self.tree.add_layout(

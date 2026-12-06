@@ -7,7 +7,7 @@
 //! tokens that were read for it. Comments and the spaces after a control
 //! word are skipped here.
 
-use super::macros::{Definition, Macros, Meaning};
+use super::macros::{Definition, Macros, Meaning, Span};
 use crate::tree::{TextRef, Texts, append_text};
 
 /// The most frames of macro bodies and arguments in use at once.
@@ -434,8 +434,13 @@ impl<'a> Lexer<'a> {
                 } else {
                     "\\operatorname{"
                 });
-                let body = self.macros.text_ref(definition.body, self.scratch);
-                append_text(self.scratch, self.input, body);
+                match definition.body {
+                    Span::Text(body) => append_text(self.scratch, self.input, body),
+                    // Copies the body into the scratch, after the prefix.
+                    other => {
+                        self.macros.text_ref(other, self.scratch);
+                    }
+                }
                 self.scratch.push('}');
                 let text = TextRef::scratch(start, self.scratch.len());
                 self.push_frame(Frame::Text {

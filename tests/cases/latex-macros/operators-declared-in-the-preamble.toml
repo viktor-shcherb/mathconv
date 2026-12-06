@@ -1,0 +1,6 @@
+input = '\tr A + \argmax_x f'
+expected = '\operatorname{tr} A + \operatorname{arg\,max}_{x}f'
+source = "latex"
+options = { preamble = '\DeclareMathOperator{\tr}{tr} \DeclareMathOperator*{\argmax}{arg\,max}' }
+tags = ["latex:macros"]
+origin = "hand-written"
