@@ -1,7 +1,7 @@
 //! Items set below and above a base: `UnderOver` nodes.
 
 use super::{Latex, script, square_argument};
-use crate::tree::{Class, Kind, NodeId, OperatorProperties, Token, UnderOver};
+use crate::tree::{Class, Kind, NodeId, OperatorProperties, Stated, Token, UnderOver};
 use crate::write::Writer;
 use crate::write::under_over::{self, Accent, Items, Limits, Shape};
 
@@ -96,9 +96,28 @@ fn above_command(w: &Writer<'_, Latex>, items: Items, flagged: bool) -> Option<&
         Some("\\overbrace")
     } else {
         under_over::accent(w, item, flagged, false).map(|accent| {
-            let long = accent == Accent::Bar && under_over::is_long_line(w, item);
-            over_command(accent, under_over::is_narrow(w, items.base) && !long)
+            let narrow = stated_stretch(w, item).map_or_else(
+                || {
+                    let long = accent == Accent::Bar && under_over::is_long_line(w, item);
+                    under_over::is_narrow(w, items.base) && !long
+                },
+                |stretchy| !stretchy,
+            );
+            over_command(accent, narrow)
         })
+    }
+}
+
+/// Whether the accent `item` stretches, when its source states it.
+fn stated_stretch(w: &Writer<'_, Latex>, item: NodeId) -> Option<bool> {
+    match w.tree.kind(item) {
+        Kind::Token(Token {
+            class: Class::Operator(operator),
+            ..
+        }) if operator.stated.contains(Stated::STRETCH) => {
+            Some(operator.properties.contains(OperatorProperties::STRETCHY))
+        }
+        _ => None,
     }
 }
 

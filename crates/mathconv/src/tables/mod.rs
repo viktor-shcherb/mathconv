@@ -20,7 +20,7 @@ pub mod latex;
 mod letters;
 mod operators;
 
-use crate::tree::{Form, Operator, OperatorProperties, Variant};
+use crate::tree::{Form, Operator, OperatorProperties, Stated, Variant};
 
 /// Compares two keys of a table by their bytes, as `str` orders them.
 /// The keys are a few bytes long, which a loop compares faster than a
@@ -531,7 +531,7 @@ pub fn dictionary_operator(text: &str, form: Form) -> Operator {
         }),
         space_before: entry.map_or(default_space, |e| e.space_before),
         space_after: entry.map_or(default_space, |e| e.space_after),
-        form_fixed: false,
+        stated: Stated::NONE,
         size: 0,
     }
 }
@@ -549,6 +549,7 @@ pub fn operator_in_form(operator: Operator, text: &str, form: Form) -> Operator 
     Operator {
         properties: after.properties.differing(set_by_markup),
         size: operator.size,
+        stated: operator.stated,
         ..after
     }
 }

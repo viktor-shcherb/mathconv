@@ -12,8 +12,8 @@ use crate::read::Build;
 use crate::tables;
 use crate::tree::{
     Align, Class, Column, Dimensions, Form, Kind, Line, MathStyle, NodeId, Notation, Notations,
-    Operator, OperatorProperties, Slot, Style, TableRole, TextRef, Texts, Token, Tree, UnderOver,
-    Variant, Verbatim, VerbatimForm, append_text,
+    Operator, OperatorProperties, Slot, Stated, Style, TableRole, TextRef, Texts, Token, Tree,
+    UnderOver, Variant, Verbatim, VerbatimForm, append_text,
 };
 
 /// Lowers the LaTeX tree through `build`. Rows of tables keep their
@@ -149,7 +149,7 @@ impl Lowering<'_> {
                         .without(OperatorProperties::DICTIONARY_SPACING),
                     space_before: before,
                     space_after: after,
-                    form_fixed: true,
+                    stated: Stated::FORM,
                     size: 0,
                 };
                 self.leaf(Kind::Token(Token {
@@ -178,7 +178,7 @@ impl Lowering<'_> {
                 };
                 let mut operator = tables::dictionary_operator(self.text(text), form);
                 operator.properties.set(OperatorProperties::STRETCHY, false);
-                operator.form_fixed = true;
+                operator.stated.set(Stated::FORM, true);
                 operator.size = size;
                 if let Some(space) = space {
                     operator.space_before = space;
@@ -588,6 +588,10 @@ impl Lowering<'_> {
         }
         let mut operator = tables::dictionary_operator(characters, Form::Infix);
         operator.properties.set(OperatorProperties::STRETCHY, false);
+        // TeX sets the bars as ordinary symbols; `\mid` is the relation.
+        operator
+            .stated
+            .set(Stated::ORDINARY, matches!(characters, "|" | "\u{2016}"));
         self.leaf(Kind::Token(Token {
             class: Class::Operator(operator),
             text,
@@ -596,7 +600,8 @@ impl Lowering<'_> {
     }
 
     /// Lowers the mark of an accent: an operator with the accent
-    /// property.
+    /// property, and with the stretch that the command states, as
+    /// `\hat` and `\widehat` do.
     fn mark(&mut self, text: TextRef, stretchy: Option<bool>) {
         let mut operator = tables::dictionary_operator(self.text(text), Form::Postfix);
         operator.properties.set(OperatorProperties::ACCENT, true);
@@ -604,6 +609,7 @@ impl Lowering<'_> {
             operator
                 .properties
                 .set(OperatorProperties::STRETCHY, stretchy);
+            operator.stated.set(Stated::STRETCH, true);
         }
         self.leaf(Kind::Token(Token {
             class: Class::Operator(operator),
@@ -641,7 +647,7 @@ impl Lowering<'_> {
             properties: OperatorProperties::STRETCHY.union(OperatorProperties::FENCE),
             space_before: 0,
             space_after: 0,
-            form_fixed: false,
+            stated: Stated::NONE,
             size: 0,
         };
         self.leaf(Kind::Token(Token {

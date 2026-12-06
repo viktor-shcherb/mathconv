@@ -151,7 +151,11 @@ means "nothing here": a missing superscript, a missing root index.
   *number* (`3.14`), *operator* (`+`, `(`, `∑`) or *function name*.
   Its **variant** is the letter style. An operator carries its form,
   its operator properties and its **size**: none, or one of the four
-  fixed sizes of LaTeX's `\big` to `\Bigg`.
+  fixed sizes of LaTeX's `\big` to `\Bigg`. Flags record what the
+  source states: that the form is fixed, as by the MathML `form`
+  attribute; that the stretch is fixed, as by LaTeX's `\hat` and
+  `\widehat`; and that the operator is an **ordinary** symbol, as TeX
+  sets the bar `|`, which never becomes a relation between items.
 - **`Text`** is ordinary text, such as `if`.
 - **`Row`** is a sequence of nodes placed left to right.
 - **`Fraction`** has line *none* when it is drawn without a line, as a

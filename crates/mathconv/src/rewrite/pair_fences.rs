@@ -8,8 +8,8 @@
 use super::{Action, Context, Reach, Rule, Scope};
 use crate::tables;
 use crate::tree::{
-    Align, Class, Features, Form, Kind, NodeId, Operator, OperatorProperties, Slot, TableRole,
-    Texts, Token, Tree,
+    Align, Class, Features, Form, Kind, NodeId, Operator, OperatorProperties, Slot, Stated,
+    TableRole, Texts, Token, Tree,
 };
 
 pub const RULE: Rule = Rule {
@@ -257,7 +257,7 @@ fn delimiter_of(kind: Kind, texts: Texts) -> Option<(Family, Role)> {
         Kind::Token(Token {
             class: Class::Operator(operator),
             ..
-        }) if operator.form_fixed && operator.form == Form::Infix => None,
+        }) if operator.stated.contains(Stated::FORM) && operator.form == Form::Infix => None,
         Kind::Token(Token {
             class: Class::Operator(_),
             text,
@@ -593,7 +593,8 @@ fn is_left_lines(tree: &Tree, id: NodeId) -> bool {
 /// Gives each bar of `row` that has no partner the form its place
 /// among its siblings gives it. A bar between two items inside braces
 /// is infix, which the writers set apart as a bar between items, as in
-/// the set `{x | x > 0}`. Any other bar is postfix after an item and
+/// the set `{x | x > 0}`, unless its source sets it as an ordinary
+/// symbol. Any other bar is postfix after an item and
 /// prefix elsewhere, so that the writers write it as a plain bar.
 fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
     let Context {
@@ -618,7 +619,8 @@ fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
             });
             let between = after_operand && before_item;
             let form = if between
-                && (is_relation_bar(tree, id, texts) || in_braces(tree, row, id, marks, texts))
+                && (is_relation_bar(tree, id, texts)
+                    || (in_braces(tree, row, id, marks, texts) && !is_ordinary(tree, id)))
             {
                 Form::Infix
             } else if after_operand {
@@ -648,6 +650,18 @@ fn in_braces(tree: &Tree, row: NodeId, id: NodeId, marks: &[Mark], texts: Texts)
         }
         _ => mark(marks, row) == Mark::Braces,
     }
+}
+
+/// Whether the token at `id` is an operator that its source sets as an
+/// ordinary symbol, as TeX sets `|`.
+fn is_ordinary(tree: &Tree, id: NodeId) -> bool {
+    matches!(
+        tree.kind(id),
+        Kind::Token(Token {
+            class: Class::Operator(operator),
+            ..
+        }) if operator.stated.contains(Stated::ORDINARY)
+    )
 }
 
 fn is_relation_bar(tree: &Tree, id: NodeId, texts: Texts) -> bool {
@@ -715,21 +729,24 @@ fn operator_in(text: &str, form: Form, token: Token) -> Operator {
     let entry = plain_bar(text);
     let (space_before, space_after) = tables::operator(entry, form)
         .map_or((0, 0), |entry| (entry.space_before, entry.space_after));
-    let (properties, size) = match token.class {
-        Class::Operator(operator) => (
-            operator
+    match token.class {
+        Class::Operator(operator) => Operator {
+            form,
+            properties: operator
                 .properties
                 .without(OperatorProperties::DICTIONARY_SPACING),
-            operator.size,
-        ),
-        _ => (OperatorProperties::NONE, 0),
-    };
-    Operator {
-        form,
-        properties,
-        space_before,
-        space_after,
-        form_fixed: true,
-        size,
+            space_before,
+            space_after,
+            stated: operator.stated.union(Stated::FORM),
+            ..operator
+        },
+        _ => Operator {
+            form,
+            properties: OperatorProperties::NONE,
+            space_before,
+            space_after,
+            stated: Stated::FORM,
+            size: 0,
+        },
     }
 }

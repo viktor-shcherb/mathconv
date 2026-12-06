@@ -1,0 +1,1 @@
+LaTeX input keeps the narrow or wide accent it was written with, so `\hat{xy}` and `\widehat{x}` convert to themselves, and a bar written `|` stays an ordinary `|` inside braces instead of becoming `\mid`.

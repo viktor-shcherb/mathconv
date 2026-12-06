@@ -35,7 +35,7 @@ pub use pair_fences::Mark;
 use crate::ledger::Ledger;
 use crate::tree::{
     Children, Class, Features, Form, Kind, MAX_TREE_DEPTH, NodeId, Operator, OperatorProperties,
-    Slot, TextRef, Texts,
+    Slot, Stated, TextRef, Texts,
 };
 use crate::tree::{Token, Tree, Variant};
 use std::ops::Range;
@@ -671,7 +671,7 @@ impl<'a> Walk<'a, '_> {
                         properties: OperatorProperties::NONE,
                         space_before: 0,
                         space_after: 0,
-                        form_fixed: false,
+                        stated: Stated::NONE,
                         size: 0,
                     }),
                 };

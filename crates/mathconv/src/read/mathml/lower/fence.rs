@@ -4,7 +4,9 @@ use super::{At, Lowering, OperatorItem, RowItems, is_whitespace};
 use crate::read::mathml::names::Attr;
 use crate::tables;
 use crate::tables::is_left_out;
-use crate::tree::{Class, Form, Kind, Operator, OperatorProperties, Slot, TextRef, Token, Variant};
+use crate::tree::{
+    Class, Form, Kind, Operator, OperatorProperties, Slot, Stated, TextRef, Token, Variant,
+};
 
 /// The separator characters of an `mfenced` and where the next one is
 /// taken from.
@@ -68,7 +70,7 @@ impl Lowering<'_> {
             properties: OperatorProperties::STRETCHY.union(OperatorProperties::FENCE),
             space_before: 0,
             space_after: 0,
-            form_fixed: false,
+            stated: Stated::NONE,
             size: 0,
         };
         self.leaf(Kind::Token(Token {

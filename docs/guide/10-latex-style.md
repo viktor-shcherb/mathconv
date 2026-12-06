@@ -756,7 +756,10 @@ character that the markup sets not to stretch (`stretchy="false"`) keep
 `\bar` over one character, and a horizontal bar, or a macron or overline
 character that stretches, is `\overline` over any base. Generators
 write `\bar` and `\overline` with these characters and attributes, so
-each of them gives back the command the author typed.
+each of them gives back the command the author typed. An accent read
+from LaTeX states whether it stretches, so it keeps its command whatever
+the width of its base: `\hat{xy}` stays `\hat{xy}` and `\widehat{x}`
+stays `\widehat{x}`.
 Over nothing, an accent is on an empty group. A line below, `_` or `¯`,
 is `\underline`, and an arrow below is `\underrightarrow`,
 `\underleftarrow` or `\underleftrightarrow`; any other accent below
@@ -871,7 +874,10 @@ Each delimiter is written by rules C1 to C3; the double bar `‖` is
 
 A vertical bar that the rewrite stage left without a partner is written
 `|`. Between two items inside braces it is `\mid`, as the bar of a set
-is.
+is. A bar that LaTeX input writes as `|` or `\vert` is an ordinary
+symbol, as TeX sets it, and stays `|` inside braces too, while it still
+pairs with another bar as a fence; `\mid` is written only for a bar that
+is a relation.
 
 ```
 input:  <mo>{</mo><mi>x</mi><mo>|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>}</mo>

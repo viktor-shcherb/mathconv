@@ -1,0 +1,5 @@
+input = '\hat{xy} + \widehat{x} + \tilde{ab} + \widetilde{a} + \bar{ab} + \overline{a} + \vec{AB} + \overrightarrow{a}'
+expected = '\hat{xy} + \widehat{x} + \tilde{ab} + \widetilde{a} + \bar{ab} + \overline{a} + \vec{AB} + \overrightarrow{a}'
+source = "latex"
+tags = ["latex", "under-over"]
+origin = "hand-written"

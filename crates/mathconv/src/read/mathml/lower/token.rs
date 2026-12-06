@@ -6,7 +6,7 @@ use crate::read::mathml::parse::Element;
 use crate::tables;
 use crate::tables::is_left_out;
 use crate::tree::{
-    Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, Slot,
+    Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, Slot, Stated,
     TextRef, Texts, Token, UnderOver, Variant, append_text,
 };
 
@@ -553,7 +553,7 @@ impl Lowering<'_> {
             .attribute(element, Attr::Form, texts)
             .and_then(|name| Form::from_name(name.trim()));
         let mut operator = tables::dictionary_operator(texts.get(text), attribute.unwrap_or(form));
-        operator.form_fixed = attribute.is_some();
+        operator.stated.set(Stated::FORM, attribute.is_some());
         if !element.has_attributes() {
             return operator;
         }

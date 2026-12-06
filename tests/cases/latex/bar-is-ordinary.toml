@@ -1,0 +1,5 @@
+input = '\{x | x > 0\} + \{x \mid x > 0\} + |x| + \|v\| + P(A|B)'
+expected = '\{x|x > 0\} + \{x \mid x > 0\} + |x| + \|v\| + P(A|B)'
+source = "latex"
+tags = ["latex", "fence"]
+origin = "hand-written"

@@ -253,10 +253,8 @@ pub struct Operator {
     pub space_before: u8,
     /// Space after the operator, in eighteenths of an em, at most 7.
     pub space_after: u8,
-    /// Whether the source stated the form, as the MathML `form`
-    /// attribute does. Such a form stays when the operator's position in
-    /// its row changes.
-    pub form_fixed: bool,
+    /// What the source states about the operator beyond its properties.
+    pub stated: Stated,
     /// The fixed size of a delimiter, as `\big` to `\Bigg` set it: 0 for
     /// the natural size, 1 to [`MAX_DELIMITER_SIZE`] for the sizes from
     /// the smallest.
@@ -314,6 +312,47 @@ impl Form {
             "infix" => Some(Form::Infix),
             "postfix" => Some(Form::Postfix),
             _ => None,
+        }
+    }
+}
+
+/// What the source of an operator states about it, which its position
+/// and the dictionary do not change.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Stated(u8);
+
+impl Stated {
+    pub const NONE: Self = Self(0);
+    /// The form, as the MathML `form` attribute states it. It stays when
+    /// the operator's position in its row changes.
+    pub const FORM: Self = Self(1);
+    /// Whether the operator stretches, as LaTeX's `\hat` and `\widehat`
+    /// state it. Writers keep it instead of choosing a stretch by the
+    /// width of the base.
+    pub const STRETCH: Self = Self(1 << 1);
+    /// That the operator is an ordinary symbol, as TeX sets the vertical
+    /// bar `|`. Such a bar may still pair as a delimiter, but never
+    /// takes the form of a relation between items.
+    pub const ORDINARY: Self = Self(1 << 2);
+
+    pub const fn union(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    /// The statements of this set that are not in `other`.
+    pub const fn without(self, other: Self) -> Self {
+        Self(self.0 & !other.0)
+    }
+
+    pub const fn contains(self, statement: Self) -> bool {
+        self.0 & statement.0 == statement.0
+    }
+
+    pub fn set(&mut self, statement: Self, on: bool) {
+        if on {
+            self.0 |= statement.0;
+        } else {
+            self.0 &= !statement.0;
         }
     }
 }
@@ -634,6 +673,9 @@ const STYLE: u32 = 14;
 /// The bits an operator's properties take in the head word.
 const PROPERTY_BITS: u32 = 7;
 
+/// The bits of what the source states about an operator.
+const STATED_BITS: u32 = 3;
+
 /// Packs small fields into the head word, each at the next free bit.
 struct Packer(u32, u32);
 
@@ -712,7 +754,7 @@ impl Node {
                         .put(u32::from(operator.properties.0), PROPERTY_BITS)
                         .put(u32::from(operator.space_before), 3)
                         .put(u32::from(operator.space_after), 3)
-                        .flag(operator.form_fixed)
+                        .put(u32::from(operator.stated.0), STATED_BITS)
                         .put(u32::from(operator.size.min(MAX_DELIMITER_SIZE)), 3),
                 };
                 (head.0, a, b)
@@ -807,7 +849,7 @@ impl Node {
                         ),
                         space_before: u8::try_from(fields.take(3)).unwrap_or(0),
                         space_after: u8::try_from(fields.take(3)).unwrap_or(0),
-                        form_fixed: fields.flag(),
+                        stated: Stated(u8::try_from(fields.take(STATED_BITS)).unwrap_or(0)),
                         size: u8::try_from(fields.take(3)).unwrap_or(0),
                     }),
                 };
@@ -912,7 +954,7 @@ mod tests {
                         .union(OperatorProperties::DICTIONARY_SPACING),
                     space_before: 7,
                     space_after: 3,
-                    form_fixed: true,
+                    stated: Stated::FORM.union(Stated::STRETCH.union(Stated::ORDINARY)),
                     size: 3,
                 }),
                 text,

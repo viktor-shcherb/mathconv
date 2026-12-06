@@ -18,7 +18,8 @@ use crate::tables;
 use crate::tree::Texts;
 use crate::tree::{
     Class, Dimensions, Form, FractionLine, Kind, MAX_SPACE, MathStyle, NodeId, Notations, Operator,
-    OperatorProperties, Style, TableRole, TextRef, Token, Tree, UnderOver, Variant, Verbatim,
+    OperatorProperties, Stated, Style, TableRole, TextRef, Token, Tree, UnderOver, Variant,
+    Verbatim,
 };
 use crate::{Delimiters, FallbackCode, LatexOptions, Recorded};
 
@@ -161,7 +162,7 @@ impl Format for Latex {
             return;
         }
         if let Class::Operator(operator) = token.class
-            && operator.form_fixed
+            && operator.stated.contains(Stated::FORM)
             && let Some(command) = class_command(operator, text)
         {
             // An operator set in an atom class other than its own.
@@ -182,10 +183,11 @@ impl Format for Latex {
             return;
         }
         let lone_bar = text == "|"
-            && matches!(token.class, Class::Operator(operator) if operator.form == Form::Infix);
+            && matches!(token.class, Class::Operator(operator) if operator.form == Form::Infix && !operator.stated.contains(Stated::ORDINARY));
         if lone_bar {
-            // The rewrite stage leaves the infix form to the bar of a set,
-            // which is `\mid`; any other lone bar has another form.
+            // The rewrite stage leaves the infix form to the bar of a set
+            // that is a relation, which is `\mid`; any other lone bar has
+            // another form or is an ordinary symbol.
             w.command("\\mid");
             w.ledger.written(token.text, 0);
             w.ask_space();
@@ -354,7 +356,7 @@ impl Format for Latex {
                 if operator
                     .properties
                     .contains(OperatorProperties::DICTIONARY_SPACING)
-                    && !operator.form_fixed =>
+                    && !operator.stated.contains(Stated::FORM) =>
             {
                 if tables::is_letter_like_operator(text) {
                     return None;
@@ -501,7 +503,8 @@ fn looked_up_spacing(token: Token, text: &str) -> Option<Operator> {
     }
     let operator = match token.class {
         Class::Operator(operator)
-            if operator.form_fixed && class_command(operator, text).is_some() =>
+            if operator.stated.contains(Stated::FORM)
+                && class_command(operator, text).is_some() =>
         {
             operator
         }
@@ -509,7 +512,7 @@ fn looked_up_spacing(token: Token, text: &str) -> Option<Operator> {
             Some(entry) => Operator {
                 space_before: entry.space_before,
                 space_after: entry.space_after,
-                form_fixed: false,
+                stated: operator.stated.without(Stated::FORM),
                 size: 0,
                 ..operator
             },
@@ -527,7 +530,7 @@ fn looked_up_spacing(token: Token, text: &str) -> Option<Operator> {
                 properties: entry.properties,
                 space_before: entry.space_before,
                 space_after: entry.space_after,
-                form_fixed: false,
+                stated: Stated::NONE,
                 size: 0,
             }
         }

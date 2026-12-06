@@ -25,8 +25,8 @@ pub use features::Features;
 pub use node::Notation;
 pub use node::{
     Align, Class, Column, Dimensions, Form, FractionLine, Kind, Layer, Line, MAX_SPACE, MathStyle,
-    NodeId, Notations, Operator, OperatorProperties, Position, Style, TableRole, TextRef, Texts,
-    Token, UnderOver, Variant, Verbatim, VerbatimForm, append_text,
+    NodeId, Notations, Operator, OperatorProperties, Position, Stated, Style, TableRole, TextRef,
+    Texts, Token, UnderOver, Variant, Verbatim, VerbatimForm, append_text,
 };
 
 use crate::tables;
@@ -387,7 +387,7 @@ impl Tree {
                     previous,
                 };
                 let form = self.form_at(position, text, texts);
-                if !operator.form_fixed && form != operator.form {
+                if !operator.stated.contains(Stated::FORM) && form != operator.form {
                     let operator = tables::operator_in_form(operator, text, form);
                     self.replace(
                         id,
