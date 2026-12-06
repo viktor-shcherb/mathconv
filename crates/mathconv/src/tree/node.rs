@@ -330,9 +330,20 @@ impl OperatorProperties {
     pub const FENCE: Self = Self(1 << 3);
     pub const SEPARATOR: Self = Self(1 << 4);
     pub const ACCENT: Self = Self(1 << 5);
+    /// The spaces are the operator dictionary's for the token's text in
+    /// its form, so that a writer that spaces operators by the
+    /// dictionary can take them as they are. Spaces that the source
+    /// sets, or that belong to another text than the token's, leave it
+    /// unset.
+    pub const DICTIONARY_SPACING: Self = Self(1 << 6);
 
     pub const fn union(self, other: Self) -> Self {
         Self(self.0 | other.0)
+    }
+
+    /// The properties of this set that are not in `other`.
+    pub const fn without(self, other: Self) -> Self {
+        Self(self.0 & !other.0)
     }
 
     /// The properties in which the two sets differ.
@@ -621,7 +632,7 @@ const UNKNOWN: u32 = 13;
 const STYLE: u32 = 14;
 
 /// The bits an operator's properties take in the head word.
-const PROPERTY_BITS: u32 = 6;
+const PROPERTY_BITS: u32 = 7;
 
 /// Packs small fields into the head word, each at the next free bit.
 struct Packer(u32, u32);
@@ -897,7 +908,8 @@ mod tests {
                     form: Form::Postfix,
                     properties: OperatorProperties::STRETCHY
                         .union(OperatorProperties::SEPARATOR)
-                        .union(OperatorProperties::ACCENT),
+                        .union(OperatorProperties::ACCENT)
+                        .union(OperatorProperties::DICTIONARY_SPACING),
                     space_before: 7,
                     space_after: 3,
                     form_fixed: true,

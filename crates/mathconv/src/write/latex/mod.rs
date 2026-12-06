@@ -344,74 +344,30 @@ impl Format for Latex {
     /// spaces.
     /// Inside a script, only an operator spelled with a command keeps
     /// them.
+    #[inline]
     fn spacing(token: Token, text: &str, in_script: bool) -> Option<Operator> {
-        let form = match token.class {
-            Class::Operator(operator) => operator.form,
-            Class::Identifier => Form::Infix,
-            _ => return None,
-        };
-        let mut characters = text.chars();
-        let single = match (characters.next(), characters.next()) {
-            (Some(character), None) => Some(character),
-            _ => None,
-        };
-        if single.is_some_and(|character| character.is_ascii_alphabetic()) {
-            return None;
-        }
-        let mut text = text;
-        let mut entry = tables::operator(text, form);
-        // A character written as another one, such as a fullwidth `＝`
-        // written as `=`, is spaced as the one written, as it reads back.
-        if entry.is_none()
-            && let Some(written) = single
-                .filter(|character| !character.is_ascii())
-                .and_then(tables::latex::symbol)
-                .filter(|written| written.chars().count() == 1)
-        {
-            text = written;
-            entry = tables::operator(text, form);
-        }
-        if (token.class == Class::Identifier && entry.is_none()) || tables::is_letter_like(text) {
-            return None;
-        }
+        let first = *text.as_bytes().first()?;
         let operator = match token.class {
+            // Spaces from the dictionary for the token's own text and
+            // form need no second look.
             Class::Operator(operator)
-                if operator.form_fixed && class_command(operator, text).is_some() =>
+                if operator
+                    .properties
+                    .contains(OperatorProperties::DICTIONARY_SPACING)
+                    && !operator.form_fixed =>
             {
-                operator
-            }
-            Class::Operator(operator) => match entry {
-                Some(entry) => Operator {
-                    space_before: entry.space_before,
-                    space_after: entry.space_after,
-                    form_fixed: false,
-                    size: 0,
-                    ..operator
-                },
-                None => operator,
-            },
-            _ => {
-                let entry = entry?;
-                if matches!(text, "\u{2223}" | "\u{2225}")
-                    || entry.properties.contains(OperatorProperties::FENCE)
-                {
+                if tables::is_letter_like_operator(text) {
                     return None;
                 }
-                Operator {
-                    form: Form::Infix,
-                    properties: entry.properties,
-                    space_before: entry.space_before,
-                    space_after: entry.space_after,
-                    form_fixed: false,
-                    size: 0,
-                }
+                operator
             }
+            // No text in the dictionary starts with an ASCII letter or
+            // digit.
+            Class::Identifier if first.is_ascii_alphanumeric() => return None,
+            Class::Operator(_) | Class::Identifier => looked_up_spacing(token, text)?,
+            _ => return None,
         };
-        let spaced = !in_script
-            || text.chars().any(|character| {
-                matches!(spelling(character, Class::Identifier), Spelling::Command(_))
-            });
-        spaced.then_some(operator)
+        (!in_script || spelled_with_command(text)).then_some(operator)
     }
 
     fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine) {
@@ -499,6 +455,84 @@ pub(super) fn is_sizable_delimiter(text: &str) -> bool {
             | "\u{230a}"
             | "\u{230b}"
     )
+}
+
+/// The spaces of a token whose operator spaces are not the dictionary's
+/// for its text and form: those of the atom class its command sets, or
+/// the dictionary's for what is written.
+/// Whether a character of `text` is written as a command.
+#[inline(never)]
+fn spelled_with_command(text: &str) -> bool {
+    text.chars()
+        .any(|character| matches!(spelling(character, Class::Identifier), Spelling::Command(_)))
+}
+
+#[cold]
+#[inline(never)]
+fn looked_up_spacing(token: Token, text: &str) -> Option<Operator> {
+    let mut characters = text.chars();
+    let single = match (characters.next(), characters.next()) {
+        (Some(character), None) => Some(character),
+        _ => None,
+    };
+    if single.is_some_and(tables::is_letter_like_character) {
+        return None;
+    }
+    let form = match token.class {
+        Class::Operator(operator) => operator.form,
+        Class::Identifier => Form::Infix,
+        _ => return None,
+    };
+    let mut text = text;
+    let mut entry = tables::operator(text, form);
+    // A character written as another one, such as a fullwidth `＝`
+    // written as `=`, is spaced as the one written, as it reads back.
+    if entry.is_none()
+        && let Some(written) = single
+            .filter(|character| !character.is_ascii())
+            .and_then(tables::latex::symbol)
+            .filter(|written| written.chars().count() == 1)
+    {
+        text = written;
+        entry = tables::operator(text, form);
+    }
+    if (token.class == Class::Identifier && entry.is_none()) || tables::is_letter_like(text) {
+        return None;
+    }
+    let operator = match token.class {
+        Class::Operator(operator)
+            if operator.form_fixed && class_command(operator, text).is_some() =>
+        {
+            operator
+        }
+        Class::Operator(operator) => match entry {
+            Some(entry) => Operator {
+                space_before: entry.space_before,
+                space_after: entry.space_after,
+                form_fixed: false,
+                size: 0,
+                ..operator
+            },
+            None => operator,
+        },
+        _ => {
+            let entry = entry?;
+            if matches!(text, "\u{2223}" | "\u{2225}")
+                || entry.properties.contains(OperatorProperties::FENCE)
+            {
+                return None;
+            }
+            Operator {
+                form: Form::Infix,
+                properties: entry.properties,
+                space_before: entry.space_before,
+                space_after: entry.space_after,
+                form_fixed: false,
+                size: 0,
+            }
+        }
+    };
+    Some(operator)
 }
 
 /// The command that sets an operator in the atom class its space gives

@@ -460,24 +460,54 @@ fn entries(text: &str) -> &'static [(&'static str, Form, u8, u8, OperatorPropert
 /// Whether `text` is one letter-like character: a letter, or one of
 /// the symbols that stand for quantities, such as infinity and the
 /// partial differential.
+#[inline]
 pub fn is_letter_like(text: &str) -> bool {
     let mut chars = text.chars();
     match (chars.next(), chars.next()) {
-        (Some(c), None) => match c {
-            '\u{221e}' | '\u{2202}' | '\u{2207}' | '\u{2205}' | '\u{2300}' => true,
-            // Arrows, mathematical operators, technical symbols, shapes
-            // and the supplemental mathematical blocks hold no letters,
-            // and most operators lie there.
-            '\u{2190}'..='\u{23ff}' | '\u{25a0}'..='\u{2bff}' => false,
-            // The letters of Latin-1, without a table search.
-            '\0'..='\u{ff}' => {
-                c.is_ascii_alphabetic()
-                    || matches!(c, '\u{aa}' | '\u{b5}' | '\u{ba}' | '\u{c0}'..='\u{d6}' | '\u{d8}'..='\u{f6}' | '\u{f8}'..='\u{ff}')
-            }
-            _ => c.is_alphabetic(),
-        },
+        (Some(c), None) => is_letter_like_character(c),
         _ => false,
     }
+}
+
+/// Whether `c` is a letter, or one of the symbols that stand for
+/// quantities, such as infinity and the partial differential.
+#[inline]
+pub fn is_letter_like_character(c: char) -> bool {
+    match c {
+        // The quantity symbols and the Greek letters, without a table
+        // search.
+        '\u{221e}'
+        | '\u{2202}'
+        | '\u{2207}'
+        | '\u{2205}'
+        | '\u{2300}'
+        | '\u{391}'..='\u{3a1}'
+        | '\u{3a3}'..='\u{3a9}'
+        | '\u{3b1}'..='\u{3c9}' => true,
+        // Punctuation and the invisible operators, arrows, mathematical
+        // operators, technical symbols, shapes and the supplemental
+        // mathematical blocks hold no letters, and most operators lie
+        // there.
+        '\u{2000}'..='\u{2070}' | '\u{2190}'..='\u{23ff}' | '\u{25a0}'..='\u{2bff}' => false,
+        // The letters of Latin-1, without a table search.
+        '\0'..='\u{ff}' => {
+            c.is_ascii_alphabetic()
+                || matches!(c, '\u{aa}' | '\u{b5}' | '\u{ba}' | '\u{c0}'..='\u{d6}' | '\u{d8}'..='\u{f6}' | '\u{f8}'..='\u{ff}')
+        }
+        _ => c.is_alphabetic(),
+    }
+}
+
+/// Whether `text`, a text that the operator dictionary lists, is
+/// letter-like: one of the modifier letters, the double-struck
+/// differentials, the partial differential and nabla. It agrees with
+/// [`is_letter_like`] on the dictionary and reads only bytes.
+#[inline]
+pub fn is_letter_like_operator(text: &str) -> bool {
+    matches!(
+        text.as_bytes(),
+        [0xcb, 0x86..=0x8d] | [0xe2, 0x85, 0x85 | 0x86] | [0xe2, 0x88, 0x82 | 0x87]
+    )
 }
 
 /// Whether a symbol written as `text` is an operator: it is in the
@@ -496,7 +526,9 @@ pub fn dictionary_operator(text: &str, form: Form) -> Operator {
     };
     Operator {
         form,
-        properties: entry.map_or(OperatorProperties::NONE, |e| e.properties),
+        properties: entry.map_or(OperatorProperties::NONE, |e| {
+            e.properties.union(OperatorProperties::DICTIONARY_SPACING)
+        }),
         space_before: entry.map_or(default_space, |e| e.space_before),
         space_after: entry.map_or(default_space, |e| e.space_after),
         form_fixed: false,
@@ -510,7 +542,10 @@ pub fn dictionary_operator(text: &str, form: Form) -> Operator {
 pub fn operator_in_form(operator: Operator, text: &str, form: Form) -> Operator {
     let before = dictionary_operator(text, operator.form);
     let after = dictionary_operator(text, form);
-    let set_by_markup = operator.properties.differing(before.properties);
+    let set_by_markup = operator
+        .properties
+        .differing(before.properties)
+        .without(OperatorProperties::DICTIONARY_SPACING);
     Operator {
         properties: after.properties.differing(set_by_markup),
         size: operator.size,
@@ -521,6 +556,26 @@ pub fn operator_in_form(operator: Operator, text: &str, form: Form) -> Operator 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn no_operator_starts_with_an_ascii_letter_or_digit() {
+        assert!(
+            operators::OPERATORS
+                .iter()
+                .all(|(text, ..)| !text.starts_with(|c: char| c.is_ascii_alphanumeric()))
+        );
+    }
+
+    #[test]
+    fn letter_like_operators_are_known() {
+        for (text, ..) in operators::OPERATORS {
+            assert_eq!(
+                is_letter_like_operator(text),
+                is_letter_like(text),
+                "{text:?}"
+            );
+        }
+    }
 
     #[test]
     fn letter_like_agrees_with_alphabetic() {

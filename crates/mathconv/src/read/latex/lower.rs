@@ -144,7 +144,9 @@ impl Lowering<'_> {
                 let entry = tables::dictionary_operator(self.text(text), Form::Infix);
                 let operator = Operator {
                     form: Form::Infix,
-                    properties: entry.properties,
+                    properties: entry
+                        .properties
+                        .without(OperatorProperties::DICTIONARY_SPACING),
                     space_before: before,
                     space_after: after,
                     form_fixed: true,
@@ -181,6 +183,9 @@ impl Lowering<'_> {
                 if let Some(space) = space {
                     operator.space_before = space;
                     operator.space_after = space;
+                    operator
+                        .properties
+                        .set(OperatorProperties::DICTIONARY_SPACING, false);
                 }
                 self.leaf(Kind::Token(Token {
                     class: Class::Operator(operator),

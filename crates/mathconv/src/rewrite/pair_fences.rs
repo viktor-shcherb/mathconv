@@ -716,7 +716,12 @@ fn operator_in(text: &str, form: Form, token: Token) -> Operator {
     let (space_before, space_after) = tables::operator(entry, form)
         .map_or((0, 0), |entry| (entry.space_before, entry.space_after));
     let (properties, size) = match token.class {
-        Class::Operator(operator) => (operator.properties, operator.size),
+        Class::Operator(operator) => (
+            operator
+                .properties
+                .without(OperatorProperties::DICTIONARY_SPACING),
+            operator.size,
+        ),
         _ => (OperatorProperties::NONE, 0),
     };
     Operator {
