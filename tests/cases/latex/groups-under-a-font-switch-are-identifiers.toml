@@ -1,5 +1,5 @@
 input = '\rm{GL}_n + \rm{max}_Z'
-expected = '\mathrm{GL}_{\mathrm{n}} + \max_{\mathrm{Z}}'
+expected = '\mathrm{GL}_{\mathrm{n}} + \mathrm{max}_{\mathrm{Z}}'
 source = "latex"
 tags = ["latex", "token"]
 origin = "hand-written"

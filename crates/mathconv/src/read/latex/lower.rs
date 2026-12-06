@@ -217,16 +217,7 @@ impl Lowering<'_> {
                     self.node(base, slot);
                     return;
                 }
-                // Scripts that `\limits` sets below and above are limits,
-                // as are the scripts of an operator with movable limits in
-                // display style.
-                let stacked = match limits {
-                    Limits::Stacked => true,
-                    Limits::Beside => false,
-                    Limits::Default => {
-                        self.math_style == MathStyle::Display && self.takes_movable_limits(base)
-                    }
-                };
+                let stacked = self.is_stacked(id, limits);
                 let kind = if stacked {
                     Kind::UnderOver(UnderOver {
                         accent_below: false,
@@ -382,6 +373,20 @@ impl Lowering<'_> {
         }
     }
 
+    /// Whether the scripts of the script node `id` are set below and
+    /// above its base: scripts that `\limits` sets so, and the scripts of
+    /// an operator with movable limits in display style.
+    fn is_stacked(&self, id: SynId, limits: Limits) -> bool {
+        match limits {
+            Limits::Stacked => true,
+            Limits::Beside => false,
+            Limits::Default => {
+                self.math_style == MathStyle::Display
+                    && self.takes_movable_limits(self.syntax.child(id, 0))
+            }
+        }
+    }
+
     /// Clears the movable limits of the operator at `id`.
     fn fix_limits(&mut self, id: NodeId) {
         if let Kind::Token(token) = self.tree.kind(id)
@@ -462,12 +467,118 @@ impl Lowering<'_> {
 
     /// Lowers the items of a list as items of the node being built.
     fn items(&mut self, id: SynId) {
-        for child in self.syntax.children(id) {
+        let mut child = self.syntax.first(id);
+        while child != NONE {
             if matches!(self.syntax.kind(child), Syn::Tag { .. }) {
+                child = self.syntax.next(child);
                 continue;
             }
+            if self.is_prescript(child) {
+                // Scripts on empty groups before an item are scripts on
+                // its left, as `{}^{14}_6C` writes them.
+                let mut count = 1;
+                let mut base = self.syntax.next(child);
+                while base != NONE && self.is_prescript(base) {
+                    count += 1;
+                    base = self.syntax.next(base);
+                }
+                if base != NONE && self.takes_prescripts(base) {
+                    self.prescripted(child, count, base);
+                    child = self.syntax.next(base);
+                    continue;
+                }
+            }
             self.node(child, Slot::Item);
+            child = self.syntax.next(child);
         }
+    }
+
+    /// Whether node `id` is a subscript or superscript on an empty group
+    /// that is not a mark: primes or a degree sign that the author sets
+    /// after the item before it.
+    fn is_prescript(&self, id: SynId) -> bool {
+        let Syn::Script {
+            limits: Limits::Default,
+        } = self.syntax.kind(id)
+        else {
+            return false;
+        };
+        let below = self.syntax.child(id, 1);
+        let above = self.syntax.child(id, 2);
+        self.syntax.is_empty_list(self.syntax.child(id, 0))
+            && !(self.syntax.is_empty_list(below)
+                && (self.syntax.is_empty_list(above) || self.is_mark(above)))
+    }
+
+    /// Whether node `id` is primes or a degree sign, alone or in a list.
+    fn is_mark(&self, id: SynId) -> bool {
+        let id = match self.syntax.kind(id) {
+            Syn::List if self.syntax.next(self.syntax.first(id)) == NONE => self.syntax.first(id),
+            _ => id,
+        };
+        match self.syntax.kind(id) {
+            Syn::Symbol { text } => {
+                let text = self.text(text);
+                is_prime(text) || matches!(text, "\u{b0}" | "\u{2218}")
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether node `id` is an item that takes scripts on its left: not
+    /// an operator symbol, a space or limits.
+    fn takes_prescripts(&self, id: SynId) -> bool {
+        match self.syntax.kind(id) {
+            Syn::Letter { .. }
+            | Syn::Number { .. }
+            | Syn::Function { .. }
+            | Syn::Font { .. }
+            | Syn::Text { .. }
+            | Syn::Fence
+            | Syn::Fraction { .. }
+            | Syn::Root
+            | Syn::Enclosure { .. } => true,
+            Syn::List => self.syntax.first(id) != NONE,
+            Syn::Symbol { text } => !tables::is_operator_symbol(self.text(text)),
+            Syn::Script { limits } => {
+                !self.syntax.is_empty_list(self.syntax.child(id, 0)) && !self.is_stacked(id, limits)
+            }
+            _ => false,
+        }
+    }
+
+    /// Lowers the `count` scripts on empty groups from `first` on as the
+    /// scripts on the left of `base`, with the scripts of `base` on its
+    /// right.
+    fn prescripted(&mut self, first: SynId, count: u32, base: SynId) {
+        let node = self.tree.open(Kind::Script {
+            right_pairs: 1,
+            left_pairs: count,
+        });
+        let scripted = matches!(self.syntax.kind(base), Syn::Script { .. });
+        let item = if scripted {
+            self.syntax.child(base, 0)
+        } else {
+            base
+        };
+        self.node(item, Slot::Fixed);
+        let outer = self.math_style;
+        self.math_style = outer.script();
+        if scripted {
+            self.node(self.syntax.child(base, 1), Slot::Fixed);
+            self.node(self.syntax.child(base, 2), Slot::Fixed);
+        } else {
+            self.tree.leaf(Kind::Row);
+            self.tree.leaf(Kind::Row);
+        }
+        let mut prescript = first;
+        for _ in 0..count {
+            self.node(self.syntax.child(prescript, 1), Slot::Fixed);
+            self.node(self.syntax.child(prescript, 2), Slot::Fixed);
+            prescript = self.syntax.next(prescript);
+        }
+        self.math_style = outer;
+        self.tree.close(node);
     }
 
     /// Lowers the content of a font command: letters side by side in an

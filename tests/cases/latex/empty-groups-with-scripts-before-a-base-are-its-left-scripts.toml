@@ -1,0 +1,5 @@
+input = '''{}_0^{12}C + {}^{14}_6\mathrm{C} + {}_cX'''
+expected = '{}_0^{12}C + {}_6^{14}\mathrm{C} + {}_{c}X'
+source = "latex"
+tags = ["latex", "script"]
+origin = "hand-written"

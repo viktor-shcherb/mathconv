@@ -17,7 +17,9 @@ use crate::tree::{
 
 pub const RULE: Rule = Rule {
     name: "recognise-function-names",
-    scope: Scope::All,
+    // LaTeX states function names with their commands, and draws a name
+    // in `\mathrm` with other spaces.
+    scope: Scope::Sources(&["mathml"]),
     reach: Reach::Row,
     needs: Features::UPRIGHT_LETTER
         .union(Features::FUNCTION_WORD)

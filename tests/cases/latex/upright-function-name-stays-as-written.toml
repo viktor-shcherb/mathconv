@@ -1,0 +1,5 @@
+input = '''\mathrm{sin}\,x + \sin x + \mathrm{max}_n'''
+expected = '\mathrm{sin}\,x + \sin x + \mathrm{max}_n'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"
