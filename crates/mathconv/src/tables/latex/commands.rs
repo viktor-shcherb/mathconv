@@ -9512,7 +9512,7 @@ pub(super) static IDENTIFIER_SYMBOLS: &[(char, &str)] = &[
 pub(super) static SPACES: &[(i32, &str)] = &[
     (-3, "\\!"),
     (3, "\\,"),
-    (4, "\\ "),
+    (4, "\\:"),
     (5, "\\;"),
     (6, "\\ "),
     (18, "\\quad"),

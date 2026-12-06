@@ -188,16 +188,14 @@ U+2223 identifier |
 # is the command for negative space. The nearest width chooses the
 # command for a space. Formulas of the sample that contain each command:
 # \, 2312, \; 765, \  926, ~ 167, \! 474, \quad 371, \qquad 157, and
-# none contains \: or \>. A control space and a tie are one command: the
-# markup of five generators holds a control space and ~ as a no-break
-# space, and pandoc as a space of 0.222 em, the width of \:, so that
-# width is \  and \: is never written. The interword space of text and
-# a no-break space, a third of an em, are \  as well.
+# none contains \: or \>. Each command keeps its own width: \: is the
+# medium space of 4 mu, and the control space \  is the interword space
+# of the text font, a third of an em, as are a tie and a no-break space.
 space -3 "\!"
 space 3 "\,"
-space 4 "\ "
-space 6 "\ "
+space 4 "\:"
 space 5 "\;"
+space 6 "\ "
 space 18 "\quad"
 space 36 "\qquad"
 

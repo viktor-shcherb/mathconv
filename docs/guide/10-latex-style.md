@@ -392,33 +392,30 @@ space wider than `\qquad` is `\qquad` followed by the rest, by the same
 rule. A negative space is `\!` as many times as comes closest to its
 width, and at least once.
 
-| Command                        | `\!` | `\,` | `\ `  | `\;` | `\ `  | `\quad` | `\qquad` |
-|--------------------------------|------|------|-------|------|-------|---------|----------|
-| Width in eighteenths of an em  | −3   | 3    | 4     | 5    | 6     | 18      | 36       |
+| Command                        | `\!` | `\,` | `\:` | `\;` | `\ ` | `\quad` | `\qquad` |
+|--------------------------------|------|------|------|------|------|---------|----------|
+| Width in eighteenths of an em  | −3   | 3    | 4    | 5    | 6    | 18      | 36       |
 
-The commands are the ones authors type: of a sample of 20,000 formulas,
-`\,` is in 2,312, `\ ` in 926, `\;` in 765, `\!` in 474, `\quad` in 371
-and `\qquad` in 157, and none has `\:`. The medium space of 4
-eighteenths is therefore written `\ `, and so are the interword space
-of 6 eighteenths and a no-break space (U+00A0) that is the whole
-content of a token. `~`, which is in 167
-formulas, is written the same way, because the markup does not tell it
-from a control space.
+Each command is written for its own width. The medium space of 4
+eighteenths is `\:`, and the control space `\ ` is the interword space
+of 6 eighteenths, a third of an em, so LaTeX input gives back the
+command it was written with. A no-break space (U+00A0) that is the whole
+content of a token is `\ ` too, and so is `~`, which has the same width.
 
 The markup that the commands become depends on the generator. KaTeX
 writes `\,` as U+2009, `\;` as U+2005 U+200A and `\!` as U+2009
 followed by the invisible separator U+2063, and the others write
 `mspace` elements of 0.167, 0.278 and −0.167 em. A control space and `~`
 are a no-break space in every generator but pandoc, which writes
-`mspace` of 0.222 em for them. Each of these gives back the command the
-author typed.
+`mspace` of 0.222 em for them, the width of `\:`; the output then has
+`\:`, which is 2 eighteenths narrower than the control space.
 
 | Input                             | Output  |
 |-----------------------------------|---------|
 | `<mspace width="1em"/>`           | `\quad` |
 | `<mo>&#x2009;</mo>`               | `\,`    |
 | `<mspace width="thinmathspace"/>` | `\,`    |
-| `<mspace width="0.222em"/>`       | `\ `    |
+| `<mspace width="0.222em"/>`       | `\:`    |
 | `<mtext>&#xA0;</mtext>`           | `\ `    |
 | `<mtext>&#x2009;&#x2063;</mtext>` | `\!`    |
 

@@ -45,12 +45,17 @@ pub enum Rule {
     /// `\tag` and `\tag*` are removed with their argument: the comparison
     /// leaves the labels of lines out (M4).
     Tags,
+    /// A control space `\ ` and a tie `~` are `\:`, for MathML sources
+    /// only: pandoc writes both as a space of 4 eighteenths, the width
+    /// of `\:` (S4).
+    ControlSpaces,
 }
 
 impl Rule {
     /// Every rule, in the order they apply.
-    pub const ALL: [Rule; 9] = [
+    pub const ALL: [Rule; 10] = [
         Rule::Tags,
+        Rule::ControlSpaces,
         Rule::Environments,
         Rule::FontSwitches,
         Rule::InfixFractions,
@@ -68,8 +73,9 @@ impl Rule {
     /// size of a fraction or of a delimiter, the placement of limits, the
     /// style of a formula, the space around a fence and the layout of an
     /// environment.
-    pub const DRAWING: [Rule; 8] = [
+    pub const DRAWING: [Rule; 9] = [
         Rule::Tags,
+        Rule::ControlSpaces,
         Rule::Environments,
         Rule::InfixFractions,
         Rule::FractionStyles,
@@ -91,6 +97,7 @@ impl Rule {
             Rule::Sizes => "manual sizes",
             Rule::Environments => "display environments",
             Rule::Tags => "tags",
+            Rule::ControlSpaces => "control spaces",
         }
     }
 }
@@ -158,6 +165,13 @@ fn rewrite(rule: Rule, tokens: &[Token]) -> Vec<Token> {
         Rule::Limits => limits(tokens),
         Rule::Sizes => removed(tokens, |_, word| SIZES.contains(&word)),
         Rule::LeftRight => within(tokens, left_right),
+        Rule::ControlSpaces => tokens
+            .iter()
+            .map(|token| match token {
+                Token::Symbol(' ') | Token::Char('~') => Token::Symbol(':'),
+                other => other.clone(),
+            })
+            .collect(),
     }
 }
 
@@ -715,6 +729,11 @@ mod tests {
         let result = apply(r"x ^ 2  +  \frac{a}{b}");
         assert_eq!(result.tex, r"x ^ 2  +  \frac{a}{b}");
         assert_eq!(result.changed, Vec::<Rule>::new());
+    }
+
+    #[test]
+    fn control_spaces_and_ties_become_medium_spaces() {
+        assert_eq!(rewritten(r"a\ b~c\,d"), r"a\:b\:c\,d");
     }
 
     #[test]

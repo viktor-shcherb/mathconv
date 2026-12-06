@@ -1110,8 +1110,9 @@ mod tests {
     fn spaces_use_the_nearest_commands() {
         assert_eq!(spaces(0), "");
         assert_eq!(spaces(3), "\\,");
-        assert_eq!(spaces(4), "\\ ");
-        assert_eq!(spaces(40), "\\qquad\\ ");
+        assert_eq!(spaces(4), "\\:");
+        assert_eq!(spaces(6), "\\ ");
+        assert_eq!(spaces(40), "\\qquad\\:");
         assert_eq!(spaces(-1), "\\!");
         assert_eq!(spaces(-5), "\\!\\!");
         assert_eq!(spaces(i32::MAX), "\\qquad".repeat(16));
