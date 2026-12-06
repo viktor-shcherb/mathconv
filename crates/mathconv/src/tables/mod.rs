@@ -398,7 +398,10 @@ const POSITION_BITS: u32 = 13;
 
 /// An open-addressing index of the operator dictionary: for each text,
 /// the position of its first entry and the number of its entries, in the
-/// slot of its hash or after it. An empty slot is `u16::MAX`.
+/// slot of its hash or after it. An empty slot is `u16::MAX`. The first
+/// 128 slots hold the texts of one ASCII character, each in the slot of
+/// its byte, since most operators are one; the other texts hash to the
+/// slots after them.
 #[allow(
     clippy::indexing_slicing,
     reason = "the loops stay within their bounds"
@@ -415,9 +418,12 @@ const OPERATOR_INDEX: [u16; OPERATOR_SLOTS] = {
             count += 1;
         }
         assert!(count < 1 << (16 - POSITION_BITS));
-        let mut slot = name_hash(text, 0) & (OPERATOR_SLOTS - 1);
+        let mut slot = match text {
+            [byte] if byte.is_ascii() => *byte as usize,
+            _ => hashed_slot(text),
+        };
         while index[slot] != u16::MAX {
-            slot = (slot + 1) & (OPERATOR_SLOTS - 1);
+            slot = next_slot(slot);
         }
         // The assertions above keep the position and count in range.
         #[allow(clippy::cast_possible_truncation, reason = "the table is small")]
@@ -427,6 +433,25 @@ const OPERATOR_INDEX: [u16; OPERATOR_SLOTS] = {
     }
     index
 };
+
+/// The number of slots of [`OPERATOR_INDEX`] that hold the texts of one
+/// ASCII character.
+const ASCII_SLOTS: usize = 128;
+
+/// The slot of [`OPERATOR_INDEX`] where the search for a text that is
+/// not one ASCII character starts.
+const fn hashed_slot(text: &[u8]) -> usize {
+    ASCII_SLOTS + name_hash(text, 0) % (OPERATOR_SLOTS - ASCII_SLOTS)
+}
+
+/// The slot of [`OPERATOR_INDEX`] after `slot` among the hashed slots.
+const fn next_slot(slot: usize) -> usize {
+    if slot + 1 == OPERATOR_SLOTS {
+        ASCII_SLOTS
+    } else {
+        slot + 1
+    }
+}
 
 /// Whether two byte strings are equal, at compile time.
 #[allow(
@@ -451,7 +476,19 @@ const fn same_bytes(a: &[u8], b: &[u8]) -> bool {
 /// form that it lists.
 fn entries(text: &str) -> &'static [(&'static str, Form, u8, u8, OperatorProperties)] {
     let table = operators::OPERATORS;
-    let mut slot = name_hash(text.as_bytes(), 0) & (OPERATOR_SLOTS - 1);
+    let found = |packed: u16| {
+        let start = usize::from(packed & ((1 << POSITION_BITS) - 1));
+        let count = usize::from(packed >> POSITION_BITS);
+        table.get(start..start + count).unwrap_or(&[])
+    };
+    if let [byte] = text.as_bytes() {
+        // An empty slot holds no entries: its count bits are all set and
+        // its position lies beyond the table.
+        return OPERATOR_INDEX
+            .get(usize::from(*byte))
+            .map_or(&[], |&packed| found(packed));
+    }
+    let mut slot = hashed_slot(text.as_bytes());
     loop {
         let Some(&packed) = OPERATOR_INDEX.get(slot) else {
             return &[];
@@ -461,10 +498,9 @@ fn entries(text: &str) -> &'static [(&'static str, Form, u8, u8, OperatorPropert
             return &[];
         };
         if *known == text {
-            let count = usize::from(packed >> POSITION_BITS);
-            return table.get(start..start + count).unwrap_or(&[]);
+            return found(packed);
         }
-        slot = (slot + 1) & (OPERATOR_SLOTS - 1);
+        slot = next_slot(slot);
     }
 }
 

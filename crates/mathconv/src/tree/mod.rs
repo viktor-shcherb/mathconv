@@ -165,7 +165,7 @@ impl Tree {
             if children.next().is_some() {
                 return None;
             }
-            if self.kind(only) != Kind::Row {
+            if !matches!(self.kind(only), Kind::Row) {
                 return Some(only);
             }
             node = only;

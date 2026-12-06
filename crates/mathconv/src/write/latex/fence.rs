@@ -99,7 +99,7 @@ pub(super) fn pmod(w: &Writer<'_, Latex>, quad: NodeId, fence: NodeId) -> Option
         w.tree.kind(items.next()?),
         Kind::Token(Token { class: Class::FunctionName, text, .. }) if w.texts.get(text) == "mod"
     );
-    let space = w.tree.kind(items.next()?) == Kind::Space { width: 6 };
+    let space = matches!(w.tree.kind(items.next()?), Kind::Space { width: 6 });
     (name && space && items.next().is_some()).then_some(2)
 }
 

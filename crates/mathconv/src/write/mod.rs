@@ -453,6 +453,11 @@ impl<'a, F: Format> Writer<'a, F> {
     /// `kind`, with the items `rest` after it, and the kind of the run
     /// when it is written as one: a run of several pieces, or a lone
     /// composed character. A node that is no piece starts no run.
+    #[expect(
+        clippy::inline_always,
+        reason = "the row loop calls it for every item; a call costs a measurable share"
+    )]
+    #[inline(always)]
     fn run(
         &self,
         first: NodeId,
@@ -483,6 +488,11 @@ impl<'a, F: Format> Writer<'a, F> {
     }
 
     /// The piece that node `id`, of kind `kind`, is.
+    #[expect(
+        clippy::inline_always,
+        reason = "the row loop calls it for every item; a call costs a measurable share"
+    )]
+    #[inline(always)]
     fn piece_of(&self, id: NodeId, kind: Kind) -> Option<Piece> {
         match kind {
             Kind::Text {
@@ -710,16 +720,15 @@ impl<'a, F: Format> Writer<'a, F> {
     /// Whether the row `id` is written as one run of pieces, such as
     /// letters in one style command.
     pub fn is_one_run(&self, id: NodeId) -> bool {
-        if self.tree.kind(id) != Kind::Row {
+        if !matches!(self.tree.kind(id), Kind::Row) {
             return false;
         }
         let mut items = self.tree.children(id);
         let Some(first) = items.next() else {
             return false;
         };
-        let count = self.tree.children(id).count();
-        self.run(first, self.tree.kind(first), items)
-            .is_some_and(|(len, run)| run.is_some() && len == count)
+        self.run(first, self.tree.kind(first), items.clone())
+            .is_some_and(|(len, run)| run.is_some() && items.nth(len - 1).is_none())
     }
 
     /// The item that node `id` stands for: itself, or the only item of a
@@ -727,7 +736,7 @@ impl<'a, F: Format> Writer<'a, F> {
     /// function name and its application leave.
     pub fn sole(&self, id: NodeId) -> NodeId {
         let mut id = id;
-        while self.tree.kind(id) == Kind::Row {
+        while matches!(self.tree.kind(id), Kind::Row) {
             let tree = self.tree;
             let mut items = tree.children(id).filter(|&item| !self.writes_nothing(item));
             let mut children = tree.children(id);

@@ -22,7 +22,7 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
         .children(id)
         .skip(right.saturating_mul(2).saturating_add(1));
     // The base comes directly after the left pairs.
-    let base_follows = starts_with_letter_or_digit(w, base_id);
+    let base_follows = left_pairs > 0 && starts_with_letter_or_digit(w, base_id);
     pairs(w, left_parts, left_pairs, true, base_follows);
     let (before, after) = w.neighbours(id);
     let attached = left_pairs == 0

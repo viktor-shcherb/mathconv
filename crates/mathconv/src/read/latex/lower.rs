@@ -503,11 +503,13 @@ impl Lowering<'_> {
         else {
             return false;
         };
+        if !self.syntax.is_empty_list(self.syntax.first(id)) {
+            return false;
+        }
         let below = self.syntax.child(id, 1);
         let above = self.syntax.child(id, 2);
-        self.syntax.is_empty_list(self.syntax.child(id, 0))
-            && !(self.syntax.is_empty_list(below)
-                && (self.syntax.is_empty_list(above) || self.is_mark(above)))
+        !(self.syntax.is_empty_list(below)
+            && (self.syntax.is_empty_list(above) || self.is_mark(above)))
     }
 
     /// Whether node `id` is primes or a degree sign, alone or in a list.
