@@ -87,7 +87,9 @@ const serializer = new SerializedMmlVisitor();
 // `\let` or `\DeclareMathOperator`, packages added with `\require`,
 // labels, tags and the state a parse error leaves behind. Each string
 // therefore gets a new jax with the configured options, and no answer
-// depends on the strings before it.
+// depends on the strings before it. A conversion that waits for an
+// extension or for glyph data starts again with the labels and tag
+// numbers cleared, since the interrupted attempt may have defined them.
 const configured = document.inputJax[0];
 const TeX = configured.constructor;
 function isolate() {
@@ -101,21 +103,24 @@ function isolate() {
   document.inputJax[0] = jax;
 }
 
-// Converts with MathJax; the first use of an autoloaded extension needs
-// an asynchronous load, which handleRetriesFor waits for.
-async function mathjaxTree(tex, display) {
+// Converts the string with MathJax up to `end`; the first use of an
+// autoloaded extension or of glyph data needs an asynchronous load,
+// which handleRetriesFor waits for.
+async function convert(tex, display, end) {
   isolate();
-  return handleRetriesFor(() =>
-    document.convert(tex, { display, end: STATE.CONVERT }),
-  );
+  return handleRetriesFor(() => {
+    document.inputJax[0].parseOptions.tags.reset();
+    return document.convert(tex, { display, end });
+  });
+}
+
+async function mathjaxTree(tex, display) {
+  return convert(tex, display, STATE.CONVERT);
 }
 
 // The drawing MathJax makes of the string: what it draws and where.
 async function draw(tex, display) {
-  isolate();
-  const container = await handleRetriesFor(() =>
-    document.convert(tex, { display, end: STATE.TYPESET }),
-  );
+  const container = await convert(tex, display, STATE.TYPESET);
   return flatten(MathJax.startup.adaptor, container);
 }
 
