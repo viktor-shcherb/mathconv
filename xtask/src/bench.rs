@@ -299,9 +299,9 @@ fn measure_unchanged(
     for pair in pairs {
         let directory = work.join(format!("unchanged-{pair}"));
         if directory.exists() {
-            fs::remove_dir_all(&directory)?;
+            fs::remove_dir_all(&directory).map_err(at(&directory))?;
         }
-        fs::create_dir_all(&directory)?;
+        fs::create_dir_all(&directory).map_err(at(&directory))?;
         for (cell, class) in classes.iter().filter(|(cell, _)| cell.pair == pair) {
             let Class::Changed { unchanged, .. } = class else {
                 continue;
@@ -309,16 +309,26 @@ fn measure_unchanged(
             if unchanged.is_empty() {
                 continue;
             }
-            let text = fs::read_to_string(formulas.join(&cell.file))?;
+            let text = read(&formulas.join(&cell.file))?;
             let lines: Vec<&str> = text.lines().collect();
             let kept: String = unchanged
                 .iter()
                 .filter_map(|index| lines.get(*index))
                 .flat_map(|line| [*line, "\n"])
                 .collect();
-            fs::write(directory.join(&cell.file), kept)?;
+            // A file may lie in a directory of its own, as
+            // `latex/typical.txt` does.
+            let path = directory.join(&cell.file);
+            if let Some(parent) = path.parent() {
+                fs::create_dir_all(parent).map_err(at(parent))?;
+            }
+            fs::write(&path, kept).map_err(at(&path))?;
         }
-        if fs::read_dir(&directory)?.next().is_none() {
+        if fs::read_dir(&directory)
+            .map_err(at(&directory))?
+            .next()
+            .is_none()
+        {
             continue;
         }
         let (older, newer) =
@@ -520,7 +530,7 @@ fn violations(limited: &[Row], unit: &str, (total_limit, file_limit): (f64, f64)
 /// The directory for build output and extracted sources.
 fn work_dir() -> Result<PathBuf, Error> {
     let work = root().join("target-bench");
-    fs::create_dir_all(&work)?;
+    fs::create_dir_all(&work).map_err(at(&work))?;
     Ok(work)
 }
 
@@ -575,20 +585,30 @@ fn base_revision(root: &Path, given: Option<&str>) -> Result<String, Error> {
     })
 }
 
+/// Reads a file, naming it in the error.
+fn read(path: &Path) -> Result<String, Error> {
+    fs::read_to_string(path).map_err(at(path))
+}
+
+/// Turns an error of a file operation into one that names the path.
+fn at(path: &Path) -> impl FnOnce(std::io::Error) -> Error + '_ {
+    move |error| format!("{}: {error}", path.display()).into()
+}
+
 /// Writes the files of a commit into an empty directory, and makes sure
 /// it contains the benchmark driver.
 fn extract(root: &Path, revision: &str, directory: &Path) -> Result<PathBuf, Error> {
     if directory.exists() {
-        fs::remove_dir_all(directory)?;
+        fs::remove_dir_all(directory).map_err(at(directory))?;
     }
-    fs::create_dir_all(directory)?;
+    fs::create_dir_all(directory).map_err(at(directory))?;
     let mut archive = Command::new("git")
         .args(["archive", "--format=tar", revision])
         .current_dir(root)
         .stdout(Stdio::piped())
         .spawn()?;
     let status = Command::new("tar")
-        .args(["-x", "-C"])
+        .args(["-x", "-m", "-C"])
         .arg(directory)
         .stdin(archive.stdout.take().ok_or("no archive output")?)
         .status()?;
@@ -601,7 +621,8 @@ fn extract(root: &Path, revision: &str, directory: &Path) -> Result<PathBuf, Err
     let driver = fs::read_to_string(directory.join("bench/src/main.rs")).unwrap_or_default();
     if !driver.contains(DRIVER_COMMANDS_MARKER) {
         if directory.join("bench/src").exists() {
-            fs::remove_dir_all(directory.join("bench/src"))?;
+            fs::remove_dir_all(directory.join("bench/src"))
+                .map_err(at(&directory.join("bench/src")))?;
         }
         copy_directory(&root.join("bench/src"), &directory.join("bench/src"))?;
         fs::copy(
@@ -609,7 +630,7 @@ fn extract(root: &Path, revision: &str, directory: &Path) -> Result<PathBuf, Err
             directory.join("bench/Cargo.toml"),
         )?;
         let manifest = directory.join("Cargo.toml");
-        let text = fs::read_to_string(&manifest)?;
+        let text = fs::read_to_string(&manifest).map_err(at(&manifest))?;
         if !text.contains("\"bench\"") {
             let text = text.replacen("members = [", "members = [\"bench\", ", 1);
             fs::write(manifest, text)?;
@@ -619,8 +640,8 @@ fn extract(root: &Path, revision: &str, directory: &Path) -> Result<PathBuf, Err
 }
 
 fn copy_directory(from: &Path, to: &Path) -> Result<(), Error> {
-    fs::create_dir_all(to)?;
-    for entry in fs::read_dir(from)? {
+    fs::create_dir_all(to).map_err(at(to))?;
+    for entry in fs::read_dir(from).map_err(at(from))? {
         let entry = entry?;
         let target = to.join(entry.file_name());
         if entry.file_type()?.is_dir() {
