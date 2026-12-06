@@ -36,8 +36,10 @@ pub enum Stop {
     RowBreak(TextRef),
     /// `]` that closes an optional argument.
     Bracket,
-    /// `$`, or `\)`, that ends math inside text.
+    /// `$` that ends math inside text.
     Shift,
+    /// `\)` that ends math inside text, with the text of the command.
+    Paren(TextRef),
 }
 
 /// The stops that a list accepts besides the end of the formula.
@@ -50,6 +52,7 @@ struct Stops {
     cells: bool,
     bracket: bool,
     shift: bool,
+    paren: bool,
 }
 
 impl Stops {
@@ -62,6 +65,7 @@ impl Stops {
         cells: true,
         bracket: true,
         shift: true,
+        paren: true,
     };
 
     fn accepts(self, stop: Stop) -> bool {
@@ -73,6 +77,7 @@ impl Stops {
             Stop::Align | Stop::RowBreak(_) => self.cells,
             Stop::Bracket => self.bracket,
             Stop::Shift => self.shift,
+            Stop::Paren(_) => self.paren,
         }
     }
 }
@@ -535,6 +540,9 @@ impl<'a> Parser<'a> {
         stops: Stops,
     ) -> Option<Stop> {
         let name = self.get(tok.name());
+        if name == ")" && stops.paren {
+            return Some(Stop::Paren(tok.text));
+        }
         let Some(command) = commands::command(name) else {
             let item = self.symbol_or_unknown(tok);
             items.push(self.syntax, item);
@@ -1882,8 +1890,7 @@ impl<'a> Parser<'a> {
             Some(Command::Define(kind)) => self.define(kind, tok),
             _ if name == "(" => {
                 self.flush(pieces, run);
-                let (math, stop) = self.math_until_paren();
-                let _ = stop;
+                let math = self.math_in_parens();
                 pieces.push(self.syntax, math);
             }
             _ if name == " " => return Some(self.scratch_char(' ')),
@@ -1902,22 +1909,18 @@ impl<'a> Parser<'a> {
         None
     }
 
-    /// Reads math inside text up to `\)`.
-    fn math_until_paren(&mut self) -> (SynId, Stop) {
-        let mut items = Builder::EMPTY;
-        loop {
-            let tok = self.lex.next_nonspace();
-            match tok.kind {
-                TokKind::End => break,
-                TokKind::Control if self.get(tok.name()) == ")" => break,
-                _ => {
-                    self.lex.back(tok);
-                    let item = self.argument(tok);
-                    items.push(self.syntax, item);
-                }
-            }
+    /// Reads math inside text up to `\)`, or up to the end of the group
+    /// or formula, which is left to the text around it.
+    fn math_in_parens(&mut self) -> SynId {
+        let (math, stop) = self.list(Stops {
+            close: true,
+            paren: true,
+            ..Stops::default()
+        });
+        if !matches!(stop, Stop::Paren(_)) {
+            self.lex.back(stop_token(stop));
         }
-        (items.into_list(self.syntax), Stop::Shift)
+        math
     }
 
     /// Extends the run of text by `text`: in place when it follows the
@@ -1983,7 +1986,10 @@ fn stop_token(stop: Stop) -> Tok {
             kind: TokKind::Char(']'),
             text: TextRef::EMPTY,
         },
-        Stop::Right(text) | Stop::EndEnvironment(text) | Stop::RowBreak(text) => control(text),
+        Stop::Right(text)
+        | Stop::EndEnvironment(text)
+        | Stop::RowBreak(text)
+        | Stop::Paren(text) => control(text),
     }
 }
 

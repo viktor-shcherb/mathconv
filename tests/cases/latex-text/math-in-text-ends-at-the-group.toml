@@ -1,0 +1,6 @@
+input = '\text{if \(x^2 & y\) or \(z}'
+expected = '\text{if }x^{2}y\text{ or }z'
+source = "latex"
+tags = ["latex:text", "text"]
+origin = "fuzzing"
+fallbacks = ["unbalanced-group"]
