@@ -157,6 +157,14 @@ U+232A \rangle
 U+3008 \langle
 U+3009 \rangle
 
+# Fullwidth forms of the relations, and the CJK white square brackets,
+# which draw the same symbols as the characters they stand for.
+U+FF1C <
+U+FF1D =
+U+FF1E >
+U+301A ⟦
+U+301B ⟧
+
 # A mark with no accent command of its own, and the characters that
 # draw the same bar, are an accent on an empty group.
 U+0305 \bar{}

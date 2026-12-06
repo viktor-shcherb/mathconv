@@ -2,7 +2,7 @@
 //! the nodes are stored, so that the rewrite stage can skip the rules
 //! that no node of the tree could bring into play.
 
-use super::{Class, FUNCTION_APPLICATION, Kind, Texts, Token, Variant};
+use super::{Class, FUNCTION_APPLICATION, Kind, TextRef, Texts, Token, Variant};
 use crate::tables;
 
 /// A set of node traits. A tree's set holds the traits of every node it
@@ -36,6 +36,10 @@ impl Features {
     pub const DELIMITER: Self = Self(1 << 7);
     /// A `Style` node.
     pub const STYLE: Self = Self(1 << 8);
+    /// A node that holds text the source gave as it stands, which a
+    /// writer copies: a `Verbatim` node, an `Enclosure` node with names,
+    /// or a `Style` node with a colour.
+    pub const SOURCE_TEXT: Self = Self(1 << 9);
 
     /// The traits that depend on the text of a token.
     const TOKEN_TEXT: Self = Self(
@@ -61,7 +65,12 @@ impl Features {
         match kind {
             Kind::Table { .. } => Self::TABLE,
             Kind::Phantom { .. } => Self::PHANTOM,
+            Kind::Style(style) if style.colour != TextRef::EMPTY => {
+                Self::STYLE.union(Self::SOURCE_TEXT)
+            }
             Kind::Style(_) => Self::STYLE,
+            Kind::Verbatim(_) => Self::SOURCE_TEXT,
+            Kind::Enclosure { names, .. } if names != TextRef::EMPTY => Self::SOURCE_TEXT,
             Kind::Row if !root => Self::INNER_ROW,
             Kind::Token(token) => texts.map_or(Self::TOKEN_TEXT, |texts| {
                 Self::of_token(token, texts.get(token.text))

@@ -1,0 +1,1 @@
+LaTeX output writes the fullwidth relations `＜`, `＝` and `＞` and the CJK white square brackets `〚` and `〛` as `<`, `=`, `>`, `⟦` and `⟧`, spaced as those: `<mo>＝</mo>` gave `\text{＝}` with an `unmapped-character` fallback and now gives `=`.

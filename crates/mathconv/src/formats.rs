@@ -620,9 +620,7 @@ macro_rules! formats {
             pub(crate) fn write_carried_tex(self, tex: &str, display: bool, out: &mut String) {
                 match self {
                     $( #[cfg(feature = $target_feature)] Target::$Target(options) => {
-                        let start = out.len();
                         <$writer as Emitter>::write_carried_tex(options, tex, display, out);
-                        crate::write::guard(out, start, <$writer as Emitter>::TAG_BREAK);
                     } )+
                 }
             }
@@ -640,7 +638,12 @@ macro_rules! formats {
                     $( #[cfg(feature = $target_feature)] Target::$Target(options) => {
                         let start = out.len();
                         <$writer as Emitter>::write(options, tree, texts, display, out, fallbacks, ledger);
-                        crate::write::guard(out, start, <$writer as Emitter>::TAG_BREAK);
+                        // Only text the source gave as it stands can hold
+                        // what the guard changes; the writers keep it out
+                        // of everything else.
+                        if tree.features().meets(crate::tree::Features::SOURCE_TEXT) {
+                            crate::write::guard(out, start, <$writer as Emitter>::TAG_BREAK);
+                        }
                     } )+
                 }
             }

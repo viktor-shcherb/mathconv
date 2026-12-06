@@ -463,13 +463,19 @@ fn entries(text: &str) -> &'static [(&'static str, Form, u8, u8, OperatorPropert
 pub fn is_letter_like(text: &str) -> bool {
     let mut chars = text.chars();
     match (chars.next(), chars.next()) {
-        (Some(c), None) => {
-            c.is_alphabetic()
-                || matches!(
-                    c,
-                    '\u{221e}' | '\u{2202}' | '\u{2207}' | '\u{2205}' | '\u{2300}'
-                )
-        }
+        (Some(c), None) => match c {
+            '\u{221e}' | '\u{2202}' | '\u{2207}' | '\u{2205}' | '\u{2300}' => true,
+            // Arrows, mathematical operators, technical symbols, shapes
+            // and the supplemental mathematical blocks hold no letters,
+            // and most operators lie there.
+            '\u{2190}'..='\u{23ff}' | '\u{25a0}'..='\u{2bff}' => false,
+            // The letters of Latin-1, without a table search.
+            '\0'..='\u{ff}' => {
+                c.is_ascii_alphabetic()
+                    || matches!(c, '\u{aa}' | '\u{b5}' | '\u{ba}' | '\u{c0}'..='\u{d6}' | '\u{d8}'..='\u{f6}' | '\u{f8}'..='\u{ff}')
+            }
+            _ => c.is_alphabetic(),
+        },
         _ => false,
     }
 }
@@ -515,6 +521,19 @@ pub fn operator_in_form(operator: Operator, text: &str, form: Form) -> Operator 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn letter_like_agrees_with_alphabetic() {
+        let quantities = ['\u{221e}', '\u{2202}', '\u{2207}', '\u{2205}', '\u{2300}'];
+        for character in (0..=0x10_ffff).filter_map(char::from_u32) {
+            let expected = character.is_alphabetic() || quantities.contains(&character);
+            assert_eq!(
+                is_letter_like(character.encode_utf8(&mut [0; 4])),
+                expected,
+                "{character:?}"
+            );
+        }
+    }
 
     fn sorted<T, K: Ord>(items: &[T], key: impl Fn(&T) -> K) -> bool {
         items.windows(2).all(|pair| match pair {

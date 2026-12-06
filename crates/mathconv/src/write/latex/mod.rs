@@ -345,28 +345,67 @@ impl Format for Latex {
     /// Inside a script, only an operator spelled with a command keeps
     /// them.
     fn spacing(token: Token, text: &str, in_script: bool) -> Option<Operator> {
+        let form = match token.class {
+            Class::Operator(operator) => operator.form,
+            Class::Identifier => Form::Infix,
+            _ => return None,
+        };
+        let mut characters = text.chars();
+        let single = match (characters.next(), characters.next()) {
+            (Some(character), None) => Some(character),
+            _ => None,
+        };
+        if single.is_some_and(|character| character.is_ascii_alphabetic()) {
+            return None;
+        }
+        let mut text = text;
+        let mut entry = tables::operator(text, form);
+        // A character written as another one, such as a fullwidth `＝`
+        // written as `=`, is spaced as the one written, as it reads back.
+        if entry.is_none()
+            && let Some(written) = single
+                .filter(|character| !character.is_ascii())
+                .and_then(tables::latex::symbol)
+                .filter(|written| written.chars().count() == 1)
+        {
+            text = written;
+            entry = tables::operator(text, form);
+        }
+        if (token.class == Class::Identifier && entry.is_none()) || tables::is_letter_like(text) {
+            return None;
+        }
         let operator = match token.class {
-            Class::Operator(_) if tables::is_letter_like(text) => return None,
             Class::Operator(operator)
-                if !(operator.form_fixed && class_command(operator, text).is_some())
-                    && tables::is_operator_symbol(text) =>
+                if operator.form_fixed && class_command(operator, text).is_some() =>
             {
-                Operator {
-                    properties: operator.properties,
-                    ..tables::dictionary_operator(text, operator.form)
-                }
-            }
-            Class::Operator(operator) => operator,
-            Class::Identifier
-                if tables::is_operator_symbol(text) && !matches!(text, "\u{2223}" | "\u{2225}") =>
-            {
-                let operator = tables::dictionary_operator(text, Form::Infix);
-                if operator.properties.contains(OperatorProperties::FENCE) {
-                    return None;
-                }
                 operator
             }
-            _ => return None,
+            Class::Operator(operator) => match entry {
+                Some(entry) => Operator {
+                    space_before: entry.space_before,
+                    space_after: entry.space_after,
+                    form_fixed: false,
+                    size: 0,
+                    ..operator
+                },
+                None => operator,
+            },
+            _ => {
+                let entry = entry?;
+                if matches!(text, "\u{2223}" | "\u{2225}")
+                    || entry.properties.contains(OperatorProperties::FENCE)
+                {
+                    return None;
+                }
+                Operator {
+                    form: Form::Infix,
+                    properties: entry.properties,
+                    space_before: entry.space_before,
+                    space_after: entry.space_after,
+                    form_fixed: false,
+                    size: 0,
+                }
+            }
         };
         let spaced = !in_script
             || text.chars().any(|character| {
