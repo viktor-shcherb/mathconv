@@ -80,15 +80,15 @@ struct Definition {
     #[serde(default)]
     args: u8,
     default: Option<String>,
-    #[serde(default)]
-    body: String,
+    /// The body; none for a form without one.
+    body: Option<String>,
     /// The parameter text of a `\def`, such as `#1` or `[#1]`.
     parameters: Option<String>,
 }
 
 impl Definition {
     fn body(&self) -> &str {
-        &self.body
+        self.body.as_deref().unwrap_or_default()
     }
 
     /// The parameter text of a `\def`: as the record gives it, or `#1`

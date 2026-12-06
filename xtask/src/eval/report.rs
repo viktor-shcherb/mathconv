@@ -146,8 +146,8 @@ pub fn table(pairs: &[Pair]) -> String {
          *Fully converted*: nothing was left unconverted. *Accepted*: the \
          renderer displays the LaTeX without error. *Idempotent*: the LaTeX \
          output, converted again from LaTeX, comes out unchanged. *Looks \
-         like*: where the source also gives LaTeX, both look the same in \
-         MathJax.\n",
+         like*: the output and the LaTeX input, or for other input the \
+         LaTeX that its source also gives, look the same in MathJax.\n",
         thousands(evaluated),
         REVISION.get(..12).unwrap_or(REVISION),
     );

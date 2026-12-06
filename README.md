@@ -81,18 +81,21 @@ result.output, result.fallbacks  # ('$E = mc^2$', []): fallbacks lists anything 
 ## Quality
 
 The [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus)
-holds about 235,000 public MathML formulas from openly licensed
-articles, Wikipedia, textbooks and common converters
+holds about 3.5 million public formulas in six formats, 277,706 of them
+MathML, from openly licensed articles, textbooks, question-and-answer
+sites, Wikipedia and common converters
 ([how this is measured](https://mathconv.dev/docs/internals/testing/#corpus-evaluation)).
 
 <!-- coverage:start -->
 
 | From | To | Formulas | Fully converted | Accepted by KaTeX | Accepted by MathJax | Idempotent | Looks like author's LaTeX | Looks like normalised LaTeX |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | latex | 20,000 | 99.7% | 100.0% | 100.0% | 95.4% | 81.6% | 69.6% |
-| mathml | text | 20,000 | 99.8% | - | - | - | - | - |
+| mathml | latex | 19,820 | 99.1% | 100.0% | 100.0% | 96.0% | 88.8% | 76.9% |
+| mathml | text | 19,820 | 99.5% | - | - | - | - | - |
+| latex | latex | 16,323 | 96.4% | 97.4% | 97.5% | 99.7% | 92.6% | 86.1% |
+| latex | text | 16,323 | 96.4% | - | - | - | - | - |
 
-Measured on 20,000 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/f84cf205ba12d02f5dc8558dcdf70896e026f66a) at revision `f84cf205ba12`. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Idempotent*: the LaTeX output, converted again from LaTeX, comes out unchanged. *Looks like*: where the source also gives LaTeX, both look the same in MathJax.
+Measured on 36,143 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/0db52f3f1183fa7e396dc5bcbe659235ae48e71c) at revision `0db52f3f1183`. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Idempotent*: the LaTeX output, converted again from LaTeX, comes out unchanged. *Looks like*: the output and the LaTeX input, or for other input the LaTeX that its source also gives, look the same in MathJax.
 
 <!-- coverage:end -->
 

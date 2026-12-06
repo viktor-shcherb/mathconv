@@ -204,22 +204,31 @@ first passes through the
 
 The public corpus lives in the Hugging Face dataset
 [mathconv-corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus),
-not in the repository. Each row holds one MathML formula from an
-openly licensed document, with its source, producer and licence, and,
-for part of the rows, reference TeX. Only formulas whose source licence
-permits redistribution are published. To request the removal of a
+not in the repository. It holds about 3.5 million formulas in six
+formats, LaTeX, MathML, Typst, OMML, UnicodeMath and AsciiMath, each row
+one formula from an openly licensed document with its source, producer,
+licence and attribution, and the rows of the same formula in other
+formats as its twins. Only formulas whose source licence permits
+redistribution are published. To request the removal of a
 formula, open an issue with the
 [removal-request form](https://github.com/viktor-shcherb/mathconv/issues/new/choose),
 or write to [legal@mathconv.dev](mailto:legal@mathconv.dev) if you do
 not use GitHub or prefer not to make the request in public; the rows are
 removed in the next revision of the dataset and are excluded from tests.
 
-The corpus has two splits, assigned by document so that no document
-contributes to both. `dev` is for developing the converter: read it and
-study it. `test` is for reporting: use it to measure, not to tune
-the converter. The **evaluation sample** is a fixed draw from `test`,
-stratified by source and producer, small enough to evaluate on every
-check; the README table measures it. The repository pins the dataset
+The corpus has two splits for each format, assigned by document so that
+no document contributes to both. `dev` is for developing the converter:
+read it and study it. `test` is for reporting: use it to measure, not
+to tune the converter. The **evaluation sample** is a fixed draw from
+`test` for each format, stratified by source and producer, small enough
+to evaluate on every check; the README table measures it. The
+evaluation reads the dataset's JSON Lines mirror:
+`jsonl/<format>/evaluation.jsonl`, the sample of each format;
+`jsonl/evaluation-twins/evaluation.jsonl`, the twins of the sample's
+rows, which give the reference TeX of MathML rows; and
+`jsonl/contexts/latex.contexts.jsonl`, the macro definitions of the
+documents of LaTeX rows. The splits are `jsonl/<format>/dev.jsonl.gz`
+and `jsonl/<format>/test.jsonl.gz`. The repository pins the dataset
 revision and the checksum of each file it downloads, so every
 evaluation reads the same formulas.
 
@@ -234,8 +243,9 @@ cargo xtask eval --corpus <path>  # a local corpus; prints the scorecard only
 cargo xtask eval --corpus <path> --report   # also writes target/eval/report.html
 ```
 
-`--split dev` and `--split test` download the compressed split file
-once into `target/xtask/` and evaluate all of its formulas, which takes
+`--split dev` and `--split test` download the compressed split files of
+the formats that the engine reads once into `target/xtask/` and
+evaluate all of their formulas, which takes
 several minutes; the render check answers are cached in `target/eval/`
 for the next run. Use it to find where the converter fails, then read
 the scorecard's failure lists. `--split` and `--corpus` never touch the
@@ -244,21 +254,27 @@ README.
 A corpus is a JSON Lines file, a gzip-compressed one (`.jsonl.gz`), or a
 directory whose `.jsonl` and `.jsonl.gz` row files are read in name
 order; files ending in `.documents.jsonl` and hidden files are skipped,
-and files ending in `.contexts.jsonl` hold the macro definitions of
-documents. Each line is an object with the fields `id` and `source` and
-a formula in one of two forms: `mathml`, as in the first corpus
-revisions, or `format` with `formula`, where a LaTeX formula also gives
-its `delimiter`, such as `$` or an environment name, its `context`,
-`inline` or `display`, and optionally `document_context`, the `id` of
-the record of its document's definitions. A LaTeX formula is converted
-in its delimiters, with those definitions as the `preamble` option.
-Three optional fields add measurements:
+files ending in `.contexts.jsonl` hold the macro definitions of
+documents, and the rows of files ending in `.twins.jsonl` only give
+reference TeX. Each line is an object with the fields `id`, `source`,
+`format` and `formula`. A LaTeX formula also gives its `delimiter`,
+such as `$` or an environment name, its `context`, `inline` or
+`display`, and optionally `document_context`, the `id` of the record of
+its document's definitions, and `uses_context`, whether the formula uses
+one of them. A LaTeX formula is converted in its delimiters, with those
+definitions as the `preamble` option. Optional fields add measurements:
 
-| Field      | Holds |
-|------------|-------|
-| `producer` | the tool or publisher that wrote the MathML; the scorecard groups by it as well as by `source` |
-| `tex`      | reference TeX for the formula, or null; a LaTeX formula is its own reference |
-| `tex_kind` | `author` for TeX written by a person, `normalised` for TeX produced by a tool that rewrites it; for a LaTeX formula, `written_by` gives it |
+| Field        | Holds |
+|--------------|-------|
+| `producer`   | the tool or publisher that wrote the formula; the scorecard groups by it as well as by `source` |
+| `written_by` | `author` for a formula a person wrote; any other value for one a tool wrote |
+| `twins`      | the rows of the same formula in other formats, each with its `format`, `id` and `relation` |
+
+A LaTeX formula is its own reference TeX. The reference of a MathML
+formula is its LaTeX twin with the relation `source-of`, the TeX it was
+made from, or `alternative`, found by source and `id` among the rows
+read; it counts as written by its author when the twin's `written_by`
+is `author`, and as normalised otherwise.
 
 The command streams the files, skips a pair of `source` and `id` that
 repeats within a file, and converts each remaining formula for every
@@ -285,7 +301,8 @@ each `producer` value, the scorecard gives:
   out unchanged. For MathML input this is the chain from MathML through
   LaTeX and the LaTeX reader; the scorecard lists the first difference
   of each output that changes;
-- for formulas with a `tex` field, separately for each `tex_kind`, the
+- for formulas with reference TeX, separately for author and normalised
+  TeX, the
   agreement with the reference at two levels, which the
   [visual comparison](#visual-comparison) and the
   [reference rules](#reference-rules-normalisation-and-clusters)

@@ -25,7 +25,7 @@ mod report;
 mod rules;
 mod tally;
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -44,7 +44,7 @@ use tally::{Comparison, Exclusion, Reference, Reread, Tally, Texts, Verdict};
 
 /// Commit of the Hugging Face dataset `viktor-shcherb/mathconv-corpus`
 /// that the pinned files come from.
-const REVISION: &str = "f84cf205ba12d02f5dc8558dcdf70896e026f66a";
+const REVISION: &str = "0db52f3f1183fa7e396dc5bcbe659235ae48e71c";
 
 /// A file of the corpus: its path in the dataset and its SHA-256 checksum.
 struct Pinned {
@@ -52,13 +52,48 @@ struct Pinned {
     sha256: &'static str,
 }
 
-/// The files of the evaluation sample, drawn from the test split: its
-/// rows, and the macro definitions of their documents in a file whose
-/// name ends in `.contexts.jsonl`.
-const EVALUATION: &[Pinned] = &[Pinned {
-    path: "data/evaluation.jsonl",
-    sha256: "b9e58ebde61fb76f50bbb7e8e7efd9476bc343cbd7afcb241f9a0ae8ac56910c",
-}];
+/// The files of the evaluation sample, drawn from the test split: the
+/// rows of each format; the twins of its rows, which only give the
+/// reference TeX of a MathML row; and the macro definitions of the
+/// documents of LaTeX rows, in a file whose name ends in
+/// `.contexts.jsonl`.
+const EVALUATION: &[Pinned] = &[
+    Pinned {
+        path: "jsonl/latex/evaluation.jsonl",
+        sha256: "15b915d60275cd32d26c11a4a0e26bf670e3ae616a51084a8368b2d68a691fc5",
+    },
+    Pinned {
+        path: "jsonl/mathml/evaluation.jsonl",
+        sha256: "b9013676866cf2f343adae23ff29fb47429c715df7ad8450fc60ee8cb1e9f6e5",
+    },
+    Pinned {
+        path: "jsonl/typst/evaluation.jsonl",
+        sha256: "d533e0857afe7ad8ad0e6058384a8ea8c6fb6fca4e532427fc8b0e3011d8e393",
+    },
+    Pinned {
+        path: "jsonl/omml/evaluation.jsonl",
+        sha256: "5c9550a992335b4be0394bc837439fd3387be1c7f75d4c386ddb5792ba6e1067",
+    },
+    Pinned {
+        path: "jsonl/unicodemath/evaluation.jsonl",
+        sha256: "7b0e7bf76f79081e4e027a697d4a83bb15dcc4a01c7d3115c077820716813238",
+    },
+    Pinned {
+        path: "jsonl/asciimath/evaluation.jsonl",
+        sha256: "d218b9f3d9a9800155da0e365b4f1a999cb83caee931f6ac101957e7dbc0b292",
+    },
+    Pinned {
+        path: TWINS,
+        sha256: "e03fcf63c463cde4c60a5bc967afd75e8cd91302a66e7676ce369b4993f91c1e",
+    },
+    Pinned {
+        path: "jsonl/contexts/latex.contexts.jsonl",
+        sha256: "cf785cf5cadaaaba583ade596edc2e23822fd93e0b34f612ccef050d68cca1c6",
+    },
+];
+
+/// The file of the twins of the evaluation sample.
+const TWINS: &str = "jsonl/evaluation-twins/evaluation.jsonl";
 
 const DATASET_URL: &str = "https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus";
 const README: &str = "README.md";
@@ -95,17 +130,30 @@ impl Split {
         }
     }
 
-    /// The compressed file of the split.
-    fn file(self) -> Pinned {
+    /// The compressed files of the split, one for each format that a
+    /// reader of the engine reads.
+    fn files(self) -> [Pinned; 2] {
         match self {
-            Self::Dev => Pinned {
-                path: "data/dev.jsonl.gz",
-                sha256: "8bc10e1588a955123fee0abe5efb9d20c6202114910b025b2a4ea74246c98937",
-            },
-            Self::Test => Pinned {
-                path: "data/test.jsonl.gz",
-                sha256: "9b65f707da66b5329c9b587664d6f028b74d72e746957c71ad5c39c9862ebb56",
-            },
+            Self::Dev => [
+                Pinned {
+                    path: "jsonl/latex/dev.jsonl.gz",
+                    sha256: "2eb639de46d2ded602d11b18cd000d851837d629f0108aeb9f7179cd4c4f04ec",
+                },
+                Pinned {
+                    path: "jsonl/mathml/dev.jsonl.gz",
+                    sha256: "76a323aa65ead0e024a3cb005eec13f28d09ec37c6b0ac94e94529c8469837ab",
+                },
+            ],
+            Self::Test => [
+                Pinned {
+                    path: "jsonl/latex/test.jsonl.gz",
+                    sha256: "44d21305de4712aa54f0206f145e0929b99eca0852b6f1008c6c5807c1957505",
+                },
+                Pinned {
+                    path: "jsonl/mathml/test.jsonl.gz",
+                    sha256: "b62986cba0ab550e95852cfee6420b786e8d1134b0224124cd2e45e16d0a3219",
+                },
+            ],
         }
     }
 }
@@ -125,21 +173,14 @@ pub enum Mode {
     Local(PathBuf),
 }
 
-/// One row of a corpus file, in either layout; other fields are
-/// ignored.
+/// One row of a corpus file; other fields are ignored.
 #[derive(Deserialize)]
 struct RawRow {
     id: String,
     source: String,
     producer: Option<String>,
-    /// A MathML formula, in the layout of the published MathML corpus.
-    mathml: Option<String>,
-    /// Reference TeX and what kind it is: `author` or `normalised`.
-    tex: Option<String>,
-    tex_kind: Option<String>,
-    /// The format and the formula, in the layout that names the format.
-    format: Option<String>,
-    formula: Option<String>,
+    format: String,
+    formula: String,
     /// The delimiter that enclosed the formula in its document, such as
     /// `$$` or an environment name.
     delimiter: Option<String>,
@@ -151,7 +192,32 @@ struct RawRow {
     document_context: Option<String>,
     /// Whether the formula uses a definition of its document.
     uses_context: Option<bool>,
+    /// The rows of the same formula in other formats, if any.
+    #[serde(default)]
+    twins: Option<Vec<Twin>>,
 }
+
+/// A row of the same formula in another format.
+#[derive(Deserialize)]
+struct Twin {
+    format: String,
+    id: String,
+    /// How the twin relates to the row, such as `source-of` for the TeX
+    /// that a MathML row was made from.
+    relation: String,
+}
+
+impl Twin {
+    /// Whether the twin is TeX that gives the reference of a MathML row:
+    /// the TeX it was made from, or the same formula written in TeX.
+    fn is_reference(&self) -> bool {
+        self.format == "latex" && matches!(self.relation.as_str(), "source-of" | "alternative")
+    }
+}
+
+/// The reference TeX of MathML rows, by the source and identifier of the
+/// LaTeX row that holds it: the formula, and whether a person wrote it.
+type References = HashMap<(String, String), (String, bool)>;
 
 /// One formula to evaluate.
 struct Formula {
@@ -173,23 +239,32 @@ struct Formula {
 
 impl Formula {
     /// The formula of a row, with the preamble of its document from
-    /// `contexts`; none for a row of neither layout.
-    fn of(row: RawRow, contexts: &Contexts) -> Option<Self> {
-        if let Some(mathml) = row.mathml {
-            return Some(Self {
+    /// `contexts` and, for a MathML row, its reference TeX from
+    /// `references`.
+    fn of(row: RawRow, contexts: &Contexts, references: &References) -> Self {
+        let RawRow {
+            format, formula, ..
+        } = row;
+        if format == "mathml" {
+            let reference = row
+                .twins
+                .iter()
+                .flatten()
+                .filter(|twin| twin.is_reference())
+                .find_map(|twin| references.get(&(row.source.clone(), twin.id.clone())));
+            return Self {
                 id: row.id,
                 source: row.source,
                 producer: row.producer,
-                format: "mathml".to_owned(),
-                input: mathml,
-                tex: row.tex,
-                tex_kind: row.tex_kind,
+                format,
+                input: formula,
+                tex: reference.map(|(tex, _)| tex.clone()),
+                tex_kind: reference
+                    .map(|&(_, author)| if author { "author" } else { "normalised" }.to_owned()),
                 preamble: None,
                 uses_context: false,
-            });
+            };
         }
-        let format = row.format?;
-        let formula = row.formula?;
         let latex = format == "latex";
         let document = row
             .document_context
@@ -212,7 +287,7 @@ impl Formula {
                 "normalised"
             }
         });
-        Some(Self {
+        Self {
             id: row.id,
             source: row.source,
             producer: row.producer,
@@ -222,7 +297,7 @@ impl Formula {
             tex_kind: latex.then(|| kind.unwrap_or("author").to_owned()),
             uses_context: row.uses_context.unwrap_or(preamble.is_some()),
             preamble,
-        })
+        }
     }
 }
 
@@ -302,24 +377,39 @@ pub fn run(mode: &Mode, report: bool) -> Result<(), Error> {
     {
         return matches_readme(&table);
     }
-    let (files, contexts) = match mode {
-        Mode::Local(path) => (corpus_files(path)?, read_contexts(&context_files(path)?)?),
+    let (files, twins, contexts) = match mode {
+        Mode::Local(path) => (
+            corpus_files(path)?,
+            files_ending(path, ".twins.jsonl")?,
+            read_contexts(&files_ending(path, ".contexts.jsonl")?)?,
+        ),
         Mode::Update | Mode::Check => {
             let mut rows = Vec::new();
+            let mut twins = Vec::new();
             let mut contexts = Vec::new();
             for file in EVALUATION {
                 let path = download(file)?;
                 if file.path.ends_with(".contexts.jsonl") {
                     contexts.push(path);
+                } else if file.path == TWINS {
+                    twins.push(path);
                 } else {
                     rows.push(path);
                 }
             }
-            (rows, read_contexts(&contexts)?)
+            (rows, twins, read_contexts(&contexts)?)
         }
-        Mode::Split(split) => (vec![download(&split.file())?], Contexts::new()),
+        Mode::Split(split) => {
+            let rows = split
+                .files()
+                .iter()
+                .map(download)
+                .collect::<Result<_, _>>()?;
+            (rows, Vec::new(), Contexts::new())
+        }
     };
-    let pairs = evaluate(&files, &contexts, measure)?;
+    let references = read_references(&files, &twins)?;
+    let pairs = evaluate(&files, &contexts, &references, measure)?;
     if report {
         println!("report: {}", html::write(&pairs)?.display());
     }
@@ -366,12 +456,9 @@ fn matches_readme(table: &str) -> Result<(), Error> {
 }
 
 /// The pinned file of the corpus, downloaded into the build directory
-/// unless it is already there.
+/// unless it is already there, under a name made from its whole path.
 fn download(file: &Pinned) -> Result<PathBuf, Error> {
-    let name = Path::new(file.path)
-        .file_name()
-        .and_then(|name| name.to_str())
-        .ok_or("a corpus file has no name")?;
+    let name = file.path.replace('/', "-");
     download::pinned(
         &format!("{DATASET_URL}/resolve/{REVISION}/{}", file.path),
         &format!("corpus-{}-{name}", REVISION.get(..12).unwrap_or(REVISION)),
@@ -422,7 +509,8 @@ fn corpus_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
 }
 
 /// Whether a file is a row file: its name ends in `.jsonl` or `.jsonl.gz`
-/// and it is neither a `.documents` file nor hidden.
+/// and it is neither a `.documents`, `.contexts` or `.twins` file nor
+/// hidden.
 fn is_row_file(path: &Path) -> bool {
     path.file_name()
         .and_then(|name| name.to_str())
@@ -430,14 +518,19 @@ fn is_row_file(path: &Path) -> bool {
             let rows = name
                 .strip_suffix(".jsonl")
                 .or_else(|| name.strip_suffix(".jsonl.gz"));
-            rows.is_some_and(|stem| !stem.ends_with(".documents") && !stem.ends_with(".contexts"))
-                && !name.starts_with('.')
+            rows.is_some_and(|stem| {
+                ![".documents", ".contexts", ".twins"]
+                    .iter()
+                    .any(|kind| stem.ends_with(kind))
+            }) && !name.starts_with('.')
         })
 }
 
-/// The context files of a corpus directory: its `.contexts.jsonl` files,
-/// which hold the macro definitions of documents.
-fn context_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
+/// The files of a corpus directory whose names end in `ending`: the
+/// `.contexts.jsonl` files, which hold the macro definitions of
+/// documents, or the `.twins.jsonl` files, whose rows only give the
+/// reference TeX of MathML rows.
+fn files_ending(path: &Path, ending: &str) -> Result<Vec<PathBuf>, Error> {
     if !path.is_dir() {
         return Ok(Vec::new());
     }
@@ -447,7 +540,7 @@ fn context_files(path: &Path) -> Result<Vec<PathBuf>, Error> {
         if file
             .file_name()
             .and_then(|name| name.to_str())
-            .is_some_and(|name| name.ends_with(".contexts.jsonl") && !name.starts_with('.'))
+            .is_some_and(|name| name.ends_with(ending) && !name.starts_with('.'))
         {
             files.push(file);
         }
@@ -529,10 +622,64 @@ fn pairs() -> (Vec<(Source, Target, Converters)>, Vec<Pair>) {
     (converters, pairs)
 }
 
+/// The reference TeX of the MathML rows of `files`: the LaTeX twins that
+/// they name, found among the rows of `files` and of `twins`. The files
+/// are read twice, first for the names, so that only the twins named are
+/// kept.
+fn read_references(files: &[PathBuf], twins: &[PathBuf]) -> Result<References, Error> {
+    let mut wanted = HashSet::new();
+    each_row(files, |row| {
+        if row.format == "mathml" {
+            for twin in row
+                .twins
+                .iter()
+                .flatten()
+                .filter(|twin| twin.is_reference())
+            {
+                wanted.insert((row.source.clone(), twin.id.clone()));
+            }
+        }
+    })?;
+    let mut references = References::new();
+    if wanted.is_empty() {
+        return Ok(references);
+    }
+    let all: Vec<PathBuf> = files.iter().chain(twins).cloned().collect();
+    each_row(&all, |row| {
+        let key = (row.source, row.id);
+        if row.format == "latex" && wanted.contains(&key) {
+            let author = row.written_by.as_deref() == Some("author");
+            references.insert(key, (row.formula, author));
+        }
+    })?;
+    Ok(references)
+}
+
+/// Calls `visit` with each row of the files.
+fn each_row(files: &[PathBuf], mut visit: impl FnMut(RawRow)) -> Result<(), Error> {
+    for path in files {
+        for line in open(path)?.lines() {
+            let line = line?;
+            if line.trim().is_empty() {
+                continue;
+            }
+            let row: RawRow = serde_json::from_str(&line)
+                .map_err(|e| format!("{}: not a corpus row: {e}", path.display()))?;
+            visit(row);
+        }
+    }
+    Ok(())
+}
+
 /// Converts every formula of the corpus files for every supported pair
 /// whose source is its format, reading them in chunks so that memory stays
 /// bounded. A source and identifier repeated within a file are skipped.
-fn evaluate(files: &[PathBuf], contexts: &Contexts, measure: bool) -> Result<Vec<Pair>, Error> {
+fn evaluate(
+    files: &[PathBuf],
+    contexts: &Contexts,
+    references: &References,
+    measure: bool,
+) -> Result<Vec<Pair>, Error> {
     let (converters, mut pairs) = pairs();
     // Converters with the preamble of a document, made when first needed.
     let mut with_preamble: std::collections::HashMap<(usize, *const u8), Converters> =
@@ -554,9 +701,7 @@ fn evaluate(files: &[PathBuf], contexts: &Contexts, measure: bool) -> Result<Vec
                 }
                 let row: RawRow = serde_json::from_str(&line)
                     .map_err(|e| format!("{}: not a corpus row: {e}", path.display()))?;
-                let Some(formula) = Formula::of(row, contexts) else {
-                    continue;
-                };
+                let formula = Formula::of(row, contexts, references);
                 if seen.insert((formula.source.clone(), formula.id.clone())) {
                     chunk.push(formula);
                 }
