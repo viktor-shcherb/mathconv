@@ -1,0 +1,1 @@
+LaTeX input reads relation characters written side by side, such as `=>` or `==`, as one relation, as TeX sets them, and LaTeX output spaces a run of full stops such as `...` as the full stops it reads back as, so both come out the same when converted again.

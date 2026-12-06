@@ -294,7 +294,7 @@ const COMMANDS: &[(&str, Command)] = &[
     ("mathrel", C::Class(5, 5)),
     ("mathring", C::Accent('\u{2da}', false)),
     ("mathrm", C::Font(Variant::Normal)),
-    ("mathscr", C::Font(Variant::Script)),
+    ("mathscr", C::Font(Variant::Roundhand)),
     ("mathsf", C::Font(Variant::SansSerif)),
     ("mathstrut", C::Phantom(false, false, true, true)),
     ("mathtt", C::Font(Variant::Monospace)),

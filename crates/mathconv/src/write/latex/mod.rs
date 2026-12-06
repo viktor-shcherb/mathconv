@@ -365,6 +365,10 @@ impl Format for Latex {
     #[inline]
     fn spacing(w: &Writer<'_, Self>, id: NodeId, token: Token, text: &str) -> Option<Operator> {
         let first = *text.as_bytes().first()?;
+        if is_full_stops(text) {
+            let operator = tables::dictionary_operator(".", place_form(w, id, tables::forms(".")));
+            return (!w.is_in_script()).then_some(operator);
+        }
         let operator = match token.class {
             // An operator in the dictionary for its own text, which
             // reads back as itself, needs no second look at the text.
@@ -605,6 +609,12 @@ fn rereads_as_another(text: &str) -> bool {
     )
 }
 
+/// Whether `text` is a run of several full stops, which reads back as
+/// full stops, one token each, and is spaced as one of them.
+fn is_full_stops(text: &str) -> bool {
+    text.len() > 1 && text.bytes().all(|byte| byte == b'.')
+}
+
 /// The character that `character` reads back as where it is written
 /// as another one: a tilde written as `\sim`, a fullwidth `＝` written
 /// as `=`, a middle dot written as `\cdot`.
@@ -658,6 +668,7 @@ fn ends_operand(w: &Writer<'_, Latex>, id: NodeId, kind: Kind) -> bool {
             ..
         }) => {
             let text = w.texts.get(text);
+            let text = if is_full_stops(text) { "." } else { text };
             if operator
                 .properties
                 .contains(OperatorProperties::DICTIONARY_SPACING)
@@ -1177,9 +1188,11 @@ fn variant_command(variant: Variant, text: &str) -> Option<&'static str> {
 fn style_span(variant: Variant, text: &str) -> Option<(&'static str, usize, usize)> {
     let command = style_command(variant, text)?;
     let styled = |c: char| match variant {
-        Variant::Script | Variant::BoldScript | Variant::Fraktur | Variant::BoldFraktur => {
-            c.is_alphabetic()
-        }
+        Variant::Script
+        | Variant::BoldScript
+        | Variant::Roundhand
+        | Variant::Fraktur
+        | Variant::BoldFraktur => c.is_alphabetic(),
         _ if latin_only(variant) => c.is_ascii_alphanumeric(),
         _ => c.is_alphanumeric(),
     };
@@ -1217,6 +1230,7 @@ fn style_command(variant: Variant, text: &str) -> Option<&'static str> {
         Variant::BoldItalic => Some("\\boldsymbol"),
         Variant::DoubleStruck => Some("\\mathbb"),
         Variant::Script | Variant::BoldScript => Some("\\mathcal"),
+        Variant::Roundhand => Some("\\mathscr"),
         Variant::Fraktur | Variant::BoldFraktur => Some("\\mathfrak"),
         // The sans-serif and monospace commands change only Latin letters
         // and digits.
@@ -1243,12 +1257,13 @@ fn has_latin(text: &str) -> bool {
 /// The style commands whose runs of single-character tokens are written
 /// as one command: KaTeX builds the same MathML for the merged form as
 /// for the separate commands.
-const MERGING_STYLES: [&str; 7] = [
+const MERGING_STYLES: [&str; 8] = [
     "\\mathrm",
     "\\mathbf",
     "\\mathsf",
     "\\mathtt",
     "\\mathcal",
+    "\\mathscr",
     "\\mathbb",
     "\\mathfrak",
 ];

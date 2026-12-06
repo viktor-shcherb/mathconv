@@ -1,0 +1,5 @@
+input = '''\mathscr{A} + \mathcal{A} + \mathscr{BC}'''
+expected = '\mathscr{A} + \mathcal{A} + \mathscr{BC}'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

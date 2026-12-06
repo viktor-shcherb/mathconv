@@ -280,6 +280,19 @@ pub fn plain_letter(styled: char) -> Option<(char, Variant)> {
         .map(|(_, plain, variant)| (*plain, *variant))
 }
 
+/// Variation selector 2, which after a script capital asks for its
+/// roundhand style, the style of `\mathscr`.
+pub const ROUNDHAND: char = '\u{fe01}';
+
+/// Whether `selector` after `letter` picks a style of a script capital:
+/// variation selector 1 the chancery style of `\mathcal`, variation
+/// selector 2 the roundhand style of `\mathscr`. Unicode defines the two
+/// sequences for the script capitals only.
+pub fn is_script_style_selector(letter: char, selector: char) -> bool {
+    matches!(selector, '\u{fe00}' | ROUNDHAND)
+        && matches!(plain_letter(letter), Some((plain, Variant::Script)) if plain.is_ascii_uppercase())
+}
+
 /// The styled letter for a plain letter in a variant.
 pub fn styled_letter(plain: char, variant: Variant) -> Option<char> {
     letters::PLAIN

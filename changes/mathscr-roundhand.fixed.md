@@ -1,0 +1,1 @@
+`\mathscr` keeps its roundhand script apart from the chancery script of `\mathcal`: LaTeX output writes it back as `\mathscr`, text output writes each script capital with variation selector 2, and MathML input reads a script capital followed by variation selector 2 or 1 as `\mathscr` or `\mathcal`.

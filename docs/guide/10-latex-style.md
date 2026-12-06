@@ -578,6 +578,7 @@ operator, or any other following item leaves the script bare.
 | bold-italic             | `\boldsymbol` | `\boldsymbol{x}` |
 | double-struck           | `\mathbb`     | `\mathbb{R}`     |
 | script, bold-script     | `\mathcal`    | `\mathcal{L}`    |
+| roundhand script        | `\mathscr`    | `\mathscr{L}`    |
 | fraktur, bold-fraktur   | `\mathfrak`   | `\mathfrak{g}`   |
 | sans-serif, all kinds   | `\mathsf`     | `\mathsf{A}`     |
 | monospace               | `\mathtt`     | `\mathtt{x}`     |
@@ -585,6 +586,13 @@ operator, or any other following item leaves the script bare.
 The italic variant is the style of the letters of math mode, so several
 letters in it are written plain, as authors type them; `\mathit` draws
 the text italic font, which differs in shape and spacing.
+
+The roundhand script is the style that `\mathscr` sets beside the
+chancery script of `\mathcal`. MathML has no variant name for it;
+Unicode writes a script capital in it with variation selector 2 after
+it, and in the chancery style with variation selector 1, so a script
+capital followed by U+FE01 is `\mathscr` and one followed by U+FE00 is
+`\mathcal`.
 
 A style command covers letters and digits only, from the first to the
 last letter or digit of the token, because a bracket, a sign or a comma
@@ -594,7 +602,7 @@ letter or digit takes no command, so a bold `(` is `(` and a bold `∞` is
 `\infty`, and characters at the ends of a token stay outside the command:
 a bold `(x` is `(\mathbf{x}`. Primes after the last letter stay inside it,
 and a decimal point between digits stays too, as in `\mathbf{3.5}`. The
-script, bold-script and fraktur styles have no digit forms, so only
+script, bold-script, roundhand and fraktur styles have no digit forms, so only
 their letters take the command: `\mathcal{x}1`.
 
 A bold Greek letter is `\boldsymbol{\alpha}`. `\mathsf` and `\mathtt`
@@ -612,8 +620,8 @@ command that covers the Latin letters around it: `\delta\mathrm{t}`,
 Identifier and number tokens of one character that are written with the
 same style command, and have nothing between them, are written inside
 one command, as an author types `\mathrm{dx}`. The commands are
-`\mathrm`, `\mathbf`, `\mathsf`, `\mathtt`, `\mathcal`, `\mathbb` and
-`\mathfrak`. An operator, a space or any other node ends the run. A
+`\mathrm`, `\mathbf`, `\mathsf`, `\mathtt`, `\mathcal`, `\mathscr`,
+`\mathbb` and `\mathfrak`. An operator, a space or any other node ends the run. A
 letter that carries a script is the last of its run, and the script
 follows the command: `\mathrm{KCl}_2`. MathJax draws that within 0.1 em
 of the separate commands for every one of these styles (the largest

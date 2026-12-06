@@ -208,10 +208,18 @@ fn styled_chars(w: &mut Writer<'_, Text>, text: TextRef, characters: &str, varia
     for (offset, character) in characters.char_indices() {
         let styled = match variant {
             Variant::Normal | Variant::Italic => None,
+            Variant::Roundhand => tables::styled_letter(character, Variant::Script),
             variant => tables::styled_letter(character, variant),
         };
         match prime_count(character) {
-            0 => text_char(w, styled.unwrap_or(character)),
+            0 => {
+                text_char(w, styled.unwrap_or(character));
+                // Variation selector 2 asks for the roundhand form of a
+                // script capital, the only letters that have one.
+                if variant == Variant::Roundhand && character.is_ascii_uppercase() {
+                    text_char(w, tables::ROUNDHAND);
+                }
+            }
             primes => {
                 for _ in 0..primes {
                     w.char('\'');

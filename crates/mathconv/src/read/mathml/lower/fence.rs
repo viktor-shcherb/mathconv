@@ -59,7 +59,7 @@ impl Lowering<'_> {
         let start = full.len() - full.trim_start_matches(is_whitespace).len();
         let end = full.trim_end_matches(is_whitespace).len().max(start);
         let trimmed = value.slice(start, end);
-        self.drop_characters(trimmed, "dropped-characters", |c, _| is_left_out(c))
+        self.drop_characters(trimmed, "dropped-characters", |_, c, _| is_left_out(c))
     }
 
     /// Appends a delimiter of a fence: a stretchy fence operator, empty

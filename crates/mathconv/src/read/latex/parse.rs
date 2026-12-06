@@ -292,15 +292,32 @@ impl<'a> Parser<'a> {
                 return self.number(tok);
             }
         }
-        if character == ':' {
-            // A colon and an equals sign are one relation.
-            let next = self.lex.next_raw();
-            if next.kind == TokKind::Char('=') && adjacent(tok.text, next.text) {
-                return self.syntax.add(Syn::Symbol {
-                    text: tok.text.extended_to(next.text.end()),
-                });
+        if is_relation_character(character) {
+            // Relation characters side by side, such as `:=` or `=>`, are
+            // one relation, as TeX sets them: it puts no space between
+            // relations.
+            let mut text = tok.text;
+            loop {
+                let next = self.lex.next_raw();
+                if let TokKind::Char(second) = next.kind
+                    && is_relation_character(second)
+                    && adjacent(text, next.text)
+                {
+                    text = text.extended_to(next.text.end());
+                } else {
+                    self.lex.back(next);
+                    break;
+                }
             }
-            self.lex.back(next);
+            if text != tok.text {
+                return self
+                    .syntax
+                    .add(if tables::is_operator_symbol(self.get(text)) {
+                        Syn::Symbol { text }
+                    } else {
+                        Syn::Operator { text }
+                    });
+            }
         }
         let drawn = match character {
             // An en dash in math is the minus sign, as a hyphen is.
@@ -739,9 +756,10 @@ impl<'a> Parser<'a> {
             let mut buffer = [0; 4];
             let operator = tables::latex::identifier_symbol(character)
                 .is_some_and(|identifier| identifier.get(1..) != Some(name))
-                || (tables::latex::command_class(character, name)
-                    .spaces()
-                    .is_some()
+                || (!tables::is_letter_like_character(character)
+                    && tables::latex::command_class(character, name)
+                        .spaces()
+                        .is_some()
                     && !tables::is_operator_symbol(character.encode_utf8(&mut buffer)));
             let text = self.scratch_char(character);
             if operator {
@@ -2113,6 +2131,11 @@ fn byte_of(value: f64) -> Option<u8> {
 }
 
 /// Whether text `b` starts where text `a` ends, in the same buffer.
+/// Whether TeX sets the ASCII character as a relation.
+fn is_relation_character(character: char) -> bool {
+    matches!(character, ':' | '<' | '=' | '>')
+}
+
 fn adjacent(a: TextRef, b: TextRef) -> bool {
     a.is_scratch() == b.is_scratch() && a.end() == b.start() && a.end() > 0
 }

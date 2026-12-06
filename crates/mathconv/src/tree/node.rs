@@ -403,8 +403,10 @@ impl OperatorProperties {
     }
 }
 
-/// A letter style, named as by the MathML `mathvariant` attribute. The
-/// order is the order of the table of plain letters.
+/// A letter style, named as by the MathML `mathvariant` attribute, and
+/// the roundhand script that `\mathscr` sets beside the chancery script
+/// of `\mathcal`, which MathML has no name for. The order is the order
+/// of the table of plain letters.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Variant {
     Normal,
@@ -425,35 +427,39 @@ pub enum Variant {
     Tailed,
     Looped,
     Stretched,
+    /// Script letters in the roundhand style; Unicode writes them as the
+    /// script letter followed by variation selector 2.
+    Roundhand,
 }
 
-/// Every variant with its name, in declaration order.
-const VARIANTS: [(Variant, &str); 18] = [
-    (Variant::Normal, "normal"),
-    (Variant::Bold, "bold"),
-    (Variant::Italic, "italic"),
-    (Variant::BoldItalic, "bold-italic"),
-    (Variant::DoubleStruck, "double-struck"),
-    (Variant::BoldFraktur, "bold-fraktur"),
-    (Variant::Script, "script"),
-    (Variant::BoldScript, "bold-script"),
-    (Variant::Fraktur, "fraktur"),
-    (Variant::SansSerif, "sans-serif"),
-    (Variant::BoldSansSerif, "bold-sans-serif"),
-    (Variant::SansSerifItalic, "sans-serif-italic"),
-    (Variant::SansSerifBoldItalic, "sans-serif-bold-italic"),
-    (Variant::Monospace, "monospace"),
-    (Variant::Initial, "initial"),
-    (Variant::Tailed, "tailed"),
-    (Variant::Looped, "looped"),
-    (Variant::Stretched, "stretched"),
+/// Every variant with its MathML name, in declaration order.
+const VARIANTS: [(Variant, Option<&str>); 19] = [
+    (Variant::Normal, Some("normal")),
+    (Variant::Bold, Some("bold")),
+    (Variant::Italic, Some("italic")),
+    (Variant::BoldItalic, Some("bold-italic")),
+    (Variant::DoubleStruck, Some("double-struck")),
+    (Variant::BoldFraktur, Some("bold-fraktur")),
+    (Variant::Script, Some("script")),
+    (Variant::BoldScript, Some("bold-script")),
+    (Variant::Fraktur, Some("fraktur")),
+    (Variant::SansSerif, Some("sans-serif")),
+    (Variant::BoldSansSerif, Some("bold-sans-serif")),
+    (Variant::SansSerifItalic, Some("sans-serif-italic")),
+    (Variant::SansSerifBoldItalic, Some("sans-serif-bold-italic")),
+    (Variant::Monospace, Some("monospace")),
+    (Variant::Initial, Some("initial")),
+    (Variant::Tailed, Some("tailed")),
+    (Variant::Looped, Some("looped")),
+    (Variant::Stretched, Some("stretched")),
+    (Variant::Roundhand, None),
 ];
 
 impl Variant {
     pub fn from_name(name: &str) -> Option<Self> {
         VARIANTS
             .iter()
-            .find(|(_, known)| *known == name)
+            .find(|(_, known)| *known == Some(name))
             .map(|(variant, _)| *variant)
     }
 

@@ -30,7 +30,12 @@ impl Lowering<'_> {
             self.run(at, text, None, variant);
             return;
         }
-        let text = self.drop_characters(text, "dropped-characters", |c, _| is_left_out(c));
+        // A variation selector that picks the style of a script capital
+        // stays with it.
+        let text = self.drop_characters(text, "dropped-characters", |previous, c, _| {
+            is_left_out(c)
+                && !previous.is_some_and(|letter| tables::is_script_style_selector(letter, c))
+        });
         // Invisible operators carry meaning only as operators: a token of
         // their own, such as an `mo` holding function application, is one.
         // Inside the text of any other token, among other characters,
@@ -57,7 +62,7 @@ impl Lowering<'_> {
             _ => (false, false),
         };
         let text = if drops {
-            self.drop_characters(text, "invisible-operators", |c, last| {
+            self.drop_characters(text, "invisible-operators", |_, c, last| {
                 is_invisible_operator(c)
                     && !(keeps_application && last && c == FUNCTION_APPLICATION)
             })
@@ -358,14 +363,31 @@ impl Lowering<'_> {
     /// styled letters of one variant, or other characters.
     fn run_end(&self, text: TextRef, start: usize) -> (usize, Option<Variant>) {
         let rest = self.texts().get(text).get(start..).unwrap_or("");
-        let style = |character| tables::plain_letter(character).map(|(_, variant)| variant);
+        // A script capital followed by variation selector 2 is in the
+        // roundhand style.
+        let style = |offset: usize, character: char| match tables::plain_letter(character) {
+            Some((plain, Variant::Script))
+                if plain.is_ascii_uppercase()
+                    && rest
+                        .get(offset + character.len_utf8()..)
+                        .is_some_and(|after| after.starts_with(tables::ROUNDHAND)) =>
+            {
+                Some(Variant::Roundhand)
+            }
+            letter => letter.map(|(_, variant)| variant),
+        };
         let mut characters = rest.char_indices();
         let Some((_, first)) = characters.next() else {
             return (start, None);
         };
-        let key = style(first);
+        let key = style(0, first);
+        // A variation selector kept after a script capital belongs to the
+        // capital's run.
         let end = characters
-            .find(|&(_, character)| style(character) != key)
+            .find(|&(offset, character)| {
+                style(offset, character) != key
+                    && !matches!(character, '\u{fe00}' | tables::ROUNDHAND)
+            })
             .map_or(rest.len(), |(offset, _)| offset);
         (start + end, key)
     }
@@ -388,9 +410,13 @@ impl Lowering<'_> {
         let start = self.scratch.len();
         let mut position = text.start();
         while let Some(character) = self.char_at(text, position) {
+            position += character.len_utf8();
+            // The style that a variation selector picks is the variant.
+            if matches!(character, '\u{fe00}' | tables::ROUNDHAND) {
+                continue;
+            }
             let plain = tables::plain_letter(character).map_or(character, |(plain, _)| plain);
             self.scratch.push(plain);
-            position += character.len_utf8();
         }
         TextRef::scratch(start, self.scratch.len())
     }
@@ -471,25 +497,33 @@ impl Lowering<'_> {
         &mut self,
         text: TextRef,
         step: &'static str,
-        drop: impl Fn(char, bool) -> bool,
+        drop: impl Fn(Option<char>, char, bool) -> bool,
     ) -> TextRef {
         let full = self.texts().get(text);
         let mut dropped = false;
+        let mut previous = None;
         for (offset, character) in full.char_indices() {
-            dropped |= drop(character, offset + character.len_utf8() == full.len());
+            dropped |= drop(
+                previous,
+                character,
+                offset + character.len_utf8() == full.len(),
+            );
+            previous = Some(character);
         }
         if !dropped {
             return text;
         }
         let start = self.scratch.len();
         let mut position = text.start();
+        let mut previous = None;
         while let Some(character) = self.char_at(text, position) {
             position += character.len_utf8();
-            if drop(character, position == text.end()) {
+            if drop(previous, character, position == text.end()) {
                 self.ledger.left_out(step, character);
             } else {
                 self.scratch.push(character);
             }
+            previous = Some(character);
         }
         TextRef::scratch(start, self.scratch.len())
     }

@@ -1,0 +1,4 @@
+input = '<math><mi>&#x1D49C;&#xFE01;</mi><mo>+</mo><mi>&#x1D49C;&#xFE00;</mi><mo>+</mo><mi>&#x212C;&#xFE01;</mi><mo>+</mo><mi>&#x1D49C;</mi></math>'
+expected = '\mathscr{A} + \mathcal{A} + \mathscr{B} + \mathcal{A}'
+tags = ["token"]
+origin = "hand-written"

@@ -116,7 +116,7 @@ impl Lowering<'_> {
             ..token
         });
         let digits = self.trimmed(base);
-        let digits = self.drop_characters(digits, "dropped-characters", |c, _| is_left_out(c));
+        let digits = self.drop_characters(digits, "dropped-characters", |_, c, _| is_left_out(c));
         self.leaf(Kind::Token(Token {
             class: Class::Number,
             text: digits,
@@ -236,7 +236,9 @@ impl Lowering<'_> {
                     }
                     self.record_unknown_entities(text);
                     found = Some(
-                        self.drop_characters(trimmed, "dropped-characters", |c, _| is_left_out(c)),
+                        self.drop_characters(trimmed, "dropped-characters", |_, c, _| {
+                            is_left_out(c)
+                        }),
                     );
                 }
                 _ => {}

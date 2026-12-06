@@ -1,0 +1,5 @@
+input = '''a=>b,\ a==b,\ a:=b,\ a <= b'''
+expected = 'a => b, \ a == b, \ a := b, \ a <= b'
+source = "latex"
+tags = ["latex", "row"]
+origin = "hand-written"
