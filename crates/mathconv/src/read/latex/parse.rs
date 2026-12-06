@@ -1470,33 +1470,32 @@ impl<'a> Parser<'a> {
     /// Reads `\bmod`, `\pmod`, `\mod` and `\pod`.
     fn modulo(&mut self, kind: ModKind, tok: Tok) -> SynId {
         let name = self.scratch_str("mod");
-        let function = self.syntax.add(Syn::Function { text: name });
-        match kind {
-            ModKind::Binary => {
-                let before = self.syntax.add(Syn::Space { width: 4 });
-                let after = self.syntax.add(Syn::Space { width: 4 });
-                self.syntax.node_of(Syn::List, &[before, function, after])
-            }
-            ModKind::Parenthesized | ModKind::Plain | ModKind::Pod => {
-                let argument = self.argument(tok);
-                let quad = self.syntax.add(Syn::Space { width: 18 });
-                let space = self.syntax.add(Syn::Space { width: 6 });
-                if kind == ModKind::Plain {
-                    return self
-                        .syntax
-                        .node_of(Syn::List, &[quad, function, space, argument]);
-                }
-                let content = if kind == ModKind::Pod {
-                    self.syntax.node_of(Syn::List, &[argument])
-                } else {
-                    self.syntax.node_of(Syn::List, &[function, space, argument])
-                };
-                let open = self.static_symbol('(');
-                let close = self.static_symbol(')');
-                let fence = self.syntax.node_of(Syn::Fence, &[open, content, close]);
-                self.syntax.node_of(Syn::List, &[quad, fence])
-            }
+        if kind == ModKind::Binary {
+            // A binary operator with the 5 mu that `\bmod` sets on each
+            // side.
+            return self.syntax.add(Syn::Spaced {
+                text: name,
+                before: 5,
+                after: 5,
+            });
         }
+        let function = self.syntax.add(Syn::Function { text: name });
+        let argument = self.argument(tok);
+        let quad = self.syntax.add(Syn::Space { width: 18 });
+        let space = self.syntax.add(Syn::Space { width: 6 });
+        let content = match kind {
+            ModKind::Plain => {
+                return self
+                    .syntax
+                    .node_of(Syn::List, &[quad, function, space, argument]);
+            }
+            ModKind::Pod => self.syntax.node_of(Syn::List, &[argument]),
+            _ => self.syntax.node_of(Syn::List, &[function, space, argument]),
+        };
+        let open = self.static_symbol('(');
+        let close = self.static_symbol(')');
+        let fence = self.syntax.node_of(Syn::Fence, &[open, content, close]);
+        self.syntax.node_of(Syn::List, &[quad, fence])
     }
 
     /// Reads `\char` and its number: decimal, `"` hexadecimal, `'` octal

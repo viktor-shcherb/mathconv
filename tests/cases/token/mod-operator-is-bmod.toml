@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>mod</mo><mi>b</mi></math>'
+expected = 'a \bmod b'
+tags = ["token"]
+origin = "hand-written"

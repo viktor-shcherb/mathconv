@@ -14,6 +14,22 @@ pub(super) fn fence(w: &mut Writer<'_, Latex>, id: NodeId, stretchy: bool) {
         w.children(id);
         return;
     };
+    if let (Some(quad), _) = w.neighbours(id)
+        && let Some(argument) = pmod(w, quad, id)
+    {
+        w.command("\\pmod");
+        w.open_group();
+        for item in w.tree.children(parts.content).skip(argument) {
+            w.node(item);
+        }
+        w.close_group();
+        w.absorb(parts.open);
+        w.absorb(parts.close);
+        if let Some(name) = w.tree.children(parts.content).next() {
+            w.absorb(name);
+        }
+        return;
+    }
     if let Some(inner) = w.tree.whole_content(parts.content) {
         let open = w.delimiter_text(parts.open);
         let close = w.delimiter_text(parts.close);
@@ -63,6 +79,28 @@ pub(super) fn fence(w: &mut Writer<'_, Latex>, id: NodeId, stretchy: bool) {
     } else {
         w.delimiter(parts.close, Form::Postfix);
     }
+}
+
+/// Whether the quad space `quad` and the fence `fence` after it are what
+/// `\pmod{n}` reads as: a space of 18 eighteenths, then `(`, the function
+/// name `mod`, a space of 6 eighteenths, the argument and `)`. Gives the
+/// index of the argument's first item in the fence's content. The space
+/// is then not written, and the fence is written as `\pmod`.
+pub(super) fn pmod(w: &Writer<'_, Latex>, quad: NodeId, fence: NodeId) -> Option<usize> {
+    if w.tree.kind(quad) != (Kind::Space { width: 18 }) {
+        return None;
+    }
+    let parts = w.tree.fence_parts(fence)?;
+    if (text(w, parts.open), text(w, parts.close)) != ("(", ")") {
+        return None;
+    }
+    let mut items = w.tree.children(parts.content);
+    let name = matches!(
+        w.tree.kind(items.next()?),
+        Kind::Token(Token { class: Class::FunctionName, text, .. }) if w.texts.get(text) == "mod"
+    );
+    let space = w.tree.kind(items.next()?) == Kind::Space { width: 6 };
+    (name && space && items.next().is_some()).then_some(2)
 }
 
 /// Writes a delimiter after `\left` or `\right`, or a dot when the side

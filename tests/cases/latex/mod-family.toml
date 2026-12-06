@@ -1,0 +1,5 @@
+input = '''a \bmod b + a \equiv b \pmod{n+1} + a \equiv b \mod{n} + a \equiv b \pod{n} + a\quad(\operatorname{mod} n)'''
+expected = 'a \bmod b + a \equiv b\pmod{n + 1} + a \equiv b\quad\operatorname{mod}\ n + a \equiv b\quad(n) + a\quad(\operatorname{mod} n)'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"

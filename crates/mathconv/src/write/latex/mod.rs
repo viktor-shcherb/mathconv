@@ -150,6 +150,14 @@ impl Format for Latex {
             function_name(w, token, text);
             return;
         }
+        if matches!(token.class, Class::Operator(_)) && text == "mod" {
+            // The modulo operator between two items.
+            w.command("\\bmod");
+            for (offset, _) in text.char_indices() {
+                w.ledger.written(token.text, offset);
+            }
+            return;
+        }
         if let Class::Operator(operator) = token.class
             && let Some(command) = size_command(operator, text)
         {
@@ -308,6 +316,14 @@ impl Format for Latex {
     /// eighteenth. A negative space is the negative command, as many times
     /// as comes nearest to its width, and at least once.
     fn space(w: &mut Writer<'_, Self>, width: i32) {
+        // The quad before the parentheses of `\pmod` belongs to it.
+        if width == 18
+            && let item = w.item
+            && let (_, Some(next)) = w.neighbours(item)
+            && fence::pmod(w, item, next).is_some()
+        {
+            return;
+        }
         let commands = tables::latex::spaces();
         let negative = commands.iter().find(|(width, _)| *width < 0);
         let positive = || commands.iter().filter(|(width, _)| *width > 0);

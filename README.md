@@ -92,7 +92,7 @@ sites, Wikipedia and common converters
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | mathml | latex | 19,820 | 99.1% | 100.0% | 100.0% | 97.6% | 88.9% | 77.3% |
 | mathml | text | 19,820 | 99.5% | - | - | - | - | - |
-| latex | latex | 16,323 | 96.7% | 97.5% | 97.5% | 99.8% | 93.8% | 87.5% |
+| latex | latex | 16,323 | 96.7% | 97.5% | 97.5% | 99.8% | 94.1% | 87.5% |
 | latex | text | 16,323 | 96.8% | - | - | - | - | - |
 
 Measured on 36,143 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/0db52f3f1183fa7e396dc5bcbe659235ae48e71c) at revision `0db52f3f1183`. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Idempotent*: the LaTeX output, converted again from LaTeX, comes out unchanged. *Looks like*: the output and the LaTeX input, or for other input the LaTeX that its source also gives, look the same in MathJax.

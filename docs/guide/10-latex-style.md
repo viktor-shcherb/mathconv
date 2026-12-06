@@ -663,6 +663,21 @@ is written `\mathrm{…}`.
 |-----------------|-----------------|
 | `<mi>area</mi>` | `\mathrm{area}` |
 
+### L5. The modulo operator is `\bmod`, a congruence modulus `\pmod`
+
+An operator token `mod`, which LaTeX input reads from `\bmod`, is the
+binary operator `\bmod`. A quad followed by parentheses that hold the
+function name `mod`, a control space and more, which LaTeX input reads
+from `\pmod{n}`, is `\pmod{n}`. `\mod{n}` and `\pod{n}` have no such
+mark: they are written as what they draw, a quad followed by
+`\operatorname{mod}\ n` or by `(n)`.
+
+| Input                                       | Output                  |
+|---------------------------------------------|-------------------------|
+| `<mi>a</mi><mo>mod</mo><mi>b</mi>`          | `a \bmod b`             |
+| LaTeX `a \equiv b \pmod{n}`                 | `a \equiv b\pmod{n}`     |
+| LaTeX `a \equiv b \mod{n}`                  | `a \equiv b\quad\operatorname{mod}\ n` |
+
 ## Fractions and roots
 
 ### F1. A fraction with a line is `\frac`
