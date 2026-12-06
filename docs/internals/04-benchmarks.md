@@ -222,16 +222,17 @@ cargo xtask throughput --runs 5 --python <interpreter> --node <package> --runner
 ```
 
 which builds the benchmark driver in release mode and, for each file of
-the benchmark set and each pair, measures five ways of converting: the
-Rust core, as `cargo xtask bench` does; `mathconv.convert` of the
-installed Linux wheel, one formula per call; `Converter.convert_batch`,
-the whole file in one call; and `convert` and `Converter.convertBatch`
-of the npm package under Node.js. Each run of a
-measurement is the best of nine timed passes of at least 10 ms, and
+the benchmark set and each pair from its source format, measures five
+ways of converting: the Rust core, as `cargo xtask bench` does;
+`mathconv.convert` of the installed Linux wheel, one formula per call;
+`Converter.convert_batch`, the whole file in one call; and `convert`
+and `Converter.convertBatch` of the npm package under Node.js. Each run
+of a measurement is the best of nine timed passes of at least 10 ms, and
 there are five runs. For each file and pair, and for the whole set, the
 result gives the formulas converted per second on one core: the median
 of the runs, the slowest run and the fastest. The rate of the whole set
-divides all its formulas by the total time of each run. The job writes
+divides all its formulas by the total time of each run, for each pair
+the formulas of its source format. The job writes
 the result to `throughput.json`, uploads it as the artifact
 `throughput`, and shows it as a table in the job summary. The file also
 names the commit, the day and the runner with its processor.
@@ -253,6 +254,9 @@ same file, and the release notes end with a paragraph of its figures.
 The README states two figures for **typical formulas**, those of
 `tokens-small.txt`, `scripts.txt` and `rows.txt`: the real formulas of
 up to 60 elements, of which real documents are almost entirely made.
+The typical formulas of LaTeX input are those of `latex/typical.txt`,
+and the website states the typical rate of every pair, LaTeX to LaTeX
+and LaTeX to text included.
 The figures are MathML to LaTeX, through `Converter.convert_batch`,
 which is how bulk conversion runs, and through the Rust core; each is
 all the typical formulas divided by the time that the median rate of

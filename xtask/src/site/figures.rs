@@ -258,21 +258,27 @@ impl Figures {
     }
 }
 
-/// The text between two marker comments.
 /// The note under the speed table, as HTML: the terms of its columns.
 pub fn speed_note() -> String {
+    let typical: Vec<String> = throughput::TYPICAL
+        .iter()
+        .map(|(source, files, holds)| {
+            let files: Vec<String> = files
+                .iter()
+                .map(|file| format!("<code>{file}</code>"))
+                .collect();
+            format!("for {source} input, {holds} in {}", files.join(", "))
+        })
+        .collect();
     format!(
-        "<div class=\"note\"><p><em>Typical</em>: the real formulas of up to 60 elements in \
-         {}, of which real documents are almost entirely made.</p><p><em>Whole set</em>: \
-         every file below, including large tables and stress cases.</p></div>",
-        throughput::TYPICAL
-            .iter()
-            .map(|file| format!("<code>{file}</code>"))
-            .collect::<Vec<_>>()
-            .join(", ")
+        "<div class=\"note\"><p><em>Typical</em>: {}, of which real documents are almost \
+         entirely made.</p><p><em>Whole set</em>: every file below of the source format, \
+         including large tables and stress cases.</p></div>",
+        typical.join("; ")
     )
 }
 
+/// The text between two marker comments.
 fn between<'a>(text: &'a str, start: &str, end: &str) -> Result<&'a str, Error> {
     let from = text
         .find(start)

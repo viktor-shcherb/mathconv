@@ -347,11 +347,7 @@ fn markdown(throughput: &Throughput) -> String {
     );
     table.push_str("| File | Formulas |");
     for (_, _, heading, pair) in &columns {
-        let target = match *pair {
-            "mathml-latex" => "LaTeX",
-            other => other.trim_start_matches("mathml-"),
-        };
-        let _ = write!(table, " {heading}, {target} |");
+        let _ = write!(table, " {heading}, {} |", pair.replace('-', " to "));
     }
     table.push_str("\n| --- | ---: |");
     for _ in &columns {
@@ -410,9 +406,21 @@ pub fn read(tree: &Path) -> Result<Throughput, Error> {
     Ok(serde_json::from_str(&text)?)
 }
 
-/// The files of typical formulas: the real formulas of up to 60
-/// elements, of which real documents are almost entirely made.
-pub const TYPICAL: [&str; 3] = ["tokens-small.txt", "scripts.txt", "rows.txt"];
+/// The files of typical formulas of each source format, with what they
+/// hold: for MathML the real formulas of up to 60 elements, of which real
+/// documents are almost entirely made.
+pub const TYPICAL: [(&str, &[&str], &str); 2] = [
+    (
+        "mathml",
+        &["tokens-small.txt", "scripts.txt", "rows.txt"],
+        "the real formulas of up to 60 elements",
+    ),
+    (
+        "latex",
+        &["latex/typical.txt"],
+        "the real formulas of 8 to 160 characters",
+    ),
+];
 
 /// The rate at which `engine` converts the typical formulas with `call`
 /// for the pair of formats `pair`, such as `mathml-latex`: all their
@@ -423,20 +431,22 @@ pub fn typical_rate(
     call: &str,
     pair: &str,
 ) -> Result<f64, Error> {
-    let (formulas, seconds) =
-        TYPICAL
-            .iter()
-            .try_fold((0.0, 0.0), |(formulas, seconds), file| {
-                let rate = throughput
-                    .measures
-                    .iter()
-                    .find(|m| {
-                        m.engine == engine && m.call == call && m.file == *file && m.pair == pair
-                    })
-                    .ok_or_else(|| format!("{FILE} has no rate of {engine} {call} for {file}"))?;
-                let count = f64::from(rate.formulas);
-                Ok::<_, String>((formulas + count, seconds + count / rate.median))
-            })?;
+    let files = TYPICAL
+        .iter()
+        .find(|(source, _, _)| pair.split_once('-').is_some_and(|(s, _)| s == *source))
+        .map(|(_, files, _)| *files)
+        .ok_or_else(|| format!("no typical formulas are named for the pair {pair}"))?;
+    let (formulas, seconds) = files
+        .iter()
+        .try_fold((0.0, 0.0), |(formulas, seconds), file| {
+            let rate = throughput
+                .measures
+                .iter()
+                .find(|m| m.engine == engine && m.call == call && m.file == *file && m.pair == pair)
+                .ok_or_else(|| format!("{FILE} has no rate of {engine} {call} for {file}"))?;
+            let count = f64::from(rate.formulas);
+            Ok::<_, String>((formulas + count, seconds + count / rate.median))
+        })?;
     Ok(formulas / seconds)
 }
 

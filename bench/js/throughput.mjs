@@ -8,7 +8,9 @@
 // For each file of the benchmark set, each target and each of the calls
 // `convert`, one formula per call, and `Converter.convertBatch`, the whole
 // file in one call, it prints one line of JSON with the number of
-// formulas and the time of one pass over the file in each run. Like the
+// formulas and the time of one pass over the file in each run. The files
+// of the directory hold MathML, and those of each subdirectory the source
+// format it is named after, such as `latex/typical.txt`. Like the
 // Rust driver, a run times the pass nine times, each time repeating it for
 // at least 10 ms, and keeps the best; one pass before the runs warms up
 // the converter.
@@ -43,23 +45,37 @@ function secondsPerPass(convertFile) {
   return best;
 }
 
-const files = readdirSync(formulasDirectory)
-  .filter((name) => name.endsWith(".txt"))
+/** The names of the `.txt` files of a directory, in name order. */
+function textFiles(directory) {
+  return readdirSync(directory)
+    .filter((name) => name.endsWith(".txt"))
+    .sort();
+}
+
+const files = textFiles(formulasDirectory).map((file) => ({ file, source: "mathml" }));
+const folders = readdirSync(formulasDirectory, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
   .sort();
-for (const file of files) {
+for (const source of folders) {
+  for (const name of textFiles(join(formulasDirectory, source))) {
+    files.push({ file: `${source}/${name}`, source });
+  }
+}
+for (const { file, source } of files) {
   const text = readFileSync(join(formulasDirectory, file), "utf8");
   const formulas = text.split("\n");
   if (formulas.at(-1) === "") {
     formulas.pop();
   }
   for (const target of TARGETS) {
-    const converter = new mathconv.Converter({ target });
+    const converter = new mathconv.Converter({ source, target });
     const calls = [
       [
         "convert",
         () => {
           for (const formula of formulas) {
-            mathconv.convert(formula, { target });
+            mathconv.convert(formula, { source, target });
           }
         },
       ],
@@ -71,7 +87,7 @@ for (const file of files) {
       for (let run = 0; run < Number(runs); run += 1) {
         seconds.push(secondsPerPass(convertFile));
       }
-      const line = { call, file, pair: `mathml-${target}`, formulas: formulas.length, seconds };
+      const line = { call, file, pair: `${source}-${target}`, formulas: formulas.length, seconds };
       console.log(JSON.stringify(line));
     }
   }
