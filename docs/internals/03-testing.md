@@ -695,6 +695,11 @@ than a release build, does not cause false alarms.
   runs and rows from the input as numbers, so inputs of a few bytes
   describe formulas of hundreds of kilobytes, and it reaches the
   lowering, rewrite and writer code that random bytes rarely get to.
+  Every MathML converter reads the markup, and of the LaTeX converters
+  only LaTeX to LaTeX with its default options: read as LaTeX, markup
+  makes about one node a byte, and every LaTeX converter would take one
+  input of this size past the fuzzer's timeout. `parse_and_convert`
+  reads its inputs with all of them.
 
 ```sh
 cargo xtask fuzz                         # each target for 60 seconds

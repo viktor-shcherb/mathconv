@@ -1,9 +1,10 @@
 //! Shared code of the fuzz targets: the conversion checks and the
 //! MathML grammar.
 
+use std::sync::OnceLock;
 use std::time::Duration;
 
-use mathconv::Workspace;
+use mathconv::{Converter, Source, Target, Workspace};
 use mathconv_cases::checks::{self, Limit};
 
 pub mod grammar;
@@ -28,6 +29,38 @@ const LIMIT: Limit = Limit {
 /// Panics with the message of the failed check.
 pub fn check(input: &str) {
     if let Err(message) = checks::check(input, &mut Workspace::new(), LIMIT) {
+        panic!("{message}");
+    }
+}
+
+/// Runs the conversion checks on `input`, markup that the grammar
+/// generates, with every converter that reads MathML and with the
+/// LaTeX-to-LaTeX converter, and stops the process when one fails. The
+/// grammar's markup reaches hundreds of kilobytes, which the LaTeX
+/// reader takes in about one node a byte, so that every LaTeX converter
+/// would multiply the time of one input past the fuzzer's timeout; the
+/// byte target reads its inputs with all of them.
+///
+/// # Panics
+///
+/// Panics with the message of the failed check.
+pub fn check_markup(input: &str) {
+    static CONVERTERS: OnceLock<Vec<(Converter, Target)>> = OnceLock::new();
+    let converters = CONVERTERS.get_or_init(|| {
+        let mut converters = Vec::new();
+        for source in Source::ALL {
+            if source.name() != "latex" {
+                converters.extend(checks::converters_from(source));
+            }
+        }
+        if let Some(target) = Target::ALL.iter().find(|target| target.name() == "latex")
+            && let Ok(converter) = Converter::from_names("latex", "latex", [])
+        {
+            converters.push((converter, *target));
+        }
+        converters
+    });
+    if let Err(message) = checks::check_with(converters, input, &mut Workspace::new(), LIMIT) {
         panic!("{message}");
     }
 }
