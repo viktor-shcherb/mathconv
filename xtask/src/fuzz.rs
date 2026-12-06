@@ -31,23 +31,32 @@ const DEFAULT_SECONDS: u64 = 60;
 /// engine's guarantee that every input gets a result includes.
 const BUILD_OPTIONS: [&str; 1] = ["--debug-assertions"];
 
+/// The longest input of the byte target by default: long enough for a
+/// run of 50,000 combining marks, 100,000 bytes.
+const DEFAULT_MAX_LEN: usize = 131_072;
+
 /// The options of libFuzzer for each target. The byte target takes
-/// inputs long enough for a run of 50,000 combining marks, 100,000
-/// bytes, and starts from the seeds and the dictionary. The input of the
-/// structured target describes a formula, so a thousand bytes, all of
-/// them from the start, reach more of the grammar than the fuzzer's
-/// gradual growth of inputs does in a short run.
-fn options(target: &str) -> &'static [&'static str] {
+/// inputs of up to `max_len` bytes and starts from the seeds and the
+/// dictionary; libFuzzer cuts longer corpus inputs to that length. The
+/// input of the structured target describes a formula, so a thousand
+/// bytes, all of them from the start, reach more of the grammar than the
+/// fuzzer's gradual growth of inputs does in a short run.
+fn options(target: &str, max_len: usize) -> Vec<String> {
     if target == BYTE_TARGET {
-        &["-max_len=131072", "-dict=fuzz/mathml.dict"]
+        vec![
+            format!("-max_len={max_len}"),
+            "-dict=fuzz/mathml.dict".into(),
+        ]
     } else {
-        &["-max_len=1024", "-len_control=0"]
+        vec!["-max_len=1024".into(), "-len_control=0".into()]
     }
 }
 
 /// Runs the targets named in `arguments`, or all of them.
 pub fn run(arguments: &[String]) -> Result<(), Error> {
     let mut seconds = DEFAULT_SECONDS;
+    let mut max_len = DEFAULT_MAX_LEN;
+    let mut replay_bytes = None;
     let mut targets = Vec::new();
     let mut arguments = arguments.iter();
     while let Some(argument) = arguments.next() {
@@ -56,6 +65,18 @@ pub fn run(arguments: &[String]) -> Result<(), Error> {
                 .next()
                 .and_then(|value| value.parse().ok())
                 .ok_or("--seconds takes a number of seconds")?;
+        } else if argument == "--max-len" {
+            max_len = arguments
+                .next()
+                .and_then(|value| value.parse().ok())
+                .ok_or("--max-len takes a number of bytes")?;
+        } else if argument == "--replay-bytes" {
+            replay_bytes = Some(
+                arguments
+                    .next()
+                    .and_then(|value| value.parse().ok())
+                    .ok_or("--replay-bytes takes a number of bytes")?,
+            );
         } else if let Some(target) = TARGETS.iter().find(|target| *target == argument) {
             targets.push(*target);
         } else {
@@ -80,7 +101,11 @@ pub fn run(arguments: &[String]) -> Result<(), Error> {
     let mut failed = Vec::new();
     for target in targets {
         eprintln!("fuzz: {target} for {seconds} seconds");
-        if let Err(error) = fuzz(target, seconds) {
+        let corpus = match replay_bytes {
+            Some(budget) => Some(replay_corpus(target, budget, max_len)?),
+            None => None,
+        };
+        if let Err(error) = fuzz(target, seconds, max_len, corpus.as_deref()) {
             eprintln!("fuzz: {target} failed: {error}");
             failed.push(target);
         }
@@ -101,7 +126,7 @@ fn cargo_fuzz_available() -> bool {
 
 /// Runs one target and, when it fails, names the inputs it left in
 /// `fuzz/artifacts/<target>/` and how to replay them.
-fn fuzz(target: &str, seconds: u64) -> Result<(), Error> {
+fn fuzz(target: &str, seconds: u64, max_len: usize, corpus: Option<&Path>) -> Result<(), Error> {
     let artifacts = root().join("fuzz/artifacts").join(target);
     let before = files(&artifacts);
     let mut command = Command::new("cargo");
@@ -109,11 +134,12 @@ fn fuzz(target: &str, seconds: u64) -> Result<(), Error> {
         .args(["+nightly", "fuzz", "run"])
         .args(BUILD_OPTIONS)
         .arg(target)
+        .args(corpus)
         .arg("--")
         .arg(format!("-max_total_time={seconds}"))
         .arg("-timeout=30")
         .current_dir(root());
-    command.args(options(target));
+    command.args(options(target, max_len));
     if command.status()?.success() {
         return Ok(());
     }
@@ -142,6 +168,44 @@ fn fuzz(target: &str, seconds: u64) -> Result<(), Error> {
     } else {
         format!("{} reproducer(s) written", found.len()).into()
     })
+}
+
+/// Fills `fuzz/corpus/<target>-replay/` with the smallest inputs of the
+/// target's corpus, in order of length and then name, up to `budget`
+/// bytes counted at most `max_len` bytes each, and returns its path. A
+/// run replays its whole corpus before the run time starts to count, and
+/// the time of the replay grows with the bytes it converts; small inputs
+/// reach most of what the whole corpus reaches.
+fn replay_corpus(target: &str, budget: u64, max_len: usize) -> Result<PathBuf, Error> {
+    let corpus = root().join("fuzz/corpus");
+    let replay = corpus.join(format!("{target}-replay"));
+    if replay.exists() {
+        fs::remove_dir_all(&replay)?;
+    }
+    fs::create_dir_all(&replay)?;
+    let mut inputs = Vec::new();
+    for path in files(&corpus.join(target)) {
+        inputs.push((fs::metadata(&path)?.len(), path));
+    }
+    inputs.sort();
+    let max_len = u64::try_from(max_len).unwrap_or(u64::MAX);
+    let mut total = 0;
+    let mut chosen = 0;
+    for (len, path) in &inputs {
+        total += (*len).min(max_len);
+        if total > budget {
+            break;
+        }
+        if let Some(name) = path.file_name() {
+            fs::copy(path, replay.join(name))?;
+            chosen += 1;
+        }
+    }
+    eprintln!(
+        "fuzz: replaying {chosen} of the {} inputs of the {target} corpus",
+        inputs.len()
+    );
+    Ok(replay)
 }
 
 fn files(directory: &Path) -> BTreeSet<PathBuf> {

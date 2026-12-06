@@ -699,6 +699,7 @@ than a release build, does not cause false alarms.
 ```sh
 cargo xtask fuzz                         # each target for 60 seconds
 cargo xtask fuzz --seconds 300 structured
+cargo xtask fuzz --max-len 4096 --replay-bytes 500000 parse_and_convert
 ```
 
 The command writes the seeds to `fuzz/corpus/`, runs each target for the
@@ -719,8 +720,14 @@ daily run restores the corpus of the previous one from a cache, minimises
 the corpus it grew with `cargo fuzz cmin` and saves it; the short runs
 restore that corpus and do not save it, because a run replays the whole
 corpus before it mutates anything, and a corpus that every change grew
-would soon take all of the two minutes to replay. A finding fails the
-job and uploads the reproducer as an artifact.
+would soon take all of the two minutes to replay. The replay is not
+bounded by the run time, and every input is converted by each converter
+three times, so the short runs cut the inputs of `parse_and_convert` to
+4,096 bytes with `--max-len` and replay only the smallest inputs of the
+corpus, 500,000 bytes of them, with `--replay-bytes`. Those reach about
+98% of the code that the whole corpus reaches. The daily run replays
+the whole corpus with inputs of up to 131,072 bytes. A finding fails the job and
+uploads the reproducer as an artifact.
 
 An input that fails a check is minimised and then becomes a regression
 test. A small input whose output is stable becomes a test case, tagged

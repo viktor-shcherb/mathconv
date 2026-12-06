@@ -45,9 +45,13 @@ commands:
                    or, since the last release, than that release
   features         lint and test the engine built with each reader and writer
                    pair alone, and with every format
-  fuzz [--seconds <n>] [parse_and_convert | structured]
-                   run the fuzz targets, each for n seconds (default 60);
-                   fails on a finding and prints its reproducer
+  fuzz [--seconds <n>] [--max-len <bytes>] [--replay-bytes <bytes>]
+       [parse_and_convert | structured]
+                   run the fuzz targets, each for n seconds (default 60),
+                   parse_and_convert with inputs of up to the given
+                   length (default 131072), starting from the smallest
+                   corpus inputs up to the replay bytes when given; fails
+                   on a finding and prints its reproducer
   throughput [--runs <n>] [--python <interpreter>] [--node <package>]
              [--runner <label>] [--output <file>] [--summary <file>]
                    measure the formulas converted per second by the Rust
