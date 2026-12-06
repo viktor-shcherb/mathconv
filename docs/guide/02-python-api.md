@@ -179,7 +179,7 @@ after another on the calling thread, and reacquires the GIL to build
 the results, so other Python threads run in the meantime. It reads each
 `str` in place rather than copying it. A batch call uses one core; to
 use several, call the batch methods from several threads or processes,
-as [Performance](07-performance.md#using-several-cores) shows.
+as [Performance](08-performance.md#using-several-cores) shows.
 
 ## Rust
 

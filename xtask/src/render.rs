@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 
 use crate::{Error, root};
 
-const STYLE_DOCUMENT: &str = "docs/guide/10-latex-style.md";
+const STYLE_DOCUMENT: &str = "docs/guide/11-latex-style.md";
 
 const MISSING_NODE: &str = "the render check needs Node.js, which was not found.\n\
     Install the current long-term-support release from https://nodejs.org or with \

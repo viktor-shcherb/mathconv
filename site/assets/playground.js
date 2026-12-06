@@ -1,6 +1,8 @@
 // The playground: converts the input with the WebAssembly build of
 // mathconv on every change and shows the output, the rendered LaTeX, the
-// browser's own drawing of the input and the details of the result.
+// browser's own drawing of MathML input and the details of the result.
+// The choice of source format is on the page when the engine reads more
+// than MathML.
 
 import { confirm, copy } from "./copy.js";
 import { converter, engineOptions, ready, renderable } from "./engine.js";
@@ -10,6 +12,7 @@ import { LIMIT, decode, link } from "./share.js";
 
 const REPOSITORY = "https://github.com/viktor-shcherb/mathconv";
 const DEFAULTS = {
+  source: "mathml",
   target: "latex",
   delimiters: "none",
   prefer_carried_tex: false,
@@ -36,6 +39,7 @@ const { version, commit } = document.body.dataset;
 function options() {
   const data = new FormData(form);
   return {
+    source: data.get("source") ?? DEFAULTS.source,
     target: data.get("target"),
     delimiters: data.get("delimiters") ?? DEFAULTS.delimiters,
     prefer_carried_tex: data.has("prefer_carried_tex"),
@@ -49,7 +53,7 @@ function renderer() {
 
 function setOptions(state) {
   const merged = { ...DEFAULTS, ...state };
-  for (const name of ["target", "delimiters", "renderer"]) {
+  for (const name of ["source", "target", "delimiters", "renderer"]) {
     const radio = document.querySelector(`input[name="${name}"][value="${merged[name]}"]`);
     if (radio) {
       radio.checked = true;
@@ -61,15 +65,27 @@ function setOptions(state) {
   syncControls();
 }
 
-/** Options of the `latex` target are disabled for the `text` target. */
+/** The names of the formats as the captions write them. */
+const NAMES = { mathml: "MathML", latex: "LaTeX", text: "text" };
+
+/**
+ * Options of the `latex` target are disabled for the `text` target, and
+ * options of MathML input for other input. The browser draws MathML
+ * input only.
+ */
 function syncControls() {
-  const latex = options().target === "latex";
-  for (const element of form.querySelectorAll('[data-for="latex"]')) {
+  const { source, target } = options();
+  for (const element of form.querySelectorAll("[data-for], [data-from]")) {
+    const off =
+      (element.dataset.for && element.dataset.for !== target) ||
+      (element.dataset.from && element.dataset.from !== source);
     for (const control of element.querySelectorAll("input")) {
-      control.disabled = !latex;
+      control.disabled = Boolean(off);
     }
   }
-  $("output-title").textContent = latex ? "Output · LaTeX" : "Output · text";
+  $("input-title").textContent = `Input · ${NAMES[source]}`;
+  $("output-title").textContent = `Output · ${NAMES[target]}`;
+  $("native-column").hidden = source !== "mathml";
 }
 
 // Conversion
@@ -104,7 +120,7 @@ let renderTicket = 0;
 function convert() {
   const chosen = options();
   const text = input.value;
-  const main = converter(chosen.target, engineOptions(chosen, chosen.target));
+  const main = converter(chosen.source, chosen.target, engineOptions(chosen, chosen.source, chosen.target));
   const result = main.result(text);
   latest = {
     text,
@@ -118,12 +134,14 @@ function convert() {
   output.textContent = result.output;
   showStatus(latest);
   updateReport();
-  const { tex, display } = renderable(text, chosen);
+  const { tex, display } = renderable(text, chosen.source, chosen);
   const which = renderer();
   $("render-caption").textContent = `LaTeX output, ${display ? "display" : "inline"} mode`;
   const ticket = ++renderTicket;
   renderLatex(rendered, tex, display, which, () => ticket === renderTicket);
-  renderNative(native, text);
+  if (chosen.source === "mathml") {
+    renderNative(native, text);
+  }
 }
 
 function showStatus(result) {
@@ -185,15 +203,14 @@ for (const entry of EXAMPLES) {
 }
 
 function syncExample() {
-  const entry = EXAMPLES.find((candidate) => candidate.mathml === input.value);
+  const source = options().source;
+  const entry = EXAMPLES.find((candidate) => candidate.input === input.value && candidate.source === source);
   example.value = entry ? entry.slug : "";
 }
 
 function showExample(entry) {
-  input.value = entry.mathml;
-  if (entry.options) {
-    setOptions({ ...options(), renderer: renderer(), ...entry.options });
-  }
+  input.value = entry.input;
+  setOptions({ ...options(), renderer: renderer(), source: entry.source, ...entry.options });
   updateGutter();
   syncExample();
   convert();
@@ -280,9 +297,12 @@ share.addEventListener("click", async () => {
 });
 
 function optionLine(chosen) {
-  const parts = [`target="${chosen.target}"`];
+  const parts = [`source="${chosen.source}"`, `target="${chosen.target}"`];
   if (chosen.target === "latex") {
-    parts.push(`delimiters="${chosen.delimiters}"`, `prefer_carried_tex=${chosen.prefer_carried_tex ? "True" : "False"}`);
+    parts.push(`delimiters="${chosen.delimiters}"`);
+    if (chosen.source === "mathml") {
+      parts.push(`prefer_carried_tex=${chosen.prefer_carried_tex ? "True" : "False"}`);
+    }
   }
   parts.push(`drop_labels=${chosen.drop_labels ? "True" : "False"}`);
   return parts.join(", ");
@@ -359,7 +379,7 @@ window.addEventListener("hashchange", async () => {
     if (location.hash !== "") {
       return;
     }
-    input.value = EXAMPLES[0].mathml;
+    input.value = EXAMPLES[0].input;
     setOptions(DEFAULTS);
   }
   updateGutter();

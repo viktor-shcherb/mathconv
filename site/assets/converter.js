@@ -10,7 +10,7 @@ import { renderLatex } from "./render.js";
 import { link } from "./share.js";
 
 function wire(section) {
-  const target = section.dataset.target;
+  const { source, target } = section.dataset;
   const input = section.querySelector("textarea");
   const output = section.querySelector("pre");
   const rendered = section.querySelector(".math");
@@ -22,13 +22,13 @@ function wire(section) {
   async function convert() {
     await ready();
     const chosen = { target };
-    const result = converter(target, engineOptions(chosen, target)).result(input.value);
+    const result = converter(source, target, engineOptions(chosen, source, target)).result(input.value);
     output.textContent = result.output;
     const count = result.fallbacks.length;
     status.textContent = count === 0 ? "● fully converted" : `● ${count} ${count === 1 ? "fallback" : "fallbacks"}`;
     status.className = count === 0 ? "ok" : "partial";
     if (rendered) {
-      const { tex, display } = renderable(input.value, chosen);
+      const { tex, display } = renderable(input.value, source, chosen);
       const mine = ++ticket;
       renderLatex(rendered, tex, display, "katex", () => mine === ticket);
     }
@@ -43,7 +43,7 @@ function wire(section) {
     button.addEventListener("click", () => {
       const entry = EXAMPLES.find((candidate) => candidate.slug === button.dataset.example);
       if (entry) {
-        input.value = entry.mathml;
+        input.value = entry.input;
         for (const other of section.querySelectorAll("button[data-example]")) {
           other.setAttribute("aria-pressed", String(other === button));
         }
@@ -52,12 +52,12 @@ function wire(section) {
     });
   }
 
-  // The playground opens with this input and target, or with its own
-  // start when the input is too long for a link.
+  // The playground opens with this input and these formats, or with its
+  // own start when the input is too long for a link.
   open.addEventListener("click", async (event) => {
     event.preventDefault();
     const page = new URL(open.getAttribute("href"), location.href).href;
-    location.href = (await link({ input: input.value, target }, page)) ?? page;
+    location.href = (await link({ input: input.value, source, target }, page)) ?? page;
   });
 }
 

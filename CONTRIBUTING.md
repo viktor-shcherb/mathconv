@@ -7,7 +7,7 @@ a change.
 
 The documentation in `docs/` has a guide for users and an internals
 section that describes how mathconv works. Reading
-[Concepts](docs/guide/09-concepts.md), the style pages of the guide and
+[Concepts](docs/guide/10-concepts.md), the style pages of the guide and
 then the internals pages in the order of the
 [documentation index](docs/README.md) is the quickest way into the
 code.
@@ -43,7 +43,7 @@ issue for them.
 For a change in behaviour, such as a different LaTeX form for some
 construct, open an issue first and describe the input, the output you
 propose and why it is better. The rules in
-[LaTeX output style](docs/guide/10-latex-style.md) and [Text output](docs/guide/11-text-output.md)
+[LaTeX output style](docs/guide/11-latex-style.md) and [Text output](docs/guide/12-text-output.md)
 fit together, so agreeing on the rule before writing code saves you
 work. A small fix, such as an output that clearly breaks a documented
 rule, can go straight to a pull request.
@@ -331,8 +331,8 @@ a release is cut.
 
 ### Add a test case
 
-1. Find the behaviour in [LaTeX output style](docs/guide/10-latex-style.md) or
-   [Text output](docs/guide/11-text-output.md).
+1. Find the behaviour in [LaTeX output style](docs/guide/11-latex-style.md) or
+   [Text output](docs/guide/12-text-output.md).
 2. Write its smallest input as a case file in the directory of its
    area, as described in [Testing](docs/internals/03-testing.md#test-cases).
 3. Run it with `cargo test --test cases -- <directory>/`.

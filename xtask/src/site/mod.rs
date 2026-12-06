@@ -135,10 +135,13 @@ pub fn build(choice: Choice) -> Result<PathBuf, Error> {
     fs::copy(root.join("NOTICE"), out.join("NOTICE.txt"))?;
     vendor(&out.join("vendor"))?;
 
-    let examples = examples::load(&source.join("examples"))?;
-    fs::write(out.join("examples.js"), examples::module(&examples))?;
     let figures = Figures::read(&engine.tree)?;
-    let conversions = conversions::load(&source.join("conversions"), &figures.conversions()?)?;
+    let measured = figures.conversions()?;
+    let conversions = conversions::load(&source.join("conversions"), &measured)?;
+    // The examples of the source formats that the engine reads.
+    let mut examples = examples::load(&source.join("examples"))?;
+    examples.retain(|example| measured.iter().any(|(from, _)| from == example.source));
+    fs::write(out.join("examples.js"), examples::module(&examples))?;
     let cname = fs::read_to_string(source.join("assets/CNAME"))?;
     let site = Context {
         url: format!("https://{}/", cname.trim()),
@@ -236,6 +239,7 @@ fn usage(site: &Context) -> Result<String, Error> {
         .into_iter()
         .map(|target| engine::Request::Convert {
             input: input.clone(),
+            source: first.source.to_owned(),
             target: target.to_owned(),
             options: serde_json::Value::Object(serde_json::Map::new()),
         })
@@ -281,6 +285,7 @@ fn home(site: &Context) -> Result<Page, Error> {
     let converter = Widget {
         id: "try",
         heading: "Try it",
+        source: "mathml",
         target: "latex",
         input: "MathML",
         output: "LaTeX",
@@ -438,11 +443,35 @@ fn playground(site: &Context) -> Result<Page, Error> {
             escape(&example.name)
         );
     }
+    // A choice of source format when the engine reads more than one.
+    let mut sources: Vec<&str> = site
+        .conversions
+        .iter()
+        .map(|conversion| conversion.source.as_str())
+        .collect();
+    sources.dedup();
+    let choice = if sources.len() > 1 {
+        let mut radios = String::new();
+        for (index, source) in sources.iter().enumerate() {
+            let _ = write!(
+                radios,
+                "<label><input type=\"radio\" name=\"source\" value=\"{source}\"{checked}><span>{source}</span></label>",
+                source = escape(source),
+                checked = if index == 0 { " checked" } else { "" }
+            );
+        }
+        format!(
+            "<fieldset class=\"opt-group\">\n      <legend>source</legend>\n      <div class=\"opt\">{radios}</div>\n    </fieldset>"
+        )
+    } else {
+        String::new()
+    };
     let page = authored(
         "playground.html",
         &[
             ("root", "../".to_owned()),
-            ("input", escape(&first.mathml)),
+            ("input", escape(&first.input)),
+            ("sources", choice),
             ("output", escape(&converted.output)),
             ("rendered", rendered),
             ("examples", options),

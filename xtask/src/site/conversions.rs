@@ -6,7 +6,9 @@
 //! exactly for each conversion that is measured. Each needs a content
 //! file, `site/conversions/<source>-to-<target>.md`: front matter with the
 //! title, the meta description, the names of the formats and the examples
-//! to show, then Markdown whose first paragraph is the lead. Lines that
+//! to show, then Markdown whose first paragraph is the lead. The file of a
+//! conversion that the working tree's engine has and the engine of the
+//! site does not measure yet waits, unused, for the release that does. Lines that
 //! hold only `{{examples}}`, `{{python}}`, `{{javascript}}` or
 //! `{{figures}}` receive the worked examples, the Python usage, the
 //! JavaScript section and the measured figures, all generated with the
@@ -23,7 +25,7 @@ use crate::Error;
 use crate::bench::grouped;
 
 use super::Context;
-use super::engine::{Converted, Request};
+use super::engine::{Choice, Converted, Request};
 use super::examples::{self, Example};
 use super::markdown;
 use super::template::{self, Icon, Index, Page, Width, escape, root_of};
@@ -53,8 +55,9 @@ impl Conversion {
 }
 
 /// Reads the content file of each measured conversion from `directory`;
-/// fails on a missing one and on a file for a conversion that is not
-/// measured.
+/// fails on a missing one. A file for a conversion that the engine of the
+/// site does not measure is skipped when the working tree's engine has
+/// both formats, and fails the build otherwise.
 pub fn load(directory: &Path, measured: &[(String, String)]) -> Result<Vec<Conversion>, Error> {
     let mut conversions = Vec::new();
     for (source, target) in measured {
@@ -69,9 +72,17 @@ pub fn load(directory: &Path, measured: &[(String, String)]) -> Result<Vec<Conve
     }
     for entry in fs::read_dir(directory)? {
         let name = entry?.file_name().to_string_lossy().into_owned();
-        if !conversions
-            .iter()
-            .any(|c| format!("{}-to-{}.md", c.source, c.target) == name)
+        let formats = name
+            .strip_suffix(".md")
+            .and_then(|stem| stem.split_once("-to-"));
+        let known = formats.is_some_and(|(source, target)| {
+            mathconv::Source::ALL.iter().any(|f| f.name() == source)
+                && mathconv::Target::ALL.iter().any(|f| f.name() == target)
+        });
+        if !known
+            && !conversions
+                .iter()
+                .any(|c| format!("{}-to-{}.md", c.source, c.target) == name)
         {
             return Err(format!(
                 "site/conversions/{name}: no such conversion in the coverage table of the engine"
@@ -138,7 +149,8 @@ pub fn request(example: &Example, target: &str) -> Request {
         }
     }
     Request::Convert {
-        input: example.mathml.clone(),
+        input: example.input.clone(),
+        source: example.source.to_owned(),
         target: target.to_owned(),
         options: Value::Object(options),
     }
@@ -149,6 +161,7 @@ pub fn request(example: &Example, target: &str) -> Request {
 pub struct Widget<'a> {
     pub id: &'a str,
     pub heading: &'a str,
+    pub source: &'a str,
     pub target: &'a str,
     pub input: &'a str,
     pub output: &'a str,
@@ -191,12 +204,12 @@ impl Widget<'_> {
         };
         let (class, state) = status(&converted);
         Ok(format!(
-            "<section class=\"mini\" data-converter data-target=\"{target}\" aria-labelledby=\"{id}-title\">\n\
+            "<section class=\"mini\" data-converter data-source=\"{source}\" data-target=\"{target}\" aria-labelledby=\"{id}-title\">\n\
              <div class=\"mini-head\"><h2 id=\"{id}-title\">{heading}</h2>\
              <div class=\"chips js-only\" role=\"group\" aria-label=\"Examples\">{chips}</div></div>\n\
              <div class=\"mini-panes\">\n\
              <div class=\"pane\"><label class=\"ch\" for=\"{id}-input\">Input · {input}</label>\
-             <textarea id=\"{id}-input\" spellcheck=\"false\" autocapitalize=\"off\" autocomplete=\"off\" wrap=\"off\">{mathml}</textarea></div>\n\
+             <textarea id=\"{id}-input\" spellcheck=\"false\" autocapitalize=\"off\" autocomplete=\"off\" wrap=\"off\">{text}</textarea></div>\n\
              <div class=\"pane\"><div class=\"ch\"><span>Output · {output}</span>\
              {copy}</div>\
              <pre class=\"outc\" id=\"{id}-output\" aria-live=\"polite\">{result}</pre>{rendered}</div>\n\
@@ -204,11 +217,12 @@ impl Widget<'_> {
              <div class=\"mini-foot\"><span data-status class=\"{class}\">{state}</span>\
              <a data-open href=\"{root}playground/\">Open in the playground</a></div>\n\
              </section>\n",
+            source = escape(self.source),
             target = escape(self.target),
             heading = escape(self.heading),
             input = escape(self.input),
             output = escape(self.output),
-            mathml = escape(&first.mathml),
+            text = escape(&first.input),
             result = escape(&converted.output),
             copy = template::icon_button(
                 Icon::Copy,
@@ -240,6 +254,7 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
     let widget = Widget {
         id: "try",
         heading: &format!("Convert {} to {}", conversion.input, conversion.output),
+        source: &conversion.source,
         target: &conversion.target,
         input: &conversion.input,
         output: &conversion.output,
@@ -343,7 +358,22 @@ fn content_link(site: &Context, url: &str, root: &str) -> Result<String, Error> 
             .next()
             .is_some_and(|path| Path::new(path).extension().is_some_and(|e| e == "md"))
     {
-        site.library.latest().docs.source_link(root, url)
+        // The documentation of the engine of the site. The content names
+        // pages by their files in the working tree, which may be numbered
+        // differently in the release.
+        let edition = match site.engine.choice {
+            Choice::Pinned => site.library.latest(),
+            Choice::WorkingTree => site.library.dev(),
+        };
+        let docs = &edition.docs;
+        let (path, fragment) = url.split_once('#').unwrap_or((url, ""));
+        let path = docs.counterpart(path).unwrap_or(path);
+        let link = if fragment.is_empty() {
+            path.to_owned()
+        } else {
+            format!("{path}#{fragment}")
+        };
+        docs.source_link(root, &link)
     } else {
         Ok(format!("{root}{url}"))
     }
@@ -391,7 +421,7 @@ fn worked_examples(
             name = escape(&example.name),
             input = escape(&conversion.input),
             output = escape(&conversion.output),
-            code = markdown::code_block(&example.mathml, "xml"),
+            code = markdown::code_block(&example.input, example.language()),
             result = escape(&result.output),
         );
     }
@@ -415,6 +445,7 @@ impl<'a> Samples<'a> {
             .iter()
             .map(|input| Request::Convert {
                 input: input.clone(),
+                source: conversion.source.clone(),
                 target: conversion.target.clone(),
                 options: Value::Object(Map::new()),
             })

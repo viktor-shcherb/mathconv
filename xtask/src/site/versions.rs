@@ -130,6 +130,11 @@ impl Library {
         &self.editions[0]
     }
 
+    /// The documentation of the working tree, at `/docs/dev/`.
+    pub fn dev(&self) -> &Edition {
+        &self.editions[self.editions.len() - 1]
+    }
+
     /// The address of the page `key` (`section/slug`, or `""` for the
     /// index) in an edition: the page itself when the edition has it,
     /// otherwise the edition's index.

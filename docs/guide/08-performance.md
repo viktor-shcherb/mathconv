@@ -15,7 +15,9 @@ take longer.
 Each GitHub Release carries the full measurement as `throughput.json`:
 for each file of the benchmark set and each pair of formats, the rate
 through the Rust core, through `mathconv.convert` with one formula per
-call, and through `convert_batch`. Its release notes end with a
+call, and through `convert_batch`. The pairs from LaTeX are measured on
+LaTeX formulas, whose typical formulas are real formulas of 8 to 160
+characters. Its release notes end with a
 paragraph of the figures. The figures are wall-clock times on shared virtual
 machines, so they vary from run to run by a few percent and from
 machine to machine by more; they describe the speed you can expect on

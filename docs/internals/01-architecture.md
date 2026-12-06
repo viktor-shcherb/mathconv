@@ -3,7 +3,7 @@
 How mathconv converts a formula: the math tree, the four-stage pipeline, the formats and their interfaces, the MathML reader, the rewrite rules and the writers.
 
 This page and the others under internals are for contributors. They
-use the terms of [Concepts](../guide/09-concepts.md).
+use the terms of [Concepts](../guide/10-concepts.md).
 
 ## Readers, writers and the math tree
 
@@ -634,7 +634,7 @@ mathematics, out of the same node kinds as presentation markup:
 `Token`, `Row`, `Fraction`, `Script`, `UnderOver`, `Root`, `Fence`,
 `Table`, `Space` and `Text`. The rewrite rules and the writers see no
 difference, and the rules of
-[LaTeX output style](../guide/10-latex-style.md#content-markup) say which
+[LaTeX output style](../guide/11-latex-style.md#content-markup) say which
 notation each construct takes. The notation follows the default
 renderings of the MathML 3 specification, chapter 4.
 
@@ -883,10 +883,10 @@ what the output ends with, and asks the target format, through the
 
 The **LaTeX writer** looks up the command for each character in the
 LaTeX command table. Its rules are in
-[LaTeX output style](../guide/10-latex-style.md).
+[LaTeX output style](../guide/11-latex-style.md).
 
 The **text writer** writes readable plain Unicode text on one line,
-such as `x^2 + 1`. Its rules are in [Text output](../guide/11-text-output.md).
+such as `x^2 + 1`. Its rules are in [Text output](../guide/12-text-output.md).
 
 ## The engine interface
 

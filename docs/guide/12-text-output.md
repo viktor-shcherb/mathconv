@@ -9,7 +9,7 @@ few names such as `sqrt`, so that a plain reading of the text gives the
 same formula as the input. The text target has no options of its own
 and writes no delimiters.
 
-Examples follow the conventions of [LaTeX output style](10-latex-style.md).
+Examples follow the conventions of [LaTeX output style](11-latex-style.md).
 Here a **simple** item is a single token, a fence, or a name applied to
 arguments in parentheses, such as `x`, `10`, `α`, `(a + b)` or `sqrt(x)`;
 any other item is **compound**.
@@ -32,18 +32,18 @@ any other item is **compound**.
 ### C1. Tokens, text and spaces
 
 Characters of tokens and text are written as they are. Operators are
-spaced as in LaTeX rule [S2](10-latex-style.md#s2-operators-are-spaced-as-the-operator-dictionary-spaces-them),
+spaced as in LaTeX rule [S2](11-latex-style.md#s2-operators-are-spaced-as-the-operator-dictionary-spaces-them),
 except that inside scripts, limits and indices no operator gets spaces.
 A function name is separated by a space from a letter or digit on
 either side.
 Text keeps its whitespace as in LaTeX rule
-[T2](10-latex-style.md#t2-text-keeps-one-space-at-each-end). A `Space`
+[T2](11-latex-style.md#t2-text-keeps-one-space-at-each-end). A `Space`
 at least 5 eighteenths of an em wide is one space; a narrower one is
 not written. There is never more than one space in a row, and none at
 the start or end.
 
 An accent over text of one letter is the composed character, as in
-LaTeX rule [T5](10-latex-style.md#t5-an-accented-letter-of-text-is-one-character).
+LaTeX rule [T5](11-latex-style.md#t5-an-accented-letter-of-text-is-one-character).
 
 | Input                                                | Output      |
 |------------------------------------------------------|-------------|
@@ -57,7 +57,7 @@ LaTeX rule [T5](10-latex-style.md#t5-an-accented-letter-of-text-is-one-character
 
 ### C2. `<` never starts a raw tag
 
-As in LaTeX rule [C5](10-latex-style.md#c5--never-starts-a-raw-tag), a
+As in LaTeX rule [C5](11-latex-style.md#c5--never-starts-a-raw-tag), a
 space is written between `<` and a directly following letter, `/`, `!`
 or `?`, after all other spacing, in tokens and in text alike.
 
@@ -87,7 +87,7 @@ A subscript is written after `_` and a superscript after `^`, the
 subscript first. A compound script or a compound base is put in
 parentheses; a text of one word counts as simple. Primes are
 apostrophes, as in LaTeX rule
-[C6](10-latex-style.md#c6-primes-are-apostrophes), and follow the item
+[C6](11-latex-style.md#c6-primes-are-apostrophes), and follow the item
 before them directly, as in `s^2'`; an apostrophe that delimits a fence
 stays an apostrophe. An empty base is not written. Left scripts are written before the base, with a space before
 and after them. A token or text script directly followed by a letter
@@ -124,7 +124,7 @@ a `Space` at least 5 eighteenths of an em wide, does not count as an
 item.
 
 As in LaTeX rule
-[F2](10-latex-style.md#f2-a-fraction-without-a-line-is-binom-or-genfrac),
+[F2](11-latex-style.md#f2-a-fraction-without-a-line-is-binom-or-genfrac),
 a fraction without a line that is alone inside round parentheses that
 stretch is `binom(n, k)`, and the parentheses are not written. Any other fraction
 without a line is `stack(n, k)`. Both carry their own parentheses, so
@@ -160,7 +160,7 @@ by rule S1. An accent is written as a name applied to its base: `hat`,
 `tilde`, `bar`, `vec`, `dot`, `ddot`, `check`, `breve`, `acute` and
 `grave` above, and `underline` below. A mark is an accent whichever
 element holds it and whatever `accent` says, as in LaTeX rule
-[U2](10-latex-style.md#u2-accents-use-the-narrow-or-the-wide-command). A horizontal brace is
+[U2](11-latex-style.md#u2-accents-use-the-narrow-or-the-wide-command). A horizontal brace is
 `overbrace(…)` or `underbrace(…)`, with its label as a script. Anything
 else, including an arrow with a label, is `over(base, above)`,
 `under(base, below)` or `underover(base, below, above)`. A name applied to
@@ -182,11 +182,11 @@ A fence is written as its opening delimiter, its content and its
 closing delimiter; a missing delimiter is not written. An `mfenced`
 with only one of `open` and `close` has no delimiter on the other side,
 and it writes no separator next to a child that is an operator taking operands, as in
-LaTeX rules [B2](10-latex-style.md#b2-a-missing-side-is-a-dot). The
+LaTeX rules [B2](11-latex-style.md#b2-a-missing-side-is-a-dot). The
 divides sign `∣` pairs as a bar and keeps its character. A lone bar is
 written `|`, with a space on each side when it stands between two items
 inside braces, as `\mid` does in LaTeX rule
-[B4](10-latex-style.md#b4-a-lone-bar-is-a-plain-bar-in-a-set-it-is-mid).
+[B4](11-latex-style.md#b4-a-lone-bar-is-a-plain-bar-in-a-set-it-is-mid).
 
 ```
 input:  <mo>|</mo><mi>x</mi><mo>|</mo>
@@ -233,7 +233,7 @@ A labelled table of one row is its line followed by its label, as in
 ### E1. Enclosures use names
 
 The notations that LaTeX rule
-[E1](10-latex-style.md#e1-notations-map-to-fixed-commands) writes are
+[E1](11-latex-style.md#e1-notations-map-to-fixed-commands) writes are
 written as names, nested in the same order: `box(…)` for `box` and
 `roundedbox`, `cancel(…)` for each diagonal strike and both together,
 `overline(…)` for `top`, `underline(…)` for `bottom` and `sqrt(…)` for
@@ -265,8 +265,8 @@ followed by its arguments in their recorded brackets.
 ### K1. Content markup is written as the nodes it lowers to
 
 Content markup lowers to the nodes of presentation markup, by the
-notation of LaTeX rules [K1](10-latex-style.md#k1-a-product-is-written-side-by-side-or-with-cdot-throughout)
-to [K7](10-latex-style.md#k7-numbers-identifiers-and-symbols), and the
+notation of LaTeX rules [K1](11-latex-style.md#k1-a-product-is-written-side-by-side-or-with-cdot-throughout)
+to [K7](11-latex-style.md#k7-numbers-identifiers-and-symbols), and the
 rules above write them. A product whose factors would run together is
 written with `⋅` between them, a number in e-notation with `×`, a
 derivative as a fraction of differentials, and a piecewise definition

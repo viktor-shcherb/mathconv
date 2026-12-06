@@ -5,7 +5,7 @@
 //
 // Usage: node convert.mjs <package directory> <node_modules directory>
 // Standard input holds a JSON array of requests, each either
-// `{input, target, options}`, a conversion, or `{tex, display}`, a
+// `{input, source, target, options}`, a conversion, or `{tex, display}`, a
 // rendering; standard output receives a JSON array of the answers in the
 // same order: `{output, display, takenFrom, fallbacks}` or `{html}`.
 
@@ -42,6 +42,8 @@ const answers = JSON.parse(text).map((request) => {
       }),
     };
   }
-  return new Converter({ target: request.target, ...request.options }).result(request.input);
+  return new Converter({ source: request.source, target: request.target, ...request.options }).result(
+    request.input,
+  );
 });
 process.stdout.write(JSON.stringify(answers));

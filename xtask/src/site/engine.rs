@@ -58,6 +58,9 @@ pub struct Engine {
     /// The name of the npm package when the release ships one, which the
     /// site then offers next to the Python package.
     pub npm: Option<String>,
+    /// Whether this is the release the site is pinned to or the working
+    /// tree.
+    pub choice: Choice,
 }
 
 /// A conversion or a rendering for the pages.
@@ -66,6 +69,7 @@ pub struct Engine {
 pub enum Request {
     Convert {
         input: String,
+        source: String,
         target: String,
         options: serde_json::Value,
     },
@@ -133,6 +137,7 @@ impl Engine {
             pkg: pkg.to_owned(),
             gzipped: npm::gzipped(&bytes)?,
             npm: manifest.map(|text| package_name(&text)).transpose()?,
+            choice,
         };
         eprintln!(
             "site: the site runs mathconv {} ({})",

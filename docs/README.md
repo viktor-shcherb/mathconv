@@ -1,6 +1,6 @@
 # mathconv documentation
 
-The documentation of mathconv, the MathML to LaTeX and plain text converter, in two sections: a guide for users and internals for contributors.
+The documentation of mathconv, the converter of MathML and LaTeX to LaTeX and plain text, in two sections: a guide for users and internals for contributors.
 
 ## Guide
 
@@ -19,20 +19,23 @@ read in order; the last three are references to look things up in.
    KaTeX and MathJax, LaTeX packages, display mode, labels and text.
 6. [Supported MathML](guide/06-supported-mathml.md): the elements and
    attributes that are converted, and the fallback codes.
-7. [Performance](guide/07-performance.md): the published throughput,
+7. [Supported LaTeX](guide/07-supported-latex.md): the commands and
+   environments that are read, macros and preambles, and what is kept
+   as written.
+8. [Performance](guide/08-performance.md): the published throughput,
    batches and several cores.
-8. [FAQ and troubleshooting](guide/08-faq.md): whole documents, empty
+9. [FAQ and troubleshooting](guide/09-faq.md): whole documents, empty
    output and renderer errors.
-9. [Concepts](guide/09-concepts.md): terms and background on MathML and
-   LaTeX.
-10. [LaTeX output style](guide/10-latex-style.md): the rules of the
+10. [Concepts](guide/10-concepts.md): terms and background on MathML and
+    LaTeX.
+11. [LaTeX output style](guide/11-latex-style.md): the rules of the
     LaTeX output, each with examples.
-11. [Text output](guide/11-text-output.md): the rules of the plain text
+12. [Text output](guide/12-text-output.md): the rules of the plain text
     output.
 
 ## Internals
 
-For people who work on mathconv. Read [Concepts](guide/09-concepts.md)
+For people who work on mathconv. Read [Concepts](guide/10-concepts.md)
 and the style rules first, then these pages in order, and
 [Contributing](../CONTRIBUTING.md) for the development setup and the
 checks.

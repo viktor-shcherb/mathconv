@@ -7,7 +7,8 @@
 
 mathconv converts math formulas from MathML, the markup that web pages,
 e-books and journal articles use for mathematics, into LaTeX, the
-notation most people use to type mathematics, or into plain text. It is
+notation most people use to type mathematics, or into plain text. It
+also reads LaTeX, to write it in one consistent style or as text. It is
 a Python package and an npm package with its core written in Rust.
 
 ```xml
@@ -28,7 +29,7 @@ migrating documents, and any other work where formulas taken from web
 pages, articles or e-books need to become LaTeX. Try it in the browser
 at [mathconv.dev](https://mathconv.dev/).
 
-- **One style:** a formula gives the same LaTeX whichever tool wrote its MathML.
+- **One style:** a formula gives the same LaTeX whichever tool wrote its MathML or its LaTeX.
 - **Renders:** KaTeX and MathJax, the common web renderers, accept every output.
 - **Fast:** <!-- speed:start -->about 810,000 typical formulas a second through `convert_batch`, 850,000 in the Rust core, on one core of a GitHub-hosted runner ([measured](https://mathconv.dev/docs/guide/performance/) on 2026-12-04)<!-- speed:end -->.
 - **Nothing silently lost:** broken markup is repaired, and anything left unconverted is kept as text and reported.
@@ -78,6 +79,15 @@ result = converter.result("<math><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><
 result.output, result.fallbacks  # ('$E = mc^2$', []): fallbacks lists anything left unconverted
 ```
 
+With `source="latex"`, the input is one LaTeX formula, bare or in its
+delimiters, and `preamble` gives the macro definitions of its document:
+
+```python
+converter = mathconv.Converter(source="latex", preamble=r"\newcommand{\R}{\mathbb{R}}")
+converter.convert(r"$x \le \frac12, x \in \R$")
+# 'x \\leq \\frac{1}{2}, x \\in \\mathbb{R}'
+```
+
 ## Quality
 
 The [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus)
@@ -106,7 +116,7 @@ The [documentation](https://mathconv.dev/docs/) covers:
 - [Getting started](https://mathconv.dev/docs/guide/getting-started/): installation and a first conversion.
 - [Python API reference](https://mathconv.dev/docs/guide/python-api/): the API, its errors and threads.
 - [JavaScript API reference](https://mathconv.dev/docs/guide/javascript-api/): the npm package and loading its WebAssembly module.
-- [Conversion options](https://mathconv.dev/docs/guide/options/): delimiters, equation labels and carried TeX.
+- [Conversion options](https://mathconv.dev/docs/guide/options/): delimiters, equation labels, preambles and carried TeX.
 - [LaTeX output style](https://mathconv.dev/docs/guide/latex-style/): what the output looks like and why.
 - [Contributing](https://github.com/viktor-shcherb/mathconv/blob/main/CONTRIBUTING.md): reporting problems and changing the code.
 
@@ -114,7 +124,7 @@ The [documentation](https://mathconv.dev/docs/) covers:
 
 If a formula converts wrongly, open an issue with the
 [wrong-conversion form](https://github.com/viktor-shcherb/mathconv/issues/new/choose),
-giving the MathML and the output you got.
+giving the input and the output you got.
 Report security problems privately, as the
 [security policy](https://github.com/viktor-shcherb/mathconv/blob/main/SECURITY.md)
 describes. Other questions can go to

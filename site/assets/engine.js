@@ -13,33 +13,39 @@ export function ready() {
 
 const converters = new Map();
 
-/** A converter from MathML to `target` with the engine `options`, cached. */
-export function converter(target, options) {
-  const key = target + JSON.stringify(options);
+/**
+ * A converter from `source` to `target` with the engine `options`,
+ * cached.
+ */
+export function converter(source, target, options) {
+  const key = `${source} ${target} ${JSON.stringify(options)}`;
   if (!converters.has(key)) {
-    converters.set(key, new Converter({ target, ...options }));
+    converters.set(key, new Converter({ source, target, ...options }));
   }
   return converters.get(key);
 }
 
 /**
- * The engine options for a target from the chosen options: only those the
- * pair of formats takes.
+ * The engine options for a pair of formats from the chosen options: only
+ * those the pair takes.
  */
-export function engineOptions(chosen, target) {
+export function engineOptions(chosen, source, target) {
   const result = { drop_labels: chosen.drop_labels === true };
   if (target === "latex") {
-    result.prefer_carried_tex = chosen.prefer_carried_tex === true;
     result.delimiters = chosen.delimiters ?? "none";
+    if (source === "mathml") {
+      result.prefer_carried_tex = chosen.prefer_carried_tex === true;
+    }
   }
   return result;
 }
 
 /**
- * The LaTeX body that the renderers draw for `text`, without delimiters,
- * and its display flag.
+ * The LaTeX body that the renderers draw for `text` in the source format
+ * `source`, without delimiters, and its display flag.
  */
-export function renderable(text, chosen) {
-  const result = converter("latex", { ...engineOptions(chosen, "latex"), delimiters: "none" }).result(text);
+export function renderable(text, source, chosen) {
+  const options = { ...engineOptions(chosen, source, "latex"), delimiters: "none" };
+  const result = converter(source, "latex", options).result(text);
   return { tex: result.output, display: result.display };
 }

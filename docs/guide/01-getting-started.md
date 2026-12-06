@@ -65,7 +65,7 @@ mathconv.convert("<p>Let <math><msub><mi>a</mi><mi>n</mi></msub></math> be a seq
 ```
 
 Finding the formulas in a document is up to the caller;
-[FAQ](08-faq.md#how-do-i-convert-the-formulas-of-a-whole-document)
+[FAQ](09-faq.md#how-do-i-convert-the-formulas-of-a-whole-document)
 shows one way. For plain Unicode text instead of LaTeX, pass
 `target="text"`:
 
@@ -98,7 +98,7 @@ The `delimiters` option chose `$…$` for the inline formula and `$$…$$`
 for the display formula. [Conversion options](04-options.md) lists
 every option. Converters are immutable and can be shared between
 threads, and a batch call is the fastest way to convert many formulas,
-as [Performance](07-performance.md) explains.
+as [Performance](08-performance.md) explains.
 
 ## What a conversion returns
 

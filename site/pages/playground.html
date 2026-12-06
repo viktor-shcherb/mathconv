@@ -15,6 +15,7 @@ width: tool
 <section class="tool" id="playground" aria-labelledby="playground-title">
   <h2 class="sr" id="playground-title">Converter</h2>
   <form class="tbar" id="options" aria-label="Conversion options">
+    {{sources}}
     <fieldset class="opt-group">
       <legend>target</legend>
       <div class="opt">
@@ -33,7 +34,7 @@ width: tool
     <fieldset class="opt-group">
       <legend>options</legend>
       <div class="opt">
-        <label data-for="latex"><input type="checkbox" name="prefer_carried_tex"><span>prefer_carried_tex</span></label>
+        <label data-for="latex" data-from="mathml"><input type="checkbox" name="prefer_carried_tex"><span>prefer_carried_tex</span></label>
         <label><input type="checkbox" name="drop_labels"><span>drop_labels</span></label>
       </div>
     </fieldset>
@@ -52,7 +53,7 @@ width: tool
 
   <div class="cols">
     <div class="col col-input">
-      <div class="ch"><label for="input">Input · MathML</label><em id="lines"></em></div>
+      <div class="ch"><label for="input" id="input-title">Input · MathML</label><em id="lines"></em></div>
       <div class="code">
         <div class="ln" id="gutter" aria-hidden="true"></div>
         <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="status">{{input}}</textarea>
@@ -72,7 +73,7 @@ width: tool
       </div>
       <div class="render"><div class="math" id="rendered">{{rendered}}</div></div>
     </div>
-    <div class="col col-native">
+    <div class="col col-native" id="native-column">
       <div class="ch"><span>Input MathML, as this browser draws it</span></div>
       <div class="render"><div class="math" id="native"></div></div>
     </div>

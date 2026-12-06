@@ -22,7 +22,7 @@ Some rules that shape the output:
 - A matrix becomes `pmatrix`, `bmatrix` or another environment chosen from its fences, a piecewise definition becomes `cases`, and equation numbers become `\tag`.
 - Content MathML, the markup that describes meaning rather than layout, is written in the notation of hand-written mathematics.
 
-The [LaTeX output style](docs/guide/10-latex-style.md) section of the documentation states every rule with examples.
+The [LaTeX output style](docs/guide/11-latex-style.md) section of the documentation states every rule with examples.
 
 ## Examples
 

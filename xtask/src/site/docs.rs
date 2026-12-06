@@ -185,6 +185,17 @@ impl Docs {
         }
     }
 
+    /// The file of this tree's page that `source`, the file of a page in
+    /// another tree, such as `docs/guide/11-latex-style.md`, stands for:
+    /// the page of the same section and slug, whatever its number.
+    pub fn counterpart(&self, source: &str) -> Option<&str> {
+        let (section, name) = source.strip_prefix("docs/")?.split_once('/')?;
+        let key = format!("{section}/{}", file_name(name).ok()?.1);
+        self.pages()
+            .find(|page| page.key() == key)
+            .map(|page| page.source.as_str())
+    }
+
     /// The address, from a page at `root`, of a documentation file given
     /// by its path in the repository, with an optional anchor:
     /// `docs/guide/04-options.md#delimiters`.

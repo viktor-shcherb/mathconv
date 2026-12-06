@@ -152,7 +152,7 @@ mathconv/
 │   ├── layout.html            the head, header and footer of every page
 │   ├── pages/                 the home, playground, benchmarks and not-found pages
 │   ├── conversions/           the content of the page of each conversion
-│   ├── examples/              the example formulas, one MathML file each
+│   ├── examples/              the example formulas, one MathML or LaTeX file each
 │   ├── llms.txt               the summary for language models; the build adds the pages
 │   └── assets/                files copied as they are: styles, scripts, fonts, logo and icons
 ├── xtask/                     project commands, run as cargo xtask <command>
@@ -212,7 +212,7 @@ kept. The generator finds them by querying the pinned renderers,
 through the render check, for every command that `unicode.xml` offers,
 and writes the result to
 `xtask/tables/renderer-commands.txt`; it also confirms that each known
-function name in [Concepts](../guide/09-concepts.md#function-names) is an
+function name in [Concepts](../guide/10-concepts.md#function-names) is an
 operator command in both renderers. The mathematical alphanumeric
 symbols, such as 𝐱, are left out of the command table: the table of
 styled letters maps each to its plain letter and variant. Two classes of
@@ -329,7 +329,9 @@ Security Policy. The pages are:
 - one page for each conversion, such as `/mathml-to-latex/`. The
   conversions are the rows of the coverage table, and each needs a
   content file in `site/conversions/`, so a new reader or writer adds its
-  page with one file. The build fills the worked examples, the Python
+  page with one file. A content file whose conversion the working tree
+  has and the released engine does not measure waits for the release
+  that does. The build fills the worked examples, the Python
   calls and the measured figures by running the engine. These pages
   share the frame of the documentation, so the article and its outline
   stand where they stand in the documentation;
@@ -367,7 +369,11 @@ drawn with KaTeX there too, so the pages read without JavaScript. The
 coverage table, the speed and the install line come from the README and
 `bench/throughput.json` of the released tree, so they describe the
 release the site runs, and the pages link to that release's
-documentation at `/docs/`.
+documentation at `/docs/`, or with `--working-tree` to the working
+tree's at `/docs/dev/`. The content names a documentation page by its
+file in the working tree, and the link goes to the page of the same
+section and slug. The examples and the source formats that the
+playground offers are those that the engine reads.
 `vendor/` holds KaTeX, MathJax and MathJax's font, copied from the
 render check's installed packages, so the site renders with the
 versions the render check pins and makes no request to another host.
@@ -379,7 +385,8 @@ indexed.
 
 The playground converts on every change in the browser. It shows the
 LaTeX output rendered by KaTeX or MathJax, in the mode the result's
-`display` flag gives, next to the browser's own drawing of the input.
+`display` flag gives, next to the browser's own drawing of MathML
+input.
 The home page and the conversion pages have a compact converter, which
 loads the WebAssembly module only when the input is edited. The input
 is drawn from a copy that `site/assets/sanitize.js` rebuilds: the input

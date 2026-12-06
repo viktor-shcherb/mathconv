@@ -132,15 +132,17 @@ and option types of the TypeScript declarations. Describe each option
 in its section of that page. A reader gets a guide page of the input it
 supports, as [Supported MathML](../guide/06-supported-mathml.md) is for
 MathML, and a writer a page of the rules of its output, as
-[LaTeX output style](../guide/10-latex-style.md) and
-[Text output](../guide/11-text-output.md) are. List new pages in
+[LaTeX output style](../guide/11-latex-style.md) and
+[Text output](../guide/12-text-output.md) are. List new pages in
 `docs/README.md`.
 
 The website has a page for every pair of the coverage table, built from
 `site/conversions/<source>-to-<target>.md`, and its build fails while
 one is missing. The worked examples of the website, in `site/examples/`,
-are MathML files, so the pages of a new target can show them, and a new
-source needs examples in its own format first.
+are MathML files, `NN-slug.xml`, and LaTeX files, `NN-slug.tex`, so the
+pages of a new target can show them, and a new source needs examples in
+its own format first, with their file extension added to
+`xtask/src/site/examples.rs`.
 
 Add a change fragment under `changes/` that names the new format.
 

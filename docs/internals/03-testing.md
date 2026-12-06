@@ -178,7 +178,7 @@ defines is rejected.
 `cargo xtask render` runs the check on the LaTeX output of every test
 case that has a LaTeX target, with the delimiters left off and in the
 display mode of its result, on every output shown in the examples of
-[LaTeX output style](../guide/10-latex-style.md), in display mode where the
+[LaTeX output style](../guide/11-latex-style.md), in display mode where the
 example's input is a display `math` element and inline otherwise, and
 on generated formulas that place every code point of the combining
 mark blocks alone and after a letter, a space, an escaped character and
@@ -190,7 +190,7 @@ installation instructions when Node.js or the packages are missing.
 
 **Style examples are the converter's output.** The xtask test
 `style_examples_are_the_converter_output` converts the input of every
-example in [LaTeX output style](../guide/10-latex-style.md), MathML or,
+example in [LaTeX output style](../guide/11-latex-style.md), MathML or,
 where it does not start with `<`, LaTeX, and fails when the converter
 writes anything other than the output the example shows. An input cut
 short with `…` is left out. The test runs with the other tests, so an
@@ -460,7 +460,7 @@ something that the canonical output never writes: an old font switch, a
 forced size, a spacing command that no MathML records. The comparison
 should measure the engine against what the author meant, so the
 **reference rules** rewrite such a choice into the spelling that the
-[style rules](../guide/10-latex-style.md) write, or remove it where the engine
+[style rules](../guide/11-latex-style.md) write, or remove it where the engine
 writes nothing for it. They apply to the reference before it is
 rendered or compared, never to the output, and each follows from a
 style rule. Every rule applies to the spelling comparison. The comparison of

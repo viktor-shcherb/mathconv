@@ -1,6 +1,6 @@
 # Conversion options
 
-The source and target formats of a conversion and every option they take: math delimiters, equation labels and carried TeX.
+The source and target formats of a conversion and every option they take: math delimiters, equation labels, the preamble of LaTeX input and carried TeX.
 
 ## Formats
 
@@ -61,7 +61,7 @@ mathconv.Converter(delimiters="paren").convert_batch(formulas)
 ```
 
 A formula with an empty body gives empty output, whatever the option,
-as rule [D1](10-latex-style.md#d1-delimiters-touch-the-body-and-an-empty-formula-stays-empty)
+as rule [D1](11-latex-style.md#d1-delimiters-touch-the-body-and-an-empty-formula-stays-empty)
 of the style states. The text target writes no delimiters and does not
 take the option.
 
@@ -90,6 +90,24 @@ mathconv.convert(numbered, target="text", drop_labels=True)
 
 [Using the LaTeX output](05-latex-output.md#equation-labels) explains
 how labels are written and rendered.
+
+### `preamble`
+
+`preamble` takes the macro definitions of a document, such as
+`\newcommand{\R}{\mathbb{R}}`, for every formula that a converter of
+the `latex` source converts. The converter reads them once, when it is
+made; everything in the preamble other than definitions is skipped.
+
+```python
+import mathconv
+
+converter = mathconv.Converter(source="latex", preamble=r"\newcommand{\R}{\mathbb{R}}")
+converter.convert(r"$f\colon \R \to \R$")
+# 'f \\colon \\mathbb{R} \\to \\mathbb{R}'
+```
+
+[Supported LaTeX](07-supported-latex.md#macros-and-preambles) lists the
+definitions that are read and the limits of expansion.
 
 ### `prefer_carried_tex`
 

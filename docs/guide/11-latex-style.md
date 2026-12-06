@@ -666,7 +666,7 @@ identifier that is not a function name a space character is written
 the same way.
 
 A known name that is also a unit, as listed under
-[Function names that are also units](09-concepts.md#function-names-that-are-also-units),
+[Function names that are also units](10-concepts.md#function-names-that-are-also-units),
 is a function name only when the markup shows its use: function
 application follows it, it is the base of a script or of an under and
 over construct, a script on an empty base follows it, `arg` precedes
@@ -766,7 +766,7 @@ Source markup writes limits as under and over items or as scripts, and
 a formula should read as a person types it. The items below and above
 an operator that LaTeX sets with limits in display style, such as `\sum`
 or `\bigcup`, and above a function name that takes limits (the names
-listed in [Concepts](09-concepts.md#function-names-that-take-limits)),
+listed in [Concepts](10-concepts.md#function-names-that-take-limits)),
 are written as its subscript and superscript, whatever MathML says
 about movable limits, and `\limits` is not written for them, except
 where LaTeX source sets them with `\limits` outside display style. An

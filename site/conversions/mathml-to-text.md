@@ -20,7 +20,7 @@ The text target is for places where formulas must be read as text: search indexe
 - Matrices and tables are written in rows, and limits of sums and integrals as scripts.
 - Content MathML is written in ordinary notation, as `(a + b)^2` for a power of a sum.
 
-The [text output](docs/guide/11-text-output.md) section of the documentation states every rule with examples. The text writer has no options and writes no delimiters.
+The [text output](docs/guide/12-text-output.md) section of the documentation states every rule with examples. The text writer has no options and writes no delimiters.
 
 ## Examples
 

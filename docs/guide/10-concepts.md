@@ -238,8 +238,10 @@ An **inline formula** sits inside a line of text. A **display formula**
 stands on its own line, usually centred, with larger symbols. In MathML
 a formula is a display formula when its `math` element has
 `display="block"`, or `mode="display"` in documents written for
-MathML 1; otherwise it is inline. The **display flag** of a conversion
-is true for a display formula.
+MathML 1; otherwise it is inline. In LaTeX a formula is a display
+formula in the delimiters `$$…$$` or `\[…\]`, or in an environment of
+a display such as `equation` or `align`. The **display flag** of a
+conversion is true for a display formula.
 
 ## Carried TeX
 
