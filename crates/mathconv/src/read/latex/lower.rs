@@ -675,6 +675,21 @@ impl Lowering<'_> {
 
     /// Lowers a letter: an identifier in the letter style in force.
     fn letter(&mut self, text: TextRef, _slot: Slot) {
+        let mut characters = self.text(text).chars();
+        // A styled letter of Unicode, such as U+1D465 for an italic x,
+        // is its plain letter in its style.
+        if let (Some(styled), None) = (characters.next(), characters.next())
+            && let Some((plain, variant)) = tables::plain_letter(styled)
+        {
+            let start = self.scratch.len();
+            self.scratch.push(plain);
+            self.leaf(Kind::Token(Token {
+                class: Class::Identifier,
+                text: TextRef::scratch(start, self.scratch.len()),
+                variant,
+            }));
+            return;
+        }
         let variant = self.variant.unwrap_or(Variant::Italic);
         self.leaf(Kind::Token(Token {
             class: Class::Identifier,

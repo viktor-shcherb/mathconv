@@ -1,0 +1,5 @@
+input = '''𝑥=\frac{−𝑏±\sqrt{𝑏^2−4𝑎𝑐}}{2𝑎} + 𝐀 + 𝛾'''
+expected = 'x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a} + \mathbf{A} + \gamma'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"

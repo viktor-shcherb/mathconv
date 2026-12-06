@@ -1,0 +1,5 @@
+input = '''p < .001 + x.5 - . 5'''
+expected = 'p < .001 + x.5 -.5'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"

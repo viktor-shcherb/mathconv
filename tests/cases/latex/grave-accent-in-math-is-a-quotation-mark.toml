@@ -1,0 +1,5 @@
+input = '''A(``b") + \text{``c''}'''
+expected = '''A(‘‘b\text{"}) + \text{``c''}'''
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"

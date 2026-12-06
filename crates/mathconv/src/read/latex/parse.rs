@@ -283,6 +283,15 @@ impl<'a> Parser<'a> {
         if character.is_alphabetic() {
             return self.syntax.add(Syn::Letter { text: tok.text });
         }
+        if character == '.' && numbers {
+            // A decimal point before digits starts a number, as in `.5`.
+            let next = self.lex.next_raw();
+            let digit = matches!(next.kind, TokKind::Char(d) if d.is_ascii_digit());
+            self.lex.back(next);
+            if digit && adjacent(tok.text, next.text) {
+                return self.number(tok);
+            }
+        }
         if character == ':' {
             // A colon and an equals sign are one relation.
             let next = self.lex.next_raw();
@@ -293,12 +302,15 @@ impl<'a> Parser<'a> {
             }
             self.lex.back(next);
         }
-        if character == '\u{2013}' {
+        let drawn = match character {
             // An en dash in math is the minus sign, as a hyphen is.
-            let text = self.scratch_char('\u{2212}');
-            return self.syntax.add(Syn::Symbol { text });
-        }
-        self.syntax.add(Syn::Symbol { text: tok.text })
+            '\u{2013}' => '\u{2212}',
+            // TeX draws a grave accent in math as a left quotation mark.
+            '`' => '\u{2018}',
+            _ => return self.syntax.add(Syn::Symbol { text: tok.text }),
+        };
+        let text = self.scratch_char(drawn);
+        self.syntax.add(Syn::Symbol { text })
     }
 
     /// Reads a number: digits, with the decimal points between them and
