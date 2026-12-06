@@ -51,6 +51,20 @@ test("the latex source reads LaTeX and the preamble defines macros", () => {
   assert.equal(converter.convert("$x \\in \\R$"), "x \\in \\mathbb{R}");
 });
 
+test("LaTeX delimiters give the display flag, and LaTeX fallbacks name what was kept", () => {
+  const converter = new Converter({ source: "latex" });
+  assert.deepEqual(converter.result("\\[x\\]"), { output: "x", display: true, takenFrom: "markup", fallbacks: [] });
+  assert.equal(converter.result("$x$").display, false);
+  assert.equal(converter.result("\\begin{equation}x\\end{equation}").display, true);
+  assert.deepEqual(converter.result("$\\foo{x} + y^{2$").fallbacks, [
+    { code: "unknown-command", detail: "\\foo" },
+    { code: "unbalanced-group", detail: "{" },
+  ]);
+  assert.deepEqual(converter.convertBatch(["\\ce{H2O}", "\\newcommand{\\x}{y} \\x", "\\x"]), ["\\ce{H2O}", "y", "\\x"]);
+  const preamble = new Converter({ source: "latex", target: "text", preamble: "\\DeclareMathOperator{\\tr}{tr}" });
+  assert.equal(preamble.convert("$\\tr A$"), "tr A");
+});
+
 test("drop_labels leaves out row labels", () => {
   const labelled =
     "<math><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>a</mi></mtd></mlabeledtr></mtable></math>";
@@ -121,6 +135,7 @@ test("unknown formats, options and values throw Error", () => {
   assert.throws(() => new Converter({ delimiters: "brackets" }), { message: /unknown value "brackets"/ });
   assert.throws(() => convert(ROOT, { target: "text", delimiters: "dollar" }), { message: /delimiters/ });
   assert.throws(() => new Converter({ target: "text", prefer_carried_tex: true }), { message: /prefer_carried_tex/ });
+  assert.throws(() => new Converter({ source: "latex", prefer_carried_tex: true }), { message: /prefer_carried_tex/ });
 });
 
 test("values of the wrong type throw TypeError", () => {
@@ -130,6 +145,7 @@ test("values of the wrong type throw TypeError", () => {
   });
   assert.throws(() => new Converter({ delimiters: true }), { name: "TypeError", message: /takes a string/ });
   assert.throws(() => new Converter({ target: 3 }), { name: "TypeError", message: /`target` takes a string/ });
+  assert.throws(() => new Converter({ source: "latex", preamble: 1 }), { name: "TypeError", message: /`preamble` takes a string/ });
   assert.throws(() => convert(3), { name: "TypeError", message: "the input must be a string, not number" });
   assert.throws(() => new Converter().result(null), { name: "TypeError", message: /not null/ });
   const converter = new Converter();

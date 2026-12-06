@@ -107,7 +107,7 @@ def test_options_of_other_formats_do_not_change_the_result():
     assert mathconv.Converter(prefer_carried_tex=False).convert(ANNOTATED) == "x"
 
 
-# construction errors
+# LaTeX input
 
 
 def test_latex_source_normalises_latex_and_writes_text():
@@ -123,6 +123,70 @@ def test_preamble_defines_macros_for_every_formula():
     ]
 
 
+def test_preamble_skips_what_is_not_a_definition_and_yields_to_the_formula():
+    preamble = r"\usepackage{amsmath} \newcommand{\R}{\mathbb{R}} \DeclareMathOperator{\tr}{tr}"
+    converter = mathconv.Converter(source="latex", preamble=preamble)
+    assert converter.convert(r"$\tr A + \R$") == r"\operatorname{tr} A + \mathbb{R}"
+    assert converter.convert(r"\renewcommand{\R}{X} \R") == "X"
+    assert converter.convert(r"\R") == r"\mathbb{R}"
+
+
+@pytest.mark.parametrize(
+    ("text", "output", "display"),
+    [
+        ("x", "x", False),
+        ("$x$", "x", False),
+        (r"\(x\)", "x", False),
+        ("$$x$$", "x", True),
+        (r"\[x\]", "x", True),
+        (r"\begin{equation}x\end{equation}", "x", True),
+        (r"$\begin{align}x\end{align}$", r"\begin{aligned}x\end{aligned}", True),
+    ],
+)
+def test_latex_delimiters_give_the_display_flag(text, output, display):
+    result = mathconv.Converter(source="latex").result(text)
+    assert (result.output, result.display, result.taken_from) == (output, display, "markup")
+
+
+@pytest.mark.parametrize(
+    ("text", "code", "detail", "output"),
+    [
+        (r"$\foo{x}$", "unknown-command", r"\foo", r"\foo{x}"),
+        (r"\begin{tikzcd}a\end{tikzcd}", "unknown-environment", "tikzcd", None),
+        ("$x^{2$", "unbalanced-group", "{", "x^2"),
+        (r"\def\a{\a\a}\a", "macro-limit", r"\a", ""),
+        ("$a$ and $b$", "extra-math", "1", "a"),
+    ],
+)
+def test_latex_fallback_codes(text, code, detail, output):
+    result = mathconv.Converter(source="latex").result(text)
+    first = result.fallbacks[0]
+    assert (first.code, first.detail) == (code, detail)
+    if output is not None:
+        assert result.output == output
+
+
+def test_latex_keeps_mhchem_without_fallback():
+    result = mathconv.Converter(source="latex").result(r"\ce{H2O} + \pu{3 mol}")
+    assert (result.output, result.fallbacks) == (r"\ce{H2O} + \pu{3 mol}", [])
+
+
+def test_latex_drop_labels_leaves_out_the_tag():
+    numbered = r"\begin{equation} x \tag{1} \end{equation}"
+    assert mathconv.convert(numbered, source="latex") == r"x \tag*{(1)}"
+    assert mathconv.convert(numbered, source="latex", drop_labels=True) == "x"
+
+
+def test_latex_batch_matches_single_conversions():
+    formulas = [r"$\frac12$", r"\[a \le b\]", r"\newcommand{\x}{y} \x", r"\x", ""]
+    converter = mathconv.Converter(source="latex")
+    assert converter.convert_batch(formulas) == [converter.convert(f) for f in formulas]
+    assert converter.convert_batch(formulas)[3] == r"\x"
+
+
+# construction errors
+
+
 @pytest.mark.parametrize(
     "arguments",
     [
@@ -133,6 +197,7 @@ def test_preamble_defines_macros_for_every_formula():
         {"delimiters": "brackets"},
         {"unknown_option": True},
         {"target": "text", "delimiters": "dollar"},
+        {"source": "latex", "prefer_carried_tex": True},
         {"target": "text", "delimiters": "none"},
         {"target": "text", "prefer_carried_tex": True},
     ],
