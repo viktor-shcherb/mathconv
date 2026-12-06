@@ -1,0 +1,5 @@
+input = '\textcolor{<b}{x}'
+expected = '\textcolor{<{}b}{x}'
+source = "latex"
+tags = ["latex", "style"]
+origin = "hand-written"

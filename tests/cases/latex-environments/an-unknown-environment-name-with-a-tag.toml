@@ -1,0 +1,6 @@
+input = '\begin{pma<min}x\end{pma<min}'
+expected = '\begin{pma<{}min}x\end{pma<{}min}'
+source = "latex"
+tags = ["latex:environments"]
+origin = "fuzzing"
+fallbacks = ["unknown-environment"]

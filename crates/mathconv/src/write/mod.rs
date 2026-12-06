@@ -919,3 +919,19 @@ pub fn has_raw_tag(text: &str) -> bool {
         .zip(text.chars().skip(1))
         .any(|(first, next)| first == '<' && starts_tag(next))
 }
+
+/// Appends text that the source gave as it stands, such as the name of an
+/// environment the reader does not know, with `separator` after each `<`
+/// that would otherwise start a raw tag.
+pub fn push_source_text(out: &mut String, text: &str, separator: &str) {
+    let mut rest = text;
+    while let Some(at) = rest.find('<') {
+        let (before, after) = rest.split_at(at + 1);
+        out.push_str(before);
+        if after.starts_with(|c: char| c.is_alphabetic() || matches!(c, '/' | '!' | '?')) {
+            out.push_str(separator);
+        }
+        rest = after;
+    }
+    out.push_str(rest);
+}

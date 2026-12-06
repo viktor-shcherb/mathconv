@@ -120,7 +120,16 @@ impl Format for Text {
     /// to its rows, separated by `; `, with `, ` between cells.
     fn verbatim(w: &mut Writer<'_, Self>, id: NodeId, verbatim: Verbatim) {
         let head = w.texts.get(verbatim.head);
-        let name = head.strip_prefix('\\').unwrap_or(head);
+        let head = head.strip_prefix('\\').unwrap_or(head);
+        // A name that the source gave with a `<` before a letter is
+        // written with a space after it, which no raw tag has.
+        let mut spaced = String::new();
+        let name = if head.contains('<') {
+            crate::write::push_source_text(&mut spaced, head, " ");
+            spaced.as_str()
+        } else {
+            head
+        };
         let (arguments, body) = w.verbatim_parts(id, verbatim);
         let mut arguments = arguments.peekable();
         if arguments.peek().is_none() && body.is_none() {
