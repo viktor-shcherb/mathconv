@@ -387,31 +387,38 @@ pub fn forms(text: &str) -> Forms {
 /// The slots of [`OPERATOR_INDEX`], a power of two.
 const OPERATOR_SLOTS: usize = 2048;
 
+/// The bits of a slot of [`OPERATOR_INDEX`] that hold the position of
+/// an entry; the bits above them hold the number of entries.
+const POSITION_BITS: u32 = 13;
+
 /// An open-addressing index of the operator dictionary: for each text,
-/// the position of its first entry, in the slot of its hash or after it.
+/// the position of its first entry and the number of its entries, in the
+/// slot of its hash or after it. An empty slot is `u16::MAX`.
 #[allow(
     clippy::indexing_slicing,
     reason = "the loops stay within their bounds"
 )]
 const OPERATOR_INDEX: [u16; OPERATOR_SLOTS] = {
     let table = operators::OPERATORS;
-    assert!(table.len() < u16::MAX as usize && table.len() < OPERATOR_SLOTS);
+    assert!(table.len() < (1 << POSITION_BITS) - 1 && table.len() < OPERATOR_SLOTS);
     let mut index = [u16::MAX; OPERATOR_SLOTS];
     let mut entry = 0;
     while entry < table.len() {
         let text = table[entry].0.as_bytes();
-        let first = entry == 0 || !same_bytes(table[entry - 1].0.as_bytes(), text);
-        if first {
-            let mut slot = name_hash(text, 0) & (OPERATOR_SLOTS - 1);
-            while index[slot] != u16::MAX {
-                slot = (slot + 1) & (OPERATOR_SLOTS - 1);
-            }
-            // The assertion above keeps the position in range.
-            #[allow(clippy::cast_possible_truncation, reason = "the table is small")]
-            let position = entry as u16;
-            index[slot] = position;
+        let mut count = 1;
+        while entry + count < table.len() && same_bytes(table[entry + count].0.as_bytes(), text) {
+            count += 1;
         }
-        entry += 1;
+        assert!(count < 1 << (16 - POSITION_BITS));
+        let mut slot = name_hash(text, 0) & (OPERATOR_SLOTS - 1);
+        while index[slot] != u16::MAX {
+            slot = (slot + 1) & (OPERATOR_SLOTS - 1);
+        }
+        // The assertions above keep the position and count in range.
+        #[allow(clippy::cast_possible_truncation, reason = "the table is small")]
+        let packed = (count << POSITION_BITS | entry) as u16;
+        index[slot] = packed;
+        entry += count;
     }
     index
 };
@@ -440,21 +447,20 @@ const fn same_bytes(a: &[u8], b: &[u8]) -> bool {
 fn entries(text: &str) -> &'static [(&'static str, Form, u8, u8, OperatorProperties)] {
     let table = operators::OPERATORS;
     let mut slot = name_hash(text.as_bytes(), 0) & (OPERATOR_SLOTS - 1);
-    let start = loop {
-        let Some(&entry) = OPERATOR_INDEX.get(slot) else {
+    loop {
+        let Some(&packed) = OPERATOR_INDEX.get(slot) else {
             return &[];
         };
-        let Some((known, ..)) = table.get(usize::from(entry)) else {
+        let start = usize::from(packed & ((1 << POSITION_BITS) - 1));
+        let Some((known, ..)) = table.get(start) else {
             return &[];
         };
         if *known == text {
-            break usize::from(entry);
+            let count = usize::from(packed >> POSITION_BITS);
+            return table.get(start..start + count).unwrap_or(&[]);
         }
         slot = (slot + 1) & (OPERATOR_SLOTS - 1);
-    };
-    let rest = table.get(start..).unwrap_or(&[]);
-    let len = rest.iter().take_while(|(known, ..)| *known == text).count();
-    rest.get(..len).unwrap_or(&[])
+    }
 }
 
 /// Whether `text` is one letter-like character: a letter, or one of
