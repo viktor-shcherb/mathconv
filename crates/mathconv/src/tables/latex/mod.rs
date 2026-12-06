@@ -23,11 +23,61 @@ static READING_INDEX: [u16; 1024] = super::name_index!(commands::READINGS, 1024,
 
 /// The LaTeX command of a character outside ASCII.
 pub fn symbol(character: char) -> Option<&'static str> {
+    symbol_entry(character).map(|(_, command, _)| *command)
+}
+
+/// The atom class that TeX gives the command `name`, without its
+/// backslash, when it is the command that [`symbol`] writes for
+/// `character`: `\perp` is a relation and `\dagger` a binary operator.
+/// Any other command, such as the identifier `\bot` beside `\perp`, and
+/// a command that LaTeX, `amsmath` or `amssymb` does not declare as a
+/// symbol, have none.
+pub fn command_class(character: char, name: &str) -> TexClass {
+    symbol_entry(character)
+        .filter(|(_, command, _)| command.get(1..) == Some(name))
+        .map_or(TexClass::Undeclared, |(_, _, class)| *class)
+}
+
+fn symbol_entry(character: char) -> Option<&'static (char, &'static str, TexClass)> {
     commands::SYMBOLS
-        .binary_search_by(|(known, _)| known.cmp(&character))
+        .binary_search_by(|(known, ..)| known.cmp(&character))
         .ok()
         .and_then(|i| commands::SYMBOLS.get(i))
-        .map(|(_, command)| *command)
+}
+
+/// The atom class of a symbol command, as TeX declares it with
+/// `\DeclareMathSymbol` or `\DeclareMathDelimiter`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum TexClass {
+    Ord,
+    Op,
+    Bin,
+    Rel,
+    Open,
+    Close,
+    #[expect(
+        dead_code,
+        reason = "the punctuation commands write ASCII characters, which have no entry"
+    )]
+    Punct,
+    /// A command that is not a declared symbol, such as a macro.
+    Undeclared,
+}
+
+impl TexClass {
+    /// The space before and after an operator of the class between two
+    /// ordinary symbols, in eighteenths of an em, as TeX sets it in text
+    /// and display style; none for a class that TeX does not space as an
+    /// operator.
+    pub fn spaces(self) -> Option<(u8, u8)> {
+        match self {
+            TexClass::Op => Some((3, 3)),
+            TexClass::Bin => Some((4, 4)),
+            TexClass::Rel => Some((5, 5)),
+            TexClass::Punct => Some((0, 3)),
+            TexClass::Ord | TexClass::Open | TexClass::Close | TexClass::Undeclared => None,
+        }
+    }
 }
 
 /// The character that a character outside ASCII reads back as from
@@ -77,12 +127,25 @@ mod tests {
 
     #[test]
     fn tables_are_sorted_by_their_search_keys() {
-        for table in [commands::SYMBOLS, commands::IDENTIFIER_SYMBOLS] {
-            assert!(table.windows(2).all(|pair| match pair {
-                [a, b] => a.0 < b.0,
+        let symbols: Vec<char> = commands::SYMBOLS.iter().map(|entry| entry.0).collect();
+        let identifiers: Vec<char> = commands::IDENTIFIER_SYMBOLS
+            .iter()
+            .map(|entry| entry.0)
+            .collect();
+        for keys in [symbols, identifiers] {
+            assert!(keys.windows(2).all(|pair| match pair {
+                [a, b] => a < b,
                 _ => true,
             }));
         }
+    }
+
+    #[test]
+    fn symbol_commands_have_the_class_tex_declares() {
+        assert_eq!(command_class('\u{22a5}', "perp"), TexClass::Rel);
+        assert_eq!(command_class('\u{22a5}', "bot"), TexClass::Undeclared);
+        assert_eq!(command_class('\u{2020}', "dagger"), TexClass::Bin);
+        assert_eq!(TexClass::Bin.spaces(), Some((4, 4)));
     }
 
     #[test]

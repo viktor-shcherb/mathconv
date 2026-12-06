@@ -194,8 +194,22 @@ impl Lowering<'_> {
                 }));
             }
             Syn::Operator { text } => {
-                let mut operator = tables::dictionary_operator(self.text(text), Form::Infix);
+                let characters = self.text(text);
+                let mut operator = tables::dictionary_operator(characters, Form::Infix);
                 operator.properties.set(OperatorProperties::STRETCHY, false);
+                // An operator outside the dictionary has the spaces of the
+                // atom class that TeX gives the command written for it.
+                let mut chars = characters.chars();
+                if let (Some(character), None) = (chars.next(), chars.next())
+                    && !tables::is_operator_symbol(characters)
+                    && let Some(name) = tables::latex::symbol(character)
+                    && let Some((before, after)) =
+                        tables::latex::command_class(character, name.get(1..).unwrap_or_default())
+                            .spaces()
+                {
+                    operator.space_before = before;
+                    operator.space_after = after;
+                }
                 self.leaf(Kind::Token(Token {
                     class: Class::Operator(operator),
                     text,

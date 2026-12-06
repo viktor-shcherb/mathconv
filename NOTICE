@@ -14,6 +14,15 @@ unicode.xml by selecting the LaTeX commands, styled letters, entity
 names and operator dictionary entries and writing them as Rust arrays.
 They were produced on 2026-12-03.
 
+The atom class of each symbol command in
+crates/mathconv/src/tables/latex/commands.rs is read from the
+`\DeclareMathSymbol` and `\DeclareMathDelimiter` declarations of
+base/fontdef.dtx and required/amsmath/amsmath.dtx of the LaTeX
+repository (https://github.com/latex3/latex2e), commit
+4c32230ef6ea1c5216bf02a9202852beb5013bf3, and of amssymb.dtx 3.01 of
+the amsfonts bundle (https://ctan.org/pkg/amsfonts). Only the class
+names are taken; none of those files is included.
+
 The W3C Software Notice and License (2002-12-31) follows.
 
   By obtaining, using and/or copying this work, you (the licensee) agree

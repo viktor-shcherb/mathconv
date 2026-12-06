@@ -733,9 +733,16 @@ impl<'a> Parser<'a> {
         }
         if let Some(character) = tables::latex::reading(name) {
             // A command that writes the character only as an operator,
-            // such as `\perp` beside the identifier `\bot`, makes it one.
+            // such as `\perp` beside the identifier `\bot`, makes it one,
+            // and so does a command that TeX sets as an operator, such
+            // as `\dagger`, for a character outside the dictionary.
+            let mut buffer = [0; 4];
             let operator = tables::latex::identifier_symbol(character)
-                .is_some_and(|identifier| identifier.get(1..) != Some(name));
+                .is_some_and(|identifier| identifier.get(1..) != Some(name))
+                || (tables::latex::command_class(character, name)
+                    .spaces()
+                    .is_some()
+                    && !tables::is_operator_symbol(character.encode_utf8(&mut buffer)));
             let text = self.scratch_char(character);
             if operator {
                 return self.syntax.add(Syn::Operator { text });

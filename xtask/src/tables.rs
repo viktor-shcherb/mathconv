@@ -1,8 +1,10 @@
-//! Generates the engine's static tables from the pinned `unicode.xml`.
+//! Generates the engine's static tables from the pinned `unicode.xml`
+//! and the symbol declarations of LaTeX and the AMS packages.
 //!
-//! The file comes from the W3C `xml-entities` repository at a fixed
-//! commit and is verified by its SHA-256 checksum. It is downloaded into
-//! the build directory and never committed.
+//! `unicode.xml` comes from the W3C `xml-entities` repository at a fixed
+//! commit, and the TeX sources from the LaTeX repository at a fixed
+//! commit and from CTAN; each is verified by its SHA-256 checksum. They
+//! are downloaded into the build directory and never committed.
 
 use crate::{Error, download, render, root};
 use roxmltree::{Document, Node};
@@ -12,6 +14,32 @@ use std::fmt::Write as _;
 /// Commit of the W3C `xml-entities` repository that `unicode.xml` comes from.
 const COMMIT: &str = "efed20d963c6f4f9f26645f385b28439f069f4e3";
 const SHA256: &str = "8ad442b9360ea43f3ba0704f033c4e6db4c15356184838d000a4ac12182fb935";
+
+/// Commit of the LaTeX repository that the symbol declarations of LaTeX
+/// and `amsmath` come from.
+const LATEX_COMMIT: &str = "4c32230ef6ea1c5216bf02a9202852beb5013bf3";
+
+/// The TeX sources that declare the atom class of each symbol command,
+/// as `\DeclareMathSymbol` and `\DeclareMathDelimiter` do: LaTeX's
+/// version of the plain TeX symbols, `amsmath` and `amssymb`. An
+/// earlier source wins where two declare a command.
+const TEX_SOURCES: [(&str, &str, &str); 3] = [
+    (
+        "base/fontdef.dtx",
+        "fontdef",
+        "a3376423114232dc36439df7388b588d5b3bc42655d31f87800bb55fb0109dc4",
+    ),
+    (
+        "required/amsmath/amsmath.dtx",
+        "amsmath",
+        "679738608517dcdfbe4c404745e5fd1afb32f7bd614e7d7be205be07e303fd46",
+    ),
+    (
+        "https://mirrors.ctan.org/fonts/amsfonts/source/amssymb.dtx",
+        "amssymb-3.01",
+        "03db1bd30858f16bdc0506ab2f8eca181dfddff205828826634c6fd5b2ace1d1",
+    ),
+];
 
 /// LaTeX fragments that KaTeX and MathJax both accept in math mode.
 const RENDERER_COMMANDS: &str = "xtask/tables/renderer-commands.txt";
@@ -100,7 +128,8 @@ pub fn run(check: bool) -> Result<(), Error> {
     }
     check_function_names()?;
     let tables = root().join("crates/mathconv/src/tables");
-    let (mut latex, characters, forward) = symbols(&document, &accepted, &choices)?;
+    let classes = tex_classes()?;
+    let (mut latex, characters, forward) = symbols(&document, &accepted, &choices, &classes)?;
     latex.push_str(&command_readings(
         &document, &accepted, &readings, &forward,
     )?);
@@ -563,6 +592,72 @@ fn rereadings(
     Ok(())
 }
 
+/// The atom class that the TeX sources declare for each command, by
+/// command: the name of a variant of the engine's `TexClass`.
+fn tex_classes() -> Result<BTreeMap<String, &'static str>, Error> {
+    let mut classes = BTreeMap::new();
+    for (path, name, sha256) in TEX_SOURCES {
+        let url = if path.starts_with("https:") {
+            path.to_owned()
+        } else {
+            format!("https://raw.githubusercontent.com/latex3/latex2e/{LATEX_COMMIT}/{path}")
+        };
+        let source = download::pinned(&url, &format!("{name}.dtx"), sha256)?;
+        let text = std::fs::read_to_string(&source)?;
+        for (command, class) in declared_classes(&text) {
+            classes.entry(command).or_insert(class);
+        }
+    }
+    Ok(classes)
+}
+
+/// The commands that `\DeclareMathSymbol` and `\DeclareMathDelimiter`
+/// declare in a TeX source, with their classes. Comment lines and the
+/// comment at the end of a line are left out, and the arguments may
+/// stand on the lines that follow.
+fn declared_classes(source: &str) -> Vec<(String, &'static str)> {
+    let code: String = source
+        .lines()
+        .filter(|line| !line.starts_with('%'))
+        .map(|line| line.split('%').next().unwrap_or_default())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut declared = Vec::new();
+    for keyword in ["\\DeclareMathSymbol", "\\DeclareMathDelimiter"] {
+        for (at, _) in code.match_indices(keyword) {
+            let rest = code.get(at + keyword.len()..).unwrap_or_default();
+            let Some((command, rest)) = braced(rest) else {
+                continue;
+            };
+            let Some((class, _)) = braced(rest) else {
+                continue;
+            };
+            let class = match class {
+                "\\mathord" | "\\mathalpha" => "Ord",
+                "\\mathop" => "Op",
+                "\\mathbin" => "Bin",
+                "\\mathrel" => "Rel",
+                "\\mathopen" => "Open",
+                "\\mathclose" => "Close",
+                "\\mathpunct" => "Punct",
+                _ => continue,
+            };
+            if command.starts_with('\\') {
+                declared.push((command.to_owned(), class));
+            }
+        }
+    }
+    declared
+}
+
+/// The trimmed content of the braced argument at the start of `text`,
+/// after white space, and the text after it.
+fn braced(text: &str) -> Option<(&str, &str)> {
+    let rest = text.trim_start().strip_prefix('{')?;
+    let end = rest.find('}')?;
+    Some((rest.get(..end)?.trim(), rest.get(end + 1..)?))
+}
+
 /// Reads a list file: one entry per line, `#` starts a comment line.
 fn read_list(path: &str) -> Result<BTreeSet<String>, Error> {
     let text = std::fs::read_to_string(root().join(path))?;
@@ -735,6 +830,7 @@ fn symbols(
     document: &Document,
     accepted: &BTreeSet<String>,
     choices: &Choices,
+    classes: &BTreeMap<String, &'static str>,
 ) -> Result<(String, String, BTreeMap<char, String>), Error> {
     let mut table = BTreeMap::new();
     let mut listed = BTreeSet::new();
@@ -786,14 +882,26 @@ fn symbols(
         }
     }
     let mut out = String::from(HEADER);
-    out.push_str("/// LaTeX command of each character outside ASCII that has one, by character.\n");
-    out.push_str("#[rustfmt::skip]\npub(super) static SYMBOLS: &[(char, &str)] = &[\n");
+    out.push_str(
+        "// The atom classes come from the symbol declarations of LaTeX, amsmath\n\
+         // and amssymb; see NOTICE.\n\n\
+         use super::TexClass;\n\n",
+    );
+    out.push_str(
+        "/// LaTeX command of each character outside ASCII that has one, with the\n\
+         /// atom class that TeX declares for the command, by character.\n",
+    );
+    out.push_str("#[rustfmt::skip]\npub(super) static SYMBOLS: &[(char, &str, TexClass)] = &[\n");
     for (character, command) in &table {
         writeln!(
             out,
-            "    ({}, {}),",
+            "    ({}, {}, TexClass::{}),",
             char_literal(*character),
-            string_literal(command)
+            string_literal(command),
+            classes
+                .get(command.as_str())
+                .copied()
+                .unwrap_or("Undeclared")
         )?;
     }
     out.push_str("];\n\n");

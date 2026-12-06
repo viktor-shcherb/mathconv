@@ -93,7 +93,7 @@ where a delimiter stands (rules B4 and B6).
 
 | Input                            | Output    |
 |----------------------------------|-----------|
-| `<mi>a</mi><mo>⊥</mo><mi>b</mi>` | `a\perp b` |
+| `<mi>a</mi><mo>⊥</mo><mi>b</mi>` | `a \perp b` |
 | `<mi>⊥</mi>`                     | `\bot`    |
 | `<mi>a</mi><mi>∣</mi><mi>b</mi>` | `a|b`     |
 | `<mi>a</mi><mo>∣</mo><mi>b</mi>` | `a \mid b` |
@@ -332,9 +332,12 @@ gives it space in the form that reading the output gives it. That form
 follows from the operator's place among the items written in its group:
 the first of several is prefix, the last postfix, any other infix. Items
 that write nothing or only space do not count. A bracket or a bar keeps
-the form that pairing gives it (rules B6 and B4). A symbol that reads
-back as an identifier gets no space: one that the dictionary does not
-list, such as `\cdots`, `\dagger` or `\perp`, and a name of letters.
+the form that pairing gives it (rules B6 and B4). A symbol that the
+dictionary does not list is spaced by the atom class that TeX declares
+for its command: a relation such as `\perp` as a relation, a binary
+operator such as `\dagger` as a binary operator. Any other symbol
+outside the dictionary, such as `\cdots`, and a name of letters read
+back as identifiers and get no space.
 An operator whose markup sets it in another atom class keeps that class
 with a class command: `\mathrel`, `\mathbin`, `\mathpunct`, or braces
 for an ordinary symbol, as in `a{+}b`. TeX sets a binary operator that
@@ -382,6 +385,7 @@ is first, last or after another operator as an ordinary symbol, so
 | `<mi>a</mi><mo>=</mo><mrow><mo>-</mo><mi>b</mi></mrow>`              | `a = -b`    |
 | `<mi>X</mi><mi>~</mi><mi>F</mi>`                                     | `X \sim F`  |
 | `<mi>a</mi><mo>⋯</mo><mi>b</mi>`                                     | `a\cdots b` |
+| `<mi>a</mi><mo>†</mo><mi>b</mi>`                                     | `a \dagger b` |
 | `<mi>a</mi><mo form="prefix">+</mo><mi>b</mi>`                       | `a{+}b`     |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mo>∮</mo><mi>y</mi>`                 | `a = -\oint y` |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mo>Δ</mo><mi>V</mi>`                 | `a = -\Delta V` |

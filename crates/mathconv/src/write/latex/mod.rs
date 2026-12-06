@@ -557,8 +557,26 @@ fn looked_up_spacing(
             ..operator
         },
         // One character outside the dictionary reads back as an
-        // identifier; a longer text reads back as its characters.
+        // identifier, unless TeX sets the command written for it as an
+        // operator; a longer text reads back as its characters.
         (Class::Operator(operator), None) if single.is_none() => operator,
+        (Class::Operator(_) | Class::Identifier, None) => {
+            let class = single.and_then(|character| written_class(character, token.class))?;
+            // TeX sets a binary operator that is not between two items
+            // as an ordinary symbol.
+            if class == tables::latex::TexClass::Bin && form != Form::Infix {
+                return None;
+            }
+            let (before, after) = class.spaces()?;
+            Operator {
+                form,
+                properties: OperatorProperties::NONE,
+                space_before: before,
+                space_after: after,
+                stated: Stated::NONE,
+                size: 0,
+            }
+        }
         (Class::Identifier, Some(entry))
             if !matches!(text, "\u{2223}" | "\u{2225}")
                 && !entry.properties.contains(OperatorProperties::FENCE) =>
@@ -1099,6 +1117,13 @@ fn spelling(character: char, class: Class) -> Spelling {
 
 /// The table's command for a character outside ASCII: the command of an
 /// identifier where the table has one, otherwise the general command.
+/// The atom class that TeX gives the command written for `character` in
+/// a token of `class`.
+fn written_class(character: char, class: Class) -> Option<tables::latex::TexClass> {
+    let command = symbol(character, class)?;
+    Some(tables::latex::command_class(character, command.get(1..)?))
+}
+
 fn symbol(character: char, class: Class) -> Option<&'static str> {
     match class {
         Class::Identifier => tables::latex::identifier_symbol(character),
