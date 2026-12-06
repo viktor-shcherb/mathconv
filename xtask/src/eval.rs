@@ -875,8 +875,9 @@ fn judge(
         let rewritten = formula.tex.as_deref().map(|tex| {
             if latex {
                 // A LaTeX input is compared as it stands, but for its
-                // tags, which the output compared leaves out too.
-                let reference = rules::apply_only(tex, &[rules::Rule::Tags]);
+                // tags, which the output compared leaves out too, and
+                // the choices that the engine writes in one form.
+                let reference = rules::apply_only(tex, &rules::Rule::LATEX);
                 let output = outcome.compared.clone();
                 (reference.clone_tex(), reference, output.clone(), output)
             } else {

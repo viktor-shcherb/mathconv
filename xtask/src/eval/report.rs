@@ -147,7 +147,9 @@ pub fn table(pairs: &[Pair]) -> String {
          renderer displays the LaTeX without error. *Idempotent*: the LaTeX \
          output, converted again from LaTeX, comes out unchanged. *Looks \
          like*: the output and the LaTeX input, or for other input the \
-         LaTeX that its source also gives, look the same in MathJax.\n",
+         LaTeX that its source also gives, look the same in MathJax, once \
+         the reference's spellings that the output writes in one form, \
+         such as `\\ldots`, are taken as that form.\n",
         thousands(evaluated),
         REVISION.get(..12).unwrap_or(REVISION),
     );

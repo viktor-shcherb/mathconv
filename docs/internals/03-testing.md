@@ -480,8 +480,23 @@ of a formula and the layout of a table, and they stay.
 | left and right       | `\left` and `\right` removed around content without a fraction, root, table, under or over construct, large operator or function name that takes limits; a dot delimiter is dropped | B1 and B2                                                                                                            |
 | manual sizes         | `\big`, `\Big`, `\bigg`, `\Bigg` and their `l`, `r` and `m` forms removed, the delimiter kept                                                                                       | B1 writes no manual size                                                                                             |
 | tags                 | `\tag` and `\tag*` removed with their argument                                                                                                                                      | the comparison leaves the labels of lines out, as below                                                              |
-| control spaces       | `\ ` and `~` to `\:`, in the output as well                                                                                                                                         | pandoc writes both as a space of 0.222 em, which S4 writes as `\:`                                                   |
+| defined operator names | a name that the document defines with `\DeclareMathOperator` to `\operatorname{…}` with its body, the definition left out                                                         | L3 writes `\operatorname{…}` for a name that is not a known function                                                 |
+| dots                 | `\ldots` to `\dots`                                                                                                                                                                | C1 writes `\dots` for U+2026, which both commands draw                                                              |
+| control spaces       | `\ ` and `~` to `\:`, in the output as well, for MathML sources only                                                                                                               | pandoc writes both as a space of 0.222 em, which S4 writes as `\:`                                                   |
 | display environments | `align`, `flalign`, `gather`, `multline` and `alignat`, starred or not, to `aligned`, `gathered` or `alignedat`; `equation` to its content                                          | M1 writes the inner environments for lines without labels, which is what the comparison compares                     |
+
+For a LaTeX source the reference is the input itself, and only the
+rules that turn a choice the engine writes in its one documented form
+apply: tags, defined operator names, dots, and left and right. The
+others rewrite what a LaTeX input keeps as written, such as a style
+switch or a manual size, and the control-space rule belongs to pandoc's
+MathML, while the engine writes each spacing command of a LaTeX input
+for its own width. `\left` and `\right` make their content an inner
+atom, which TeX separates from an ordinary symbol on either side by a
+thin space in text and display style, where the plain delimiters take
+none. The rule removes them where the content is not tall, so a
+reference with `a\left(x\right)` is compared as `a(x)`, without that
+thin space, as the engine writes it.
 
 A fence whose content may be tall stays as the author wrote it when the
 TeX alone cannot tell, as for a function name that takes limits:

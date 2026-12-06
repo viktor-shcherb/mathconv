@@ -49,12 +49,29 @@ pub enum Rule {
     /// only: pandoc writes both as a space of 4 eighteenths, the width
     /// of `\:` (S4).
     ControlSpaces,
+    /// `\ldots` is `\dots`, which the engine writes for U+2026 (C1).
+    Dots,
+    /// An operator name that the document defines, `\def\Tr{\operatorname{Tr}}`
+    /// as the preamble for the renderers has it, is `\operatorname{Tr}`
+    /// where it is used, and its definition is left out (L3).
+    DefinedOperatorNames,
 }
 
 impl Rule {
-    /// Every rule, in the order they apply.
-    pub const ALL: [Rule; 10] = [
+    /// The rules for a LaTeX source, whose reference is the input: the
+    /// choices that the engine writes in its one documented form.
+    pub const LATEX: [Rule; 4] = [
         Rule::Tags,
+        Rule::DefinedOperatorNames,
+        Rule::Dots,
+        Rule::LeftRight,
+    ];
+
+    /// Every rule, in the order they apply.
+    pub const ALL: [Rule; 12] = [
+        Rule::Tags,
+        Rule::DefinedOperatorNames,
+        Rule::Dots,
         Rule::ControlSpaces,
         Rule::Environments,
         Rule::FontSwitches,
@@ -73,8 +90,10 @@ impl Rule {
     /// size of a fraction or of a delimiter, the placement of limits, the
     /// style of a formula, the space around a fence and the layout of an
     /// environment.
-    pub const DRAWING: [Rule; 9] = [
+    pub const DRAWING: [Rule; 11] = [
         Rule::Tags,
+        Rule::DefinedOperatorNames,
+        Rule::Dots,
         Rule::ControlSpaces,
         Rule::Environments,
         Rule::InfixFractions,
@@ -98,6 +117,8 @@ impl Rule {
             Rule::Environments => "display environments",
             Rule::Tags => "tags",
             Rule::ControlSpaces => "control spaces",
+            Rule::Dots => "dots",
+            Rule::DefinedOperatorNames => "defined operator names",
         }
     }
 }
@@ -165,6 +186,8 @@ fn rewrite(rule: Rule, tokens: &[Token]) -> Vec<Token> {
         Rule::Limits => limits(tokens),
         Rule::Sizes => removed(tokens, |_, word| SIZES.contains(&word)),
         Rule::LeftRight => within(tokens, left_right),
+        Rule::Dots => renamed(tokens, &[("ldots", "dots")]),
+        Rule::DefinedOperatorNames => defined_operator_names(tokens),
         Rule::ControlSpaces => tokens
             .iter()
             .map(|token| match token {
@@ -246,6 +269,69 @@ fn limits(tokens: &[Token]) -> Vec<Token> {
             || (word == "limits"
                 && !matches!(before, Some(Token::Word(w)) if INTEGRALS.contains(&w.as_str())))
     })
+}
+
+// ---------------------------------------------------------------------
+// Defined operator names.
+
+/// The tokens with each `\def\name{\operatorname{…}}` left out and each
+/// later use of `\name` replaced by the body of its definition.
+fn defined_operator_names(tokens: &[Token]) -> Vec<Token> {
+    let mut names: Vec<(String, Vec<Token>)> = Vec::new();
+    let mut out = Vec::with_capacity(tokens.len());
+    let mut index = 0;
+    while let Some(token) = tokens.get(index) {
+        if let Some((name, body, end)) = operator_definition(tokens, index) {
+            names.push((name, body));
+            index = end;
+            continue;
+        }
+        index += 1;
+        match token {
+            Token::Word(word) => match names.iter().find(|(name, _)| name == word) {
+                Some((_, body)) => out.extend(body.iter().cloned()),
+                None => out.push(token.clone()),
+            },
+            other => out.push(other.clone()),
+        }
+    }
+    out
+}
+
+/// The definition `\def\name{\operatorname{…}}` or with
+/// `\operatorname*` at `at`: the name, the body without its outer
+/// braces and the index after the definition.
+fn operator_definition(tokens: &[Token], at: usize) -> Option<(String, Vec<Token>, usize)> {
+    let [
+        Token::Word(def),
+        Token::Word(name),
+        Token::Char('{'),
+        Token::Word(command),
+        ..,
+    ] = tokens.get(at..)?
+    else {
+        return None;
+    };
+    if def != "def" || command != "operatorname" {
+        return None;
+    }
+    let start = at + 2;
+    let mut depth = 0usize;
+    for (offset, token) in tokens.get(start..)?.iter().enumerate() {
+        match token {
+            Token::Char('{') => depth += 1,
+            Token::Char('}') => {
+                depth -= 1;
+                if depth == 0 {
+                    let end = start + offset;
+                    let body = tokens.get(start + 1..end)?.to_vec();
+                    return Some((name.clone(), body, end + 1));
+                }
+            }
+            _ => {}
+        }
+    }
+    None
 }
 
 // ---------------------------------------------------------------------
@@ -711,7 +797,7 @@ fn left_right(nodes: Vec<Node>) -> Vec<Node> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Rule, apply, apply_for_drawing};
+    use super::{Rule, apply, apply_for_drawing, apply_only};
     use crate::eval::reference::normalise;
 
     /// The normalised rewrite of a reference, so that the tests are not
@@ -729,6 +815,18 @@ mod tests {
         let result = apply(r"x ^ 2  +  \frac{a}{b}");
         assert_eq!(result.tex, r"x ^ 2  +  \frac{a}{b}");
         assert_eq!(result.changed, Vec::<Rule>::new());
+    }
+
+    #[test]
+    fn latex_references_take_the_latex_rules() {
+        let rewritten = |tex| normalise(&apply_only(tex, &Rule::LATEX).tex);
+        assert_eq!(rewritten(r"a, \ldots, z"), r"a,\dots,z");
+        assert_eq!(
+            rewritten(r"\def\Tr{\operatorname{Tr}}\Tr A + \Trace"),
+            r"\operatorname{Tr}A+\Trace"
+        );
+        assert_eq!(rewritten(r"\left(x\right)\tag{1}"), r"(x)");
+        assert_eq!(rewritten(r"a\ b"), r"a\ b");
     }
 
     #[test]

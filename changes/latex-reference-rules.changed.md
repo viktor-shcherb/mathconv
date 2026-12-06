@@ -1,0 +1,1 @@
+The evaluation compares LaTeX output with a LaTeX input after the rules for the spellings that the output writes in one form: `\left` and `\right` around content that is not tall, `\ldots`, and operator names defined with `\DeclareMathOperator`.
