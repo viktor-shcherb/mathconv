@@ -467,6 +467,7 @@ const MACROS: &[(&str, &str)] = &[
     ("supe", "\\supseteq"),
     ("thetasym", "\\vartheta"),
     ("uarr", "\\uparrow"),
+    ("vcentcolon", "\u{2236}"),
     ("weierp", "\\wp"),
 ];
 

@@ -1,0 +1,5 @@
+input = 'a \vcentcolon= b'
+expected = 'a ∶ = b'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"
