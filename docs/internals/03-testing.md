@@ -188,6 +188,14 @@ before it. It prints each rejection with the input, the output and the
 renderer's message. The same check runs in `cargo xtask check`, which fails with
 installation instructions when Node.js or the packages are missing.
 
+**Style examples are the converter's output.** The xtask test
+`style_examples_are_the_converter_output` converts the input of every
+example in [LaTeX output style](../guide/10-latex-style.md), MathML or,
+where it does not start with `<`, LaTeX, and fails when the converter
+writes anything other than the output the example shows. An input cut
+short with `…` is left out. The test runs with the other tests, so an
+example cannot drift from what the converter does.
+
 **Reference match.** A **reference TeX** is LaTeX known to show the same
 formula: the `reference` field of a case, or the `tex` field of a
 corpus row. The output matches it when it looks like it: MathJax draws

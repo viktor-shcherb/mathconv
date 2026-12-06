@@ -93,7 +93,7 @@ where a delimiter stands (rules B4 and B6).
 
 | Input                            | Output    |
 |----------------------------------|-----------|
-| `<mi>a</mi><mo>⊥</mo><mi>b</mi>` | `a \perp b` |
+| `<mi>a</mi><mo>⊥</mo><mi>b</mi>` | `a\perp b` |
 | `<mi>⊥</mi>`                     | `\bot`    |
 | `<mi>a</mi><mi>∣</mi><mi>b</mi>` | `a|b`     |
 | `<mi>a</mi><mo>∣</mo><mi>b</mi>` | `a \mid b` |

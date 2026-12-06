@@ -480,7 +480,11 @@ fn without_delimiters(output: &str, delimiters: Delimiters, display: bool) -> St
 
 /// The outputs shown in the examples of the LaTeX style document: the
 /// cells of two-column tables headed Input and Output, and the lines
-/// that start with `output:` in code blocks.
+/// that start with `output:` in code blocks, after an input that may go
+/// on over indented lines. Fails when the converter writes another
+/// output for an example's input: MathML, or LaTeX where it does not
+/// start with `<`. An input that ends in `…` is cut short and is not
+/// converted.
 fn document_items() -> Result<Vec<Item>, Error> {
     let text = std::fs::read_to_string(root().join(STYLE_DOCUMENT))?;
     let mut items = Vec::new();
@@ -498,6 +502,9 @@ fn document_items() -> Result<Vec<Item>, Error> {
                 items.push(example(origin, &input, output));
             } else if let Some(markup) = line.strip_prefix("input:  ") {
                 markup.clone_into(&mut input);
+            } else if let Some(markup) = line.strip_prefix("        ") {
+                // The input goes on over the indented lines that follow.
+                input.push_str(markup.trim());
             }
             continue;
         }
@@ -515,6 +522,40 @@ fn document_items() -> Result<Vec<Item>, Error> {
             }
             _ => {}
         }
+    }
+    let from_mathml = Converter::new(Source::default(), Target::default())?;
+    let from_latex = Converter::from_names("latex", "latex", [])?;
+    let mut workspace = Workspace::new();
+    let mut differing = Vec::new();
+    for item in items
+        .iter()
+        .filter(|item| !item.input.ends_with('\u{2026}'))
+    {
+        let written = if item.input.starts_with("<math") {
+            from_mathml
+                .convert(&item.input, &mut workspace)
+                .output
+                .to_owned()
+        } else if item.input.starts_with('<') {
+            from_mathml
+                .convert(&format!("<math>{}</math>", item.input), &mut workspace)
+                .output
+                .to_owned()
+        } else {
+            from_latex
+                .convert(&item.input, &mut workspace)
+                .output
+                .to_owned()
+        };
+        if written != item.output {
+            differing.push(format!(
+                "{}: the converter writes `{written}`, the example shows `{}`",
+                item.origin, item.output
+            ));
+        }
+    }
+    if !differing.is_empty() {
+        return Err(differing.join("\n").into());
     }
     Ok(items)
 }
@@ -602,8 +643,17 @@ fn code(cell: &str) -> Option<&str> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Difference, TOLERANCE};
+    use super::{Difference, TOLERANCE, document_items};
     use serde_json::json;
+
+    /// Each example of the style document shows what the converter
+    /// writes for its input.
+    #[test]
+    fn style_examples_are_the_converter_output() {
+        if let Err(error) = document_items() {
+            panic!("{error}");
+        }
+    }
 
     fn read(unpaired: u64, shift: f64) -> Difference {
         Difference::read(&json!({ "unpaired": unpaired, "shift": shift })).unwrap_or_else(|_| {
