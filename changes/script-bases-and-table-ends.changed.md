@@ -1,0 +1,1 @@
+In LaTeX output, a script base written as one command, such as `\underline{x}` or letters in `\mathrm{…}`, takes no braces, and rows of one empty cell at the end of a table are left out. The angle brackets U+2329, U+232A, U+3008 and U+3009 pair as `\langle` and `\rangle` do.

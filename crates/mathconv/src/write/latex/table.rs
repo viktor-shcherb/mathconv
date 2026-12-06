@@ -213,7 +213,21 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
 /// row's cells and its label; with `ahead`, each line behind an empty
 /// left-hand side.
 fn rows(w: &mut Writer<'_, Latex>, id: NodeId, row_lines: &[Line], ahead: bool, tagged: bool) {
-    for (index, row) in w.tree.rows(id).enumerate() {
+    // A row break before `\end` starts no row, so the rows of one empty
+    // cell at the end are left out.
+    let kept = if ahead {
+        usize::MAX
+    } else {
+        w.tree
+            .rows(id)
+            .enumerate()
+            .filter(|(index, row)| {
+                *index == 0 || !is_blank(w, row.clone(), row_lines.get(index - 1))
+            })
+            .last()
+            .map_or(0, |(index, _)| index + 1)
+    };
+    for (index, row) in w.tree.rows(id).enumerate().take(kept) {
         if index > 0 {
             w.ask_space();
             w.command("\\\\");
@@ -242,6 +256,19 @@ fn rows(w: &mut Writer<'_, Latex>, id: NodeId, row_lines: &[Line], ahead: bool, 
         }
         label(w, row.label, tagged);
     }
+}
+
+/// Whether `row`, a row of a table after its first, holds one empty cell
+/// and no label, with no line above it.
+fn is_blank(w: &Writer<'_, Latex>, row: TableRow<'_>, line_above: Option<&Line>) -> bool {
+    let mut cells = row.cells;
+    let line_above = line_above.is_some_and(|&line| line != Line::None);
+    row.label.is_none_or(|label| w.tree.is_empty(label))
+        && !line_above
+        && cells
+            .next()
+            .is_some_and(|cell| w.tree.is_empty(cell) || w.is_blank(cell))
+        && cells.next().is_none()
 }
 
 /// Whether the table `id` has labelled rows.

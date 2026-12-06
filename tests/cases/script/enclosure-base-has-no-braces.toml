@@ -1,0 +1,4 @@
+input = '''<math><msub><menclose notation="bottom"><mn>9</mn></menclose><mn>1</mn></msub><mo>+</mo><msub><munder accentunder="true"><mn>0.9</mn><mo stretchy="true">¯</mo></munder><mn>1</mn></msub></math>'''
+expected = '\underline{9}_1 + \underline{0.9}_1'
+tags = ["script"]
+origin = "hand-written"

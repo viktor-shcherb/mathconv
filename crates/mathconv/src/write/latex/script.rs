@@ -230,11 +230,14 @@ fn brace_from(w: &mut Writer<'_, Latex>, start: usize, asked: bool) {
 }
 
 /// Whether node `id` is written as one unit that a script can follow: a
-/// token, a text, a fence, a command kept as written, or an accent or
-/// other command with its arguments.
+/// token, a text, a fence, a command kept as written, an accent or
+/// other command with its arguments, an enclosure in a command, or a row
+/// written as one run.
 fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
     match w.tree.kind(id) {
         Kind::Token(_) | Kind::Text { .. } | Kind::Fence { .. } | Kind::Verbatim(_) => true,
+        Kind::Enclosure { notations, .. } => notations.layers().iter().any(Option::is_some),
+        Kind::Row => w.is_one_run(id),
         Kind::UnderOver(_) => under_over::is_unit(w, id),
         _ => false,
     }

@@ -95,8 +95,9 @@ fn classify(text: &str) -> Option<(Family, Role)> {
         "]" => (Family::Square, Role::Close),
         "{" => (Family::Brace, Role::Open),
         "}" => (Family::Brace, Role::Close),
-        "\u{27e8}" => (Family::Angle, Role::Open),
-        "\u{27e9}" => (Family::Angle, Role::Close),
+        // The older angle brackets are written as the mathematical ones.
+        "\u{27e8}" | "\u{2329}" | "\u{3008}" => (Family::Angle, Role::Open),
+        "\u{27e9}" | "\u{232a}" | "\u{3009}" => (Family::Angle, Role::Close),
         "\u{2308}" => (Family::Ceiling, Role::Open),
         "\u{2309}" => (Family::Ceiling, Role::Close),
         "\u{230a}" => (Family::Floor, Role::Open),

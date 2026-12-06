@@ -464,14 +464,18 @@ including a single command and a number of several digits.
 ### G4. A base is braced unless it is a single token, text, fence or accent
 
 An accent or a brace command with its argument, such as `\overline{AB}`,
-counts as one unit. Any other base, such as a row, a fraction, another
-script, a base with limits, or an item set with `\overset`, `\underset`
-or `\xrightarrow`, is braced. Both renderers read a script that follows
-the last three as a script of a limit, and MathJax rejects the second
-subscript or superscript that results. A unit whose written form ends in
-a script is braced too, so that the script after it is not a second
-one: a token that ends in a prime (rule C6) or a degree sign, and a
-fence without a closing delimiter whose content ends in a script.
+counts as one unit, and so do an enclosure written as a command, such as
+`\underline{x}` or `\boxed{x}`, and letters written in one style
+command, such as `\mathrm{max}`. Items of the base that write nothing,
+such as an empty space, do not count. Any other base, such as a row, a
+fraction, another script, a base with limits, or an item set with
+`\overset`, `\underset` or `\xrightarrow`, is braced. Both renderers
+read a script that follows the last three as a script of a limit, and
+MathJax rejects the second subscript or superscript that results. A unit
+whose written form ends in a script is braced too, so that the script
+after it is not a second one: a token that ends in a prime (rule C6) or
+a degree sign, and a fence without a closing delimiter whose content
+ends in a script.
 
 | Input                                                                | Output            |
 |----------------------------------------------------------------------|-------------------|
@@ -479,6 +483,8 @@ fence without a closing delimiter whose content ends in a script.
 | `<msup><mfrac><mi>a</mi><mi>b</mi></mfrac><mn>2</mn></msup>`         | `{\frac{a}{b}}^2` |
 | `<msup><msub><mi>x</mi><mi>i</mi></msub><mn>2</mn></msup>`           | `{x_i}^2`         |
 | `<msub><mtext>max</mtext><mi>x</mi></msub>`                          | `\text{max}_x`    |
+| `<msub><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">e</mi></mrow><mn>1</mn></msub>` | `\mathrm{Ge}_1` |
+| `<msub><menclose notation="bottom"><mn>9</mn></menclose><mn>1</mn></msub>` | `\underline{9}_1` |
 | `<msub><munder><mi>x</mi><mi>y</mi></munder><mi>c</mi></msub>`       | `{\underset{y}{x}}_c` |
 | `<msup><mi mathvariant="italic">f′</mi><mn>2</mn></msup>`           | `{f'}^2`          |
 | `<msup><mover accent="true"><mrow><mi>A</mi><mi>B</mi></mrow><mo>¯</mo></mover><mn>2</mn></msup>` | `\overline{AB}^2` |
@@ -891,12 +897,14 @@ not write appears; with neither, the delimiters are parentheses, as
 ### B3. Delimiters are written by the character rules
 
 Each delimiter is written by rules C1 to C3; the double bar `‖` is
-`\|`.
+`\|`. The angle brackets `〈` and `〉`, and `〈` and `〉`, are written as
+`\langle` and `\rangle` and pair as those do.
 
 | Input                            | Output             |
 |----------------------------------|--------------------|
 | `<mo>{</mo><mi>a</mi><mo>}</mo>` | `\{a\}`            |
 | `<mo>⟨</mo><mi>a</mi><mo>⟩</mo>` | `\langle a\rangle` |
+| `<mo>〈</mo><mi>a</mi><mo>〉</mo>` | `\langle a\rangle` |
 
 ### B4. A lone bar is a plain bar, in a set it is `\mid`
 
@@ -1244,7 +1252,8 @@ output: \begin{aligned} & a + b \\ & = c\end{aligned}
 Cells are separated by a space, `&` and a space; rows by a space, `\\`
 and a space. There is no `\\` after the last row and no space next to
 `\begin{…}` or `\end{…}`. An empty cell is written as nothing, and the
-spaces around it become one.
+spaces around it become one. Rows of one empty cell at the end of a
+table are left out, as a `\\` before `\end{…}` starts no row.
 
 A column of a table of equations that is empty in every row is padding
 and is dropped, wherever it stands: at an edge, or between the pairs of

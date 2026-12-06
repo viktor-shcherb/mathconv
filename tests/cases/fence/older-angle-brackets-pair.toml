@@ -1,0 +1,4 @@
+input = '''<math><msub><mrow><mo>〈</mo><mi>x</mi><mo>〉</mo></mrow><mi>m</mi></msub><mo>+</mo><mo>〈</mo><mi>y</mi><mo>〉</mo></math>'''
+expected = '\langle x\rangle_m + \langle y\rangle'
+tags = ["fence"]
+origin = "hand-written"

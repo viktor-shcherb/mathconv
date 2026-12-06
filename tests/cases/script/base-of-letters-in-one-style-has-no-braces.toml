@@ -1,0 +1,4 @@
+input = '''<math><msub><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">e</mi></mrow><mn>1</mn></msub><mo>+</mo><msub><mrow><mi mathvariant="normal">Φ</mi><mspace/></mrow><mi>c</mi></msub></math>'''
+expected = '\mathrm{Ge}_1 + \Phi_c'
+tags = ["script"]
+origin = "hand-written"
