@@ -30,6 +30,13 @@ pub fn symbol(character: char) -> Option<&'static str> {
         .map(|(_, command)| *command)
 }
 
+/// The character that a character outside ASCII reads back as from
+/// what [`symbol`] writes for it, where that is another one, such as `⋅`
+/// for the middle dot written as `\cdot`.
+pub fn reread(character: char) -> Option<char> {
+    commands::reread(character)
+}
+
 /// The LaTeX command of a character outside ASCII that is an
 /// identifier, where it differs from [`symbol`]: the bottom element
 /// `\bot` is an identifier, and the relation `\perp` is not.

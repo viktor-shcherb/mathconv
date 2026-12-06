@@ -1,4 +1,4 @@
 input = '<math><mi>a</mi><mo>⊥</mo><mi>b</mi></math>'
-expected = 'a \perp b'
+expected = 'a\perp b'
 tags = ["token"]
 origin = "hand-written"

@@ -525,7 +525,42 @@ fn command_readings(
         )?;
     }
     out.push_str("];\n");
+    rereadings(&mut out, &table, forward)?;
     Ok(out)
+}
+
+/// Writes `reread`: for each character whose command in `forward` reads
+/// back by `table` as another character, that character.
+fn rereadings(
+    out: &mut String,
+    table: &BTreeMap<String, char>,
+    forward: &BTreeMap<char, String>,
+) -> Result<(), Error> {
+    out.push_str(
+        "\n/// The character that `character` reads back as from what the LaTeX\n\
+         /// column writes for it, where that is another character.\n\
+         #[rustfmt::skip]\n\
+         #[allow(clippy::match_same_arms, reason = \"one arm for each character\")]\n\
+         pub(super) const fn reread(character: char) -> Option<char> {\n    \
+         match character {\n",
+    );
+    for (character, command) in forward {
+        let mut written = command.chars();
+        let read = match (written.next(), written.next()) {
+            (Some(only), None) => Some(only),
+            _ => table.get(command).copied(),
+        };
+        if let Some(read) = read.filter(|read| read != character) {
+            writeln!(
+                *out,
+                "        {} => Some({}),",
+                char_literal(*character),
+                char_literal(read)
+            )?;
+        }
+    }
+    out.push_str("        _ => None,\n    }\n}\n");
+    Ok(())
 }
 
 /// Reads a list file: one entry per line, `#` starts a comment line.

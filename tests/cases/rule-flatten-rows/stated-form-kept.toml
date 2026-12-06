@@ -1,4 +1,4 @@
 input = '<math><mi>a</mi><mrow><mo form="prefix">+</mo><mi>b</mi></mrow></math>'
-expected = 'a+b'
+expected = 'a{+}b'
 tags = ["rule:flatten-rows"]
 origin = "hand-written"

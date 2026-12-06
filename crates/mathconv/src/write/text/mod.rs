@@ -43,7 +43,7 @@ impl Emitter for Text {
 }
 
 impl Format for Text {
-    fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
+    fn token(w: &mut Writer<'_, Self>, _id: NodeId, token: Token, text: &str) {
         if token.class == Class::FunctionName && w.after_alphanumeric() {
             w.ask_space();
         }
@@ -84,9 +84,9 @@ impl Format for Text {
     }
 
     /// No operator gets spaces inside a script.
-    fn spacing(token: Token, _text: &str, in_script: bool) -> Option<Operator> {
+    fn spacing(w: &Writer<'_, Self>, _id: NodeId, token: Token, _text: &str) -> Option<Operator> {
         match token.class {
-            Class::Operator(operator) if !in_script => Some(operator),
+            Class::Operator(operator) if !w.is_in_script() => Some(operator),
             _ => None,
         }
     }

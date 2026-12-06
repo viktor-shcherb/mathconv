@@ -358,6 +358,11 @@ impl Forms {
         self.0 & Self::bit(form) != 0
     }
 
+    /// Whether the dictionary lists the operator in at most one form.
+    pub fn is_single(self) -> bool {
+        self.0 & self.0.wrapping_sub(1) == 0
+    }
+
     /// Whether the operator is a sign: the dictionary lists it in prefix
     /// and in infix form and never as a postfix operator, as it does `+`,
     /// `-`, `±` and `∓`. A sign that follows an operator is a prefix

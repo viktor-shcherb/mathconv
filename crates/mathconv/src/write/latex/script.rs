@@ -62,7 +62,9 @@ fn is_written_ordinary(w: &Writer<'_, Latex>, id: NodeId) -> bool {
     else {
         return false;
     };
-    super::class_command(operator, w.texts.get(text)).is_some_and(|command| command != "\\mathop")
+    let text = w.texts.get(text);
+    super::class_command(operator, text, super::reread_form(w, id, operator, text))
+        .is_some_and(|command| command != "\\mathop")
 }
 
 /// Writes the script of the `Script` node `id` after a run of letters

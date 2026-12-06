@@ -1,4 +1,4 @@
 input = '<math><mo>†</mo><mi>a</mi><mo>†</mo><mi>b</mi><mo>†</mo></math>'
-expected = '\dagger a \dagger b\dagger'
+expected = '\dagger a\dagger b\dagger'
 tags = ["row"]
 origin = "hand-written"

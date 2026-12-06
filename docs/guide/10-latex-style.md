@@ -328,7 +328,18 @@ a digit is followed by one space. Elsewhere, neither gets a space.
 ### S2. Operators are spaced as the operator dictionary spaces them
 
 An operator gets one space on each side where the operator dictionary
-gives it space in its form:
+gives it space in the form that reading the output gives it. That form
+follows from the operator's place among the items written in its group:
+the first of several is prefix, the last postfix, any other infix. Items
+that write nothing or only space do not count. A bracket or a bar keeps
+the form that pairing gives it (rules B6 and B4). A symbol that reads
+back as an identifier gets no space: one that the dictionary does not
+list, such as `\cdots`, `\dagger` or `\perp`, and a name of letters.
+An operator whose markup sets it in another atom class keeps that class
+with a class command: `\mathrel`, `\mathbin`, `\mathpunct`, or braces
+for an ordinary symbol, as in `a{+}b`. TeX sets a binary operator that
+is first, last or after another operator as an ordinary symbol, so
+`\mathbin` is left out there.
 
 - relations and binary operators in infix form get a space on both
   sides: `a = b`, `a + b`;
@@ -341,7 +352,8 @@ gives it space in its form:
 - prefix and postfix operators get none: `-x`, `n!`;
 - a sign (`+`, `-`, `±`, `∓`) directly after an operator that cannot end
   an operand, such as a relation, a binary operator, a comma or an
-  opening bracket, is a prefix operator, so it gets none either:
+  opening bracket, or first in its group, is a prefix operator, so it
+  gets none either:
   `a = -b`, `x \to -\infty`, `(a, -b)`. After an item that ends an
   operand, such as an identifier, a closing bracket or `!`, it is a
   binary operator: `(a) - b`, `n! - 1`;
@@ -367,6 +379,10 @@ gives it space in its form:
 | `<mn>3</mn><mo>.</mo><mn>14</mn>`                                    | `3.14`      |
 | `<mi>a</mi><mo>:</mo><mo>=</mo><mi>b</mi>`                           | `a := b`    |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mi>b</mi>`                           | `a = -b`    |
+| `<mi>a</mi><mo>=</mo><mrow><mo>-</mo><mi>b</mi></mrow>`              | `a = -b`    |
+| `<mi>X</mi><mi>~</mi><mi>F</mi>`                                     | `X \sim F`  |
+| `<mi>a</mi><mo>⋯</mo><mi>b</mi>`                                     | `a\cdots b` |
+| `<mi>a</mi><mo form="prefix">+</mo><mi>b</mi>`                       | `a{+}b`     |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mo>∮</mo><mi>y</mi>`                 | `a = -\oint y` |
 | `<mi>a</mi><mo>=</mo><mo>-</mo><mo>Δ</mo><mi>V</mi>`                 | `a = -\Delta V` |
 | `<mo>(</mo><mo>∑</mo><mi>n</mi>`                                     | `(\sum n`   |

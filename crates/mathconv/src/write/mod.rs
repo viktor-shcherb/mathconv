@@ -17,6 +17,8 @@ mod under_over;
 
 pub use under_over::Composed;
 
+use std::cell::Cell;
+
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
@@ -67,7 +69,7 @@ pub trait Emitter {
 pub trait Format: Sized {
     /// Writes the characters of a token that is not empty. The spaces an
     /// operator asks for around it are the writer's.
-    fn token(w: &mut Writer<'_, Self>, token: Token, text: &str);
+    fn token(w: &mut Writer<'_, Self>, id: NodeId, token: Token, text: &str);
     fn text(w: &mut Writer<'_, Self>, text: TextRef, variant: Variant);
     fn space(w: &mut Writer<'_, Self>, width: i32);
     /// The command that sets a token in its letter style, when the
@@ -81,7 +83,7 @@ pub trait Format: Sized {
     /// is not primes, or none for a token without spaces; `in_script`
     /// tells whether the token stands in a script, a limit or a root
     /// index.
-    fn spacing(token: Token, text: &str, in_script: bool) -> Option<Operator>;
+    fn spacing(w: &Writer<'_, Self>, id: NodeId, token: Token, text: &str) -> Option<Operator>;
     fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine);
     fn script(w: &mut Writer<'_, Self>, id: NodeId, right_pairs: u32, left_pairs: u32);
     fn under_over(w: &mut Writer<'_, Self>, id: NodeId, under_over: UnderOver);
@@ -123,6 +125,55 @@ impl Piece {
             Piece::Letter(_, command, _) => RunKind::Style(command),
         }
     }
+}
+
+/// What the items of a row before an item show.
+#[derive(Clone, Copy)]
+enum Shown {
+    Nothing,
+    /// Space and nothing else.
+    Space,
+    /// The nearest item that shows more than space, with its kind.
+    Item(NodeId, Kind),
+}
+
+/// How far [`Writer::place`] has looked through the items of a row:
+/// what the items before item `next` show. `next` is zero before it
+/// looks.
+#[derive(Clone, Copy)]
+struct Scan {
+    next: NodeId,
+    shown: Shown,
+}
+
+impl Scan {
+    const START: Self = Self {
+        next: 0,
+        shown: Shown::Nothing,
+    };
+}
+
+/// Whether a look that stopped at item `next` belongs to `row` and has
+/// not passed item `id`.
+fn next_in_row(next: NodeId, row: NodeId, id: NodeId) -> bool {
+    next > row && next <= id
+}
+
+/// What one node shows between the items around it.
+enum Shows {
+    Nothing,
+    Space,
+    Item,
+}
+
+/// Where an item stands among the items of its row as the output shows
+/// them: whether something is written before it and after it, and the
+/// nearest item before it that shows something, with its kind.
+#[derive(Clone, Copy)]
+pub struct Place {
+    pub first: bool,
+    pub last: bool,
+    pub previous: Option<(NodeId, Kind)>,
 }
 
 /// What the output ends with, as far as spacing decisions need to know.
@@ -189,6 +240,9 @@ pub struct Writer<'a, F> {
     row: NodeId,
     item: NodeId,
     before: Option<NodeId>,
+    /// How far [`Writer::place`] has looked through the items of the row
+    /// being written.
+    scan: Cell<Scan>,
     /// Whether the last item written is a prefix sign or an opening
     /// bracket, which stands tight against what follows.
     tight: bool,
@@ -222,6 +276,7 @@ impl<'a, F: Format> Writer<'a, F> {
             row: NodeId::MAX,
             item: NodeId::MAX,
             before: None,
+            scan: Cell::new(Scan::START),
             tight: false,
             held: Held::default(),
             format: std::marker::PhantomData,
@@ -331,7 +386,7 @@ impl<'a, F: Format> Writer<'a, F> {
             self.tight = false;
         }
         match kind {
-            Kind::Token(token) => self.token(token),
+            Kind::Token(token) => self.token(id, token),
             Kind::Text { text, variant } => F::text(self, text, variant),
             Kind::Space { width } => F::space(self, width),
             Kind::Row | Kind::Unknown => self.children(id),
@@ -367,6 +422,7 @@ impl<'a, F: Format> Writer<'a, F> {
         // The items of a run that is written item by item.
         let mut plain = 0;
         let mut before = None;
+        let outer = self.scan.replace(Scan::START);
         while let Some(child) = items.next() {
             self.row = id;
             self.item = child;
@@ -390,6 +446,7 @@ impl<'a, F: Format> Writer<'a, F> {
             }
             self.node_of(child, kind);
         }
+        self.scan.set(outer);
     }
 
     /// The length of the run of pieces that starts at `first`, of kind
@@ -487,6 +544,85 @@ impl<'a, F: Format> Writer<'a, F> {
             self.before,
             (next < self.tree.end(self.row)).then_some(next),
         )
+    }
+
+    /// Where node `id` stands among the items of its row as the output
+    /// shows them, when the writer is writing it as an item of that row;
+    /// none for a node written in any other position, such as a script.
+    pub fn place(&self, id: NodeId) -> Option<Place> {
+        if self.item != id {
+            return None;
+        }
+        let last = self.tree.end(id) >= self.tree.end(self.row);
+        if let Some(before) = self.before {
+            let kind = self.tree.kind(before);
+            if matches!(self.shows(kind), Shows::Item) {
+                return Some(Place {
+                    first: false,
+                    last,
+                    previous: Some((before, kind)),
+                });
+            }
+        }
+        // The item before shows nothing or space: the items before that
+        // decide. The look carries on where the last one stopped.
+        let scan = self.scan.get();
+        let Scan {
+            mut next,
+            mut shown,
+        } = if next_in_row(scan.next, self.row, id) {
+            scan
+        } else {
+            Scan {
+                next: self.row.saturating_add(1),
+                shown: Shown::Nothing,
+            }
+        };
+        while next < id {
+            let kind = self.tree.kind(next);
+            shown = match self.shows(kind) {
+                Shows::Item => Shown::Item(next, kind),
+                Shows::Space if matches!(shown, Shown::Nothing) => Shown::Space,
+                Shows::Nothing | Shows::Space => shown,
+            };
+            next = self.tree.end(next).max(next.saturating_add(1));
+        }
+        self.scan.set(Scan { next, shown });
+        Some(Place {
+            first: matches!(shown, Shown::Nothing),
+            last,
+            previous: match shown {
+                Shown::Item(previous, kind) => Some((previous, kind)),
+                Shown::Nothing | Shown::Space => None,
+            },
+        })
+    }
+
+    /// What a node of `kind` shows between the items around it: nothing
+    /// for an empty token, space for a space, a blank token or an
+    /// invisible operator, and an item for anything else.
+    fn shows(&self, kind: Kind) -> Shows {
+        match kind {
+            Kind::Token(Token { text, .. }) => {
+                let text = self.texts.get(text);
+                match text.as_bytes().first() {
+                    None => Shows::Nothing,
+                    Some(byte) if byte.is_ascii_graphic() => Shows::Item,
+                    Some(_) => {
+                        if text
+                            .chars()
+                            .all(|c| c.is_whitespace() || matches!(c, '\u{2061}'..='\u{2064}'))
+                        {
+                            Shows::Space
+                        } else {
+                            Shows::Item
+                        }
+                    }
+                }
+            }
+            Kind::Space { .. } => Shows::Space,
+            _ => Shows::Item,
+        }
     }
 
     /// The arguments of a `Verbatim` node and the body of an environment:
@@ -601,8 +737,8 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
-    /// Writes a token between the spaces that the format gives it.
-    fn token(&mut self, token: Token) {
+    /// Writes token `id` between the spaces that the format gives it.
+    fn token(&mut self, id: NodeId, token: Token) {
         let text = self.texts.get(token.text);
         if text.is_empty() {
             return;
@@ -612,7 +748,7 @@ impl<'a, F: Format> Writer<'a, F> {
         let spacing = if primes {
             None
         } else {
-            F::spacing(token, text, self.in_script)
+            F::spacing(self, id, token, text)
         };
         let after_tight = std::mem::take(&mut self.tight);
         if let Some(operator) = spacing {
@@ -626,10 +762,11 @@ impl<'a, F: Format> Writer<'a, F> {
                 self.pending_space = false;
             }
         }
-        F::token(self, token, text);
+        F::token(self, id, token, text);
         self.tight = match token.class {
             Class::Operator(operator) => {
-                let prefix = operator.form == Form::Prefix;
+                let form = spacing.map_or(operator.form, |spaced| spaced.form);
+                let prefix = form == Form::Prefix;
                 let fence = operator.properties.contains(OperatorProperties::FENCE);
                 (prefix || fence) && {
                     let forms = tables::forms(text);
@@ -669,7 +806,7 @@ impl<'a, F: Format> Writer<'a, F> {
             // which no item before it takes as a superscript.
             F::text(self, token.text, Variant::Normal);
         } else {
-            F::token(self, token, text);
+            F::token(self, id, token, text);
         }
         if side == Form::Prefix && matches!(self.last, Last::Char(character) if character != '<') {
             // No space follows an opening delimiter. A control word
@@ -689,6 +826,11 @@ impl<'a, F: Format> Writer<'a, F> {
         let outer = std::mem::replace(&mut self.in_script, true);
         write(self);
         self.in_script = outer;
+    }
+
+    /// Whether the writer is inside a script, a limit or a root index.
+    pub fn is_in_script(&self) -> bool {
+        self.in_script
     }
 
     /// Whether a space has been asked for and not yet written.

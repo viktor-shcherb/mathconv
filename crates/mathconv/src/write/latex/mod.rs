@@ -145,7 +145,7 @@ const NEGATION_OVERLAY: char = '\u{338}';
 
 impl Format for Latex {
     /// Writes a token: its variant command around its characters.
-    fn token(w: &mut Writer<'_, Self>, token: Token, text: &str) {
+    fn token(w: &mut Writer<'_, Self>, id: NodeId, token: Token, text: &str) {
         if token.class == Class::FunctionName {
             function_name(w, token, text);
             return;
@@ -171,7 +171,7 @@ impl Format for Latex {
         }
         if let Class::Operator(operator) = token.class
             && operator.stated.contains(Stated::FORM)
-            && let Some(command) = class_command(operator, text)
+            && let Some(command) = class_command(operator, text, reread_form(w, id, operator, text))
         {
             // An operator set in an atom class other than its own.
             if command == "\\colon" {
@@ -255,7 +255,8 @@ impl Format for Latex {
                 text,
                 variant,
             };
-            Self::token(w, token, characters);
+            // An identifier takes no operator form.
+            Self::token(w, NodeId::MAX, token, characters);
             return;
         };
         w.command(command);
@@ -352,40 +353,57 @@ impl Format for Latex {
         }
     }
 
-    /// Operators written as one character get no spaces inside a script;
-    /// operators written as commands keep them.
-    /// The spaces of a token are the ones reading the output gives it:
-    /// an operator set in another atom class keeps its own, an operator
-    /// in the dictionary has the dictionary's for its form, and a
-    /// letter-like operator has none. An identifier that is an operator
-    /// symbol other than a fence or a bar has the dictionary's infix
-    /// spaces.
-    /// Inside a script, only an operator spelled with a command keeps
-    /// them.
+    /// The spaces of a token are the ones reading the output gives it.
+    /// An operator set in another atom class keeps its own. Any other
+    /// token that reads back as an operator has the dictionary's spaces
+    /// for the form its place in the row gives it, as reading settles
+    /// it: an operator in the dictionary, and an identifier that is an
+    /// operator symbol other than a fence or a bar. A letter-like
+    /// operator, and an operator of one character that reads back as an
+    /// identifier, have none. Inside a script, only an operator spelled
+    /// with a command keeps its spaces.
     #[inline]
-    fn spacing(token: Token, text: &str, in_script: bool) -> Option<Operator> {
+    fn spacing(w: &Writer<'_, Self>, id: NodeId, token: Token, text: &str) -> Option<Operator> {
         let first = *text.as_bytes().first()?;
         let operator = match token.class {
-            // Spaces from the dictionary for the token's own text and
-            // form need no second look.
+            // An operator in the dictionary for its own text, which
+            // reads back as itself, needs no second look at the text.
             Class::Operator(operator)
                 if operator
                     .properties
                     .contains(OperatorProperties::DICTIONARY_SPACING)
-                    && !operator.stated.contains(Stated::FORM) =>
+                    && !operator.stated.contains(Stated::FORM)
+                    && (first.is_ascii() && first != b'~' || !rereads_as_another(text)) =>
             {
                 if tables::is_letter_like_operator(text) {
                     return None;
                 }
-                operator
+                // Pairing gives a delimiter its form, and reading the
+                // output pairs it the same way. The dictionary spaces an
+                // operator that it lists in one form alike in every form.
+                let forms = tables::forms(text);
+                let form = if operator.properties.contains(OperatorProperties::FENCE)
+                    || forms.is_single()
+                {
+                    operator.form
+                } else {
+                    place_form(w, id, forms)
+                };
+                if form == operator.form {
+                    operator
+                } else {
+                    tables::dictionary_operator(text, form)
+                }
             }
             // No text in the dictionary starts with an ASCII letter or
-            // digit.
+            // digit, and letters other than the modulo operator's read
+            // back as an identifier.
             Class::Identifier if first.is_ascii_alphanumeric() => return None,
-            Class::Operator(_) | Class::Identifier => looked_up_spacing(token, text)?,
+            Class::Operator(_) if first.is_ascii_alphanumeric() && text != "mod" => return None,
+            Class::Operator(_) | Class::Identifier => looked_up_spacing(w, id, token, text)?,
             _ => return None,
         };
-        (!in_script || spelled_with_command(text)).then_some(operator)
+        (!w.is_in_script() || spelled_with_command(text)).then_some(operator)
     }
 
     fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine) {
@@ -487,7 +505,12 @@ fn spelled_with_command(text: &str) -> bool {
 
 #[cold]
 #[inline(never)]
-fn looked_up_spacing(token: Token, text: &str) -> Option<Operator> {
+fn looked_up_spacing(
+    w: &Writer<'_, Latex>,
+    id: NodeId,
+    token: Token,
+    text: &str,
+) -> Option<Operator> {
     let mut characters = text.chars();
     let single = match (characters.next(), characters.next()) {
         (Some(character), None) => Some(character),
@@ -496,53 +519,52 @@ fn looked_up_spacing(token: Token, text: &str) -> Option<Operator> {
     if single.is_some_and(tables::is_letter_like_character) {
         return None;
     }
-    let form = match token.class {
-        Class::Operator(operator) => operator.form,
-        Class::Identifier => Form::Infix,
-        _ => return None,
-    };
-    let mut text = text;
-    let mut entry = tables::operator(text, form);
-    // A character written as another one, such as a fullwidth `＝`
-    // written as `=`, is spaced as the one written, as it reads back.
-    if entry.is_none()
-        && let Some(written) = single
-            .filter(|character| !character.is_ascii())
-            .and_then(tables::latex::symbol)
-            .filter(|written| written.chars().count() == 1)
+    if let Class::Operator(operator) = token.class
+        && operator.stated.contains(Stated::FORM)
+        && class_command(operator, text, reread_form(w, id, operator, text)).is_some()
     {
-        text = written;
-        entry = tables::operator(text, form);
+        return Some(operator);
     }
-    if (token.class == Class::Identifier && entry.is_none()) || tables::is_letter_like(text) {
+    let mut buffer = [0; 4];
+    let text = match single.and_then(reread) {
+        Some(read) => &*read.encode_utf8(&mut buffer),
+        None => text,
+    };
+    if single.is_some_and(|character| {
+        matches!(
+            spelling(character, token.class),
+            Spelling::Text(_) | Spelling::Unmapped | Spelling::Omitted
+        )
+    }) {
+        // What is written as text reads back as text.
         return None;
     }
-    let operator = match token.class {
-        Class::Operator(operator)
-            if operator.stated.contains(Stated::FORM)
-                && class_command(operator, text).is_some() =>
-        {
-            operator
-        }
-        Class::Operator(operator) => match entry {
-            Some(entry) => Operator {
-                space_before: entry.space_before,
-                space_after: entry.space_after,
-                stated: operator.stated.without(Stated::FORM),
-                size: 0,
-                ..operator
-            },
-            None => operator,
+    let form = match token.class {
+        Class::Operator(operator) => reread_form(w, id, operator, text),
+        _ => place_form(w, id, tables::forms(text)),
+    };
+    let entry = tables::operator(text, form);
+    if tables::is_letter_like(text) {
+        return None;
+    }
+    let operator = match (token.class, entry) {
+        (Class::Operator(operator), Some(entry)) => Operator {
+            form,
+            space_before: entry.space_before,
+            space_after: entry.space_after,
+            stated: operator.stated.without(Stated::FORM),
+            size: 0,
+            ..operator
         },
-        _ => {
-            let entry = entry?;
-            if matches!(text, "\u{2223}" | "\u{2225}")
-                || entry.properties.contains(OperatorProperties::FENCE)
-            {
-                return None;
-            }
+        // One character outside the dictionary reads back as an
+        // identifier; a longer text reads back as its characters.
+        (Class::Operator(operator), None) if single.is_none() => operator,
+        (Class::Identifier, Some(entry))
+            if !matches!(text, "\u{2223}" | "\u{2225}")
+                && !entry.properties.contains(OperatorProperties::FENCE) =>
+        {
             Operator {
-                form: Form::Infix,
+                form,
                 properties: entry.properties,
                 space_before: entry.space_before,
                 space_after: entry.space_after,
@@ -550,17 +572,137 @@ fn looked_up_spacing(token: Token, text: &str) -> Option<Operator> {
                 size: 0,
             }
         }
+        _ => return None,
     };
     Some(operator)
 }
 
+/// Whether `text` is one character that reads back as another one.
+#[inline(never)]
+fn rereads_as_another(text: &str) -> bool {
+    let mut characters = text.chars();
+    matches!(
+        (characters.next().and_then(reread), characters.next()),
+        (Some(_), None)
+    )
+}
+
+/// The character that `character` reads back as where it is written
+/// as another one: a tilde written as `\sim`, a fullwidth `＝` written
+/// as `=`, a middle dot written as `\cdot`.
+fn reread(character: char) -> Option<char> {
+    match character {
+        '~' => Some('\u{223c}'),
+        _ if character.is_ascii() => None,
+        _ => tables::latex::reread(character),
+    }
+}
+
+/// The form that reading the output gives the operator at node `id`,
+/// listed in `forms`, by its place in the row, as reading settles it:
+/// the only item is infix, the first of several prefix and the last
+/// postfix. Any other item is infix, unless it follows an operator, or
+/// nothing, and is a sign or listed in prefix form only: then it is
+/// prefix. A node written
+/// in any other position, such as a script, is the only item of its row.
+fn place_form(w: &Writer<'_, Latex>, id: NodeId, forms: tables::Forms) -> Form {
+    let Some(place) = w.place(id) else {
+        return Form::Infix;
+    };
+    match (place.first, place.last) {
+        (true, true) => Form::Infix,
+        (true, false) => Form::Prefix,
+        (false, true) => Form::Postfix,
+        (false, false) => {
+            if place
+                .previous
+                .is_some_and(|(previous, kind)| ends_operand(w, previous, kind))
+            {
+                return Form::Infix;
+            }
+            if forms.is_sign() || !(forms.has(Form::Infix) || forms.has(Form::Postfix)) {
+                Form::Prefix
+            } else {
+                Form::Infix
+            }
+        }
+    }
+}
+
+/// Whether node `id` ends an operand when the output is read: anything
+/// but an operator that reads back as an operator and ends none, or a
+/// script or limits on such an operator.
+fn ends_operand(w: &Writer<'_, Latex>, id: NodeId, kind: Kind) -> bool {
+    match kind {
+        Kind::Token(Token {
+            class: Class::Operator(operator),
+            text,
+            ..
+        }) => {
+            let text = w.texts.get(text);
+            if operator
+                .properties
+                .contains(OperatorProperties::DICTIONARY_SPACING)
+                && text
+                    .as_bytes()
+                    .first()
+                    .is_some_and(|&b| b.is_ascii() && b != b'~')
+            {
+                // In the dictionary, and read back as itself.
+                return tables::is_letter_like_operator(text) || tables::forms(text).ends_operand();
+            }
+            let mut characters = text.chars();
+            let read = match (characters.next(), characters.next()) {
+                (Some(only), None) => reread(only),
+                _ => None,
+            };
+            let mut buffer = [0; 4];
+            let text = read.map_or(text, |read| &*read.encode_utf8(&mut buffer));
+            !tables::is_operator_symbol(text) || tables::forms(text).ends_operand()
+        }
+        Kind::Script { .. } | Kind::UnderOver(_) => {
+            let base = id.saturating_add(1);
+            ends_operand(w, base, w.tree.kind(base))
+        }
+        _ => true,
+    }
+}
+
+/// The form that reading the output gives the operator `text` at node
+/// `id`: a delimiter keeps the form that pairing gives it, as reading
+/// pairs it the same way, and any other operator takes the form of its
+/// place in the row.
+pub(super) fn reread_form(
+    w: &Writer<'_, Latex>,
+    id: NodeId,
+    operator: Operator,
+    text: &str,
+) -> Form {
+    let delimiter = operator.properties.contains(OperatorProperties::FENCE)
+        || matches!(text, "\u{2223}" | "\u{2225}")
+        || tables::operator(text, Form::Infix)
+            .is_some_and(|entry| entry.properties.contains(OperatorProperties::FENCE));
+    if delimiter {
+        operator.form
+    } else {
+        place_form(w, id, tables::forms(text))
+    }
+}
+
 /// The command that sets an operator in the atom class its space gives
 /// it, when that space differs from the one the operator dictionary gives
-/// it: `\colon` for a colon spaced as punctuation, `\mathrel`,
-/// `\mathbin`, `\mathop` and `\mathpunct` by the space, and the empty
-/// command, for a group, for an operator without space.
-pub(super) fn class_command(operator: crate::tree::Operator, text: &str) -> Option<&'static str> {
-    let dictionary = tables::dictionary_operator(text, operator.form);
+/// it in `form`, the form reading the output gives it: `\colon` for a
+/// colon spaced as punctuation, `\mathrel`, `\mathbin`, `\mathop` and
+/// `\mathpunct` by the space, and the empty command, for a group, for an
+/// operator without space. TeX sets a binary operator that is first,
+/// last or after another operator as an ordinary symbol, so such an
+/// operator takes no `\mathbin`.
+pub(super) fn class_command(
+    operator: crate::tree::Operator,
+    text: &str,
+    form: Form,
+) -> Option<&'static str> {
+    let dictionary = tables::dictionary_operator(text, form);
     let space = (operator.space_before, operator.space_after);
     if space == (dictionary.space_before, dictionary.space_after) {
         return None;
@@ -568,6 +710,7 @@ pub(super) fn class_command(operator: crate::tree::Operator, text: &str) -> Opti
     Some(match space {
         (2, 6) if text == ":" => "\\colon",
         (5, 5) => "\\mathrel",
+        (4, 4) if form != Form::Infix => return None,
         (4, 4) => "\\mathbin",
         (3, 3) => "\\mathop",
         (0, 3) => "\\mathpunct",
