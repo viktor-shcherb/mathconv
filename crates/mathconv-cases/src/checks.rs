@@ -33,17 +33,19 @@ impl Limit {
 /// default, with its target format. The options come from the formats'
 /// declaration, so a new format or option is covered as it is declared.
 pub fn converters() -> Vec<(Converter, Target)> {
+    Source::ALL.iter().flat_map(converters_from).collect()
+}
+
+/// The converters of [`converters`] that read `source`.
+pub fn converters_from(source: &Source) -> Vec<(Converter, Target)> {
     let mut converters = Vec::new();
-    for source in Source::ALL {
-        for target in Target::ALL {
-            for source_option in variations(source.name(), Role::Source) {
-                for target_option in variations(target.name(), Role::Target) {
-                    let options = source_option.into_iter().chain(target_option);
-                    if let Ok(converter) =
-                        Converter::from_names(source.name(), target.name(), options)
-                    {
-                        converters.push((converter, *target));
-                    }
+    for target in Target::ALL {
+        for source_option in variations(source.name(), Role::Source) {
+            for target_option in variations(target.name(), Role::Target) {
+                let options = source_option.into_iter().chain(target_option);
+                if let Ok(converter) = Converter::from_names(source.name(), target.name(), options)
+                {
+                    converters.push((converter, *target));
                 }
             }
         }
@@ -238,7 +240,22 @@ fn head(input: &str) -> &str {
 ///
 /// Returns a message that describes the first check that fails.
 pub fn check(input: &str, workspace: &mut Workspace, limit: Limit) -> Result<(), String> {
-    for (converter, target) in converters() {
+    check_with(&converters(), input, workspace, limit)
+}
+
+/// Runs the checks of [`check`] with the given converters only.
+///
+/// # Errors
+///
+/// Returns a message that describes the first check that fails.
+pub fn check_with(
+    converters: &[(Converter, Target)],
+    input: &str,
+    workspace: &mut Workspace,
+    limit: Limit,
+) -> Result<(), String> {
+    for (converter, target) in converters {
+        let (converter, target) = (converter, *target);
         let fail = |what: String| {
             format!(
                 "{what}\n{converter:?}, {} bytes, starting {:?}",

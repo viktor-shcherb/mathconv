@@ -5,10 +5,11 @@
 
 #![allow(clippy::unwrap_used, reason = "test helpers stop at the first error")]
 
+use std::fs;
 use std::path::Path;
 use std::time::Duration;
 
-use mathconv::{Converter, FallbackCode, Target, Workspace};
+use mathconv::{Converter, FallbackCode, Source, Target, Workspace};
 use mathconv_cases::checks::{self, Limit};
 use mathconv_cases::{Case, case_paths};
 
@@ -169,6 +170,34 @@ fn truncated_case_inputs() {
             check(&input[..end], &mut workspace);
             check(&input[end..], &mut workspace);
         }
+    }
+}
+
+/// The seed corpus of the fuzz targets, the case inputs and the
+/// benchmark formulas, read as LaTeX: most of it is MathML, whose markup
+/// a LaTeX reader takes for text.
+#[test]
+fn seed_corpus_read_as_latex() {
+    let Some(latex) = Source::ALL.iter().find(|source| source.name() == "latex") else {
+        return;
+    };
+    let converters = checks::converters_from(latex);
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut inputs = Vec::new();
+    for path in case_paths(&root.join("tests/cases")).unwrap() {
+        if path.file_name().is_some_and(|name| name != "tags.toml") {
+            inputs.push(Case::read(&path).unwrap().input);
+        }
+    }
+    for entry in fs::read_dir(root.join("bench/formulas")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "txt") {
+            inputs.extend(fs::read_to_string(path).unwrap().lines().map(String::from));
+        }
+    }
+    let mut workspace = Workspace::new();
+    for input in &inputs {
+        checks::check_with(&converters, input, &mut workspace, LIMIT).unwrap();
     }
 }
 

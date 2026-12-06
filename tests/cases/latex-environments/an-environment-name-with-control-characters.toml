@@ -1,0 +1,6 @@
+input = "\\begin{eqn\u0000\u0002arr}a & b\\end{eqn\u0000\u0002arr}"
+expected = '\begin{eqnarr}a & b\end{eqnarr}'
+source = "latex"
+tags = ["latex:environments"]
+origin = "fuzzing"
+fallbacks = ["unknown-environment"]

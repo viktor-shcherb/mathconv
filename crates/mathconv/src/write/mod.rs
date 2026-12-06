@@ -31,6 +31,10 @@ pub trait Emitter {
     /// The options of the format, as declared in [`crate::formats`].
     type Options: Copy;
 
+    /// What follows a `<` that would start a raw tag in the output, which
+    /// [`guard`] adds: text that changes nothing of what the format shows.
+    const TAG_BREAK: &'static str;
+
     /// Appends the formula `tree`, a display formula when `display` says
     /// so, to `out`. Each character of a token or text node that is
     /// written is marked in `ledger`, and what cannot be written is
@@ -938,18 +942,104 @@ pub fn has_raw_tag(text: &str) -> bool {
         .any(|(first, next)| first == '<' && starts_tag(next))
 }
 
-/// Appends text that the source gave as it stands, such as the name of an
-/// environment the reader does not know, with `separator` after each `<`
-/// that would otherwise start a raw tag.
-pub fn push_source_text(out: &mut String, text: &str, separator: &str) {
-    let mut rest = text;
-    while let Some(at) = rest.find('<') {
-        let (before, after) = rest.split_at(at + 1);
-        out.push_str(before);
-        if after.starts_with(|c: char| c.is_alphabetic() || matches!(c, '/' | '!' | '?')) {
+/// Makes the output from `start` on safe to place in markup, whatever
+/// the source gave: `separator` follows each `<` that would start a raw
+/// tag, and characters that never reach the output are removed. Text
+/// that a writer copies from the source as it stands, such as the name
+/// of an environment the reader does not know, can hold either. Output
+/// without them is left as it is, without a copy.
+pub fn guard(out: &mut String, start: usize, separator: &str) {
+    let Some(tail) = out.get(start..) else {
+        return;
+    };
+    let bytes = tail.as_bytes();
+    let mut at = 0;
+    let first = loop {
+        let Some(found) = bytes
+            .get(at..)
+            .and_then(|rest| rest.iter().position(|byte| is_lead(*byte)))
+        else {
+            return;
+        };
+        at += found;
+        if needs_guard(tail, at) {
+            break at;
+        }
+        at += 1;
+    };
+    let rest = out.split_off(start + first);
+    for character in rest.chars() {
+        if tables::is_left_out(character) {
+            continue;
+        }
+        if starts_tag(character) && out.ends_with('<') {
             out.push_str(separator);
         }
-        rest = after;
+        out.push(character);
     }
-    out.push_str(rest);
+}
+
+/// Whether a byte may begin a character that [`guard`] changes: `<`, a
+/// C0 control, and the first byte of each UTF-8 sequence whose range
+/// holds a control or a character left out of the output. The bytes of
+/// most output, including mathematical symbols and letters, are not.
+const fn is_lead(byte: u8) -> bool {
+    // U+0080–U+00BF, U+0340–U+037F, U+0600–U+063F, U+1000–U+1FFF,
+    // U+2000–U+2FFF, U+E000–U+FFFF, U+10000–U+3FFFF and
+    // U+C0000–U+10FFFF.
+    matches!(
+        byte,
+        0x00..=0x1f
+            | b'<'
+            | 0x7f
+            | 0xc2
+            | 0xcd
+            | 0xd8
+            | 0xe1
+            | 0xe2
+            | 0xee
+            | 0xef
+            | 0xf0
+            | 0xf3
+            | 0xf4
+    )
+}
+
+/// Whether the character at byte `at` of `text` is one that [`guard`]
+/// changes: a character left out of the output, or a `<` that would
+/// start a raw tag.
+fn needs_guard(text: &str, at: usize) -> bool {
+    let mut characters = text.get(at..).unwrap_or_default().chars();
+    characters.next().is_some_and(|character| {
+        tables::is_left_out(character)
+            || (character == '<' && characters.next().is_some_and(starts_tag))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_guard_looks_at_every_character_it_changes() {
+        let mut buffer = [0; 4];
+        for character in (0..=0x10_ffff).filter_map(char::from_u32) {
+            if character == '<' || tables::is_left_out(character) {
+                let bytes = character.encode_utf8(&mut buffer).as_bytes();
+                assert!(bytes.first().copied().is_some_and(is_lead), "{character:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_guard_breaks_tags_and_removes_left_out_characters() {
+        let mut out = String::from("<b>x");
+        guard(&mut out, 1, "{}");
+        assert_eq!(out, "<b>x");
+        guard(&mut out, 0, "{}");
+        assert_eq!(out, "<{}b>x");
+        let mut out = String::from("a\u{1}<\u{feff}/c\u{2264}<");
+        guard(&mut out, 0, " ");
+        assert_eq!(out, "a< /c\u{2264}<");
+    }
 }

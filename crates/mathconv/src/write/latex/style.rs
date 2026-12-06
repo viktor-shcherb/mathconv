@@ -79,7 +79,7 @@ pub(super) fn verbatim(w: &mut Writer<'_, Latex>, id: NodeId, verbatim: Verbatim
     if verbatim.form == VerbatimForm::Environment {
         w.command("\\begin");
         w.open_group();
-        crate::write::push_source_text(w.out, head, "{}");
+        w.out.push_str(head);
         w.close_group();
     } else {
         w.command(head);
@@ -104,7 +104,7 @@ pub(super) fn verbatim(w: &mut Writer<'_, Latex>, id: NodeId, verbatim: Verbatim
         w.cancel_space();
         w.out.push_str("\\end");
         w.open_group();
-        crate::write::push_source_text(w.out, head, "{}");
+        w.out.push_str(head);
         w.close_group();
     }
 }
@@ -141,10 +141,10 @@ pub(super) fn style(w: &mut Writer<'_, Latex>, id: NodeId, style: Style) {
         w.command("\\textcolor");
         // A colour in a model, `[rgb]{1,0,0}`, is written as it stands.
         if colour.starts_with('[') {
-            crate::write::push_source_text(w.out, colour, "{}");
+            w.out.push_str(colour);
         } else {
             w.open_group();
-            crate::write::push_source_text(w.out, colour, "{}");
+            w.out.push_str(colour);
             w.close_group();
         }
         w.open_group();

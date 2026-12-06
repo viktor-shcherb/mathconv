@@ -1,0 +1,5 @@
+input = '\ce{A <b> B}'
+expected = '\ce{A <{}b> B}'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"
