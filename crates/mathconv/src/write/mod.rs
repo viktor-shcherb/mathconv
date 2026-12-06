@@ -784,7 +784,9 @@ impl<'a, F: Format> Writer<'a, F> {
                 if !after_tight {
                     self.pending_space = true;
                 }
-            } else if operator.properties.contains(OperatorProperties::SEPARATOR) {
+            } else if operator.properties.contains(OperatorProperties::SEPARATOR)
+                && !self.starts_number(id, text)
+            {
                 // Punctuation touches the item before it, whatever space
                 // that item asked for: `\dots,`.
                 self.pending_space = false;
@@ -810,6 +812,26 @@ impl<'a, F: Format> Writer<'a, F> {
         if spacing.is_some_and(|o| o.space_after > 0) {
             self.pending_space = true;
         }
+    }
+
+    /// Whether the token `id`, of text `text`, is a decimal point that
+    /// the digits of the number after it join, as `.5` is read.
+    fn starts_number(&self, id: NodeId, text: &str) -> bool {
+        text == "."
+            && self
+                .neighbours(id)
+                .1
+                .is_some_and(|next| match self.tree.kind(next) {
+                    Kind::Token(Token {
+                        class: Class::Number,
+                        text,
+                        ..
+                    }) => self
+                        .texts
+                        .get(text)
+                        .starts_with(|c: char| c.is_ascii_digit()),
+                    _ => false,
+                })
     }
 
     /// Writes the delimiter token at `id` of a fence on the side `side`

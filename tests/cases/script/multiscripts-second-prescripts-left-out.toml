@@ -1,5 +1,5 @@
 input = '<math><mmultiscripts><mi>x</mi><mprescripts/><mi>a</mi><mi>b</mi><mprescripts/></mmultiscripts></math>'
-expected = '{}_a^bx'
+expected = '{}_a^{b}x'
 fallbacks = ["child-count"]
 tags = ["script", "fallback:child-count"]
 origin = "hand-written"

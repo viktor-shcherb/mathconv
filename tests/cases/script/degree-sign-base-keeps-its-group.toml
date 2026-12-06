@@ -1,0 +1,5 @@
+input = '''g°^h'''
+expected = 'g{{}^{\circ}}^h'
+source = "latex"
+tags = ["script"]
+origin = "hand-written"

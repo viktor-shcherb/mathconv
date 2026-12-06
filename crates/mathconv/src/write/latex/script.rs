@@ -21,7 +21,9 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
     let left_parts = tree
         .children(id)
         .skip(right.saturating_mul(2).saturating_add(1));
-    pairs(w, left_parts, left_pairs, true, false);
+    // The base comes directly after the left pairs.
+    let base_follows = starts_with_letter_or_digit(w, base_id);
+    pairs(w, left_parts, left_pairs, true, base_follows);
     let (before, after) = w.neighbours(id);
     let attached = left_pairs == 0
         && w.is_blank(base_id)
@@ -183,11 +185,19 @@ fn pairs(
 /// a fence or a command with its arguments, and in braces otherwise. An
 /// empty base is an empty group, so that the scripts do not attach to the
 /// item before it. A base that ends in a script of its own, such as a
-/// token that ends in a prime, is in braces too.
+/// token that ends in a prime, is in braces too, and so is the degree
+/// sign, on its empty group.
 pub(super) fn base(w: &mut Writer<'_, Latex>, id: NodeId) {
     let id = w.sole(id);
     if w.is_blank(id) {
         w.command("{}");
+    } else if matches!(w.tree.kind(id), Kind::Token(Token { text, .. }) if w.texts.get(text) == "\u{b0}")
+    {
+        // The degree sign is written as a superscript, which the base's
+        // braces keep on an empty group of its own.
+        w.open_group();
+        w.node(id);
+        w.close_group();
     } else if is_atom(w, id) {
         let asked = w.is_space_asked();
         let start = w.out.len();

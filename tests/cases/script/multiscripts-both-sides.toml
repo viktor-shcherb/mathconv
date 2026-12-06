@@ -1,4 +1,4 @@
 input = '<math><mmultiscripts><mi>X</mi><mi>a</mi><mi>b</mi><mprescripts/><mi>c</mi><mi>d</mi></mmultiscripts></math>'
-expected = '{}_c^dX_a^b'
+expected = '{}_c^{d}X_a^b'
 tags = ["script"]
 origin = "hand-written"

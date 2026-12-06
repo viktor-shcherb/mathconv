@@ -487,6 +487,7 @@ ends in a script.
 | `<msub><menclose notation="bottom"><mn>9</mn></menclose><mn>1</mn></msub>` | `\underline{9}_1` |
 | `<msub><munder><mi>x</mi><mi>y</mi></munder><mi>c</mi></msub>`       | `{\underset{y}{x}}_c` |
 | `<msup><mi mathvariant="italic">f′</mi><mn>2</mn></msup>`           | `{f'}^2`          |
+| `<msup><mi>°</mi><mi>h</mi></msup>`                                  | `{{}^{\circ}}^h`  |
 | `<msup><mover accent="true"><mrow><mi>A</mi><mi>B</mi></mrow><mo>¯</mo></mover><mn>2</mn></msup>` | `\overline{AB}^2` |
 
 ### G5. An empty script is left out
@@ -543,20 +544,23 @@ empty group. A pair whose scripts are both empty is left out.
 |----------------------------------------------------------------------------------------------------------|-----------------|
 | `<mmultiscripts><mi>T</mi><mi>a</mi><mi>b</mi><mi>c</mi><mi>d</mi></mmultiscripts>`                      | `T_a^b{}_c^d`   |
 | `<mmultiscripts><mi>x</mi><none/><mi>a</mi><mi>b</mi><none/></mmultiscripts>`                            | `x^a{}_b`       |
-| `<mmultiscripts><mi>X</mi><mi>a</mi><mi>b</mi><mprescripts/><mi>c</mi><mi>d</mi></mmultiscripts>`        | `{}_c^dX_a^b`   |
+| `<mmultiscripts><mi>X</mi><mi>a</mi><mi>b</mi><mprescripts/><mi>c</mi><mi>d</mi></mmultiscripts>`        | `{}_c^{d}X_a^b` |
 
 ### G9. A bare script is braced before a letter or digit
 
 A script written without braces by rule G1, directly followed by an item
 that starts with a Latin letter or a digit, is written in braces, so
-that `x^{2}3` is not read as `x^{23}`. A space between the two, as after
-a large operator, or any other following item leaves the script bare.
+that `x^{2}3` is not read as `x^{23}`. The last left script comes
+directly before the base, so it is braced before a base that starts
+with a letter or digit. A space between the two, as after a large
+operator, or any other following item leaves the script bare.
 
 | Input                                                            | Output      |
 |------------------------------------------------------------------|-------------|
 | `<msup><mi>x</mi><mn>2</mn></msup><mn>3</mn>`                    | `x^{2}3`    |
 | `<msup><mi>x</mi><mn>2</mn></msup><mi>α</mi>`                    | `x^2\alpha` |
 | `<msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>y</mi>`          | `x^2 + y`   |
+| `<mmultiscripts><mi>X</mi><mprescripts/><mi>c</mi><none/></mmultiscripts>` | `{}_{c}X` |
 
 ## Letters and names
 
@@ -667,7 +671,7 @@ is an ordinary upright identifier of several letters, by rule L4.
 | `<mi>lim&#x2009;sup</mi><mo>&#x2061;</mo><mi>a</mi>`        | `\limsup a`            |
 | `<mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi><mo>(</mo>…` | `\max(…` |
 | `<mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><msub><mi mathvariant="normal">g</mi><mn>2</mn></msub>` | `\log_2` |
-| `<mi>arg</mi><mi>min</mi><msub><mrow/><mi>x</mi></msub>`    | `\arg\min_x`          |
+| `<mi>arg</mi><mi>min</mi><msub><mrow/><mi>x</mi></msub>`    | `\arg\min{}_x`        |
 | `<mi>sgn</mi><mo>&#x2061;</mo><mi>x</mi>`                   | `\operatorname{sgn} x` |
 | `<mi mathvariant="normal">E</mi><mo>&#x2061;</mo><mi>X</mi>` | `\operatorname{E} X` |
 | `<mi>s</mi><mi>i</mi><mi>n</mi><mi>x</mi>`                  | `sinx`                 |

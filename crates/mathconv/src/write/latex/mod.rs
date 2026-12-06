@@ -169,6 +169,19 @@ impl Format for Latex {
             }
             return;
         }
+        let relation_bar = matches!(text, "\u{2223}" | "\u{2225}")
+            && matches!(token.class, Class::Operator(operator) if operator.form != Form::Infix);
+        if relation_bar {
+            // Where a delimiter stands the divides sign and the parallel
+            // sign are the plain bars.
+            if text == "\u{2223}" {
+                w.char('|');
+            } else {
+                w.command("\\|");
+            }
+            w.ledger.written(token.text, 0);
+            return;
+        }
         if let Class::Operator(operator) = token.class
             && operator.stated.contains(Stated::FORM)
             && let Some(command) = class_command(operator, text, reread_form(w, id, operator, text))
@@ -199,19 +212,6 @@ impl Format for Latex {
             w.command("\\mid");
             w.ledger.written(token.text, 0);
             w.ask_space();
-            return;
-        }
-        let relation_bar = matches!(text, "\u{2223}" | "\u{2225}")
-            && matches!(token.class, Class::Operator(operator) if operator.form != Form::Infix);
-        if relation_bar {
-            // Where a delimiter stands the divides sign and the parallel
-            // sign are the plain bars.
-            if text == "\u{2223}" {
-                w.char('|');
-            } else {
-                w.command("\\|");
-            }
-            w.ledger.written(token.text, 0);
             return;
         }
         // The style command goes around the letters and digits only; a

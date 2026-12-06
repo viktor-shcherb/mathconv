@@ -1,0 +1,1 @@
+In LaTeX output, a left script directly before a base that starts with a letter or digit is braced, a degree sign as a script base keeps its own group, a point that starts a number stands against its digits, and the divides sign at the start of a row is the bar `|`.

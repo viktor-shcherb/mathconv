@@ -1,4 +1,4 @@
 input = '<math><mmultiscripts><mi>T</mi><mprescripts/><mi>a</mi><mi>b</mi><mi>c</mi><mi>d</mi></mmultiscripts></math>'
-expected = '{}_a^b{}_c^dT'
+expected = '{}_a^b{}_c^{d}T'
 tags = ["script"]
 origin = "hand-written"
