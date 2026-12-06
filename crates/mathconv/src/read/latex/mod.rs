@@ -99,7 +99,8 @@ struct Delimited {
 /// The body of the input: the text between the delimiters that enclose
 /// it, `$…$`, `$$…$$`, `\(…\)`, `\[…\]`, or an environment of a display
 /// such as `equation`, which stays part of the body; otherwise the whole
-/// input. Text after the closing delimiter is not converted; the formulas
+/// input. Delimiters around a body that begins and ends with an
+/// environment of a display make a display too. Text after the closing delimiter is not converted; the formulas
 /// in it are counted.
 fn delimited(input: &str) -> Delimited {
     let trimmed_start = input.len() - input.trim_start().len();
@@ -133,11 +134,27 @@ fn delimited(input: &str) -> Delimited {
         return whole;
     };
     let after = input.get(start + length + close.len()..).unwrap_or("");
+    let body = input.get(start..start + length).unwrap_or("");
     Delimited {
         body: TextRef::input(start, start + length),
-        display,
+        display: display || is_one_display_environment(body),
         extra: count_formulas(after),
     }
+}
+
+/// Whether `body` begins and ends with an environment of a display, such
+/// as `align`, which makes the formula a display whatever delimiters
+/// enclose it.
+fn is_one_display_environment(body: &str) -> bool {
+    let body = body.trim();
+    environment_name(body).is_some_and(|name| {
+        commands::is_display_environment(name)
+            && body
+                .strip_suffix('}')
+                .and_then(|rest| rest.strip_suffix(name))
+                .and_then(|rest| rest.trim_end().strip_suffix('{'))
+                .is_some_and(|rest| rest.trim_end().ends_with("\\end"))
+    })
 }
 
 /// The name of the environment that `text` begins, if it begins with

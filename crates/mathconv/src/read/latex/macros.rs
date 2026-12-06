@@ -252,7 +252,7 @@ impl DefinitionCommand {
 /// definition when it is incomplete, which the reader records; a
 /// definition that ends early defines nothing.
 pub fn define(lexer: &mut Lexer, command: DefinitionCommand, star: bool) -> Result<(), TextRef> {
-    let Some(name) = read_name(lexer) else {
+    let Some((name, internal)) = read_name(lexer) else {
         return Err(TextRef::EMPTY);
     };
     let definition = match command {
@@ -308,6 +308,7 @@ pub fn define(lexer: &mut Lexer, command: DefinitionCommand, star: bool) -> Resu
                 }
             }
             let meaning = match target.kind {
+                TokKind::Control if read_internal_rest(lexer, target) => return Ok(()),
                 TokKind::Control => Meaning::Alias(Span::Text(target.text)),
                 TokKind::Char(character) => Meaning::Character(character, Span::Text(target.text)),
                 _ => return Err(name),
@@ -331,6 +332,15 @@ pub fn define(lexer: &mut Lexer, command: DefinitionCommand, star: bool) -> Resu
             }
         }
     };
+    // A definition among TeX internals needs `@` as a letter, which
+    // only a package has; it is left out.
+    let body = match (definition.meaning, definition.body) {
+        (Meaning::Alias(Span::Text(target)), _) | (_, Span::Text(target)) => lexer.get(target),
+        _ => "",
+    };
+    if internal || uses_internals(body) {
+        return Ok(());
+    }
     if command == DefinitionCommand::Provide
         && (lexer
             .macros
@@ -344,21 +354,62 @@ pub fn define(lexer: &mut Lexer, command: DefinitionCommand, star: bool) -> Resu
     Ok(())
 }
 
-/// Reads the name of a definition, `\name` or `{\name}`, as the text of
-/// the name without its backslash.
-fn read_name(lexer: &mut Lexer) -> Option<TextRef> {
+/// Reads the name of the control sequence that a definition defines,
+/// braced or not, and whether it is a name of TeX internals, which goes
+/// on with `@` as `\\prd@parens` does where `@` is a letter. The rest
+/// of such a name is read too.
+fn read_name(lexer: &mut Lexer) -> Option<(TextRef, bool)> {
     let tok = lexer.next_raw_nonspace();
-    let tok = if tok.kind == TokKind::Open {
+    if tok.kind == TokKind::Open {
         let inner = lexer.next_raw_nonspace();
-        let close = lexer.next_raw_nonspace();
-        if close.kind != TokKind::Close {
-            lexer.back(close);
+        let mut internal = false;
+        loop {
+            let next = lexer.next_raw();
+            match next.kind {
+                TokKind::Close => break,
+                TokKind::End => {
+                    lexer.back(next);
+                    break;
+                }
+                _ => internal = true,
+            }
         }
-        inner
-    } else {
-        tok
-    };
-    (tok.kind == TokKind::Control).then(|| tok.name())
+        return (inner.kind == TokKind::Control).then(|| (inner.name(), internal));
+    }
+    if tok.kind != TokKind::Control {
+        return None;
+    }
+    Some((tok.name(), read_internal_rest(lexer, tok)))
+}
+
+/// Reads the rest of the name of the control sequence `tok` when it is a
+/// name of TeX internals: `\@` and the letters after it, or a name that
+/// goes on with `@`; returns whether it is one.
+fn read_internal_rest(lexer: &mut Lexer, tok: Tok) -> bool {
+    let mut internal = lexer.get(tok.name()) == "@";
+    let mut end = tok.text;
+    loop {
+        let next = lexer.next_raw();
+        let continues = matches!(next.kind, TokKind::Char(c) if c == '@' || (internal && c.is_ascii_alphabetic()))
+            && next.text.is_scratch() == end.is_scratch()
+            && next.text.start() == end.end();
+        if !continues {
+            lexer.back(next);
+            return internal;
+        }
+        internal = true;
+        end = next.text;
+    }
+}
+
+/// Whether a body uses TeX internals: a control sequence whose name is
+/// `@` or goes on with `@`.
+fn uses_internals(body: &str) -> bool {
+    body.split('\\').skip(1).any(|after| {
+        after
+            .trim_start_matches(|c: char| c.is_ascii_alphabetic())
+            .starts_with('@')
+    })
 }
 
 /// The number of parameters that `\newcommand` declares, 0 to 9.

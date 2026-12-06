@@ -1067,6 +1067,27 @@ impl<'a> Parser<'a> {
             }
             Command::Not => self.negation(tok),
             Command::Transparent => self.argument(tok),
+            Command::Kept => {
+                let mut head = tok.text;
+                if let Some(argument) = self.lex.read_raw_group()
+                    && argument.is_scratch() == head.is_scratch()
+                    && argument.end() >= head.end()
+                {
+                    let end = argument.end();
+                    let after = if head.is_scratch() {
+                        TextRef::scratch(end, end + 1)
+                    } else {
+                        TextRef::input(end, end + 1)
+                    };
+                    let closed = self.get(after) == "}";
+                    head = head.extended_to(end + usize::from(closed));
+                }
+                self.syntax.add(Syn::Verbatim {
+                    head,
+                    environment: false,
+                    square_brackets: 0,
+                })
+            }
             Command::Begin => self.environment(),
             Command::Mod(kind) => self.modulo(kind, tok),
             Command::Char => self.char_command(tok),

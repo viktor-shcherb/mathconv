@@ -1,0 +1,6 @@
+input = '\def\prd@parens#1{(#1)}\def\prd{\@ifnextchar\bgroup{\prd@parens}{}}\let\w\@empty\newcommand{\R}{\mathbb{R}} \R\@ + \prd{x}'
+expected = '\mathbb{R} + \prd{x}'
+source = "latex"
+tags = ["latex:macros"]
+origin = "hand-written"
+fallbacks = ["unknown-command"]

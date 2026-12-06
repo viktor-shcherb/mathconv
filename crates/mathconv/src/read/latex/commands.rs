@@ -91,10 +91,14 @@ pub enum Command {
     Limits(Option<bool>),
     Tag,
     /// A command that draws nothing and whose argument, when it takes
-    /// one, is left out too: `\label`, `\nonumber`, `\relax`.
+    /// one, is left out too: `\label`, `\nonumber`, `\relax`, `\@`, and
+    /// the size switches such as `\small`, which LaTeX ignores in math.
     Ignore(u8),
     /// A command that stands for its argument, as `\ensuremath` does.
     Transparent,
+    /// A command kept as written with its argument, whose argument is
+    /// not math: `\ce` and `\pu` of mhchem.
+    Kept,
     Begin,
     End,
     /// `\\` and `\cr`: the end of a row of a table.
@@ -169,6 +173,7 @@ const COMMANDS: &[(&str, Command)] = &[
     (":", C::Space(4)),
     (";", C::Space(5)),
     (">", C::Space(4)),
+    ("@", C::Ignore(0)),
     ("Bbb", C::Font(Variant::DoubleStruck)),
     ("Big", C::Big(2, Side::Plain)),
     ("Bigg", C::Big(4, Side::Plain)),
@@ -220,6 +225,7 @@ const COMMANDS: &[(&str, Command)] = &[
     ("cal", C::FontSwitch(Variant::Script)),
     ("cancel", C::Enclose(UP_STRIKE)),
     ("cases", C::PlainTable(TableKind::Cases, '{', '\0')),
+    ("ce", C::Kept),
     ("cfrac", C::Cfrac),
     ("char", C::Char),
     ("check", C::Accent('\u{2c7}', false)),
@@ -322,6 +328,7 @@ const COMMANDS: &[(&str, Command)] = &[
     ("pmod", C::Mod(ModKind::Parenthesized)),
     ("pod", C::Mod(ModKind::Pod)),
     ("providecommand", C::Define(DefinitionCommand::Provide)),
+    ("pu", C::Kept),
     ("qquad", C::Space(36)),
     ("quad", C::Space(18)),
     ("relax", C::Ignore(0)),

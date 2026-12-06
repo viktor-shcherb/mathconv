@@ -1,0 +1,5 @@
+input = '\ce{H2O + CO2 -> H2CO3} + \pu{3 mol}'
+expected = '\ce{H2O + CO2 -> H2CO3} + \pu{3 mol}'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"
