@@ -1,4 +1,4 @@
 input = '''<math><mtable columnalign="right left"><mlabeledtr><mtd><mtext>1</mtext></mtd><mtd/><mtd><mo>=</mo><mi>b</mi></mtd></mlabeledtr><mlabeledtr><mtd><mtext>2</mtext></mtd><mtd/><mtd><mo>=</mo><mi>d</mi></mtd></mlabeledtr></mtable></math>'''
-expected = '\begin{aligned} & = b \qquad \text{1} \\ & = d \qquad \text{2}\end{aligned}'
+expected = '\begin{aligned} & = b\qquad\text{1} \\ & = d\qquad\text{2}\end{aligned}'
 tags = ["table"]
 origin = "hand-written"

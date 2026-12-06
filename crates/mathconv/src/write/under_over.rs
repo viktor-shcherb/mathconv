@@ -232,9 +232,9 @@ pub enum Limits {
 
 /// How the base takes what is set below and above it as limits, by the
 /// operator dictionary and the known function names, and whatever the
-/// formula says about movable limits. An operator with movable limits,
-/// as a sum has, and a function name that takes limits, as `lim` does,
-/// take them plain. A large operator without movable limits, as an
+/// formula says about movable limits. An operator with movable limits
+/// that the formula keeps, as a sum has, and a function name that takes
+/// limits, as `lim` does, take them plain. A large operator without movable limits, as an
 /// integral is, takes them explicitly. Any other base does not.
 pub fn limits<F: Format>(w: &Writer<'_, F>, base: NodeId) -> Option<Limits> {
     let Kind::Token(Token { class, text, .. }) = w.tree.kind(base) else {
@@ -243,9 +243,13 @@ pub fn limits<F: Format>(w: &Writer<'_, F>, base: NodeId) -> Option<Limits> {
     let text = w.texts.get(text);
     match class {
         Class::FunctionName => tables::takes_limits(text).then_some(Limits::Plain),
-        Class::Operator(_) => {
+        Class::Operator(operator) => {
             let properties = tables::operator(text, Form::Prefix)?.properties;
-            if properties.contains(OperatorProperties::MOVABLE_LIMITS) {
+            if properties.contains(OperatorProperties::MOVABLE_LIMITS)
+                && operator
+                    .properties
+                    .contains(OperatorProperties::MOVABLE_LIMITS)
+            {
                 Some(Limits::Plain)
             } else {
                 properties

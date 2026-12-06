@@ -1,0 +1,5 @@
+input = '\left|\gamma\right\rangle = \langle a|\gamma\rangle\left|a\right\rangle'
+expected = '\left|\gamma\right\rangle = \langle a|\gamma\rangle\left|a\right\rangle'
+source = "latex"
+tags = ["latex", "fence"]
+origin = "hand-written"

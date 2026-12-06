@@ -1,0 +1,4 @@
+input = '<math><mi>N</mi><mo>Δ</mo><mi>E</mi><mo>+</mo><mi>x</mi><mo lspace="0" rspace="0">=</mo><mi>y</mi></math>'
+expected = 'N\Delta E + x = y'
+tags = ["row"]
+origin = "hand-written"

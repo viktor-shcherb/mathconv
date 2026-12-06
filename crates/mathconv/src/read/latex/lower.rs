@@ -117,7 +117,12 @@ impl Lowering<'_> {
     #[allow(clippy::too_many_lines, reason = "one arm per kind of node")]
     fn node(&mut self, id: SynId, slot: Slot) {
         match self.syntax.kind(id) {
-            Syn::List => self.list(id, slot),
+            // A group under a font switch is one identifier as the
+            // argument of a font command is: `{\rm GL}` as `\mathrm{GL}`.
+            Syn::List => match self.variant {
+                Some(variant) if self.joins(id, variant) => self.joined(id, variant),
+                _ => self.list(id, slot),
+            },
             Syn::Letter { text } if self.text(text).chars().any(tables::is_left_out) => {
                 self.symbol(text, slot);
             }
@@ -230,6 +235,11 @@ impl Lowering<'_> {
                 };
                 let node = self.tree.open(kind);
                 self.node(base, Slot::Fixed);
+                if stacked && limits == Limits::Stacked && self.math_style != MathStyle::Display {
+                    // Limits that `\limits` sets outside display style do
+                    // not move beside the operator.
+                    self.fix_limits(node.saturating_add(1));
+                }
                 let outer = self.math_style;
                 self.math_style = outer.script();
                 for part in [below, above] {
@@ -351,6 +361,32 @@ impl Lowering<'_> {
         }
     }
 
+    /// Clears the movable limits of the operator at `id`.
+    fn fix_limits(&mut self, id: NodeId) {
+        if let Kind::Token(token) = self.tree.kind(id)
+            && let Class::Operator(mut operator) = token.class
+            && operator
+                .properties
+                .contains(OperatorProperties::MOVABLE_LIMITS)
+        {
+            operator
+                .properties
+                .set(OperatorProperties::MOVABLE_LIMITS, false);
+            let texts = Texts {
+                input: self.input,
+                scratch: self.scratch,
+            };
+            self.tree.replace(
+                id,
+                Kind::Token(Token {
+                    class: Class::Operator(operator),
+                    ..token
+                }),
+                texts,
+            );
+        }
+    }
+
     /// Whether a base takes its scripts as limits in display style: a
     /// large operator with movable limits, as a sum is, or a function name
     /// that takes limits, as `lim` is.
@@ -417,22 +453,32 @@ impl Lowering<'_> {
     /// upright or other style that is not italic are one identifier, as
     /// `\mathrm{dx}` names one thing.
     fn font_content(&mut self, content: SynId, slot: Slot, variant: Variant) {
-        if variant == Variant::Italic || self.syntax.kind(content) != Syn::List {
+        if self.joins(content, variant) {
+            self.joined(content, variant);
+        } else {
             self.node(content, slot);
-            return;
         }
-        // Letters with the digits, ordinary symbols and accented letters
-        // among them are one identifier, as `\mathrm{k_10}` writes one.
+    }
+
+    /// Whether the list `content` in `variant` is one identifier: letters
+    /// with the digits, ordinary symbols and accented letters among
+    /// them, as `\mathrm{k_10}` writes one, in a style that is not
+    /// italic.
+    fn joins(&self, content: SynId, variant: Variant) -> bool {
+        if variant == Variant::Italic || self.syntax.kind(content) != Syn::List {
+            return false;
+        }
         let mut letters = 0;
-        let joins = self.syntax.children(content).count() > 1
+        self.syntax.children(content).count() > 1
             && self.syntax.children(content).all(|child| {
                 letters += usize::from(matches!(self.syntax.kind(child), Syn::Letter { .. }));
                 self.identifier_part(child).is_some()
-            });
-        if !joins || letters == 0 {
-            self.node(content, slot);
-            return;
-        }
+            })
+            && letters > 0
+    }
+
+    /// Lowers the list `content`, which [`Self::joins`], as one identifier.
+    fn joined(&mut self, content: SynId, variant: Variant) {
         let start = self.scratch.len();
         for child in self.syntax.children(content) {
             match self.identifier_part(child) {
@@ -521,19 +567,8 @@ impl Lowering<'_> {
             self.symbol(kept, slot);
             return;
         }
-        let mut chars = characters.chars();
-        let first = chars.next();
-        let single = chars.next().is_none();
-        let letter_like = first.is_some_and(|c| {
-            single
-                && (c.is_alphabetic()
-                    || matches!(
-                        c,
-                        '\u{221e}' | '\u{2202}' | '\u{2207}' | '\u{2205}' | '\u{2300}'
-                    ))
-        });
-        let listed = tables::operator(characters, Form::Infix).is_some();
-        if letter_like || (!listed && !is_prime(characters)) {
+        let single = characters.chars().nth(1).is_none();
+        if !tables::is_operator_symbol(characters) && !is_prime(characters) {
             let variant = match self.variant {
                 Some(variant) => variant,
                 None if single => Variant::Italic,

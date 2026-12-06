@@ -1,0 +1,5 @@
+input = '90° + x^2° = °'
+expected = '90^{\circ} + x^2{}^{\circ} = {}^{\circ}'
+source = "latex"
+tags = ["latex", "script"]
+origin = "hand-written"

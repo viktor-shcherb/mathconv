@@ -13,8 +13,8 @@ use super::{Emitter, Format, Piece, RunKind, Writer, prime_count};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
-    Class, Dimensions, FractionLine, Kind, NodeId, Notations, Style, TableRole, TextRef, Texts,
-    Token, Tree, UnderOver, Variant, Verbatim,
+    Class, Dimensions, FractionLine, Kind, NodeId, Notations, Operator, Style, TableRole, TextRef,
+    Texts, Token, Tree, UnderOver, Variant, Verbatim,
 };
 use crate::write::under_over::{Shape, shape};
 use crate::{Recorded, TextOptions};
@@ -83,8 +83,11 @@ impl Format for Text {
     }
 
     /// No operator gets spaces inside a script.
-    fn spaced_in_script(_text: &str) -> bool {
-        false
+    fn spacing(token: Token, _text: &str, in_script: bool) -> Option<Operator> {
+        match token.class {
+            Class::Operator(operator) if !in_script => Some(operator),
+            _ => None,
+        }
     }
 
     fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine) {

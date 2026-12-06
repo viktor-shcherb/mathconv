@@ -1,0 +1,5 @@
+input = '\begin{cases} \sum\limits_{j=1}^n a & \sum_{j=1}^n b \end{cases}'
+expected = '\begin{cases} \sum\limits_{j=1}^n a & \sum_{j=1}^n b\end{cases}'
+source = "latex"
+tags = ["latex", "under-over"]
+origin = "hand-written"

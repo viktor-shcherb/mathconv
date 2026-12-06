@@ -1,0 +1,5 @@
+input = 'a = b \tag{1}'
+expected = 'a = b\qquad\text{(1)}'
+source = "latex"
+tags = ["latex", "table"]
+origin = "hand-written"

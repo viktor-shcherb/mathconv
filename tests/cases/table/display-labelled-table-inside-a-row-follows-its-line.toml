@@ -1,5 +1,5 @@
 input = '''<math display="block"><mi>x</mi><mo>=</mo><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mlabeledtr><mlabeledtr><mtd><mtext>(2)</mtext></mtd><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mlabeledtr></mtable></math>'''
-expected = 'x = \begin{aligned}a & = b \qquad \text{(1)} \\ c & = d \qquad \text{(2)}\end{aligned}'
+expected = 'x = \begin{aligned}a & = b\qquad\text{(1)} \\ c & = d\qquad\text{(2)}\end{aligned}'
 tags = ["table"]
 origin = "hand-written"
 display = true

@@ -1,0 +1,5 @@
+input = '\left\{\gamma\left|\phi\in H\right.\right\}'
+expected = '\{\gamma\left|\phi \in H\right.\}'
+source = "latex"
+tags = ["latex", "fence"]
+origin = "hand-written"

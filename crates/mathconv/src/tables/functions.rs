@@ -23,6 +23,7 @@ pub const FUNCTIONS: &[&str] = &[
     "hom",
     "inf",
     "ker",
+    "lg",
     "lim",
     "liminf",
     "limsup",

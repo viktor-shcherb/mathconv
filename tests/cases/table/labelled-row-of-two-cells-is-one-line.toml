@@ -1,4 +1,4 @@
 input = '''<math><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mlabeledtr></mtable></math>'''
-expected = 'ab \qquad \text{(1)}'
+expected = 'ab\qquad\text{(1)}'
 tags = ["table"]
 origin = "hand-written"

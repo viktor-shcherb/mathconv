@@ -119,7 +119,7 @@ lines = (
 mathconv.convert('<math display="block">' + lines + "</math>")
 # '\\begin{align*}a & = b \\tag*{(2)} \\\\ c & = d \\tag*{(3)}\\end{align*}'
 mathconv.convert("<math>" + lines + "</math>")
-# '\\begin{aligned}a & = b \\qquad \\text{(2)} \\\\ c & = d \\qquad \\text{(3)}\\end{aligned}'
+# '\\begin{aligned}a & = b\\qquad\\text{(2)} \\\\ c & = d\\qquad\\text{(3)}\\end{aligned}'
 mathconv.convert('<math display="block">' + lines + "</math>", drop_labels=True)
 # '\\begin{aligned}a & = b \\\\ c & = d\\end{aligned}'
 ```

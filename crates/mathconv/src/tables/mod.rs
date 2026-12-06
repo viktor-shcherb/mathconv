@@ -457,6 +457,29 @@ fn entries(text: &str) -> &'static [(&'static str, Form, u8, u8, OperatorPropert
     rest.get(..len).unwrap_or(&[])
 }
 
+/// Whether `text` is one letter-like character: a letter, or one of
+/// the symbols that stand for quantities, such as infinity and the
+/// partial differential.
+pub fn is_letter_like(text: &str) -> bool {
+    let mut chars = text.chars();
+    match (chars.next(), chars.next()) {
+        (Some(c), None) => {
+            c.is_alphabetic()
+                || matches!(
+                    c,
+                    '\u{221e}' | '\u{2202}' | '\u{2207}' | '\u{2205}' | '\u{2300}'
+                )
+        }
+        _ => false,
+    }
+}
+
+/// Whether a symbol written as `text` is an operator: it is in the
+/// operator dictionary and is not letter-like.
+pub fn is_operator_symbol(text: &str) -> bool {
+    !is_letter_like(text) && operator(text, Form::Infix).is_some()
+}
+
 /// The operator dictionary entry for an operator in a form.
 pub fn dictionary_operator(text: &str, form: Form) -> Operator {
     let entry = operator(text, form);

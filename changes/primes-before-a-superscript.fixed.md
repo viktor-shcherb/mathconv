@@ -1,0 +1,1 @@
+In LaTeX output, a superscript that starts with primes writes the primes as apostrophes and the rest after `^`, which TeX joins to them: `<msup><mi>f</mi><mrow><mo>′</mo><mn>2</mn></mrow></msup>` gave `f^{'2}`, which TeX sets as a prime raised inside the superscript, and now gives `f'^2`.

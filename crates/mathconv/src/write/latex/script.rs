@@ -257,7 +257,8 @@ fn is_atom(w: &Writer<'_, Latex>, id: NodeId) -> bool {
 
 /// Writes the subscript and the superscript that attach to what was
 /// written before, the subscript first. An empty script is left out. A
-/// superscript of primes is written as apostrophes. The writer notes
+/// superscript of primes is written as apostrophes, and the primes that
+/// start a longer superscript too, before the rest. The writer notes
 /// the scripts that the item then carries, which a script or a prime
 /// after it must not join. The space that the last item asked for comes
 /// after the scripts. When `followed`, a letter
@@ -274,6 +275,28 @@ pub(super) fn scripts(w: &mut Writer<'_, Latex>, sub: NodeId, sup: NodeId, follo
     let superscript = if w.is_primes(sup) {
         w.in_script(|w| w.node(sup));
         Superscript::Primes
+    } else if let Some(primes) = leading_primes(w, sup) {
+        // Primes and more: the apostrophes, then the rest as a
+        // superscript, which joins them, as in `f''^2`.
+        w.in_script(|w| {
+            for child in w.tree.children(sup).take(primes) {
+                w.node(child);
+            }
+        });
+        let mut rest = w.tree.children(sup).skip(primes);
+        if let (Some(only), None) = (rest.next(), rest.next()) {
+            part(w, '^', only, brace);
+        } else {
+            w.char('^');
+            w.in_script(|w| {
+                w.open_group();
+                for child in w.tree.children(sup).skip(primes) {
+                    w.node(child);
+                }
+                w.close_group();
+            });
+        }
+        Superscript::Other
     } else if !w.is_blank(sup) {
         part(w, '^', sup, brace);
         Superscript::Other
@@ -287,6 +310,20 @@ pub(super) fn scripts(w: &mut Writer<'_, Latex>, sub: NodeId, sup: NodeId, follo
     if space {
         w.ask_space();
     }
+}
+
+/// How many prime tokens start the row `id` when more items follow
+/// them; none when no prime starts it.
+fn leading_primes(w: &Writer<'_, Latex>, id: NodeId) -> Option<usize> {
+    if !w.tree.is_row(id) {
+        return None;
+    }
+    let primes = w
+        .tree
+        .children(id)
+        .take_while(|&child| w.is_primes(child))
+        .count();
+    (primes > 0 && w.tree.children(id).nth(primes).is_some()).then_some(primes)
 }
 
 /// Writes a script after its marker: bare when it is one Latin letter or

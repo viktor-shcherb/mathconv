@@ -113,15 +113,15 @@ fn label(w: &mut Writer<'_, Latex>, label: Option<NodeId>, tagged: bool) {
     let Some(label) = label.filter(|&label| !w.tree.is_empty(label)) else {
         return;
     };
-    w.ask_space();
     if tagged {
+        w.ask_space();
         w.command("\\tag*");
         w.open_group();
         label_text(w, label);
         w.close_group();
     } else {
+        // Written as the space `\qquad` that reading it gives.
         w.command("\\qquad");
-        w.ask_space();
         w.node(label);
     }
 }
@@ -168,6 +168,12 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
         environment => environment,
     };
     let tagged = matches!(environment, Environment::Align | Environment::Gather);
+    // LaTeX sets the cells of every environment but the equation ones
+    // in text style.
+    let text_style = !matches!(
+        environment,
+        Environment::Aligned | Environment::Align | Environment::Gathered | Environment::Gather
+    );
     w.command("\\begin");
     w.open_group();
     w.out.push_str(environment.name());
@@ -195,6 +201,18 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
     let ahead = matches!(environment, Environment::Aligned | Environment::Align)
         && columns.first().is_some_and(|c| c.align == Align::Left)
         && width == 1;
+    w.cells(id, text_style, |w| rows(w, id, row_lines, ahead, tagged));
+    w.cancel_space();
+    w.out.push_str("\\end");
+    w.open_group();
+    w.out.push_str(environment.name());
+    w.close_group();
+}
+
+/// Writes the rows of the table `id`, with the lines between them, each
+/// row's cells and its label; with `ahead`, each line behind an empty
+/// left-hand side.
+fn rows(w: &mut Writer<'_, Latex>, id: NodeId, row_lines: &[Line], ahead: bool, tagged: bool) {
     for (index, row) in w.tree.rows(id).enumerate() {
         if index > 0 {
             w.ask_space();
@@ -224,11 +242,6 @@ fn write(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32, su
         }
         label(w, row.label, tagged);
     }
-    w.cancel_space();
-    w.out.push_str("\\end");
-    w.open_group();
-    w.out.push_str(environment.name());
-    w.close_group();
 }
 
 /// Whether the table `id` has labelled rows.

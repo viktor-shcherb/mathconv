@@ -12,13 +12,13 @@ mod under_over;
 
 use std::ops::Range;
 
-use super::{Emitter, Format, Held, Piece, RunKind, Superscript, Writer, has_raw_tag};
+use super::{Emitter, Format, Held, Last, Piece, RunKind, Superscript, Writer, has_raw_tag};
 use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::Texts;
 use crate::tree::{
-    Class, Dimensions, Form, FractionLine, Kind, MAX_SPACE, MathStyle, NodeId, Notations, Style,
-    TableRole, TextRef, Token, Tree, UnderOver, Variant, Verbatim,
+    Class, Dimensions, Form, FractionLine, Kind, MAX_SPACE, MathStyle, NodeId, Notations, Operator,
+    OperatorProperties, Style, TableRole, TextRef, Token, Tree, UnderOver, Variant, Verbatim,
 };
 use crate::{Delimiters, FallbackCode, LatexOptions, Recorded};
 
@@ -335,9 +335,43 @@ impl Format for Latex {
 
     /// Operators written as one character get no spaces inside a script;
     /// operators written as commands keep them.
-    fn spaced_in_script(text: &str) -> bool {
-        text.chars()
-            .any(|character| matches!(spelling(character, Class::Identifier), Spelling::Command(_)))
+    /// The spaces of a token are the ones reading the output gives it:
+    /// an operator set in another atom class keeps its own, an operator
+    /// in the dictionary has the dictionary's for its form, and a
+    /// letter-like operator has none. An identifier that is an operator
+    /// symbol other than a fence or a bar has the dictionary's infix
+    /// spaces.
+    /// Inside a script, only an operator spelled with a command keeps
+    /// them.
+    fn spacing(token: Token, text: &str, in_script: bool) -> Option<Operator> {
+        let operator = match token.class {
+            Class::Operator(_) if tables::is_letter_like(text) => return None,
+            Class::Operator(operator)
+                if !(operator.form_fixed && class_command(operator, text).is_some())
+                    && tables::is_operator_symbol(text) =>
+            {
+                Operator {
+                    properties: operator.properties,
+                    ..tables::dictionary_operator(text, operator.form)
+                }
+            }
+            Class::Operator(operator) => operator,
+            Class::Identifier
+                if tables::is_operator_symbol(text) && !matches!(text, "\u{2223}" | "\u{2225}") =>
+            {
+                let operator = tables::dictionary_operator(text, Form::Infix);
+                if operator.properties.contains(OperatorProperties::FENCE) {
+                    return None;
+                }
+                operator
+            }
+            _ => return None,
+        };
+        let spaced = !in_script
+            || text.chars().any(|character| {
+                matches!(spelling(character, Class::Identifier), Spelling::Command(_))
+            });
+        spaced.then_some(operator)
     }
 
     fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine) {
@@ -550,8 +584,18 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
         match spelling {
             Spelling::Char(character) => w.char(character),
             Spelling::Command(command) | Spelling::Text(command) => {
-                w.command(command);
-                // The degree sign is written as a superscript.
+                // The degree sign is written as a superscript, on an
+                // empty group unless it can attach to the item before it,
+                // as a script on an empty base does.
+                let attached = character == '\u{b0}'
+                    && w.held.superscript == Superscript::None
+                    && matches!(w.last, Last::Char(c) if c.is_alphanumeric() || matches!(c, ')' | ']' | '|'));
+                w.command(
+                    command
+                        .strip_prefix("{}")
+                        .filter(|_| attached)
+                        .unwrap_or(command),
+                );
                 if character == '\u{b0}' {
                     w.hold(Held {
                         subscript: false,

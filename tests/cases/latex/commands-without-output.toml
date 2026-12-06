@@ -1,0 +1,6 @@
+input = '''a\xspace + {\small b} \require{cancel} + \lg x + a\
+b'''
+expected = 'a + b + \lg x + a\ b'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

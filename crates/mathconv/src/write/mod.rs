@@ -21,8 +21,8 @@ use crate::ledger::Ledger;
 use crate::tables;
 use crate::tree::{
     Children, Class, Dimensions, Features, Form, FractionLine, Kind, Line, MathStyle, NodeId,
-    Notations, OperatorProperties, Style, TableRole, TextRef, Texts, Token, Tree, UnderOver,
-    Variant, Verbatim,
+    Notations, Operator, OperatorProperties, Style, TableRole, TextRef, Texts, Token, Tree,
+    UnderOver, Variant, Verbatim,
 };
 use crate::{FallbackCode, Recorded};
 
@@ -73,9 +73,11 @@ pub trait Format: Sized {
     /// Writes a run of nodes that are pieces of one kind: of one text,
     /// or letters in one style.
     fn run(w: &mut Writer<'_, Self>, kind: RunKind, nodes: impl Iterator<Item = NodeId>);
-    /// Whether an operator spelled from `text` keeps its spaces inside a
-    /// script, a limit or a root index.
-    fn spaced_in_script(text: &str) -> bool;
+    /// The operator whose spaces the format writes around a token that
+    /// is not primes, or none for a token without spaces; `in_script`
+    /// tells whether the token stands in a script, a limit or a root
+    /// index.
+    fn spacing(token: Token, text: &str, in_script: bool) -> Option<Operator>;
     fn fraction(w: &mut Writer<'_, Self>, id: NodeId, line: FractionLine);
     fn script(w: &mut Writer<'_, Self>, id: NodeId, right_pairs: u32, left_pairs: u32);
     fn under_over(w: &mut Writer<'_, Self>, id: NodeId, under_over: UnderOver);
@@ -232,11 +234,36 @@ impl<'a, F: Format> Writer<'a, F> {
     /// The math style in which the node being written is set: display
     /// style in a display formula and text style in an inline one, a
     /// smaller style in the parts of fractions, in scripts, limits and
-    /// root indexes, and text style in the cells of matrices, as LaTeX
-    /// sets them, unless a `Style` node sets one. Where the writer does
+    /// root indexes, and text style in the cells of tables that the
+    /// format sets so (see [`Self::cells`]), as LaTeX sets them, unless a
+    /// `Style` node sets one. Where the writer does
     /// not follow math styles, the style of the whole formula.
     pub fn math_style(&self) -> MathStyle {
         self.style.unwrap_or(self.top_style)
+    }
+
+    /// Writes the cells of the table `id` with `write`, in the style of
+    /// the table, or with `text_style` in text style or a smaller style
+    /// in force, as LaTeX sets those of matrices, arrays and cases.
+    pub fn cells(&mut self, id: NodeId, text_style: bool, write: impl FnOnce(&mut Self)) {
+        let Some(style) = self.style else {
+            write(self);
+            return;
+        };
+        let outer = (self.parent, self.style);
+        let style = if self.parent == id {
+            style
+        } else {
+            self.style_of(id, style)
+        };
+        self.style = Some(if text_style {
+            style.max(MathStyle::Text)
+        } else {
+            style
+        });
+        self.parent = id;
+        write(self);
+        (self.parent, self.style) = outer;
     }
 
     /// Writes node `id`, a node whose kind sets the math style of its
@@ -269,10 +296,6 @@ impl<'a, F: Format> Writer<'a, F> {
             Kind::Fraction { .. } => style.fraction(),
             Kind::Root if !in_first => MathStyle::ScriptScript,
             Kind::Script { .. } | Kind::UnderOver(_) if !in_first => style.script(),
-            Kind::Table {
-                role: TableRole::Matrix,
-                ..
-            } => style.max(MathStyle::Text),
             Kind::Style(Style {
                 math_style: Some(set),
                 ..
@@ -574,9 +597,7 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
-    /// Writes a token between the spaces the operator dictionary gives an
-    /// operator. Inside a script, an operator keeps its spaces only when
-    /// the format says so.
+    /// Writes a token between the spaces that the format gives it.
     fn token(&mut self, token: Token) {
         let text = self.texts.get(token.text);
         if text.is_empty() {
@@ -584,13 +605,10 @@ impl<'a, F: Format> Writer<'a, F> {
         }
         // Primes touch what they follow, however many one token holds.
         let primes = text.chars().all(|c| prime_count(c) > 0);
-        let spacing = match token.class {
-            Class::Operator(operator)
-                if !primes && (!self.in_script || F::spaced_in_script(text)) =>
-            {
-                Some(operator)
-            }
-            _ => None,
+        let spacing = if primes {
+            None
+        } else {
+            F::spacing(token, text, self.in_script)
         };
         let after_tight = std::mem::take(&mut self.tight);
         if let Some(operator) = spacing {

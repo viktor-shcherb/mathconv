@@ -560,7 +560,6 @@ impl Lowering<'_> {
         for (name, property) in [
             (Attr::Stretchy, OperatorProperties::STRETCHY),
             (Attr::LargeOp, OperatorProperties::LARGE_OPERATOR),
-            (Attr::MovableLimits, OperatorProperties::MOVABLE_LIMITS),
             (Attr::Fence, OperatorProperties::FENCE),
             (Attr::Separator, OperatorProperties::SEPARATOR),
             (Attr::Accent, OperatorProperties::ACCENT),

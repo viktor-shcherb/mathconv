@@ -1,0 +1,5 @@
+input = '\left< \phi \right> = \bigl<a\bigr>'
+expected = '\langle\phi\rangle = \bigl\langle a\bigr\rangle'
+source = "latex"
+tags = ["latex", "fence"]
+origin = "hand-written"

@@ -211,9 +211,9 @@ as `sin` in `sin x`. The **known function names** are those that both
 KaTeX and MathJax define as operator commands:
 
 `arccos`, `arcsin`, `arctan`, `arg`, `cos`, `cosh`, `cot`, `coth`,
-`csc`, `deg`, `det`, `dim`, `exp`, `gcd`, `hom`, `inf`, `ker`, `lim`,
-`liminf`, `limsup`, `ln`, `log`, `max`, `min`, `Pr`, `sec`, `sin`,
-`sinh`, `sup`, `tan`, `tanh`.
+`csc`, `deg`, `det`, `dim`, `exp`, `gcd`, `hom`, `inf`, `ker`, `lg`,
+`lim`, `liminf`, `limsup`, `ln`, `log`, `max`, `min`, `Pr`, `sec`,
+`sin`, `sinh`, `sup`, `tan`, `tanh`.
 
 ### Function names that are also units
 

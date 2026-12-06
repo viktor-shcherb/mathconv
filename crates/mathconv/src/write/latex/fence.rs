@@ -35,12 +35,14 @@ pub(super) fn fence(w: &mut Writer<'_, Latex>, id: NodeId, stretchy: bool) {
             return;
         }
     }
-    // A delimiter of a fixed size keeps it.
+    // A delimiter of a fixed size keeps it. A bar that does not pair
+    // without them keeps `\left` and `\right` at any height, so that
+    // reading the output pairs it again.
     let sized = stretchy
         && ![parts.open, parts.close]
             .iter()
             .any(|&delimiter| has_fixed_size(w, delimiter))
-        && w.tree.is_tall(parts.content)
+        && (w.tree.is_tall(parts.content) || !is_pair(text(w, parts.open), text(w, parts.close)))
         && [parts.open, parts.close]
             .iter()
             .all(|&delimiter| sizable(w, delimiter))
@@ -75,6 +77,15 @@ fn side(w: &mut Writer<'_, Latex>, delimiter: NodeId, side: Form) {
 
 fn text<'a>(w: &Writer<'a, Latex>, delimiter: NodeId) -> &'a str {
     w.delimiter_text(delimiter)
+}
+
+/// Whether reading the delimiters without `\left` and `\right` pairs
+/// them again: unless a bar stands with another delimiter, or opens
+/// without one, where reading takes it for a relation or pairs it with
+/// another bar.
+fn is_pair(open: &str, close: &str) -> bool {
+    let bar = |text: &str| matches!(text, "|" | "\u{2016}");
+    bar(open) == bar(close) || open.is_empty()
 }
 
 /// Whether `\left` and `\right` take the delimiter in both KaTeX and

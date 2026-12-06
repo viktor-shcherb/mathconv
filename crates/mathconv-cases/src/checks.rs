@@ -106,13 +106,17 @@ struct Scripts {
 /// The byte offset of the first script in LaTeX math that TeX rejects
 /// as a second superscript or a second subscript of one item, such as
 /// the second `^` in `x^2^3` or the prime in `x^2'`, which is a
-/// superscript. An item is a character, a control sequence or a braced
+/// superscript. A superscript directly after primes joins them, as in
+/// `f'^2`. An item is a character, a control sequence or a braced
 /// group; spaces are ignored, and the argument of a `\text` command is
 /// not math.
 pub fn double_script(tex: &str) -> Option<usize> {
     let mut stack = vec![Scripts::default()];
     let mut characters = tex.char_indices().peekable();
+    // Whether a prime came last, which a superscript may follow and join.
+    let mut after_prime = false;
     while let Some((at, character)) = characters.next() {
+        let primes_end = std::mem::replace(&mut after_prime, character == '\'');
         let mut is_item = true;
         match character {
             '\\' => {
@@ -132,7 +136,10 @@ pub fn double_script(tex: &str) -> Option<usize> {
             '^' | '_' | '\'' => {
                 let top = stack.last_mut()?;
                 let second = match character {
-                    '^' => top.sup != Superscript::None,
+                    '^' => {
+                        top.sup == Superscript::Power
+                            || (top.sup == Superscript::Primes && !primes_end)
+                    }
                     '_' => top.sub,
                     _ => top.sup == Superscript::Power,
                 };
@@ -307,6 +314,8 @@ mod tests {
             "\\left(x\\right)^2'",
             "\\mathrm{a}{}^{\\circ}^{\\circ}",
             "\\overbrace{x}^a^b",
+            "f' ^2",
+            "f'_1^2",
         ] {
             assert!(double_script(tex).is_some(), "{tex}");
         }
@@ -336,6 +345,8 @@ mod tests {
             "\\overbrace{x}^a_b",
             "{}^{\\circ}{}^{\\circ}",
             "x\\mathrm{^2}^3",
+            "f'^2",
+            "f_1''^{ab}",
         ] {
             assert_eq!(double_script(tex), None, "{tex}");
         }

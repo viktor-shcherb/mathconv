@@ -1,0 +1,4 @@
+input = '<math><mi>X</mi><mi>∼</mi><mi>Y</mi><mi>=</mi><mn>1</mn></math>'
+expected = 'X \sim Y = 1'
+tags = ["row"]
+origin = "hand-written"

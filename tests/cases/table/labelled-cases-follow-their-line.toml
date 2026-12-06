@@ -1,5 +1,5 @@
 input = '''<math display="block"><mi>f</mi><mo>=</mo><mo>{</mo><mtable columnalign="left left"><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>x</mi></mtd><mtd><mi>x</mi><mo>≥</mo><mn>0</mn></mtd></mlabeledtr><mlabeledtr><mtd><mtext>(2)</mtext></mtd><mtd><mo>-</mo><mi>x</mi></mtd><mtd><mi>x</mi><mo>&lt;</mo><mn>0</mn></mtd></mlabeledtr></mtable></math>'''
-expected = 'f = \begin{cases}x & x \geq 0 \qquad \text{(1)} \\ -x & x < 0 \qquad \text{(2)}\end{cases}'
+expected = 'f = \begin{cases}x & x \geq 0\qquad\text{(1)} \\ -x & x < 0\qquad\text{(2)}\end{cases}'
 tags = ["table"]
 origin = "hand-written"
 display = true

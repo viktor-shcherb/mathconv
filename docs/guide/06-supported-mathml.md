@@ -48,7 +48,7 @@ converts these elements:
 
 | Elements | Converted as |
 |----------|--------------|
-| `mi`, `mn`, `mo` | identifiers, numbers and operators, with letter styles from `mathvariant` and operator properties from the MathML operator dictionary and the attributes `form`, `stretchy`, `largeop`, `movablelimits`, `fence`, `separator` and `accent` |
+| `mi`, `mn`, `mo` | identifiers, numbers and operators, with letter styles from `mathvariant` and operator properties from the MathML operator dictionary and the attributes `form`, `stretchy`, `largeop`, `fence`, `separator` and `accent` |
 | `mtext`, `ms` | text; an `ms` keeps its quotes, from `lquote` and `rquote` |
 | `mspace` | horizontal space of its `width`; a `linebreak` of `newline` or `indentingnewline` keeps the parts apart |
 | `mrow`, `mstyle`, `mpadded`, `merror` | their children in a row; `mathvariant` on `mstyle` applies to the tokens inside |

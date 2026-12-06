@@ -197,7 +197,9 @@ markup holds one prime character per element or several in one. TeX
 reads an apostrophe as a superscript, so a prime is written as one only
 where it can be the first superscript of the item before it. A
 superscript made only of primes has no `^`, and follows the subscript. A
-superscript with other content keeps its braces.
+superscript that starts with primes and holds more writes the primes,
+then `^` with the rest, which TeX joins to them; any other superscript
+with content keeps its braces.
 
 - After an item that already has a superscript, the prime follows an
   empty group, which carries it and keeps it from joining the
@@ -220,6 +222,7 @@ superscript with other content keeps its braces.
 | `<mi>f</mi><mo>′</mo>`                                                 | `f'`                    |
 | `<msup><mi>T</mi><mo>′′</mo></msup>`                                   | `T''`                   |
 | `<msubsup><mi>f</mi><mi>n</mi><mo>′</mo></msubsup>`                    | `f_n'`                  |
+| `<msup><mi>f</mi><mrow><mo>′</mo><mn>2</mn></mrow></msup>`             | `f'^2`                  |
 | `<msup><mi>x</mi><mo>'</mo></msup>`                                    | `x'`                    |
 | `<msup><mi>s</mi><mn>2</mn></msup><mo>′</mo>`                          | `s^2{}'`                |
 | `<msup><mi>s</mi><mn>2</mn></msup><mo>′</mo><mo>′</mo>`                | `s^2{}''`               |
@@ -723,8 +726,9 @@ a formula should read as a person types it. The items below and above
 an operator that LaTeX sets with limits in display style, such as `\sum`
 or `\bigcup`, and above a function name that takes limits (the names
 listed in [Concepts](09-concepts.md#function-names-that-take-limits)),
-are written as its subscript and superscript, whatever the markup says
-about movable limits, and `\limits` is never written for them. An
+are written as its subscript and superscript, whatever MathML says
+about movable limits, and `\limits` is not written for them, except
+where LaTeX source sets them with `\limits` outside display style. An
 integral is set with its limits beside it, so under and over items of
 an operator such as `\int` or `\oint` keep `\limits`, and subscripts
 and superscripts do not. Any other base takes its items by rule U4.
@@ -1322,7 +1326,7 @@ input:  <mtable>
           <mlabeledtr><mtd><mtext>(2)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mlabeledtr>
           <mlabeledtr><mtd><mtext>(3)</mtext></mtd><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mlabeledtr>
         </mtable>
-output: \begin{aligned}a & = b \qquad \text{(2)} \\ c & = d \qquad \text{(3)}\end{aligned}
+output: \begin{aligned}a & = b\qquad\text{(2)} \\ c & = d\qquad\text{(3)}\end{aligned}
 ```
 
 A row label of an `mlabeledtr` is the first child when another child

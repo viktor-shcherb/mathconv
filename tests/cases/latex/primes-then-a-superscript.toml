@@ -1,0 +1,5 @@
+input = '''u''^2 + f_1'^{ab}'''
+expected = '''u''^2 + f_1'^{ab}'''
+source = "latex"
+tags = ["latex", "script"]
+origin = "hand-written"

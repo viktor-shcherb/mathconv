@@ -1216,11 +1216,14 @@ impl<'a> Parser<'a> {
     }
 
     /// Reads the delimiter after `\left`, `\right`, `\middle` or `\big`:
-    /// a symbol, or none for `.`.
+    /// a symbol, or none for `.`. As a delimiter, `<` and `>` are angle
+    /// brackets.
     fn delimiter(&mut self) -> Option<SynId> {
         let tok = self.lex.next_nonspace();
         match tok.kind {
             TokKind::Char('.') => None,
+            TokKind::Char('<') => Some(self.static_symbol('\u{27e8}')),
+            TokKind::Char('>') => Some(self.static_symbol('\u{27e9}')),
             TokKind::Char(_) => Some(self.syntax.add(Syn::Symbol { text: tok.text })),
             TokKind::Control => {
                 let name = self.get(tok.name());
@@ -1926,8 +1929,8 @@ fn delimiter_character(name: &str) -> Option<char> {
         "\\{" | "\\lbrace" => Some('{'),
         "\\}" | "\\rbrace" => Some('}'),
         "\\|" | "\\Vert" => Some('\u{2016}'),
-        "\\langle" => Some('\u{27e8}'),
-        "\\rangle" => Some('\u{27e9}'),
+        "\\langle" | "<" => Some('\u{27e8}'),
+        "\\rangle" | ">" => Some('\u{27e9}'),
         "\\vert" => Some('|'),
         _ => name
             .strip_prefix('\\')

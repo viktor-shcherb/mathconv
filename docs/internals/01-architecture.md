@@ -350,8 +350,8 @@ Lowering also resolves what MathML leaves to defaults:
   for the rule that recognises function names.
 - **Operators.** Each operator token gets its form from its position or
   its `form` attribute, and its properties from the operator
-  dictionary, adjusted by the `stretchy`, `largeop`, `movablelimits`,
-  `fence`, `separator` and `accent` attributes. When the dictionary
+  dictionary, adjusted by the `stretchy`, `largeop`, `fence`,
+  `separator` and `accent` attributes. When the dictionary
   lists the operator only in other forms, the entry of the first of
   infix, postfix and prefix that it lists applies. An operator the
   dictionary does not list gets the space of a relation, 5 eighteenths

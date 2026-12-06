@@ -1,4 +1,4 @@
 input = '''<math><mtable displaystyle="true"><mlabeledtr><mtd><mtext>1</mtext></mtd><mtd/><mtd><mi>a</mi></mtd></mlabeledtr><mlabeledtr><mtd><mtext>2</mtext></mtd><mtd/><mtd><mi>b</mi></mtd></mlabeledtr></mtable></math>'''
-expected = '\begin{gathered}a \qquad \text{1} \\ b \qquad \text{2}\end{gathered}'
+expected = '\begin{gathered}a\qquad\text{1} \\ b\qquad\text{2}\end{gathered}'
 tags = ["table"]
 origin = "hand-written"
