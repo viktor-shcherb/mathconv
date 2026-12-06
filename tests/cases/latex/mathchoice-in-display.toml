@@ -1,0 +1,6 @@
+input = '''\[\mathchoice{D}{T}{S}{SS}\]'''
+expected = 'D'
+source = "latex"
+tags = ["latex"]
+display = true
+origin = "hand-written"

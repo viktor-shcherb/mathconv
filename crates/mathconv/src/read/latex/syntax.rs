@@ -98,6 +98,9 @@ pub enum Syn {
     },
     /// Children: the content in a letter style.
     Font { variant: Variant },
+    /// Children: the four branches of `\mathchoice`, for display, text,
+    /// script and scriptscript style.
+    Choice,
     /// Children: the content, hidden or shown, keeping the dimensions it
     /// keeps.
     Phantom {

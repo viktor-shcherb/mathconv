@@ -1098,6 +1098,15 @@ impl<'a> Parser<'a> {
             }
             Command::Begin => self.environment(),
             Command::Mod(kind) => self.modulo(kind, tok),
+            Command::MathChoice => {
+                let branches = [
+                    self.argument(tok),
+                    self.argument(tok),
+                    self.argument(tok),
+                    self.argument(tok),
+                ];
+                self.syntax.node_of(Syn::Choice, &branches)
+            }
             Command::Char => self.char_command(tok),
             Command::Spaced(character, before, after) => {
                 let text = self.scratch_char(character);

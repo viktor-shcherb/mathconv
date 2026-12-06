@@ -120,6 +120,8 @@ pub enum Command {
     BoldSymbol,
     /// `\smash`.
     Smash,
+    /// `\mathchoice` and its four branches.
+    MathChoice,
     /// `\amp`, which stands for `&`.
     Amp,
     /// A table written as the argument of a command of plain TeX, such
@@ -279,6 +281,7 @@ const COMMANDS: &[(&str, Command)] = &[
     ("mathbf", C::Font(Variant::Bold)),
     ("mathbin", C::Class(4, 4)),
     ("mathcal", C::Font(Variant::Script)),
+    ("mathchoice", C::MathChoice),
     ("mathclose", C::Class(0, 0)),
     ("mathfrak", C::Font(Variant::Fraktur)),
     ("mathinner", C::Class(0, 0)),

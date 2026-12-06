@@ -312,6 +312,22 @@ impl Lowering<'_> {
                 self.font_content(content, slot, variant);
                 self.variant = outer;
             }
+            Syn::Choice => {
+                // The branch for the math style in which it is set.
+                let chosen = match self.math_style {
+                    MathStyle::Display => 0,
+                    MathStyle::Text => 1,
+                    MathStyle::Script => 2,
+                    MathStyle::ScriptScript => 3,
+                };
+                for (index, branch) in self.syntax.children(id).enumerate() {
+                    if index == chosen {
+                        self.node(branch, slot);
+                    } else {
+                        self.drop(branch, "math-choice");
+                    }
+                }
+            }
             Syn::Phantom {
                 shown,
                 width,
@@ -855,10 +871,11 @@ impl Lowering<'_> {
         TextRef::scratch(start, self.scratch.len())
     }
 
-    /// Records the characters of a tag that is left out.
-    fn drop_tag(&mut self, tag: SynId) {
+    /// Records the characters of `id`, which lowering leaves out in the
+    /// step `step`.
+    fn drop(&mut self, id: SynId, step: &'static str) {
         let syntax = self.syntax;
-        match syntax.kind(tag) {
+        match syntax.kind(id) {
             Syn::TextRun { text }
             | Syn::Letter { text }
             | Syn::Number { text }
@@ -868,12 +885,12 @@ impl Lowering<'_> {
                     scratch: self.scratch,
                 };
                 for character in texts.get(text).chars() {
-                    self.ledger.left_out("table-labels", character);
+                    self.ledger.left_out(step, character);
                 }
             }
             _ => {
-                for child in syntax.children(tag) {
-                    self.drop_tag(child);
+                for child in syntax.children(id) {
+                    self.drop(child, step);
                 }
             }
         }
@@ -933,7 +950,7 @@ impl Lowering<'_> {
             for row in rows() {
                 let tag = self.row_tag(row);
                 if tag != NONE {
-                    self.drop_tag(tag);
+                    self.drop(tag, "table-labels");
                 }
             }
         }

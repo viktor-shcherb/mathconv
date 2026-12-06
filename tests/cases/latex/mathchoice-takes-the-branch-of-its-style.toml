@@ -1,0 +1,5 @@
+input = '''\mathchoice{D}{T}{S}{SS} + x^{\mathchoice{D}{T}{S}{SS}}'''
+expected = 'T + x^S'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"
