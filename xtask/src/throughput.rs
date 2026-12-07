@@ -487,29 +487,31 @@ fn readme_sentence(throughput: &Throughput) -> Result<String, Error> {
     ))
 }
 
-/// The paragraph of the release notes that states the measured speed.
+/// The paragraph of the release notes that states the committed speed.
 pub fn release_notes_paragraph() -> Result<String, Error> {
-    let throughput = committed()?;
-    let (batch, core) = headline(&throughput)?;
+    notes_paragraph(&committed()?)
+}
+
+/// The paragraph of the release notes that states the speed of a
+/// measurement: MathML to LaTeX, then LaTeX to LaTeX.
+fn notes_paragraph(throughput: &Throughput) -> Result<String, Error> {
+    let rates = |pair: &str| -> Result<[String; 4], Error> {
+        Ok([
+            grouped(typical_rate(throughput, "python", "convert_batch", pair)?),
+            grouped(typical_rate(throughput, "rust", "convert", pair)?),
+            grouped(whole_set_rate(throughput, "python", "convert_batch", pair)?),
+            grouped(whole_set_rate(throughput, "rust", "convert", pair)?),
+        ])
+    };
+    let [batch, core, whole_batch, whole_core] = rates(HEADLINE_PAIR)?;
+    let [latex_batch, latex_core, latex_whole_batch, latex_whole_core] = rates("latex-latex")?;
     Ok(format!(
-        "Measured speed, MathML to LaTeX on one core of {}: {} typical formulas a second \
-         through `Converter.convert_batch` and {} in the Rust core; over the whole benchmark \
-         set, with its large and stress formulas, {} and {} (commit {}, {}).\n",
+        "Measured speed, MathML to LaTeX on one core of {}: {batch} typical formulas a second \
+         through `Converter.convert_batch` and {core} in the Rust core; over the whole benchmark \
+         set, with its large and stress formulas, {whole_batch} and {whole_core}. LaTeX to \
+         LaTeX: {latex_batch} and {latex_core} typical formulas a second, and {latex_whole_batch} \
+         and {latex_whole_core} over the whole set of LaTeX formulas (commit {}, {}).\n",
         throughput.runner,
-        grouped(batch),
-        grouped(core),
-        grouped(whole_set_rate(
-            &throughput,
-            "python",
-            "convert_batch",
-            HEADLINE_PAIR
-        )?),
-        grouped(whole_set_rate(
-            &throughput,
-            "rust",
-            "convert",
-            HEADLINE_PAIR
-        )?),
         short(&throughput.commit),
         throughput.date
     ))
@@ -626,6 +628,50 @@ mod tests {
             formulas,
             seconds: seconds.to_vec(),
         }
+    }
+
+    #[test]
+    fn release_notes_state_mathml_and_latex_to_latex() {
+        let mut measures = Vec::new();
+        for (pair, files) in [
+            (
+                "mathml-latex",
+                &["tokens-small.txt", "scripts.txt", "rows.txt"][..],
+            ),
+            ("latex-latex", &["latex/typical.txt"][..]),
+        ] {
+            for (engine, call) in [("rust", "convert"), ("python", "convert_batch")] {
+                for file in files.iter().copied().chain([WHOLE_SET]) {
+                    measures.push(Rate {
+                        engine: engine.to_owned(),
+                        call: call.to_owned(),
+                        file: file.to_owned(),
+                        pair: pair.to_owned(),
+                        formulas: 10,
+                        median: if pair == "latex-latex" {
+                            2000.0
+                        } else {
+                            1000.0
+                        },
+                        low: 0.0,
+                        high: 0.0,
+                    });
+                }
+            }
+        }
+        let throughput = Throughput {
+            commit: "0123456789abcdef".to_owned(),
+            date: "2026-12-07".to_owned(),
+            runner: "a runner".to_owned(),
+            runs: 1,
+            measures,
+        };
+        let paragraph = notes_paragraph(&throughput).unwrap();
+        assert!(
+            paragraph.starts_with("Measured speed, MathML to LaTeX on one core of a runner: 1,000")
+        );
+        assert!(paragraph.contains("LaTeX to LaTeX: 2,000 and 2,000 typical formulas a second"));
+        assert!(paragraph.ends_with("(commit 0123456789ab, 2026-12-07).\n"));
     }
 
     #[test]
