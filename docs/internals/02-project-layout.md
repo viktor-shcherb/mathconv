@@ -196,9 +196,14 @@ with a comment naming the command that generates it.
 
 `cargo xtask tables` downloads `unicode.xml`, identified in `xtask/` by
 the commit of `xml-entities` it comes from and its SHA-256 checksum,
-and fails if the checksum differs. The file is not committed. Where it
-offers several commands for one character, the list of choices
-committed in `xtask/` picks one, and the generator fails for a
+and fails if the checksum differs. It also downloads the TeX sources
+that declare the atom class of each symbol command: LaTeX's and
+`amsmath`'s from the LaTeX repository at a pinned commit, and
+`amssymb`'s from CTAN, with fixed mirrors and the Internet Archive as
+further addresses. Each source has a SHA-256 checksum, and an address
+whose file differs is passed over for the next. The files are not
+committed. Where `unicode.xml` offers several commands for one
+character, the list of choices committed in `xtask/` picks one, and the generator fails for a
 character that offers several accepted commands and has no choice. The
 choice is the command that authors type most, measured on a large
 sample of formulas, and the list records the counts. The list can also

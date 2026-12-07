@@ -460,7 +460,7 @@ fn matches_readme(table: &str) -> Result<(), Error> {
 fn download(file: &Pinned) -> Result<PathBuf, Error> {
     let name = file.path.replace('/', "-");
     download::pinned(
-        &format!("{DATASET_URL}/resolve/{REVISION}/{}", file.path),
+        &[&format!("{DATASET_URL}/resolve/{REVISION}/{}", file.path)],
         &format!("corpus-{}-{name}", REVISION.get(..12).unwrap_or(REVISION)),
         file.sha256,
     )
