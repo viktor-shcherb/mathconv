@@ -1,0 +1,6 @@
+input = '\[\sum\limits_{i} a_i\]'
+source = "latex"
+expected = '\sum_i a_i'
+display = true
+tags = ["under-over"]
+origin = "hand-written"

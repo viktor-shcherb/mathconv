@@ -1,7 +1,10 @@
 //! Items set below and above a base: `UnderOver` nodes.
 
 use super::{Latex, script, square_argument};
-use crate::tree::{Class, Kind, NodeId, OperatorProperties, Stated, Token, UnderOver};
+use crate::tables;
+use crate::tree::{
+    Class, Form, Kind, MathStyle, NodeId, OperatorProperties, Stated, Token, UnderOver,
+};
 use crate::write::Writer;
 use crate::write::under_over::{self, Accent, Items, Limits, Shape};
 
@@ -19,7 +22,11 @@ pub(super) fn under_over(w: &mut Writer<'_, Latex>, id: NodeId, flags: UnderOver
     match under_over::shape(w, id) {
         Shape::Limits(limits) => {
             script::base(w, items.base);
-            if limits == Limits::Explicit && !(w.is_blank(items.below) && w.is_blank(items.above)) {
+            // In display style an operator whose limits the dictionary
+            // moves sets them below and above without `\limits`.
+            let shown = limits == Limits::Explicit
+                && !(w.math_style() == MathStyle::Display && moves_limits(w, items.base));
+            if shown && !(w.is_blank(items.below) && w.is_blank(items.above)) {
                 let space = w.take_space();
                 w.command("\\limits");
                 if space {
@@ -33,6 +40,23 @@ pub(super) fn under_over(w: &mut Writer<'_, Latex>, id: NodeId, flags: UnderOver
             script::scripts(w, items.below, items.above, followed);
         }
         Shape::Call => call(w, items, flags),
+    }
+}
+
+/// Whether the base is an operator that the dictionary gives movable
+/// limits, as a sum has.
+fn moves_limits(w: &Writer<'_, Latex>, base: NodeId) -> bool {
+    match w.tree.kind(base) {
+        Kind::Token(Token {
+            class: Class::Operator(_),
+            text,
+            ..
+        }) => tables::operator(w.texts.get(text), Form::Prefix).is_some_and(|entry| {
+            entry
+                .properties
+                .contains(OperatorProperties::MOVABLE_LIMITS)
+        }),
+        _ => false,
     }
 }
 
