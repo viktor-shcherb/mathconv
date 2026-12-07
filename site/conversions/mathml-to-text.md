@@ -14,7 +14,7 @@ mathconv writes a MathML formula as one line of plain Unicode text, with the not
 
 The text target is for places where formulas must be read as text: search indexes, the training text of language models, plain-text exports, and systems with no math renderer. Characters are kept as Unicode, so `α`, `∑` and `≤` stay themselves, and structure is written with as few parentheses as keep it unambiguous.
 
-- Scripts use `^` and `_`, with parentheses around compound scripts: `x^(n + 1)`.
+- Scripts use `^` and `_`, with parentheses around compound scripts: `x^(n+1)`.
 - Fractions use `/`, with parentheses around compound numerators and denominators.
 - Roots are `sqrt(x)` and `root(n, x)`; binomial coefficients are `binom(n, k)`.
 - Matrices and tables are written in rows, and limits of sums and integrals as scripts.
