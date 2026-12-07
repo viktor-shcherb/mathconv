@@ -120,7 +120,11 @@ impl Walk<'_> {
     pub(super) fn styled_text(&mut self, text: TextRef, styled: Option<Variant>) {
         let characters = self.texts.get(text);
         match styled {
-            None => escape(self.out, characters, false),
+            None => {
+                if escape(self.out, characters, false) {
+                    self.record_noncharacters(text);
+                }
+            }
             Some(variant) => {
                 let plain = match variant {
                     Variant::Roundhand => Variant::Script,

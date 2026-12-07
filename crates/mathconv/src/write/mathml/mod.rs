@@ -13,7 +13,7 @@ use crate::tree::{
     Class, Dimensions, FractionLine, Kind, MathStyle, NodeId, Position, Style, TextRef, Texts,
     Token, Tree, UnderOver, Verbatim, VerbatimForm,
 };
-use crate::{MathMlOptions, Recorded};
+use crate::{FallbackCode, MathMlOptions, Recorded};
 
 /// The MathML target format.
 pub struct MathMl;
@@ -29,7 +29,7 @@ impl Emitter for MathMl {
         texts: Texts<'_>,
         display: bool,
         out: &mut String,
-        _fallbacks: &mut Vec<Recorded>,
+        fallbacks: &mut Vec<Recorded>,
         ledger: &mut Ledger,
     ) {
         let mut w = Walk {
@@ -37,6 +37,7 @@ impl Emitter for MathMl {
             texts,
             out,
             ledger,
+            fallbacks,
         };
         w.math(display);
     }
@@ -48,6 +49,7 @@ struct Walk<'a> {
     texts: Texts<'a>,
     out: &'a mut String,
     ledger: &'a mut Ledger,
+    fallbacks: &'a mut Vec<Recorded>,
 }
 
 impl Walk<'_> {
@@ -258,11 +260,14 @@ impl Walk<'_> {
                         self.out.push_str(name);
                     }
                 } else {
+                    if written.chars().any(is_noncharacter) {
+                        self.record_noncharacters(names);
+                    }
                     for (index, name) in written.split_ascii_whitespace().enumerate() {
                         if index > 0 {
                             self.out.push(' ');
                         }
-                        escape(self.out, name, true);
+                        let _ = escape(self.out, name, true);
                     }
                 }
                 self.out.push_str("\">");
@@ -569,7 +574,7 @@ impl Walk<'_> {
         let head = self.texts.get(verbatim.head);
         if verbatim.form == VerbatimForm::Command && self.tree.children(id).next().is_none() {
             self.out.push_str("<mtext>");
-            escape(self.out, head, false);
+            let _ = escape(self.out, head, false);
             self.out.push_str("</mtext>");
             return;
         }
@@ -578,11 +583,11 @@ impl Walk<'_> {
         }
         self.out.push_str("<mtext>");
         if verbatim.form == VerbatimForm::Environment {
-            escape(self.out, "\\begin{", false);
-            escape(self.out, head, false);
+            let _ = escape(self.out, "\\begin{", false);
+            let _ = escape(self.out, head, false);
             self.out.push('}');
         } else {
-            escape(self.out, head, false);
+            let _ = escape(self.out, head, false);
         }
         self.out.push_str("</mtext>");
         let mut children = self.tree.children(id).peekable();
@@ -608,8 +613,8 @@ impl Walk<'_> {
         }
         if verbatim.form == VerbatimForm::Environment {
             self.out.push_str("<mtext>");
-            escape(self.out, "\\end{", false);
-            escape(self.out, head, false);
+            let _ = escape(self.out, "\\end{", false);
+            let _ = escape(self.out, head, false);
             self.out.push_str("}</mtext>");
         }
         if grouped {
@@ -634,7 +639,7 @@ impl Walk<'_> {
         self.out.push(' ');
         self.out.push_str(name);
         self.out.push_str("=\"");
-        escape(self.out, value, true);
+        let _ = escape(self.out, value, true);
         self.out.push('"');
     }
 
@@ -648,9 +653,23 @@ impl Walk<'_> {
             if index > 0 {
                 self.out.push(' ');
             }
-            escape(self.out, value, true);
+            let _ = escape(self.out, value, true);
         }
         self.out.push('"');
+    }
+
+    /// Records each character of `text` that markup cannot hold, which
+    /// [`escape`] leaves out, as an `unmapped-character` fallback.
+    fn record_noncharacters(&mut self, text: TextRef) {
+        let characters = self.texts.get(text);
+        for (offset, character) in characters.char_indices() {
+            if is_noncharacter(character) {
+                self.fallbacks.push(Recorded {
+                    code: FallbackCode::UnmappedCharacter,
+                    detail: text.slice(offset, offset + character.len_utf8()),
+                });
+            }
+        }
     }
 
     /// Marks each character of a node's text as written.
@@ -775,9 +794,11 @@ fn bool_name(value: bool) -> &'static str {
 
 /// Appends text with the characters that markup reserves escaped, `"`
 /// as well in an attribute value, and without the characters that never
-/// reach the output.
-fn escape(out: &mut String, text: &str, attribute: bool) {
+/// reach the output or that XML does not hold.
+/// Returns whether a noncharacter was left out.
+fn escape(out: &mut String, text: &str, attribute: bool) -> bool {
     let mut start = 0;
+    let mut left_out = false;
     for (at, character) in text.char_indices() {
         let replacement = match character {
             '&' => "&amp;",
@@ -785,6 +806,10 @@ fn escape(out: &mut String, text: &str, attribute: bool) {
             '>' => "&gt;",
             '"' if attribute => "&quot;",
             c if tables::is_left_out(c) => "",
+            c if is_noncharacter(c) => {
+                left_out = true;
+                ""
+            }
             _ => continue,
         };
         out.push_str(text.get(start..at).unwrap_or_default());
@@ -792,6 +817,17 @@ fn escape(out: &mut String, text: &str, attribute: bool) {
         start = at + character.len_utf8();
     }
     out.push_str(text.get(start..).unwrap_or_default());
+    left_out
+}
+
+/// Whether a character is one that XML 1.0 excludes or discourages and
+/// that a reader leaves in place: U+FFFE and U+FFFF, and the other
+/// noncharacters of Unicode, U+FDD0 to U+FDEF and the last two code
+/// points of each plane. The controls that XML excludes never reach the
+/// output; see [`tables::is_left_out`].
+fn is_noncharacter(character: char) -> bool {
+    let code = u32::from(character);
+    (0xfdd0..=0xfdef).contains(&code) || code & 0xfffe == 0xfffe
 }
 
 /// Appends a length of `width` eighteenths of an em, in em, with at most
@@ -835,7 +871,18 @@ mod tests {
     #[test]
     fn markup_characters_are_escaped() {
         let mut out = String::new();
-        escape(&mut out, "a<b&\"c\u{1}", true);
+        let _ = escape(&mut out, "a<b&\"c\u{1}", true);
         assert_eq!(out, "a&lt;b&amp;&quot;c");
+    }
+
+    #[test]
+    fn characters_outside_xml_are_left_out() {
+        let mut out = String::new();
+        let _ = escape(
+            &mut out,
+            "a\u{fffe}\u{ffff}\u{fdd0}\u{1fffe}\u{10ffff}\u{80}\u{b}b\u{fffd}",
+            false,
+        );
+        assert_eq!(out, "ab\u{fffd}");
     }
 }

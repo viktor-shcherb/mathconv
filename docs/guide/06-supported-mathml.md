@@ -156,7 +156,7 @@ it can of that part, as the last column says:
 | `child-count`          | a layout element with too few or too many children, or an operator of content markup with too few or too many arguments | empty groups for missing children; extra children after the element |
 | `error-element`        | an `merror`                                              | its converted content |
 | `unknown-entity`       | an entity name that HTML does not define                 | the entity as literal text |
-| `unmapped-character`   | a character with no LaTeX command                        | the character in text mode, or nothing for a character that no renderer can show |
+| `unmapped-character`   | a character with no LaTeX command, or in MathML output a noncharacter that XML does not hold, such as U+FFFF | the character in text mode, or nothing for a character that no renderer can show or XML cannot hold |
 | `unsupported-notation` | an `menclose` notation the target format cannot draw     | the content without that notation |
 | `depth-limit`          | elements nested deeper than 256 levels                   | the text of the deeper part |
 | `size-limit`           | an input longer than 256 MiB                             | nothing             |
