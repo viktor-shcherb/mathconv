@@ -900,6 +900,58 @@ LaTeX command table. Its rules are in
 The **text writer** writes readable plain Unicode text on one line,
 such as `x^2 + 1`. Its rules are in [Text output](../guide/12-text-output.md).
 
+The **MathML writer**, in `write/mathml/`, walks the tree on its own,
+since MathML nests where the linear notations sequence. It writes
+MathML Core wherever Core can show the construct, and the MathML 3
+element or attribute where it cannot.
+
+### Checking MathML output in browsers
+
+What a browser draws decides which markup the MathML writer uses for
+labels, alignment and the other constructs MathML Core and MathML 3
+spell differently. To check a construct, write a page that shows each
+candidate spelling next to a plain one, each under a heading:
+
+```html
+<!doctype html><html><body style="font-size:24px">
+<p>-webkit-right:</p>
+<math display="block"><mtable>
+  <mtr><mtd><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi></mtd></mtr>
+  <mtr><mtd style="text-align: -webkit-right"><mi>d</mi></mtd></mtr>
+</mtable></math>
+<p>none:</p>
+<math display="block"><mtable>
+  <mtr><mtd><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi></mtd></mtr>
+  <mtr><mtd><mi>d</mi></mtd></mtr>
+</mtable></math>
+</body></html>
+```
+
+and take a screenshot of it with headless Chrome:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless=new --disable-gpu --window-size=900,1200 \
+  --screenshot="$PWD/check.png" "file://$PWD/check.html"
+```
+
+Chrome 158 gives these results, which the writer follows:
+
+| Construct | What Chrome draws |
+|---|---|
+| `columnalign` on `mtable` or `mtd` | nothing; every cell is centred |
+| `style="text-align: …"` on `mtd` with `left`, `right`, `center` or `end` | the cell at its start, whatever the value |
+| `style="text-align: -webkit-left"` or `-webkit-right` on `mtd` | the alignment |
+| `mlabeledtr` | the label as a first cell and each child of the equation cell on a line of its own |
+| a last `mtd` with `intent=":equation-label"` | an ordinary last cell, so the label stands right of its equation |
+| `columnlines`, `rowlines` | nothing |
+| `menclose` | its content, without box or strike |
+| `mathvariant` other than `normal` | nothing; text, names and characters without styled code points are drawn plain |
+| `displaystyle`, `scriptlevel` on `math` and `mstyle` | the style |
+
+Firefox and Safari are unchecked. A headless Firefox screenshot does
+not finish on macOS, so a check there needs a desktop browser.
+
 ## The engine interface
 
 The engine is the `mathconv` crate in `crates/mathconv`. It is not
