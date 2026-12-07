@@ -48,7 +48,7 @@ converts these elements:
 
 | Elements | Converted as |
 |----------|--------------|
-| `mi`, `mn`, `mo` | identifiers, numbers and operators, with letter styles from `mathvariant` and operator properties from the MathML operator dictionary and the attributes `form`, `stretchy`, `largeop`, `fence`, `separator` and `accent` |
+| `mi`, `mn`, `mo` | identifiers, numbers and operators, with letter styles from `mathvariant` and operator properties from the MathML operator dictionary and the attributes `form`, `stretchy`, `largeop`, `movablelimits`, `fence`, `separator` and `accent` |
 | `mtext`, `ms` | text; an `ms` keeps its quotes, from `lquote` and `rquote` |
 | `mspace` | horizontal space of its `width`; a `linebreak` of `newline` or `indentingnewline` keeps the parts apart |
 | `mrow`, `mstyle`, `mpadded`, `merror` | their children in a row; `mathvariant` on `mstyle` applies to the tokens inside |
@@ -58,7 +58,7 @@ converts these elements:
 | `munder`, `mover`, `munderover` | limits, accents and anything else set below or above, with `accent` and `accentunder` |
 | `mfenced` | its children between `open` and `close`, separated by `separators` |
 | `menclose` | the notations `box`, `roundedbox`, `updiagonalstrike`, `downdiagonalstrike`, `top`, `bottom` and `radical` |
-| `mtable`, `mtr`, `mlabeledtr`, `mtd` | matrices and lines of equations, with the alignment of `columnalign` and of alignment classes, the lines of `columnlines` and `rowlines`, and row labels |
+| `mtable`, `mtr`, `mlabeledtr`, `mtd` | matrices and lines of equations, with the alignment of `columnalign` and of alignment classes, the lines of `columnlines` and `rowlines`, and row labels: the first cell of an `mlabeledtr`, or a last cell whose `intent` has the property `:equation-label` |
 | `mphantom` | invisible content that takes up space |
 | `maction` | the child it shows: the one that `selection` names for a toggle, otherwise the first |
 | `semantics`, `annotation`, `annotation-xml` | the formula of `semantics`, as described [below](#semantics-and-annotations) |
