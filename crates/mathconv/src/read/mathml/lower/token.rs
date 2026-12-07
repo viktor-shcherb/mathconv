@@ -594,6 +594,7 @@ impl Lowering<'_> {
         for (name, property) in [
             (Attr::Stretchy, OperatorProperties::STRETCHY),
             (Attr::LargeOp, OperatorProperties::LARGE_OPERATOR),
+            (Attr::MovableLimits, OperatorProperties::MOVABLE_LIMITS),
             (Attr::Fence, OperatorProperties::FENCE),
             (Attr::Separator, OperatorProperties::SEPARATOR),
             (Attr::Accent, OperatorProperties::ACCENT),
@@ -602,7 +603,10 @@ impl Lowering<'_> {
                 Some("true") => operator.properties.set(property, true),
                 // `accent="false"` says where a browser puts the mark, not
                 // that it is no accent, so it leaves the property alone.
-                Some("false") if name != Attr::Accent => {
+                Some("false")
+                    if name != Attr::Accent
+                        && !(name == Attr::MovableLimits && self.inherited.whole_display) =>
+                {
                     operator.properties.set(property, false);
                     // An accent that does not stretch stays narrow over a
                     // wide base. Producers also mark narrow accents as

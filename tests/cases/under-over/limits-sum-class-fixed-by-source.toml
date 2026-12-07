@@ -1,4 +1,4 @@
 input = '<math><munderover><mo movablelimits="false">∏</mo><mi>a</mi><mi>b</mi></munderover></math>'
-expected = '\prod_a^b'
+expected = '\prod\limits_a^b'
 tags = ["under-over"]
 origin = "hand-written"

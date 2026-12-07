@@ -362,6 +362,8 @@ pub enum Attr {
     MinSize,
     /// `mode`
     Mode,
+    /// `movablelimits`
+    MovableLimits,
     /// `notation`
     Notation,
     /// `numalign`
@@ -462,6 +464,7 @@ impl Attr {
             b"mathvariant" => Attr::MathVariant,
             b"maxsize" => Attr::MaxSize,
             b"minsize" => Attr::MinSize,
+            b"movablelimits" => Attr::MovableLimits,
             b"mode" => Attr::Mode,
             b"notation" => Attr::Notation,
             b"numalign" => Attr::NumAlign,

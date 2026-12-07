@@ -767,9 +767,10 @@ a formula should read as a person types it. The items below and above
 an operator that LaTeX sets with limits in display style, such as `\sum`
 or `\bigcup`, and above a function name that takes limits (the names
 listed in [Concepts](10-concepts.md#function-names-that-take-limits)),
-are written as its subscript and superscript, whatever MathML says
-about movable limits, and `\limits` is not written for them, except
-where LaTeX source sets them with `\limits` outside display style. An
+are written as its subscript and superscript, and `\limits` is not
+written for them, except outside display style where the source sets
+them below and above: with `\limits` in LaTeX, or with
+`movablelimits="false"` on the operator in MathML. An
 integral is set with its limits beside it, so under and over items of
 an operator such as `\int` or `\oint` keep `\limits`, and subscripts
 and superscripts do not. Any other base takes its items by rule U4.
@@ -777,7 +778,7 @@ and superscripts do not. Any other base takes its items by rule U4.
 | Input                                                                                      | Output                   |
 |--------------------------------------------------------------------------------------------|--------------------------|
 | `<munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>` | `\sum_{i=1}^n`           |
-| `<munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>`                              | `\sum_i`                 |
+| `<munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>`                              | `\sum\limits_i`          |
 | `<munder><mo>∫</mo><mi>Ω</mi></munder>`                                                    | `\int\limits_{\Omega}`   |
 | `<msub><mo>∫</mo><mi>Ω</mi></msub>`                                                        | `\int_{\Omega}`          |
 | `<munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder>`                 | `\lim_{x \to 0}`        |

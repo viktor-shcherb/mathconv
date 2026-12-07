@@ -86,6 +86,10 @@ pub fn lower(
 struct Inherited {
     /// The letter style of tokens without a `mathvariant` of their own.
     variant: Option<Variant>,
+    /// Whether an `mstyle` that sets the whole formula in display style,
+    /// read without that style, holds the element. Its operators'
+    /// `movablelimits="false"` only restates what display style does.
+    whole_display: bool,
 }
 
 /// One element to lower, with where it stands.

@@ -1,0 +1,1 @@
+MathML input keeps `movablelimits="false"` on an operator with limits: outside display style it is written `\limits`. Inside an `mstyle` that sets the whole formula in display style, the attribute is left out as that style's own effect.

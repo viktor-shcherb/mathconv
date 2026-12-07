@@ -122,6 +122,7 @@ impl Lowering<'_> {
         let outer = self.inherited;
         self.inherited = Inherited {
             variant: variant.or(outer.variant),
+            whole_display: outer.whole_display || self.whole_display.contains(&at.id),
         };
         if colour == TextRef::EMPTY && math_style.is_none() {
             self.row_node(at.id, at.depth, at.slot);
