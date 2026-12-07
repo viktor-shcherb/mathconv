@@ -1,0 +1,4 @@
+input = '<math displaystyle="true"><munderover><mo>∑</mo><mi>i</mi><mi>n</mi></munderover><mfrac><mi>a</mi><mi>b</mi></mfrac></math>'
+expected = '{\displaystyle \sum_i^n \frac{a}{b}}'
+tags = ["style"]
+origin = "hand-written"

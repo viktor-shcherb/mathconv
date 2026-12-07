@@ -53,14 +53,45 @@ struct Walk<'a> {
 }
 
 impl Walk<'_> {
+    /// Writes the `math` element. A math style that the whole formula
+    /// takes is the `displaystyle` and `scriptlevel` of `math` itself,
+    /// and left out when it is the formula's own.
     fn math(&mut self, display: bool) {
-        self.out.push_str(if display {
-            "<math display=\"block\">"
+        self.out.push_str("<math");
+        if display {
+            self.attribute("display", "block");
+        }
+        let own = if display {
+            MathStyle::Display
         } else {
-            "<math>"
-        });
-        if let Some(root) = self.tree.root() {
-            self.inferred(root);
+            MathStyle::Text
+        };
+        // The content and the style of the formula, through styles that
+        // set the whole of it, of which the innermost counts.
+        let mut content = self.tree.root();
+        let mut style = own;
+        while let Some((inner, math_style)) = content
+            .and_then(|id| self.tree.whole_content(id))
+            .and_then(|id| match self.tree.kind(id) {
+                Kind::Style(Style {
+                    math_style: Some(math_style),
+                    colour: TextRef::EMPTY,
+                }) => Some((id, math_style)),
+                _ => None,
+            })
+        {
+            content = Some(inner);
+            style = math_style;
+        }
+        if style != own {
+            self.style_attributes(style);
+        }
+        self.out.push('>');
+        if let Some(content) = content {
+            match self.tree.kind(content) {
+                Kind::Style(_) => self.children_inferred(content),
+                _ => self.inferred(content),
+            }
         }
         self.out.push_str("</math>");
     }
@@ -548,14 +579,7 @@ impl Walk<'_> {
     fn style(&mut self, id: NodeId, style: Style) {
         self.out.push_str("<mstyle");
         if let Some(math_style) = style.math_style {
-            let (display, level) = match math_style {
-                MathStyle::Display => ("true", "0"),
-                MathStyle::Text => ("false", "0"),
-                MathStyle::Script => ("false", "1"),
-                MathStyle::ScriptScript => ("false", "2"),
-            };
-            self.attribute("displaystyle", display);
-            self.attribute("scriptlevel", level);
+            self.style_attributes(math_style);
         }
         if style.colour != TextRef::EMPTY {
             let colour = self.texts.get(style.colour);
@@ -564,6 +588,18 @@ impl Walk<'_> {
         self.out.push('>');
         self.children_inferred(id);
         self.out.push_str("</mstyle>");
+    }
+
+    /// Writes the `displaystyle` and `scriptlevel` of a math style.
+    fn style_attributes(&mut self, math_style: MathStyle) {
+        let (display, level) = match math_style {
+            MathStyle::Display => ("true", "0"),
+            MathStyle::Text => ("false", "0"),
+            MathStyle::Script => ("false", "1"),
+            MathStyle::ScriptScript => ("false", "2"),
+        };
+        self.attribute("displaystyle", display);
+        self.attribute("scriptlevel", level);
     }
 
     /// Writes a command or environment that is kept as its source wrote

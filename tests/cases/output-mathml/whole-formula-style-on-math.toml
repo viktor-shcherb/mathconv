@@ -1,0 +1,6 @@
+input = '${\displaystyle \sum_i \frac{a}{b}}$'
+source = "latex"
+target = "mathml"
+expected = '<math displaystyle="true" scriptlevel="0"><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mi>a</mi><mi>b</mi></mfrac></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

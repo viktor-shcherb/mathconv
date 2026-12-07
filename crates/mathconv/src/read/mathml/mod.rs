@@ -35,6 +35,8 @@ pub struct Buffers {
     /// The `mstyle` elements that set the whole inline formula in display
     /// style, which it is read without.
     whole_display: Vec<u32>,
+    /// Whether the `math` element is a display formula.
+    display: bool,
 }
 
 impl Reader for MathMl {
@@ -57,6 +59,7 @@ impl Reader for MathMl {
         let root = document.root().and_then(|root| document.element(root))?;
         let texts = Texts { input, scratch };
         let display = is_display(document, root, texts);
+        buffers.display = display;
         let carried_tex = carried_tex
             .and_then(|accepts| annotation::carried_tex(document, input, scratch, accepts));
         let extra_math = document.extra_math();
@@ -74,6 +77,7 @@ impl Reader for MathMl {
             build,
             &mut buffers.columns,
             &mut buffers.whole_display,
+            buffers.display,
             !options.drop_labels,
         );
     }

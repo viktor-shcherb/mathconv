@@ -5,7 +5,7 @@
 use super::{At, Inherited, Lowering, MAX_DEPTH, RowItems, is_dropped};
 use crate::read::mathml::annotation::{self, Formula};
 use crate::read::mathml::names::{Attr, Name};
-use crate::read::mathml::parse::ItemData;
+use crate::read::mathml::parse::{Element, ItemData};
 use crate::tables;
 use crate::tables::is_left_out;
 use crate::tree::{
@@ -70,20 +70,7 @@ impl Lowering<'_> {
     /// with `mathcolor` or `color`, or a math style, with `displaystyle`
     /// and a `scriptlevel` of 0 to 2, is a `Style` node around the row.
     fn mstyle(&mut self, at: At) {
-        let texts = self.texts();
-        let display = self
-            .document
-            .attribute(at.element, Attr::DisplayStyle, texts)
-            .map(|value| value.trim().eq_ignore_ascii_case("true"));
-        let level = self
-            .document
-            .attribute(at.element, Attr::ScriptLevel, texts)
-            .and_then(|value| match value.trim() {
-                "0" => Some(0),
-                "1" => Some(1),
-                "2" => Some(2),
-                _ => None,
-            });
+        let (display, level) = self.style_attributes(at.element);
         // A display style that the whole formula takes is set there. A
         // lone operator takes its size from where it stands.
         let lone_operator = {
@@ -104,11 +91,7 @@ impl Lowering<'_> {
             {
                 None
             }
-            (Some(true), None | Some(0)) => Some(MathStyle::Display),
-            (Some(false), None | Some(0)) => Some(MathStyle::Text),
-            (Some(false), Some(1)) => Some(MathStyle::Script),
-            (Some(false), Some(2)) => Some(MathStyle::ScriptScript),
-            _ => None,
+            (display, level) => math_style(display, level),
         };
         let variant = self
             .document
@@ -134,15 +117,54 @@ impl Lowering<'_> {
         self.inherited = outer;
     }
 
+    /// The `displaystyle` and the `scriptlevel` of 0 to 2 of an element.
+    fn style_attributes(&self, element: Element) -> (Option<bool>, Option<u8>) {
+        let texts = self.texts();
+        let display = self
+            .document
+            .attribute(element, Attr::DisplayStyle, texts)
+            .map(|value| value.trim().eq_ignore_ascii_case("true"));
+        let level = self
+            .document
+            .attribute(element, Attr::ScriptLevel, texts)
+            .and_then(|value| match value.trim() {
+                "0" => Some(0),
+                "1" => Some(1),
+                "2" => Some(2),
+                _ => None,
+            });
+        (display, level)
+    }
+
+    /// The math style that the `displaystyle` and `scriptlevel` of the
+    /// `math` element at `root` set for the whole formula, when it is
+    /// not the one the formula has anyway.
+    /// A display style over content that display style does not change
+    /// is left out, as in an `mstyle`.
+    pub(super) fn formula_style(&mut self, root: u32, block: bool) -> Option<MathStyle> {
+        let element = self.document.element(root)?;
+        let (display, level) = self.style_attributes(element);
+        let own = if block {
+            MathStyle::Display
+        } else {
+            MathStyle::Text
+        };
+        let style = math_style(display, level).filter(|&style| style != own)?;
+        (style != MathStyle::Display || !self.display_neutral(root, 0, false)).then_some(style)
+    }
+
     /// Records in `whole_display` the `mstyle` elements with display
     /// style that set an inline formula in display style as a whole:
     /// every part of the formula that display style sets otherwise than
     /// text style stands in one of them, among rows only, and one of them
     /// holds such a part. Producers write them for a formula that their
     /// source sets on a line of its own, and the formula is read without
-    /// them.
-    pub(super) fn find_whole_display(&mut self, root: u32) {
+    /// them. A display formula, `block`, has none.
+    pub(super) fn find_whole_display(&mut self, root: u32, block: bool) {
         self.whole_display.clear();
+        if block {
+            return;
+        }
         let styled = self
             .document
             .descendants(root)
@@ -150,12 +172,7 @@ impl Lowering<'_> {
         if !styled {
             return;
         }
-        let Some(math) = self.document.element(root) else {
-            return;
-        };
-        if super::super::is_display(self.document, math, self.texts())
-            || !self.display_neutral(root, 0, true)
-        {
+        if !self.display_neutral(root, 0, true) {
             self.whole_display.clear();
             return;
         }
@@ -484,6 +501,17 @@ pub(super) fn length_width(value: &str) -> i32 {
     }
     let width = i32::try_from(width.min(i128::from(MAX_SPACE))).unwrap_or(MAX_SPACE);
     if negative { -width } else { width }
+}
+
+/// The math style of a `displaystyle` and a `scriptlevel`.
+fn math_style(display: Option<bool>, level: Option<u8>) -> Option<MathStyle> {
+    match (display, level) {
+        (Some(true), None | Some(0)) => Some(MathStyle::Display),
+        (Some(false), None | Some(0)) => Some(MathStyle::Text),
+        (Some(false), Some(1)) => Some(MathStyle::Script),
+        (Some(false), Some(2)) => Some(MathStyle::ScriptScript),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

@@ -29,7 +29,9 @@ use crate::markup::unknown_references;
 use crate::read::Build;
 use crate::tables;
 use crate::tables::is_left_out;
-use crate::tree::{Class, Kind, NodeId, Position, Slot, TextRef, Texts, Token, Tree, Variant};
+use crate::tree::{
+    Class, Kind, NodeId, Position, Slot, Style, TextRef, Texts, Token, Tree, Variant,
+};
 use crate::{FallbackCode, Recorded};
 use fence::Separators;
 pub use table::ColumnFacts;
@@ -46,6 +48,7 @@ pub fn lower(
     build: Build<'_>,
     columns: &mut Vec<ColumnFacts>,
     whole_display: &mut Vec<u32>,
+    block: bool,
     labels: bool,
 ) {
     let Build {
@@ -72,8 +75,21 @@ pub fn lower(
     };
     match document.root() {
         Some(root) => {
-            lowering.find_whole_display(root);
-            lowering.element(root, 0, Position::ALONE, Slot::Row);
+            lowering.find_whole_display(root, block);
+            match lowering.formula_style(root, block) {
+                // A math style on the `math` element is the whole formula's.
+                Some(math_style) => {
+                    let row = lowering.open_row(Kind::Row, Slot::Row);
+                    let style = lowering.tree.open(Kind::Style(Style {
+                        math_style: Some(math_style),
+                        colour: TextRef::EMPTY,
+                    }));
+                    lowering.element(root, 0, Position::ALONE, Slot::Fixed);
+                    lowering.tree.close(style);
+                    lowering.close_row(row);
+                }
+                None => lowering.element(root, 0, Position::ALONE, Slot::Row),
+            }
         }
         None => {
             lowering.tree.leaf(Kind::Row);
