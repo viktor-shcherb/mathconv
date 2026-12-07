@@ -188,7 +188,7 @@ which runs them on every pull request and on every commit of `dev` and
 | Change fragments | every file in `changes/` has a valid name and some text |
 | Tables           | the generated tables match a fresh run of the generator |
 | Formats          | the formats sentence and the table of options of the options guide, and the format and option types of the TypeScript declarations, match the engine's declaration of the formats |
-| Coverage         | the coverage table in the README, with its conversion, renderer and reference columns, matches a fresh evaluation of the pinned evaluation sample; a change that alters it regenerates it with `cargo xtask eval` |
+| Coverage         | the coverage tables in the README, one for each output format, match a fresh evaluation of the pinned evaluation sample; a change that alters them regenerates them with `cargo xtask eval` |
 | Speed            | the speed sentence of the README matches `bench/throughput.json`, the committed [throughput measurement](docs/internals/04-benchmarks.md#throughput) |
 | Size             | the size table of the benchmarks page matches `bench/size.json`, the committed [size measurement](docs/internals/04-benchmarks.md#size); continuous integration also measures the size of each reader and writer |
 | Feature builds   | `cargo xtask features`: the engine passes its lints and tests built with each reader and writer pair alone and with every format; continuous integration runs it, and `cargo xtask check` leaves it out |

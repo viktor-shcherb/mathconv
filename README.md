@@ -98,14 +98,21 @@ sites, Wikipedia and common converters
 
 <!-- coverage:start -->
 
-| From | To | Formulas | Fully converted | Accepted by KaTeX | Accepted by MathJax | Idempotent | Looks like author's LaTeX | Looks like normalised LaTeX |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | latex | 19,820 | 99.1% | 100.0% | 100.0% | 99.3% | 88.9% | 77.2% |
-| mathml | text | 19,820 | 99.5% | - | - | - | - | - |
-| latex | latex | 16,323 | 96.7% | 97.5% | 97.5% | 99.9% | 96.2% | 90.5% |
-| latex | text | 16,323 | 96.8% | - | - | - | - | - |
+### LaTeX output
 
-Measured on 36,143 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/0db52f3f1183fa7e396dc5bcbe659235ae48e71c) at revision `0db52f3f1183`. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Idempotent*: the LaTeX output, converted again from LaTeX, comes out unchanged. *Looks like*: the output and the LaTeX input, or for other input the LaTeX that its source also gives, look the same in MathJax, once the reference's spellings that the output writes in one form, such as `\ldots`, are taken as that form.
+| From | Formulas | Fully converted | Accepted by KaTeX | Accepted by MathJax | Idempotent | Looks like author's LaTeX | Looks like normalised LaTeX | Formulas a second |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| mathml | 19,820 | 99.1% | 100.0% | 100.0% | 99.3% | 88.9% | 77.2% | 580,000 |
+| latex | 16,323 | 96.7% | 97.5% | 97.5% | 99.9% | 96.2% | 90.5% | 140,000 |
+
+### Text output
+
+| From | Formulas | Fully converted | Same as text of LaTeX output | Formulas a second |
+| --- | ---: | ---: | ---: | ---: |
+| mathml | 19,820 | 99.5% | 73.6% | 660,000 |
+| latex | 16,323 | 96.8% | 98.5% | 160,000 |
+
+Measured on 36,143 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/0db52f3f1183fa7e396dc5bcbe659235ae48e71c) at revision `0db52f3f1183`. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Idempotent*: the output, converted again from its own format, comes out unchanged. *Same as text of LaTeX output*: the text equals the text that the LaTeX output of the formula converts to. *Looks like*: the output and the LaTeX input, or for other input the LaTeX that its source also gives, look the same in MathJax, once the reference's spellings that the output writes in one form, such as `\ldots`, are taken as that form. *Formulas a second*: typical formulas converted through the Python package's `convert_batch` on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor), as measured for the README's speed.
 
 <!-- coverage:end -->
 

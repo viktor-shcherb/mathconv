@@ -1,5 +1,5 @@
 //! The figures that the site states, read from the tree of its engine:
-//! the coverage table of the README between its marker comments, the
+//! the coverage tables of the README between their marker comments, the
 //! speed measured in `bench/throughput.json`, and the install line and
 //! Python examples of the README. `cargo xtask check` keeps all of them
 //! current in every commit, so the tree of a release describes that
@@ -21,12 +21,10 @@ const COVERAGE_START: &str = "<!-- coverage:start -->";
 const COVERAGE_END: &str = "<!-- coverage:end -->";
 
 pub struct Figures {
-    /// The header of the coverage table and its body rows.
-    header: Vec<String>,
-    rows: Vec<Vec<String>>,
-    /// Whether each column is aligned to the right.
-    right: Vec<bool>,
-    /// The paragraph under the table, as Markdown.
+    /// The coverage tables: one for each target format, or one for all
+    /// with a `To` column.
+    tables: Vec<Table>,
+    /// The paragraph under the tables, as Markdown.
     note: String,
     pub throughput: Throughput,
     /// The install command.
@@ -34,6 +32,47 @@ pub struct Figures {
     /// The Python examples of the README's usage section.
     pub usage: Vec<String>,
 }
+
+/// One coverage table of the README.
+#[derive(Debug, PartialEq, Eq)]
+struct Table {
+    /// The heading above the table, such as `LaTeX output`, which names
+    /// the target of its rows; none for a table with a `To` column.
+    heading: Option<String>,
+    header: Vec<String>,
+    rows: Vec<Vec<String>>,
+    /// Whether each column is aligned to the right.
+    right: Vec<bool>,
+}
+
+impl Table {
+    fn column(&self, name: &str) -> Option<usize> {
+        self.header.iter().position(|cell| cell == name)
+    }
+
+    /// The target format of a row: the table's, or its `To` cell.
+    fn target(&self, row: &[String]) -> String {
+        match (&self.heading, self.column("To")) {
+            (_, Some(to)) => row.get(to).cloned().unwrap_or_default(),
+            (Some(heading), None) => heading
+                .split_whitespace()
+                .next()
+                .unwrap_or_default()
+                .to_lowercase(),
+            (None, None) => String::new(),
+        }
+    }
+
+    fn source(&self, row: &[String]) -> String {
+        self.column("From")
+            .and_then(|from| row.get(from))
+            .cloned()
+            .unwrap_or_default()
+    }
+}
+
+/// Columns of a coverage table that are not a measure of coverage.
+const NOT_MEASURES: [&str; 4] = ["From", "To", "Formulas", "Formulas a second"];
 
 /// The rates of one pair of formats, in formulas a second.
 pub struct Speed {
@@ -47,15 +86,12 @@ impl Figures {
     pub fn read(tree: &Path) -> Result<Figures, Error> {
         let readme = fs::read_to_string(tree.join(README))?;
         let block = between(&readme, COVERAGE_START, COVERAGE_END)?;
-        let (mut rows, right, note) = coverage_parts(block);
-        if rows.len() < 2 {
-            return Err("the coverage table of the README has no rows".into());
+        let (tables, note) = coverage_parts(block);
+        if tables.iter().all(|table| table.rows.is_empty()) {
+            return Err("the coverage tables of the README have no rows".into());
         }
-        let header = rows.remove(0);
         let figures = Figures {
-            header,
-            rows,
-            right,
+            tables,
             note,
             throughput: throughput::read(tree)?,
             install: install_line(&readme)?,
@@ -74,51 +110,57 @@ impl Figures {
     }
 
     /// The conversions measured, as pairs of format names, in the order of
-    /// the coverage table.
+    /// the coverage tables.
     pub fn conversions(&self) -> Result<Vec<(String, String)>, Error> {
-        let from = self.column("From")?;
-        let to = self.column("To")?;
-        Ok(self
-            .rows
+        let mut conversions = Vec::new();
+        for table in &self.tables {
+            if table.column("From").is_none() {
+                return Err("a coverage table has no column `From`".into());
+            }
+            for row in &table.rows {
+                conversions.push((table.source(row), table.target(row)));
+            }
+        }
+        Ok(conversions)
+    }
+
+    /// The table and the row of a conversion.
+    fn row(&self, source: &str, target: &str) -> Result<(&Table, &[String]), Error> {
+        self.tables
             .iter()
-            .map(|row| {
-                (
-                    row.get(from).cloned().unwrap_or_default(),
-                    row.get(to).cloned().unwrap_or_default(),
-                )
+            .find_map(|table| {
+                table
+                    .rows
+                    .iter()
+                    .find(|row| table.source(row) == source && table.target(row) == target)
+                    .map(|row| (table, row.as_slice()))
             })
+            .ok_or_else(|| format!("the coverage tables have no row {source} to {target}").into())
+    }
+
+    /// The columns of the coverage table of a conversion that hold a
+    /// measure of its coverage.
+    pub fn measure_columns(&self, source: &str, target: &str) -> Result<Vec<&str>, Error> {
+        let (table, _) = self.row(source, target)?;
+        Ok(table
+            .header
+            .iter()
+            .map(String::as_str)
+            .filter(|name| !NOT_MEASURES.contains(name))
             .collect())
     }
 
-    fn column(&self, name: &str) -> Result<usize, Error> {
-        self.header
-            .iter()
-            .position(|cell| cell == name)
-            .ok_or_else(|| format!("the coverage table has no column `{name}`").into())
-    }
-
-    /// The columns of the coverage table that hold a measure.
-    pub fn measure_columns(&self) -> Vec<&str> {
-        self.header
-            .iter()
-            .map(String::as_str)
-            .filter(|name| !["From", "To", "Formulas"].contains(name))
-            .collect()
-    }
-
-    /// A cell of the coverage table.
+    /// A cell of the coverage table of a conversion.
     pub fn cell(&self, source: &str, target: &str, column: &str) -> Result<&str, Error> {
-        let index = self.column(column)?;
-        let (from, to) = (self.column("From")?, self.column("To")?);
-        self.rows
-            .iter()
-            .find(|row| {
-                row.get(from).is_some_and(|c| c == source)
-                    && row.get(to).is_some_and(|c| c == target)
-            })
-            .and_then(|row| row.get(index))
+        let (table, row) = self.row(source, target)?;
+        table
+            .column(column)
+            .and_then(|index| row.get(index))
             .map(String::as_str)
-            .ok_or_else(|| format!("the coverage table has no row {source} to {target}").into())
+            .ok_or_else(|| {
+                format!("the coverage table of {source} to {target} has no column `{column}`")
+                    .into()
+            })
     }
 
     /// The speed of a pair of formats.
@@ -133,39 +175,43 @@ impl Figures {
         })
     }
 
-    /// The coverage table as HTML.
+    /// The coverage tables as HTML, each under its heading.
     pub fn coverage_table(&self) -> String {
-        let class = |column: usize| {
-            if self.right.get(column).copied().unwrap_or(true) {
-                ""
-            } else {
-                " class=\"l\""
+        let mut html = String::new();
+        for table in &self.tables {
+            let class = |column: usize| {
+                if table.right.get(column).copied().unwrap_or(true) {
+                    ""
+                } else {
+                    " class=\"l\""
+                }
+            };
+            if let Some(heading) = &table.heading {
+                let _ = writeln!(html, "<h3>{}</h3>", escape(heading));
             }
-        };
-        let mut html =
-            String::from("<div class=\"table-wrap\"><table class=\"figures\">\n<thead><tr>");
-        for (column, cell) in self.header.iter().enumerate() {
-            let _ = write!(
-                html,
-                "<th{} scope=\"col\">{}</th>",
-                class(column),
-                escape(cell)
-            );
-        }
-        html.push_str("</tr></thead>\n<tbody>\n");
-        for row in &self.rows {
-            html.push_str("<tr>");
-            for (column, cell) in row.iter().enumerate() {
-                let _ = write!(html, "<td{}>{}</td>", class(column), escape(cell));
+            html.push_str("<div class=\"table-wrap\"><table class=\"figures\">\n<thead><tr>");
+            for (column, cell) in table.header.iter().enumerate() {
+                let _ = write!(
+                    html,
+                    "<th{} scope=\"col\">{}</th>",
+                    class(column),
+                    escape(cell)
+                );
             }
-            html.push_str("</tr>\n");
+            html.push_str("</tr></thead>\n<tbody>\n");
+            for row in &table.rows {
+                html.push_str("<tr>");
+                for (column, cell) in row.iter().enumerate() {
+                    let _ = write!(html, "<td{}>{}</td>", class(column), escape(cell));
+                }
+                html.push_str("</tr>\n");
+            }
+            html.push_str("</tbody></table></div>\n");
         }
-        html.push_str("</tbody></table></div>\n");
         html
     }
 
-    /// The note under the coverage table, as HTML.
-    /// The note under the coverage table, as HTML: a paragraph for each
+    /// The note under the coverage tables, as HTML: a paragraph for each
     /// sentence that defines a term, so that the note can be set in
     /// columns without breaking a definition.
     pub fn coverage_note(&self) -> Result<String, Error> {
@@ -324,25 +370,41 @@ fn cells(line: &str) -> Vec<String> {
         .collect()
 }
 
-/// The rows of the coverage table, whether each column is aligned to the
-/// right, and the paragraph under the table.
-fn coverage_parts(block: &str) -> (Vec<Vec<String>>, Vec<bool>, String) {
-    let mut rows = Vec::new();
-    let mut right = Vec::new();
+/// The coverage tables, each with the heading above it, and the
+/// paragraph under them.
+fn coverage_parts(block: &str) -> (Vec<Table>, String) {
+    let mut tables: Vec<Table> = Vec::new();
+    let mut heading = None;
+    let mut in_table = false;
     let mut paragraph = Vec::new();
     for line in block.lines() {
         if line.starts_with('|') {
             let row = cells(line);
-            if row.iter().all(|cell| cell.starts_with("---")) {
-                right = row.iter().map(|cell| cell.ends_with(':')).collect();
-            } else {
-                rows.push(row);
+            if !in_table {
+                tables.push(Table {
+                    heading: heading.take(),
+                    header: row,
+                    rows: Vec::new(),
+                    right: Vec::new(),
+                });
+                in_table = true;
+            } else if let Some(table) = tables.last_mut() {
+                if row.iter().all(|cell| cell.starts_with("---")) {
+                    table.right = row.iter().map(|cell| cell.ends_with(':')).collect();
+                } else {
+                    table.rows.push(row);
+                }
             }
+            continue;
+        }
+        in_table = false;
+        if let Some(title) = line.strip_prefix("### ") {
+            heading = Some(title.trim().to_owned());
         } else if !line.trim().is_empty() {
             paragraph.push(line.trim());
         }
     }
-    (rows, right, paragraph.join(" "))
+    (tables, paragraph.join(" "))
 }
 
 #[cfg(test)]
@@ -353,13 +415,37 @@ mod tests {
     fn coverage_rows_and_alignment_are_read() {
         let block =
             "| From | To | N |\n| --- | --- | ---: |\n| mathml | latex | 5 |\n\nNote *x*.\n";
-        let (rows, right, note) = coverage_parts(block);
+        let (tables, note) = coverage_parts(block);
         assert_eq!(
-            rows,
-            vec![vec!["From", "To", "N"], vec!["mathml", "latex", "5"]]
+            tables,
+            vec![Table {
+                heading: None,
+                header: vec!["From".into(), "To".into(), "N".into()],
+                rows: vec![vec!["mathml".into(), "latex".into(), "5".into()]],
+                right: vec![false, false, true],
+            }]
         );
-        assert_eq!(right, vec![false, false, true]);
+        assert_eq!(tables[0].target(&tables[0].rows[0]), "latex");
         assert_eq!(note, "Note *x*.");
+    }
+
+    #[test]
+    fn a_table_under_a_heading_converts_to_its_format() {
+        let block = "### LaTeX output\n\n| From | N |\n| --- | ---: |\n| mathml | 5 |\n\n\
+                     ### Text output\n\n| From | N |\n| --- | ---: |\n| latex | 6 |\n\nNote.\n";
+        let (tables, note) = coverage_parts(block);
+        let conversions: Vec<(String, String)> = tables
+            .iter()
+            .flat_map(|t| t.rows.iter().map(|r| (t.source(r), t.target(r))))
+            .collect();
+        assert_eq!(
+            conversions,
+            [
+                ("mathml".into(), "latex".into()),
+                ("latex".into(), "text".into())
+            ]
+        );
+        assert_eq!(note, "Note.");
     }
 
     #[test]

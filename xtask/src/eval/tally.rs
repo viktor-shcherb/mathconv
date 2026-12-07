@@ -141,20 +141,18 @@ pub struct Verdict {
     pub input: Option<(Option<String>, Option<String>)>,
     /// Whether the input uses a macro definition of its document.
     pub preamble: bool,
-    /// What reading the output again as LaTeX gives: with the first
-    /// difference when it changes.
-    pub reread: Reread<(String, String)>,
 }
 
-/// What converting a LaTeX output again as LaTeX gives.
-#[derive(Clone, Debug)]
-pub enum Reread<T> {
-    /// The output was not read again.
-    NotRead,
-    /// The output again.
-    Stable,
-    /// Something else.
-    Changed(T),
+/// One check of the outputs, such as idempotence: how many outputs it
+/// was run on, how many passed, and the first difference of each that
+/// did not.
+#[derive(Default)]
+pub struct Check {
+    pub checked: u64,
+    pub held: u64,
+    /// The outputs that fail the check, by the first tokens where the
+    /// two strings it compares differ.
+    pub failures: HashMap<(String, String), Example>,
 }
 
 /// The comparison with the reference TeX of one kind.
@@ -217,11 +215,6 @@ pub struct Latex {
     pub macro_input_mathjax: u64,
     pub macro_katex: u64,
     pub macro_mathjax: u64,
-    /// Outputs read again as LaTeX, and those that give themselves back.
-    pub reread: u64,
-    pub stable: u64,
-    /// Outputs that read again as something else, by first difference.
-    pub unstable: HashMap<(String, String), Example>,
 }
 
 impl Latex {
@@ -284,13 +277,23 @@ pub struct Tally {
     pub signatures: HashMap<(&'static str, String), Example>,
     /// Time spent converting; zero when it was not measured.
     pub elapsed: Duration,
+    /// The checks of the target's outputs, by name.
+    pub checks: BTreeMap<&'static str, Check>,
     /// Set for the LaTeX target.
     pub latex: Latex,
 }
 
 impl Tally {
-    /// Counts one formula; `codes` are its distinct fallbacks.
-    pub fn add(&mut self, id: &str, codes: &[(&'static str, String)], verdict: Option<&Verdict>) {
+    /// Counts one formula; `codes` are its distinct fallbacks, and
+    /// `checks` the result of each check of its output: none when it
+    /// holds, the first difference when it does not.
+    pub fn add(
+        &mut self,
+        id: &str,
+        codes: &[(&'static str, String)],
+        checks: &[(&'static str, Option<(String, String)>)],
+        verdict: Option<&Verdict>,
+    ) {
         self.formulas += 1;
         if codes.is_empty() {
             self.clean += 1;
@@ -302,6 +305,14 @@ impl Tally {
                 last = Some(code);
             }
             note(&mut self.signatures, (*code, detail.clone()), id);
+        }
+        for (name, failure) in checks {
+            let check = self.checks.entry(name).or_default();
+            check.checked += 1;
+            match failure {
+                None => check.held += 1,
+                Some(difference) => note(&mut check.failures, difference.clone(), id),
+            }
         }
         if let Some(verdict) = verdict {
             self.add_verdict(id, verdict);
@@ -321,17 +332,6 @@ impl Tally {
         }
         if let Some(input) = &verdict.input {
             latex.add_input(id, verdict, input);
-        }
-        match &verdict.reread {
-            Reread::NotRead => {}
-            Reread::Stable => {
-                latex.reread += 1;
-                latex.stable += 1;
-            }
-            Reread::Changed(difference) => {
-                latex.reread += 1;
-                note(&mut latex.unstable, difference.clone(), id);
-            }
         }
         let Some(reference) = &verdict.reference else {
             return;

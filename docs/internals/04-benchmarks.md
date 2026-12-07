@@ -265,7 +265,10 @@ set, whose few large and stress formulas take most of its time. The
 README sentence sits between the marker comments `<!-- speed:start -->`
 and `<!-- speed:end -->` and is never edited by hand: `cargo xtask
 throughput --readme` writes it from the committed file, and `cargo
-xtask check` fails when the two differ.
+xtask check` fails when the two differ. The coverage tables of the
+README state the same typical rate, through `convert_batch`, for each
+conversion; `cargo xtask eval` writes them from the committed file, so
+a new measurement changes the tables too.
 
 ## Size
 

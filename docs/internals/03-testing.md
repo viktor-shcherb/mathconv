@@ -304,11 +304,17 @@ each `producer` value, the scorecard gives:
 - for the LaTeX target, the share of outputs **accepted** by KaTeX and
   by MathJax, with the settings of the [render check](#conversion-checks);
   for LaTeX input, the share of inputs they accept;
-- for the LaTeX target, the share of outputs that are **idempotent**:
-  converted again as LaTeX, in the mode the output is for, they come
-  out unchanged. For MathML input this is the chain from MathML through
-  LaTeX and the LaTeX reader; the scorecard lists the first difference
-  of each output that changes;
+- for a target that the engine also reads, the share of outputs that
+  are **idempotent**: converted again from the target format to itself,
+  LaTeX in the mode the output is for, they come out unchanged. For
+  MathML input to LaTeX this is the chain from MathML through LaTeX and
+  the LaTeX reader; the scorecard lists the first difference of each
+  output that changes;
+- for the text target, the share of outputs that are the **same as the
+  text of the LaTeX output**: the formula converted to LaTeX and that
+  LaTeX converted to text give the same text, so the two writers agree;
+  the scorecard lists the first difference of each output that does
+  not;
 - for formulas with reference TeX, separately for author and normalised
   TeX, the
   agreement with the reference at two levels, which the
@@ -589,26 +595,29 @@ which takes about a second. After any change to the engine it
 converts the sample again and sends only the outputs that changed to
 the renderers.
 
-### The coverage table
+### The coverage tables
 
-The README holds a table with one row per supported pair whose source
-format the evaluation sample holds: the formulas of the evaluation
-sample, the share converted without fallback, the share accepted by
-KaTeX and by MathJax with the settings of the
-[render check](#conversion-checks) (a dash for a target that is not
-LaTeX), the share of LaTeX outputs that are idempotent, and the share
-that looks like the reference, within the
-tolerance of the [visual comparison](#visual-comparison), for each
-reference kind (a dash when the corpus has no reference of that kind).
-These are the measures of the scorecard, described in
-[Measures](#measures); the lines under the table name the sample and
-summarise each column. The table sits between the marker comments
-`<!-- coverage:start -->` and `<!-- coverage:end -->` and is never
-edited by hand. `cargo xtask eval` rewrites it, and `cargo xtask check`
-fails when it differs from a fresh evaluation, so a change that alters
-coverage includes the new table. Each column is one entry in the
-`COLUMNS` list of `xtask/src/eval/report.rs`, so adding a measurement
-means adding an entry.
+The README holds one table for each target format, under a heading
+such as `### LaTeX output`, with one row per source format that the
+evaluation sample holds. Each table has the columns that apply to its
+target: the formulas of the evaluation sample and the share converted
+without fallback for every target; the share accepted by KaTeX and by
+MathJax with the settings of the [render check](#conversion-checks),
+and the share that looks like the reference, within the tolerance of
+the [visual comparison](#visual-comparison), for each reference kind,
+for LaTeX; the share of idempotent outputs for a target the engine
+reads; the share that is the same as the text of the LaTeX output for
+text; and the typical formulas a second through `convert_batch`, from
+the committed `bench/throughput.json`. These are the measures of the
+scorecard, described in [Measures](#measures); the lines under the
+tables name the sample and summarise each column. The tables sit
+between the marker comments `<!-- coverage:start -->` and
+`<!-- coverage:end -->` and are never edited by hand. `cargo xtask
+eval` rewrites them, and `cargo xtask check` fails when they differ
+from a fresh evaluation, so a change that alters coverage includes the
+new tables. Each column is one entry in the `COLUMNS` list of
+`xtask/src/eval/report.rs`, with the targets it applies to, so adding
+a measurement means adding an entry.
 
 The corpus is pinned in `xtask/src/eval.rs` by the commit of the
 dataset and the path and SHA-256 checksum of each file of the

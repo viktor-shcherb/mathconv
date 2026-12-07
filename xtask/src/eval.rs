@@ -40,7 +40,7 @@ use crate::render::Difference;
 use crate::{Error, download, root};
 use cache::RenderCache;
 use contexts::{Contexts, read_contexts};
-use tally::{Comparison, Exclusion, Reference, Reread, Tally, Texts, Verdict};
+use tally::{Comparison, Exclusion, Reference, Tally, Texts, Verdict};
 
 /// Commit of the Hugging Face dataset `viktor-shcherb/mathconv-corpus`
 /// that the pinned files come from.
@@ -352,8 +352,9 @@ struct Outcome {
     /// The output without labels, which is compared with the reference.
     compared: String,
     display: bool,
-    /// For a LaTeX output, what reading it again as LaTeX gives.
-    reread: Reread<String>,
+    /// The result of each check of the output: none when it holds, the
+    /// first difference when it does not.
+    checks: Vec<(&'static str, Option<(String, String)>)>,
 }
 
 /// Runs the evaluation the mode asks for. With `report`, also writes the
@@ -413,8 +414,10 @@ pub fn run(mode: &Mode, report: bool) -> Result<(), Error> {
     if report {
         println!("report: {}", html::write(&pairs)?.display());
     }
+    let throughput = crate::throughput::committed()?;
+    let table = report::table(&pairs, Some(&throughput));
     if let Some(inputs) = &inputs {
-        cache::remember(inputs, &report::table(&pairs))?;
+        cache::remember(inputs, &table)?;
     }
     match mode {
         Mode::Local(_) | Mode::Split(_) => write_scorecard(&pairs),
@@ -422,10 +425,10 @@ pub fn run(mode: &Mode, report: bool) -> Result<(), Error> {
             write_scorecard(&pairs)?;
             let readme = root().join(README);
             let text = std::fs::read_to_string(&readme)?;
-            std::fs::write(&readme, replace_table(&text, &report::table(&pairs))?)?;
+            std::fs::write(&readme, replace_table(&text, &table)?)?;
             Ok(())
         }
-        Mode::Check => matches_readme(&report::table(&pairs)),
+        Mode::Check => matches_readme(&table),
     }
 }
 
@@ -448,7 +451,7 @@ fn matches_readme(table: &str) -> Result<(), Error> {
         Ok(())
     } else {
         Err(format!(
-            "the coverage table in {README} differs from the corpus evaluation; \
+            "the coverage tables in {README} differ from the corpus evaluation; \
              run `cargo xtask eval` and commit the result"
         )
         .into())
@@ -568,35 +571,61 @@ fn rerun_in_release(mode: &Mode, report: bool) -> Result<(), Error> {
     crate::run("cargo", &[&["run"], arguments.as_slice()].concat())
 }
 
-/// The converters of one pair: with the default options, and with the
-/// labels of lines left out, for the comparison with the reference.
+/// The check that converting an output again, from the target format to
+/// itself, gives it back.
+pub const IDEMPOTENT: &str = "Idempotent";
+/// The check that a text output is the text of the LaTeX output of the
+/// same formula.
+pub const AGREES_WITH_LATEX: &str = "Same as text of LaTeX output";
+
+/// The converters of one pair: with the default options, with the
+/// labels of lines left out, for the comparison with the reference, and
+/// those that the checks of the output use.
 struct Converters {
     converter: Converter,
     unlabelled: Converter,
+    /// From the target format to itself, when it can be read.
+    again: Option<Converter>,
+    /// For a target other than LaTeX: from the source to LaTeX, and from
+    /// LaTeX to the target, which the text of the LaTeX output takes.
+    through_latex: Option<(Converter, Converter)>,
 }
 
 impl Converters {
     /// The converters of a pair, with `preamble` for a LaTeX source.
     fn of(source: &Source, target: Target, preamble: Option<&str>) -> Option<Self> {
-        let with = |source: Source| {
-            let source = match (source, preamble) {
-                (Source::Latex(options), Some(preamble)) => {
-                    let mut options = options;
-                    mathconv::FormatOptions::set(
-                        &mut options,
-                        "preamble",
-                        OptionValue::Text(preamble),
-                    );
-                    Source::Latex(options)
-                }
-                (source, _) => source,
-            };
-            Converter::new(source, target).ok()
+        let sourced = |source: Source| match (source, preamble) {
+            (Source::Latex(mut options), Some(preamble)) => {
+                mathconv::FormatOptions::set(&mut options, "preamble", OptionValue::Text(preamble));
+                Source::Latex(options)
+            }
+            (source, _) => source,
+        };
+        let with = |source: Source, target: Target| Converter::new(sourced(source), target).ok();
+        let named = |source: &str, target: &str| Converter::from_names(source, target, []).ok();
+        let latex = Target::ALL.iter().copied().find(|t| t.name() == "latex");
+        let through_latex = match latex {
+            Some(latex) if target.name() == "text" => {
+                with(source.clone(), latex).zip(named("latex", target.name()))
+            }
+            _ => None,
         };
         Some(Self {
-            converter: with(source.clone())?,
-            unlabelled: with(without_labels(source.clone()))?,
+            converter: with(source.clone(), target)?,
+            unlabelled: with(without_labels(source.clone()), target)?,
+            again: named(target.name(), target.name()),
+            through_latex,
         })
+    }
+
+    /// The same converters, shared.
+    fn share(&self) -> Self {
+        Self {
+            converter: self.converter.clone(),
+            unlabelled: self.unlabelled.clone(),
+            again: self.again.clone(),
+            through_latex: self.through_latex.clone(),
+        }
     }
 }
 
@@ -684,7 +713,6 @@ fn evaluate(
     // Converters with the preamble of a document, made when first needed.
     let mut with_preamble: std::collections::HashMap<(usize, *const u8), Converters> =
         std::collections::HashMap::new();
-    let reader = Converter::from_names("latex", "latex", []).ok();
     let mut cache = RenderCache::open()?;
     let mut workspace = Workspace::new();
     for path in files {
@@ -721,22 +749,16 @@ fn evaluate(
                 }
                 let mut pick = |formula: &Formula| -> Converters {
                     let Some(preamble) = &formula.preamble else {
-                        return Converters {
-                            converter: base.converter.clone(),
-                            unlabelled: base.unlabelled.clone(),
-                        };
+                        return base.share();
                     };
                     let key = (index, preamble.as_ptr());
-                    let converters = with_preamble.entry(key).or_insert_with(|| {
-                        Converters::of(source, *target, Some(preamble)).unwrap_or(Converters {
-                            converter: base.converter.clone(),
-                            unlabelled: base.unlabelled.clone(),
+                    with_preamble
+                        .entry(key)
+                        .or_insert_with(|| {
+                            Converters::of(source, *target, Some(preamble))
+                                .unwrap_or_else(|| base.share())
                         })
-                    });
-                    Converters {
-                        converter: converters.converter.clone(),
-                        unlabelled: converters.unlabelled.clone(),
-                    }
+                        .share()
                 };
                 let chosen: Vec<Converters> =
                     formulas.iter().map(|formula| pick(formula)).collect();
@@ -747,12 +769,7 @@ fn evaluate(
                     .iter()
                     .zip(&chosen)
                     .map(|(formula, converters)| {
-                        outcome(
-                            converters,
-                            reader.as_ref().filter(|_| pair.renders),
-                            formula,
-                            &mut workspace,
-                        )
+                        outcome(converters, pair.target, formula, &mut workspace)
                     })
                     .collect();
                 let verdicts = if pair.renders {
@@ -763,7 +780,7 @@ fn evaluate(
                 for (index, (formula, outcome)) in formulas.iter().zip(&outcomes).enumerate() {
                     let verdict = verdicts.get(index);
                     pair.each(formula, |tally| {
-                        tally.add(&formula.id, &outcome.codes, verdict);
+                        tally.add(&formula.id, &outcome.codes, &outcome.checks, verdict);
                     });
                 }
             }
@@ -813,7 +830,7 @@ fn without_labels(source: Source) -> Source {
 /// as LaTeX, which must give it back unchanged.
 fn outcome(
     converters: &Converters,
-    reader: Option<&Converter>,
+    target: &str,
     formula: &Formula,
     workspace: &mut Workspace,
 ) -> Outcome {
@@ -832,28 +849,66 @@ fn outcome(
     codes.dedup();
     let output = result.output.to_owned();
     let display = result.display;
-    // The output is read again in the mode it was written for.
-    let reread = reader.map(|reader| {
-        let input = if display {
-            format!("\\[{output}\\]")
-        } else {
-            output.clone()
-        };
-        let again = reader.convert(&input, workspace).output.to_owned();
-        if again == output {
-            Reread::Stable
-        } else {
-            Reread::Changed(again)
-        }
-    });
-    let reread = reread.unwrap_or(Reread::NotRead);
+    let mut checks = Vec::new();
+    if let Some(again) = &converters.again {
+        let input = as_input(target, &output, display);
+        let again = again.convert(&input, workspace).output;
+        checks.push((IDEMPOTENT, difference(target, &output, again)));
+    }
+    if let Some((to_latex, from_latex)) = &converters.through_latex {
+        let latex = to_latex.convert(&formula.input, workspace);
+        let input = as_input("latex", latex.output, latex.display);
+        let through = from_latex.convert(&input, workspace).output;
+        checks.push((AGREES_WITH_LATEX, difference(target, &output, through)));
+    }
     Outcome {
         codes,
         output,
         compared,
         display,
-        reread,
+        checks,
     }
+}
+
+/// An output of the target format as the input of a conversion from
+/// that format: LaTeX of a display formula in display delimiters.
+fn as_input(format: &str, output: &str, display: bool) -> String {
+    if format == "latex" && display {
+        format!("\\[{output}\\]")
+    } else {
+        output.to_owned()
+    }
+}
+
+/// None when two outputs of a format are equal, otherwise where they
+/// first differ: by LaTeX tokens for LaTeX, by characters otherwise.
+fn difference(format: &str, output: &str, other: &str) -> Option<(String, String)> {
+    if output == other {
+        return None;
+    }
+    if format == "latex" {
+        return Some(reference::first_difference(
+            &reference::normalise(output),
+            &reference::normalise(other),
+        ));
+    }
+    let at = output
+        .char_indices()
+        .zip(other.chars())
+        .find(|((_, a), b)| a != b)
+        .map_or_else(|| output.len().min(other.len()), |((at, _), _)| at);
+    let from = |text: &str| -> String {
+        let start = (0..=at.min(text.len()))
+            .rev()
+            .find(|&i| text.is_char_boundary(i))
+            .unwrap_or(0);
+        text.get(start..)
+            .unwrap_or_default()
+            .chars()
+            .take(24)
+            .collect()
+    };
+    Some((from(output), from(other)))
 }
 
 /// Asks the renderers about the LaTeX outputs of the formulas and their
@@ -926,14 +981,6 @@ fn judge(
             reference,
             input,
             preamble: formula.uses_context,
-            reread: match &outcome.reread {
-                Reread::NotRead => Reread::NotRead,
-                Reread::Stable => Reread::Stable,
-                Reread::Changed(again) => Reread::Changed(reference::first_difference(
-                    &reference::normalise(&outcome.output),
-                    &reference::normalise(again),
-                )),
-            },
         });
     }
     Ok(verdicts)
@@ -998,7 +1045,7 @@ fn exclusion(message: &str, tex: &str) -> Exclusion {
     }
 }
 
-/// The README with its coverage table replaced.
+/// The README with its coverage tables replaced.
 fn replace_table(readme: &str, table: &str) -> Result<String, Error> {
     crate::replace_marked(readme, TABLE_START, TABLE_END, &format!("\n\n{table}\n"))
 }

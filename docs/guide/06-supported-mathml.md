@@ -175,8 +175,8 @@ input.
 
 ## Coverage
 
-The [coverage table](https://github.com/viktor-shcherb/mathconv#quality)
-in the README gives, for formulas held out for testing from the public
+The [coverage tables](https://github.com/viktor-shcherb/mathconv#quality)
+in the README give, for formulas held out for testing from the public
 [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus),
 the share converted without any fallback, the share that KaTeX and
 MathJax accept, and the share that looks the same as the LaTeX its

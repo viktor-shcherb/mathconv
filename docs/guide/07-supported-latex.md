@@ -203,8 +203,8 @@ The fallbacks of LaTeX input, besides `extra-math`, `child-count`,
 
 ## Coverage
 
-The [coverage table](https://github.com/viktor-shcherb/mathconv#quality)
-in the README gives, for LaTeX formulas held out for testing from the
+The [coverage tables](https://github.com/viktor-shcherb/mathconv#quality)
+in the README give, for LaTeX formulas held out for testing from the
 public [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus),
 the share fully converted, accepted by KaTeX and MathJax, unchanged by
 a second conversion, and drawn the same as the input.

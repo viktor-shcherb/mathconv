@@ -30,8 +30,8 @@ commands:
   bless <path>...  rewrite the `expected` fields of the given test cases
   eval [--check | --verify-cache | --split <dev|test> | --corpus <path>] [--report]
                    evaluate the pinned evaluation sample and write the
-                   coverage table of the README; with --check, fail if the
-                   table differs; with --verify-cache, render a random
+                   coverage tables of the README; with --check, fail if the
+                   tables differ; with --verify-cache, render a random
                    sample of the cached renderer answers again and fail on
                    any difference; with --split, print the scorecard of a
                    whole split of the corpus; with --corpus, print the

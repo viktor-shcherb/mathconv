@@ -522,6 +522,8 @@ fn release(version: Version) -> Result<(), Error> {
     let head = git(&root, &["rev-parse", "HEAD"])?;
     throughput::fetch(&head)?;
     throughput::update_readme()?;
+    // The coverage tables state the speed of each conversion as well.
+    crate::eval::run(&crate::eval::Mode::Update, false)?;
 
     check::run()?;
 

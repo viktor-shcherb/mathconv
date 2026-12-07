@@ -130,8 +130,9 @@ GitHub.
    The command checks that the tree is clean and on `dev`, that the
    version comes after the last release, and that `changes/` holds at
    least one fragment; downloads the measurement of the `throughput`
-   job of the commit with [`gh`](https://cli.github.com), writes it to `bench/throughput.json` and the speed sentence of
-   the README from it; runs `cargo xtask check`; sets the version in
+   job of the commit with [`gh`](https://cli.github.com), writes it to `bench/throughput.json`, and from it the speed sentence of
+   the README and, through `cargo xtask eval`, the speed column of the
+   coverage tables; runs `cargo xtask check`; sets the version in
    `Cargo.toml` and `Cargo.lock`; writes the fragments, grouped by
    category and dated today, and a paragraph with the measured speed as
    a new section at the top of `CHANGELOG.md`; deletes the fragments;

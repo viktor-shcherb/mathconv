@@ -1,4 +1,4 @@
-//! The README coverage table and the scorecard.
+//! The README coverage tables and the scorecard.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
@@ -6,83 +6,129 @@ use std::fmt::Write as _;
 use super::html;
 use super::rules::Rule;
 use super::tally::{Agreement, Cluster, Example, Tally};
-use super::{DATASET_URL, Pair, REVISION};
+use super::{AGREES_WITH_LATEX, DATASET_URL, IDEMPOTENT, Pair, REVISION};
+use crate::throughput::{self, Throughput};
 
 /// Entries listed per failure kind for the whole corpus and for a group.
 const TOP_TOTAL: usize = 20;
 const TOP_GROUP: usize = 5;
 
-/// A column of the README table.
+/// A column of a README table.
 struct Column {
     header: &'static str,
     right: bool,
-    cell: fn(&Pair) -> String,
+    /// Whether the column applies to a target format.
+    applies: fn(&str) -> bool,
+    cell: fn(&Pair, Option<&Throughput>) -> String,
 }
 
-/// The columns of the README table. A further measurement is one more
-/// entry here.
+/// Whether the target is LaTeX, which the renderers judge.
+fn latex(target: &str) -> bool {
+    target == "latex"
+}
+
+/// The columns of the README tables, in order; each table has the
+/// columns that apply to its target format. A further measurement is
+/// one more entry here.
 const COLUMNS: &[Column] = &[
     Column {
         header: "From",
         right: false,
-        cell: |pair| pair.source.to_owned(),
-    },
-    Column {
-        header: "To",
-        right: false,
-        cell: |pair| pair.target.to_owned(),
+        applies: |_| true,
+        cell: |pair, _| pair.source.to_owned(),
     },
     Column {
         header: "Formulas",
         right: true,
-        cell: |pair| thousands(pair.total.formulas),
+        applies: |_| true,
+        cell: |pair, _| thousands(pair.total.formulas),
     },
     Column {
         header: "Fully converted",
         right: true,
-        cell: |pair| percent(pair.total.clean, pair.total.formulas),
+        applies: |_| true,
+        cell: |pair, _| percent(pair.total.clean, pair.total.formulas),
     },
     Column {
         header: "Accepted by KaTeX",
         right: true,
-        cell: |pair| rendered(pair, pair.total.latex.katex),
+        applies: latex,
+        cell: |pair, _| percent(pair.total.latex.katex, pair.total.formulas),
     },
     Column {
         header: "Accepted by MathJax",
         right: true,
-        cell: |pair| rendered(pair, pair.total.latex.mathjax),
+        applies: latex,
+        cell: |pair, _| percent(pair.total.latex.mathjax, pair.total.formulas),
     },
     Column {
-        header: "Idempotent",
+        header: IDEMPOTENT,
         right: true,
-        cell: |pair| {
-            if pair.renders {
-                percent(pair.total.latex.stable, pair.total.latex.reread)
-            } else {
-                "-".to_owned()
-            }
-        },
+        applies: |target| readable(target),
+        cell: |pair, _| check(pair, IDEMPOTENT),
+    },
+    Column {
+        header: AGREES_WITH_LATEX,
+        right: true,
+        applies: |target| target == "text",
+        cell: |pair, _| check(pair, AGREES_WITH_LATEX),
     },
     Column {
         header: "Looks like author's LaTeX",
         right: true,
-        cell: |pair| like_reference(pair, "author"),
+        applies: latex,
+        cell: |pair, _| like_reference(pair, "author"),
     },
     Column {
         header: "Looks like normalised LaTeX",
         right: true,
-        cell: |pair| like_reference(pair, "normalised"),
+        applies: latex,
+        cell: |pair, _| like_reference(pair, "normalised"),
+    },
+    Column {
+        header: SPEED,
+        right: true,
+        applies: |_| true,
+        cell: |pair, throughput| {
+            throughput
+                .and_then(|t| {
+                    let pair = format!("{}-{}", pair.source, pair.target);
+                    throughput::typical_rate(t, "python", "convert_batch", &pair).ok()
+                })
+                .map_or_else(|| "-".to_owned(), throughput::rounded)
+        },
     },
 ];
 
-/// The share of the formulas of a pair that a renderer accepts; a dash
-/// for a target that is not LaTeX.
-fn rendered(pair: &Pair, accepted: u64) -> String {
-    if pair.renders {
-        percent(accepted, pair.total.formulas)
-    } else {
-        "-".to_owned()
-    }
+/// The header of the speed column.
+const SPEED: &str = "Formulas a second";
+
+/// Whether the engine reads the format, so that its output can be
+/// converted again.
+fn readable(format: &str) -> bool {
+    mathconv::Source::ALL
+        .iter()
+        .any(|source| source.name() == format)
+}
+
+/// The share of the outputs checked that pass a check; a dash when none
+/// was checked.
+fn check(pair: &Pair, name: &str) -> String {
+    pair.total
+        .checks
+        .get(name)
+        .map_or_else(|| "-".to_owned(), |c| percent(c.held, c.checked))
+}
+
+/// The name of a target format as the heading of its table.
+pub fn output_heading(target: &str) -> String {
+    let name = match target {
+        "latex" => "LaTeX",
+        "mathml" => "MathML",
+        "text" => "Text",
+        other => other,
+    };
+    format!("{name} output")
 }
 
 /// The share of the compared references of one kind whose output looks
@@ -118,40 +164,64 @@ pub fn percent(part: u64, total: u64) -> String {
     format!("{}.{}%", tenths / 10, tenths % 10)
 }
 
-/// The coverage table with the lines that name the corpus.
-pub fn table(pairs: &[Pair]) -> String {
+/// The coverage tables, one for each target format with the formats it
+/// is converted from, and the lines that name the corpus and define
+/// the measures. `throughput` gives the speed column.
+pub fn table(pairs: &[Pair], throughput: Option<&Throughput>) -> String {
     let mut out = String::new();
     let row = |cells: Vec<String>| format!("| {} |\n", cells.join(" | "));
-    out.push_str(&row(COLUMNS.iter().map(|c| c.header.to_owned()).collect()));
-    out.push_str(&row(COLUMNS
-        .iter()
-        .map(|c| if c.right { "---:" } else { "---" }.to_owned())
-        .collect()));
     // A pair whose source format the corpus does not hold has no row.
-    let measured = pairs.iter().filter(|pair| pair.total.formulas > 0);
-    for pair in measured.clone() {
-        out.push_str(&row(COLUMNS.iter().map(|c| (c.cell)(pair)).collect()));
+    let measured: Vec<&Pair> = pairs
+        .iter()
+        .filter(|pair| pair.total.formulas > 0)
+        .collect();
+    let mut targets: Vec<&str> = Vec::new();
+    for pair in &measured {
+        if !targets.contains(&pair.target) {
+            targets.push(pair.target);
+        }
+    }
+    for target in targets {
+        let columns: Vec<&Column> = COLUMNS.iter().filter(|c| (c.applies)(target)).collect();
+        let _ = write!(out, "### {}\n\n", output_heading(target));
+        out.push_str(&row(columns.iter().map(|c| c.header.to_owned()).collect()));
+        out.push_str(&row(columns
+            .iter()
+            .map(|c| if c.right { "---:" } else { "---" }.to_owned())
+            .collect()));
+        for pair in measured.iter().filter(|pair| pair.target == target) {
+            out.push_str(&row(columns
+                .iter()
+                .map(|c| (c.cell)(pair, throughput))
+                .collect()));
+        }
+        out.push('\n');
     }
     // Each formula is converted to every target; it counts once.
     let mut by_source: BTreeMap<&str, u64> = BTreeMap::new();
-    for pair in measured {
+    for pair in &measured {
         let count = by_source.entry(pair.source).or_default();
         *count = (*count).max(pair.total.formulas);
     }
     let evaluated: u64 = by_source.values().sum();
-    let _ = write!(
+    let _ = writeln!(
         out,
-        "\nMeasured on {} formulas held out for testing from the \
+        "Measured on {} formulas held out for testing from the \
          [mathconv corpus]({DATASET_URL}/tree/{REVISION}) at revision `{}`. \
          *Fully converted*: nothing was left unconverted. *Accepted*: the \
-         renderer displays the LaTeX without error. *Idempotent*: the LaTeX \
-         output, converted again from LaTeX, comes out unchanged. *Looks \
-         like*: the output and the LaTeX input, or for other input the \
-         LaTeX that its source also gives, look the same in MathJax, once \
-         the reference's spellings that the output writes in one form, \
-         such as `\\ldots`, are taken as that form.\n",
+         renderer displays the LaTeX without error. *Idempotent*: the \
+         output, converted again from its own format, comes out unchanged. \
+         *Same as text of LaTeX output*: the text equals the text that the \
+         LaTeX output of the formula converts to. *Looks like*: the output \
+         and the LaTeX input, or for other input the LaTeX that its source \
+         also gives, look the same in MathJax, once the reference's \
+         spellings that the output writes in one form, such as `\\ldots`, \
+         are taken as that form. *Formulas a second*: typical formulas \
+         converted through the Python package's `convert_batch` on one core \
+         of {}, as measured for the README's speed.",
         thousands(evaluated),
         REVISION.get(..12).unwrap_or(REVISION),
+        throughput.map_or("the benchmark machine", |t| t.runner.as_str()),
     );
     out
 }
@@ -199,19 +269,21 @@ fn write_tally(out: &mut String, indent: &str, pair: &Pair, tally: &Tally, top: 
         top,
         &|(code, detail): &(&str, String)| format!("{code} `{}`", visible(detail)),
     );
+    for (name, check) in &tally.checks {
+        write_top(
+            out,
+            indent,
+            &format!("{name}: failures (output `token` vs other `token`: formulas, examples)"),
+            &check.failures,
+            top,
+            &|(output, other): &(String, String)| {
+                format!("`{}` vs `{}`", visible(output), visible(other))
+            },
+        );
+    }
     if !pair.renders {
         return;
     }
-    write_top(
-        out,
-        indent,
-        "outputs that change when read again (output `token` vs again `token`: formulas, examples)",
-        &tally.latex.unstable,
-        top,
-        &|(output, again): &(String, String)| {
-            format!("`{}` vs `{}`", visible(output), visible(again))
-        },
-    );
     write_top(
         out,
         indent,
@@ -324,6 +396,14 @@ fn write_measures(out: &mut String, indent: &str, pair: &Pair, tally: &Tally) {
         let _ = write!(out, ", throughput {rate:.0} formulas/s on one core");
     }
     out.push('\n');
+    for (name, check) in &tally.checks {
+        let _ = writeln!(
+            out,
+            "{indent}{name}: {} of {}",
+            percent(check.held, check.checked),
+            check.checked
+        );
+    }
     if !pair.renders {
         return;
     }
@@ -357,13 +437,6 @@ fn write_measures(out: &mut String, indent: &str, pair: &Pair, tally: &Tally) {
             percent(latex.macro_input_mathjax, latex.macro_inputs),
             percent(latex.macro_katex, latex.macro_inputs),
             percent(latex.macro_mathjax, latex.macro_inputs)
-        );
-    }
-    if tally.latex.reread > 0 {
-        let _ = writeln!(
-            out,
-            "{indent}idempotent: read again as LaTeX, the output comes out unchanged {}",
-            percent(tally.latex.stable, tally.latex.reread)
         );
     }
     for (kind, agreement) in &tally.latex.agreement {

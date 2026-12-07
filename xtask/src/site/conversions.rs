@@ -572,7 +572,7 @@ fn figures(site: &Context, conversion: &Conversion, root: &str) -> Result<String
     let figures = &site.figures;
     let formulas = figures.cell(source, target, "Formulas")?;
     let mut stats = String::new();
-    for column in figures.measure_columns() {
+    for column in figures.measure_columns(source, target)? {
         let value = figures.cell(source, target, column)?;
         if value != "-" {
             stats.push_str(&template::stat(

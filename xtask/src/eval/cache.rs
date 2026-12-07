@@ -224,6 +224,7 @@ impl RenderCache {
 /// check and the dependency lock file.
 const INPUTS: &[&str] = &[
     "Cargo.lock",
+    "bench/throughput.json",
     "crates",
     "xtask/Cargo.toml",
     "xtask/src",
