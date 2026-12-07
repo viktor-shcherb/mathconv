@@ -158,10 +158,18 @@ impl Walk<'_> {
     /// Writes the attributes of an operator that differ from what its
     /// text and its position give it: the form, the properties of the
     /// dictionary entry of the form, the spaces around it and a fixed
-    /// size.
+    /// size. Spaces are written on both sides, with the form.
     fn operator_attributes(&mut self, operator: Operator, text: &str, position: Position) {
         let form = self.tree.form_at(position, text, self.texts);
-        if operator.form != form || operator.stated.contains(Stated::FORM) {
+        let entry = tables::dictionary_operator(text, operator.form);
+        // Spaces other than the dictionary's set the operator in a class,
+        // which the reader takes from spaces on an operator stated infix.
+        let spaced = !operator
+            .properties
+            .contains(OperatorProperties::DICTIONARY_SPACING)
+            && (operator.space_before, operator.space_after)
+                != (entry.space_before, entry.space_after);
+        if operator.form != form || operator.stated.contains(Stated::FORM) || spaced {
             self.attribute(
                 "form",
                 match operator.form {
@@ -171,7 +179,6 @@ impl Walk<'_> {
                 },
             );
         }
-        let entry = tables::dictionary_operator(text, operator.form);
         for (property, name) in PROPERTY_ATTRIBUTES {
             let has = operator.properties.contains(property);
             let differs = has != entry.properties.contains(property);
@@ -189,21 +196,16 @@ impl Walk<'_> {
                 self.attribute(name, if has { "true" } else { "false" });
             }
         }
-        if !operator
-            .properties
-            .contains(OperatorProperties::DICTIONARY_SPACING)
-        {
-            for (name, space, default) in [
-                ("lspace", operator.space_before, entry.space_before),
-                ("rspace", operator.space_after, entry.space_after),
+        if spaced {
+            for (name, space) in [
+                ("lspace", operator.space_before),
+                ("rspace", operator.space_after),
             ] {
-                if space != default {
-                    self.out.push(' ');
-                    self.out.push_str(name);
-                    self.out.push_str("=\"");
-                    push_em(self.out, i32::from(space));
-                    self.out.push('"');
-                }
+                self.out.push(' ');
+                self.out.push_str(name);
+                self.out.push_str("=\"");
+                push_em(self.out, i32::from(space));
+                self.out.push('"');
             }
         }
         if let Some(size) = usize::from(operator.size)

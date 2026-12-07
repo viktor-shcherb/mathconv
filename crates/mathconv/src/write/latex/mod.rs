@@ -719,8 +719,11 @@ pub(super) fn reread_form(
 }
 
 /// The command that sets an operator in the atom class its space gives
-/// it, when that space differs from the one the operator dictionary gives
-/// it in `form`, the form reading the output gives it: `\colon` for a
+/// it, when that space differs from the one reading the output gives it:
+/// that of the operator dictionary in `form`, the form reading gives it,
+/// or for a character outside the dictionary, that of the class TeX
+/// gives the command written for it, as a binary operator for
+/// `\dagger`: `\colon` for a
 /// colon spaced as punctuation, `\mathrel`, `\mathbin`, `\mathop` and
 /// `\mathpunct` by the space, and the empty command, for a group, for an
 /// operator without space. TeX sets a binary operator that is first,
@@ -733,7 +736,15 @@ pub(super) fn class_command(
 ) -> Option<&'static str> {
     let dictionary = tables::dictionary_operator(text, form);
     let space = (operator.space_before, operator.space_after);
-    if space == (dictionary.space_before, dictionary.space_after) {
+    let mut characters = text.chars();
+    let read = match (characters.next(), characters.next()) {
+        (Some(character), None) if !tables::is_operator_symbol(text) => {
+            tables::latex::symbol(character)
+                .and_then(|name| tables::latex::command_class(character, name.get(1..)?).spaces())
+        }
+        _ => None,
+    };
+    if space == read.unwrap_or((dictionary.space_before, dictionary.space_after)) {
         return None;
     }
     Some(match space {

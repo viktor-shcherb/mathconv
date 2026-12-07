@@ -1,0 +1,4 @@
+input = '<math><mi>f</mi><mo form="infix" lspace="0.111em" rspace="0.333em">:</mo><mi>A</mi><mo>,</mo><mi>a</mi><mo form="infix" lspace="0em" rspace="0em">+</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo form="infix" lspace="0.278em" rspace="0.278em">+</mo><mi>b</mi></math>'
+expected = 'f \colon A, a{+}b, a \mathrel{+} b'
+tags = ["token"]
+origin = "hand-written"

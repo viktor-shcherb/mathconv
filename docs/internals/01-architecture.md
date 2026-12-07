@@ -326,6 +326,10 @@ Lowering also resolves what MathML leaves to defaults:
   `x` in bold. A token that mixes styled and other characters becomes a
   row of one node per run, so `𝐱y` becomes a bold `x` and an italic
   `y`.
+- **Math styles.** `displaystyle` and `scriptlevel` on an `mstyle` put
+  its content in a `Style`, and on `math` the whole formula, unless
+  they give the formula's own style. An `mstyle` that sets display
+  style around a whole formula is dropped.
 - **Characters left out.** Control characters other than tab, line
   feed and carriage return, and the invisible format characters, are
   left out of every token and of loose text, and each is recorded in
@@ -603,9 +607,17 @@ Lowering also resolves what MathML leaves to defaults:
   line after each row, each as a list whose last entry repeats for any
   further columns or rows; any line other than `solid` or `dashed` is
   none.
-- **Dropped settings.** Colours, sizes, `lspace` and `rspace`, `mpadded`
-  dimensions, `scriptlevel` and `displaystyle` of anything but a table
-  are dropped; the line breaks that matter are the `mspace` ones above.
+- **Operator classes.** `lspace` and `rspace` together on an `mo` with
+  `form="infix"` set the operator's spaces when they are those of a
+  TeX atom class: 5 and 5 eighteenths of an em for a relation, 4 and 4
+  for a binary operator, 3 and 3 for a large operator, 0 and 3 for
+  punctuation, 0 and 0 for an ordinary symbol, and 2 and 6 for a colon,
+  which is `\colon`. The MathML writer states the form with every space
+  it writes, so its classes read back.
+- **Dropped settings.** Colours, sizes, other `lspace` and `rspace`,
+  `mpadded` dimensions, and `scriptlevel` and `displaystyle` of an
+  `mstyle` that sets display style around a whole formula are dropped;
+  the line breaks that matter are the `mspace` ones above.
   Of a table the settings `rowalign`, `align`, `frame`, `groupalign`,
   `side`, spacing, widths and spans are dropped as well.
 - **Errors.** An `merror` keeps its content and records

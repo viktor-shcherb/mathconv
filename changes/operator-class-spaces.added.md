@@ -1,0 +1,1 @@
+MathML input reads `lspace` and `rspace` on an `mo` with `form="infix"` as the operator's TeX class when they are the spaces of one, so `\colon`, `{+}`, `\mathrel` and the other class commands survive a round trip through MathML; MathML output states the form wherever it writes these spaces.

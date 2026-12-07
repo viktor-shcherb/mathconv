@@ -64,9 +64,15 @@ converts these elements:
 | `semantics`, `annotation`, `annotation-xml` | the formula of `semantics`, as described [below](#semantics-and-annotations) |
 | `maligngroup`, `malignmark` | nothing; they only mark alignment points |
 
+`displaystyle` and `scriptlevel` set the math style of `math`, `mstyle`
+and `mtable`; an `mstyle` with `displaystyle="true"` around the whole
+formula is a renderer's wrapper and is dropped. `lspace` and `rspace`
+together on an `mo` with `form="infix"` set its class when they are
+the spaces of a relation, a binary or large operator, punctuation or an
+ordinary symbol, or a colon spaced as `\colon`.
+
 Settings that do not change which formula is shown are dropped: colours,
-sizes, `lspace` and `rspace`, `mpadded` dimensions, `scriptlevel`, and
-`displaystyle` of anything but a table. Of a table, `rowalign`, `align`,
+sizes, other `lspace` and `rspace`, and `mpadded` dimensions. Of a table, `rowalign`, `align`,
 `frame`, `groupalign`, `side`, spacing, widths and spans are dropped as
 well. The [lowering rules](../internals/01-architecture.md#lower) give
 the exact reading of each element and attribute.

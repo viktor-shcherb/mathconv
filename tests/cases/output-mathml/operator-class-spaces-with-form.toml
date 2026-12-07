@@ -1,0 +1,6 @@
+input = 'a {+} b \mathrel{+} c \mathpunct{.} d'
+source = "latex"
+target = "mathml"
+expected = '<math><mi>a</mi><mo form="infix" lspace="0em" rspace="0em">+</mo><mi>b</mi><mo form="infix" lspace="0.278em" rspace="0.278em">+</mo><mi>c</mi><mo form="infix" lspace="0em" rspace="0.167em">.</mo><mi>d</mi></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

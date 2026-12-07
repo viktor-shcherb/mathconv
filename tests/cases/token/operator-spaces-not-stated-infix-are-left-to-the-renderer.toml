@@ -1,0 +1,4 @@
+input = '<math><mi>p</mi><mo>(</mo><mi>x</mi><mo fence="true" lspace="0em" rspace="0em">∣</mo><mi>y</mi><mo>)</mo><mi>a</mi><mo rspace="0.167em">|</mo><mi>b</mi><msup><mi>c</mi><mo form="prefix" lspace="0em" rspace="0em">∗</mo></msup></math>'
+expected = 'p(x \mid y)a|bc^{*}'
+tags = ["token"]
+origin = "hand-written"

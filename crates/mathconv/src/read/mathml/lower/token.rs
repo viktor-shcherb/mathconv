@@ -618,13 +618,31 @@ impl Lowering<'_> {
                 _ => {}
             }
         }
-        // A delimiter whose least and greatest size are one size of
-        // `\big` to `\Bigg` has that fixed size.
         let size = |attribute| {
             self.document
                 .attribute(element, attribute, texts)
                 .map(super::style::length_width)
         };
+        // Spaces on both sides of an operator stated infix, those
+        // of a relation, a binary or large operator, punctuation, an
+        // ordinary symbol or the colon of `\colon`, set it in that TeX
+        // atom class. Other spaces are left to the renderer: producers set
+        // them for the look of a formula more than for its classes.
+        if attribute == Some(Form::Infix)
+            && let (Some(before), Some(after)) = (size(Attr::LSpace), size(Attr::RSpace))
+            && (matches!((before, after), (5, 5) | (4, 4) | (3, 3) | (0, 3 | 0))
+                || (before, after) == (2, 6) && texts.get(text) == ":")
+            && let (Ok(before), Ok(after)) = (u8::try_from(before), u8::try_from(after))
+            && (before, after) != (operator.space_before, operator.space_after)
+        {
+            operator.space_before = before;
+            operator.space_after = after;
+            operator.properties = operator
+                .properties
+                .without(OperatorProperties::DICTIONARY_SPACING);
+        }
+        // A delimiter whose least and greatest size are one size of
+        // `\big` to `\Bigg` has that fixed size.
         if let (Some(least), Some(greatest)) = (size(Attr::MinSize), size(Attr::MaxSize))
             && least == greatest
         {
