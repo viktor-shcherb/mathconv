@@ -1,0 +1,5 @@
+input = '<math display="block"><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd><mtd intent=":equation-label"><mtext>(1)</mtext></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd><mtd intent=":equation-label"></mtd></mtr></mtable></math>'
+expected = '\begin{align*}a & = b \tag*{(1)} \\ c & = d\end{align*}'
+display = true
+tags = ["table"]
+origin = "hand-written"

@@ -817,11 +817,13 @@ impl Lowering<'_> {
         None
     }
 
-    /// The label of a labelled row, taken off the row: its first item
-    /// when another one follows. A row of one item shows it.
+    /// The label of a labelled row, taken off the row: the first item of
+    /// an `mlabeledtr`, or the last cell when its intent has the
+    /// property `:equation-label`, when another item stays. A row of one
+    /// item shows it.
     fn take_label(&self, row: &mut RowSource) -> Option<u32> {
         if !std::mem::take(&mut row.label) {
-            return None;
+            return self.take_intent_label(row);
         }
         let mut after = *row;
         let label = self.take_cell(&mut after)?;
@@ -829,6 +831,27 @@ impl Lowering<'_> {
         self.take_cell(&mut probe)?;
         *row = after;
         Some(label)
+    }
+
+    /// The last cell of a row of several when its intent marks it as the
+    /// equation label, taken off the row.
+    fn take_intent_label(&self, row: &mut RowSource) -> Option<u32> {
+        row.element?;
+        let mut probe = *row;
+        let first = self.take_cell(&mut probe)?;
+        let mut last = first;
+        while let Some(cell) = self.take_cell(&mut probe) {
+            last = cell;
+        }
+        let element = self.document.element(last).filter(|_| last != first)?;
+        let intent = self
+            .document
+            .attribute(element, Attr::Intent, self.texts())?;
+        let head = intent.split('(').next().unwrap_or_default();
+        (element.name == Name::Mtd && head.contains(":equation-label")).then(|| {
+            row.end = last;
+            last
+        })
     }
 
     /// The cell of a row at the position `index`, if the row has one.

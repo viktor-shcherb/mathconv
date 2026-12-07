@@ -1,0 +1,5 @@
+input = '<math display="block"><mtable><mtr><mtd><mi>a</mi></mtd><mtd intent="note"><mi>b</mi></mtd></mtr></mtable></math>'
+expected = '\begin{matrix}a & b\end{matrix}'
+display = true
+tags = ["table"]
+origin = "hand-written"

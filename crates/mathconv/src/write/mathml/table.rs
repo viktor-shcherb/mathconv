@@ -4,10 +4,12 @@ use super::Walk;
 use crate::tree::{Align, Kind, Line, NodeId, TableRole};
 
 impl Walk<'_> {
-    /// Writes a table as an `mtable` of `mtr` rows, and of `mlabeledtr`
-    /// rows, whose first cell is the label, when the table is labelled.
-    /// The columns' alignment and the lines between columns and rows
-    /// are attributes of the `mtable` when any differs from the default.
+    /// Writes a table as an `mtable` of `mtr` rows. The label of a row is
+    /// a last cell with the intent property `:equation-label` of MathML
+    /// 4, which browsers lay out as a cell. The columns' alignment and the
+    /// lines between columns and rows are attributes of the `mtable` when
+    /// any differs from the default, and the alignment is also the
+    /// `text-align` of each cell that is not centred.
     /// A table of equations sets its cells in display style, and a matrix
     /// states that it does not.
     pub(super) fn table(&mut self, id: NodeId) {
@@ -51,18 +53,29 @@ impl Walk<'_> {
         }
         self.out.push('>');
         for row in self.tree.rows(id) {
-            let name = if row.label.is_some() {
-                "mlabeledtr"
-            } else {
-                "mtr"
-            };
-            self.open(name);
-            for cell in row.label.into_iter().chain(row.cells) {
-                self.open("mtd");
+            self.open("mtr");
+            for (index, cell) in row.cells.enumerate() {
+                self.out.push_str("<mtd");
+                // Browsers of MathML Core leave out `columnalign` and set a
+                // cell's content only by the WebKit values of `text-align`.
+                match columns
+                    .get(index)
+                    .map_or(Align::Center, |column| column.align)
+                {
+                    Align::Left => self.attribute("style", "text-align: -webkit-left"),
+                    Align::Right => self.attribute("style", "text-align: -webkit-right"),
+                    Align::Center => {}
+                }
+                self.out.push('>');
                 self.inferred(cell);
                 self.close("mtd");
             }
-            self.close(name);
+            if let Some(label) = row.label {
+                self.out.push_str("<mtd intent=\":equation-label\">");
+                self.inferred(label);
+                self.close("mtd");
+            }
+            self.close("mtr");
         }
         self.out.push_str("</mtable>");
     }

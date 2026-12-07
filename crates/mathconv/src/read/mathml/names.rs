@@ -336,6 +336,8 @@ pub enum Attr {
     FrameSpacing,
     /// `height`
     Height,
+    /// `intent`
+    Intent,
     /// `largeop`
     LargeOp,
     /// `linebreak`
@@ -448,6 +450,7 @@ impl Attr {
             b"frame" => Attr::Frame,
             b"framespacing" => Attr::FrameSpacing,
             b"height" => Attr::Height,
+            b"intent" => Attr::Intent,
             b"largeop" => Attr::LargeOp,
             b"linebreak" => Attr::LineBreak,
             b"linethickness" => Attr::LineThickness,
