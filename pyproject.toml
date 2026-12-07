@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "mathconv"
 dynamic = ["version"]
-description = "Converts MathML formulas to LaTeX or plain text in one consistent style"
+description = "Converts MathML and LaTeX formulas to LaTeX or plain text in one consistent style"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]

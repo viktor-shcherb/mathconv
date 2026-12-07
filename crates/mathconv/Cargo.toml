@@ -1,7 +1,7 @@
 [package]
 name = "mathconv"
 version.workspace = true
-description = "Converts MathML formulas to LaTeX or plain text in one consistent style"
+description = "Converts MathML and LaTeX formulas to LaTeX or plain text in one consistent style"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

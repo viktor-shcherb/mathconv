@@ -1,7 +1,7 @@
 {
   "name": "@mathconv/mathconv",
   "version": "{{version}}",
-  "description": "Converts MathML formulas to LaTeX or plain text in one consistent style",
+  "description": "Converts MathML and LaTeX formulas to LaTeX or plain text in one consistent style",
   "keywords": ["mathml", "latex", "tex", "math", "formula", "equation", "conversion", "katex", "mathjax", "webassembly"],
   "homepage": "https://mathconv.dev/",
   "bugs": "https://github.com/viktor-shcherb/mathconv/issues",

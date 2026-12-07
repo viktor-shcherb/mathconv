@@ -2,6 +2,7 @@
 
 mathconv converts math formulas from MathML, the markup that web pages,
 e-books and journal articles use for mathematics, into LaTeX or plain
+text. It also reads LaTeX, to write it in one consistent style or as
 text. This package is the WebAssembly build of its Rust core, with
 TypeScript declarations, for Node.js 22.12 and later, Deno 2.9 and
 later, bundlers and browsers.
@@ -32,6 +33,9 @@ converter.convertBatch(["<math><mi>a</mi></math>", '<math display="block"><mi>b<
 const result = converter.result("<math><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></math>");
 result.output; // "$E = mc^2$"
 result.fallbacks; // []: anything left unconverted would be listed here
+
+convert("\\sqrt{x^2+1}", { source: "latex" }); // "\\sqrt{x^2 + 1}"
+convert("$a \\le \\frac12$", { source: "latex", target: "text" }); // "a ≤ 1/2"
 ```
 
 In Node.js and Deno the WebAssembly module loads when the package is
