@@ -1,0 +1,7 @@
+input = "\uFFFF_2 + \\frac{\uFFFF}{a}"
+source = "latex"
+target = "mathml"
+expected = '<math><msub><mi></mi><mn>2</mn></msub><mo>+</mo><mfrac><mi></mi><mi>a</mi></mfrac></math>'
+fallbacks = ["unmapped-character", "unmapped-character"]
+tags = ["output:mathml"]
+origin = "hand-written"

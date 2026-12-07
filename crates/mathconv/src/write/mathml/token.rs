@@ -28,6 +28,19 @@ impl Walk<'_> {
     pub(super) fn token(&mut self, id: NodeId, token: Token, position: Position) {
         let _ = id;
         let source = self.texts.get(token.text);
+        // A token of characters that markup cannot hold is left out whole
+        // where a row holds it among others; where an element takes it as
+        // a fixed child it stays, empty.
+        let unwritable = |c| super::is_noncharacter(c) || tables::is_left_out(c);
+        if position.count > 1
+            && source.chars().next().is_some_and(unwritable)
+            && source.chars().all(unwritable)
+            && source.chars().any(super::is_noncharacter)
+        {
+            self.record_noncharacters(token.text);
+            self.account(token.text);
+            return;
+        }
         // An operator `-` is the minus sign.
         let minus = matches!(token.class, Class::Operator(_)) && source == "-";
         let text = if minus { "\u{2212}" } else { source };

@@ -1,6 +1,6 @@
 input = "<math><mroot><mi>x</mi></mrow></mroot>\uFFFFath><mi>a&#xFDD0;b</mi><mtext>&#x1FFFE;</mtext><menclose notation=\"box\uFFFE\"><mi>y</mi></menclose></math>"
 target = "mathml"
-expected = '<math><msqrt><mi>x</mi></msqrt><mo></mo><mi>a</mi><mi>t</mi><mi>h</mi><mo>&gt;</mo><mi>ab</mi><mtext></mtext><menclose notation="box"><mi>y</mi></menclose></math>'
+expected = '<math><msqrt><mi>x</mi></msqrt><mi>a</mi><mi>t</mi><mi>h</mi><mo>&gt;</mo><mi>ab</mi><mtext></mtext><menclose notation="box"><mi>y</mi></menclose></math>'
 fallbacks = ["child-count", "unmapped-character", "unmapped-character", "unmapped-character", "unmapped-character"]
 tags = ["output:mathml"]
 origin = "fuzzing"

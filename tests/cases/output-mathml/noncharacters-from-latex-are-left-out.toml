@@ -1,7 +1,7 @@
 input = "a\uFFFF b \\text{\uFDD0}"
 source = "latex"
 target = "mathml"
-expected = '<math><mi>a</mi><mi></mi><mi>b</mi><mtext></mtext></math>'
+expected = '<math><mi>a</mi><mi>b</mi><mtext></mtext></math>'
 fallbacks = ["unmapped-character", "unmapped-character"]
 tags = ["output:mathml"]
 origin = "hand-written"

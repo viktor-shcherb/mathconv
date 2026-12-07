@@ -1,1 +1,1 @@
-MathML output leaves out the noncharacters of Unicode, such as U+FFFF, which XML does not hold, and records each with the fallback `unmapped-character`; the output is well-formed XML for any input.
+MathML output leaves out the noncharacters of Unicode, such as U+FFFF, which XML does not hold, and records each with the fallback `unmapped-character`; a token of nothing else is left out of its row, and stays as an empty element where it is the fixed child of another. The output is well-formed XML for any input.
