@@ -1,1 +1,0 @@
-A symbol command outside the operator dictionary takes the atom class that LaTeX, `amsmath` and `amssymb` declare for it: LaTeX input reads `\perp` as a relation and `\dagger` as a binary operator, and LaTeX output spaces them again, as in `a \perp b`.

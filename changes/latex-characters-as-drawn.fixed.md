@@ -1,1 +1,0 @@
-LaTeX input reads a styled letter of Unicode, such as `𝑥` or `𝐀`, as the plain letter in its style, a grave accent in math as the left quotation mark that TeX draws for it, and a decimal point before digits as the start of a number, as in `p < .05`.

@@ -1,1 +1,0 @@
-LaTeX input reads empty groups with scripts directly before a base, as in `{}_6^{14}C`, as the left scripts of that base, and keeps an upright name such as `\mathrm{sin}` as written instead of turning it into `\sin`.
