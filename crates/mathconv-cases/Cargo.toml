@@ -12,11 +12,13 @@ publish = false
 # engine's features, so that `cargo xtask features` can run the cases
 # against a build with a few of them.
 default = ["mathconv/default"]
-# The conversion checks, which need the ledger of the engine.
-checks = ["mathconv/ledger"]
+# The conversion checks, which need the ledger of the engine and an XML
+# parser for MathML output.
+checks = ["mathconv/ledger", "dep:roxmltree"]
 
 [dependencies]
 mathconv = { path = "../mathconv", default-features = false }
+roxmltree = { version = "0.21", optional = true }
 toml_edit = "0.23"
 
 [dev-dependencies]

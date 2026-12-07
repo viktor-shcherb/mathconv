@@ -102,17 +102,24 @@ sites, Wikipedia and common converters
 
 | From | Formulas | Fully converted | Accepted by KaTeX | Accepted by MathJax | Idempotent | Looks like author's LaTeX | Looks like normalised LaTeX | Formulas a second |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | 19,820 | 99.1% | 100.0% | 100.0% | 99.3% | 88.9% | 77.2% | 580,000 |
+| mathml | 19,820 | 99.1% | 100.0% | 100.0% | 99.2% | 88.9% | 77.1% | 580,000 |
 | latex | 16,323 | 96.7% | 97.5% | 97.5% | 99.9% | 96.2% | 90.5% | 140,000 |
 
 ### Text output
 
 | From | Formulas | Fully converted | Same as text of LaTeX output | Formulas a second |
 | --- | ---: | ---: | ---: | ---: |
-| mathml | 19,820 | 99.5% | 73.6% | 660,000 |
+| mathml | 19,820 | 99.5% | 73.4% | 660,000 |
 | latex | 16,323 | 96.8% | 98.5% | 160,000 |
 
-Measured on 36,143 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/0db52f3f1183fa7e396dc5bcbe659235ae48e71c) at revision `0db52f3f1183`. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Idempotent*: the output, converted again from its own format, comes out unchanged. *Same as text of LaTeX output*: the text equals the text that the LaTeX output of the formula converts to. *Looks like*: the output and the LaTeX input, or for other input the LaTeX that its source also gives, look the same in MathJax, once the reference's spellings that the output writes in one form, such as `\ldots`, are taken as that form. *Formulas a second*: typical formulas converted through the Python package's `convert_batch` on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor), as measured for the README's speed.
+### MathML output
+
+| From | Formulas | Fully converted | Idempotent | Round trip to LaTeX | Formulas a second |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| mathml | 19,820 | 99.5% | 99.4% | 99.6% | - |
+| latex | 16,323 | 96.8% | 95.3% | 92.3% | - |
+
+Measured on 36,143 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/0db52f3f1183fa7e396dc5bcbe659235ae48e71c) at revision `0db52f3f1183`. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Idempotent*: the output, converted again from its own format, comes out unchanged. *Same as text of LaTeX output*: the text equals the text that the LaTeX output of the formula converts to. *Round trip to LaTeX*: the output, converted to LaTeX, gives the LaTeX output of the formula. *Looks like*: the output and the LaTeX input, or for other input the LaTeX that its source also gives, look the same in MathJax, once the reference's spellings that the output writes in one form, such as `\ldots`, are taken as that form. *Formulas a second*: typical formulas converted through the Python package's `convert_batch` on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor), as measured for the README's speed.
 
 <!-- coverage:end -->
 

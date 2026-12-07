@@ -2,10 +2,16 @@
 //! `mpadded`, `mphantom`, `merror`, `maction`, `menclose`, `ms`, `mspace`
 //! and `mglyph`.
 
-use super::{At, Inherited, Lowering, RowItems, is_dropped};
+use super::{At, Inherited, Lowering, MAX_DEPTH, RowItems, is_dropped};
+use crate::read::mathml::annotation::{self, Formula};
 use crate::read::mathml::names::{Attr, Name};
+use crate::read::mathml::parse::ItemData;
+use crate::tables;
 use crate::tables::is_left_out;
-use crate::tree::{Dimensions, Kind, MAX_SPACE, Notations, Slot, Style, TextRef, Variant};
+use crate::tree::{
+    Dimensions, Form, Kind, MAX_SPACE, MathStyle, Notations, OperatorProperties, Slot, Style,
+    TextRef, Variant,
+};
 use crate::{FallbackCode, Recorded};
 
 /// Whether a colour attribute names a colour that LaTeX takes: a name of
@@ -28,7 +34,7 @@ impl Lowering<'_> {
     pub(super) fn style(&mut self, at: At) {
         match at.element.name {
             Name::Mstyle => self.mstyle(at),
-            Name::Mpadded => self.row_node(at.id, at.depth, at.slot),
+            Name::Mpadded => self.padded(at),
             Name::Merror => {
                 self.fallbacks.push(Recorded {
                     code: FallbackCode::ErrorElement,
@@ -61,12 +67,52 @@ impl Lowering<'_> {
 
     /// An `mstyle` is a row whose `mathvariant` applies to the tokens
     /// inside it that have none of their own. One that sets a colour,
-    /// with `mathcolor` or `color`, is a `Style` node around the row.
+    /// with `mathcolor` or `color`, or a math style, with `displaystyle`
+    /// and a `scriptlevel` of 0 to 2, is a `Style` node around the row.
     fn mstyle(&mut self, at: At) {
         let texts = self.texts();
+        let display = self
+            .document
+            .attribute(at.element, Attr::DisplayStyle, texts)
+            .map(|value| value.trim().eq_ignore_ascii_case("true"));
+        let level = self
+            .document
+            .attribute(at.element, Attr::ScriptLevel, texts)
+            .and_then(|value| match value.trim() {
+                "0" => Some(0),
+                "1" => Some(1),
+                "2" => Some(2),
+                _ => None,
+            });
+        // A display style that the whole formula takes is set there. A
+        // lone operator takes its size from where it stands.
+        let lone_operator = {
+            let document = self.document;
+            let mut elements = document
+                .children(at.id)
+                .filter_map(|child| document.element(child));
+            matches!(
+                (elements.next(), elements.next()),
+                (Some(element), None) if element.name == Name::Mo
+            )
+        };
+        let math_style = match (display, level) {
+            _ if lone_operator => None,
+            (Some(true), None | Some(0))
+                if self.whole_display.contains(&at.id)
+                    || self.display_neutral(at.id, at.depth, false) =>
+            {
+                None
+            }
+            (Some(true), None | Some(0)) => Some(MathStyle::Display),
+            (Some(false), None | Some(0)) => Some(MathStyle::Text),
+            (Some(false), Some(1)) => Some(MathStyle::Script),
+            (Some(false), Some(2)) => Some(MathStyle::ScriptScript),
+            _ => None,
+        };
         let variant = self
             .document
-            .attribute(at.element, Attr::MathVariant, texts)
+            .attribute(at.element, Attr::MathVariant, self.texts())
             .and_then(|name| Variant::from_name(name.trim()));
         let colour = [Attr::MathColor, Attr::Color]
             .into_iter()
@@ -77,17 +123,176 @@ impl Lowering<'_> {
         self.inherited = Inherited {
             variant: variant.or(outer.variant),
         };
-        if colour == TextRef::EMPTY {
+        if colour == TextRef::EMPTY && math_style.is_none() {
             self.row_node(at.id, at.depth, at.slot);
         } else {
-            let style = self.tree.open(Kind::Style(Style {
-                math_style: None,
-                colour,
-            }));
+            let style = self.tree.open(Kind::Style(Style { math_style, colour }));
             self.row_node(at.id, at.depth, Slot::Fixed);
             self.tree.close(style);
         }
         self.inherited = outer;
+    }
+
+    /// Records in `whole_display` the `mstyle` elements with display
+    /// style that set an inline formula in display style as a whole:
+    /// every part of the formula that display style sets otherwise than
+    /// text style stands in one of them, among rows only, and one of them
+    /// holds such a part. Producers write them for a formula that their
+    /// source sets on a line of its own, and the formula is read without
+    /// them.
+    pub(super) fn find_whole_display(&mut self, root: u32) {
+        self.whole_display.clear();
+        let styled = self
+            .document
+            .descendants(root)
+            .any(|item| matches!(item, ItemData::Element(element) if element.name == Name::Mstyle));
+        if !styled {
+            return;
+        }
+        let Some(math) = self.document.element(root) else {
+            return;
+        };
+        if super::super::is_display(self.document, math, self.texts())
+            || !self.display_neutral(root, 0, true)
+        {
+            self.whole_display.clear();
+            return;
+        }
+        for index in 0..self.whole_display.len() {
+            let Some(&style) = self.whole_display.get(index) else {
+                break;
+            };
+            if !self.display_neutral(style, 0, false) {
+                return;
+            }
+        }
+        self.whole_display.clear();
+    }
+
+    /// Whether the children of `parent` look the same in display style
+    /// as in text style. With `record`, those in `mstyle` elements with
+    /// display style count as alike, and the elements are recorded in
+    /// `whole_display`; without, any `mstyle` that sets a math style counts as
+    /// different.
+    fn display_neutral(&mut self, parent: u32, depth: u32, record: bool) -> bool {
+        let document = self.document;
+        document
+            .children(parent)
+            .all(|child| self.display_neutral_item(child, depth + 1, record))
+    }
+
+    fn display_neutral_item(&mut self, id: u32, depth: u32, record: bool) -> bool {
+        let Some(element) = self.document.element(id) else {
+            return true;
+        };
+        if depth > MAX_DEPTH {
+            return false;
+        }
+        let texts = self.texts();
+        let first = |document: &crate::read::mathml::parse::Document| {
+            document
+                .children(id)
+                .find(|&child| document.element(child).is_some())
+        };
+        match element.name {
+            Name::Mstyle => {
+                let display = self
+                    .document
+                    .attribute(element, Attr::DisplayStyle, texts)
+                    .map(|value| value.trim().eq_ignore_ascii_case("true"));
+                let level = self.document.attribute(element, Attr::ScriptLevel, texts);
+                match display {
+                    Some(true) if record && level.is_none_or(|level| level.trim() == "0") => {
+                        self.whole_display.push(id);
+                        true
+                    }
+                    Some(_) => false,
+                    None => self.display_neutral(id, depth, record),
+                }
+            }
+            Name::Math
+            | Name::Mrow
+            | Name::Msqrt
+            | Name::Menclose
+            | Name::Mpadded
+            | Name::Mphantom
+            | Name::Mfenced => self.display_neutral(id, depth, record),
+            Name::Semantics => match annotation::formula(self.document, id, texts) {
+                Formula::Element(child) => self.display_neutral_item(child, depth + 1, record),
+                Formula::ChildrenOf(annotation) => self.display_neutral(annotation, depth, record),
+                Formula::Nothing => true,
+            },
+            Name::Mroot | Name::Msub | Name::Msup | Name::Msubsup | Name::Mmultiscripts => {
+                first(self.document)
+                    .is_none_or(|base| self.display_neutral_item(base, depth + 1, record))
+            }
+            Name::Munder | Name::Mover | Name::Munderover => {
+                first(self.document).is_none_or(|base| !self.takes_moving_limits(base))
+            }
+            Name::Mo => !self.takes_moving_limits(id),
+            Name::Mfrac | Name::Mtable | Name::Maction => false,
+            _ => true,
+        }
+    }
+
+    /// Whether element `id` is something that display style sets larger
+    /// or with its limits below and above: a large operator, or a name
+    /// that takes limits, as `lim` does in LaTeX.
+    fn takes_moving_limits(&mut self, id: u32) -> bool {
+        let Some(element) = self.document.element(id) else {
+            return false;
+        };
+        if !matches!(element.name, Name::Mo | Name::Mi) {
+            return false;
+        }
+        let text = self.joined_text(id);
+        let text = self.texts().get(text).trim_matches(super::is_whitespace);
+        tables::takes_limits(text)
+            || (element.name == Name::Mo
+                && tables::operator(text, Form::Prefix).is_some_and(|entry| {
+                    entry
+                        .properties
+                        .contains(OperatorProperties::LARGE_OPERATOR)
+                        || entry
+                            .properties
+                            .contains(OperatorProperties::MOVABLE_LIMITS)
+                }))
+    }
+
+    /// An `mpadded` that takes away the width, the height or the depth of
+    /// its content, with a length of zero, is a `Phantom` that keeps the
+    /// others: of content that is shown, or of the content of an
+    /// `mphantom` that is its only child. Any other is a row.
+    fn padded(&mut self, at: At) {
+        let texts = self.texts();
+        let zero = |attribute| {
+            self.document
+                .attribute(at.element, attribute, texts)
+                .is_some_and(|value| value.trim().starts_with('0') && length_width(value) == 0)
+        };
+        let kept = Dimensions {
+            width: !zero(Attr::Width),
+            height: !zero(Attr::Height),
+            depth: !zero(Attr::Depth),
+        };
+        if kept.width && kept.height && kept.depth {
+            self.row_node(at.id, at.depth, at.slot);
+            return;
+        }
+        let mut elements = self
+            .document
+            .children(at.id)
+            .filter_map(|child| Some((child, self.document.element(child)?)));
+        let hidden = match (elements.next(), elements.next()) {
+            (Some((child, element)), None) if element.name == Name::Mphantom => Some(child),
+            _ => None,
+        };
+        let phantom = self.tree.open(Kind::Phantom {
+            shown: hidden.is_none(),
+            kept,
+        });
+        self.row_node(hidden.unwrap_or(at.id), at.depth + 1, Slot::Fixed);
+        self.tree.close(phantom);
     }
 
     /// An `mglyph` becomes an `Unknown` node holding its `alt` text.

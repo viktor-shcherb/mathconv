@@ -1,0 +1,1 @@
+MathML input keeps the math style of an `mstyle` that sets `displaystyle` or `scriptlevel` around part of a formula, an accent marked `stretchy="false"` as a narrow accent, a fence with one delimiter written as an `mrow` of `mo` elements, and an `mpadded` of no size as a phantom; a function name with scripts that function application follows is written with `\operatorname`.

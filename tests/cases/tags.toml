@@ -99,3 +99,4 @@ fallback = "content that is not converted, and its fallback codes"
 # Target formats
 
 "output:text" = "the text target format"
+"output:mathml" = "the MathML target format"

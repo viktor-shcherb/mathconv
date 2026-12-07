@@ -1,0 +1,6 @@
+input = '\text{if } x < y \text{ and } a \& b'
+source = "latex"
+target = "mathml"
+expected = '<math><mtext>if </mtext><mi>x</mi><mo>&lt;</mo><mi>y</mi><mtext> and </mtext><mi>a</mi><mo>&amp;</mo><mi>b</mi></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

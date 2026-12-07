@@ -45,6 +45,7 @@ pub fn lower(
     document: &Document,
     build: Build<'_>,
     columns: &mut Vec<ColumnFacts>,
+    whole_display: &mut Vec<u32>,
     labels: bool,
 ) {
     let Build {
@@ -61,6 +62,7 @@ pub fn lower(
         fallbacks,
         ledger,
         columns,
+        whole_display,
         labels,
         unknown_depth: 0,
         inherited: Inherited::default(),
@@ -69,7 +71,10 @@ pub fn lower(
         trailing: content::Trailing::Nothing,
     };
     match document.root() {
-        Some(root) => lowering.element(root, 0, Position::ALONE, Slot::Row),
+        Some(root) => {
+            lowering.find_whole_display(root);
+            lowering.element(root, 0, Position::ALONE, Slot::Row);
+        }
         None => {
             lowering.tree.leaf(Kind::Row);
         }
@@ -105,6 +110,9 @@ struct Lowering<'a> {
     ledger: &'a mut Ledger,
     /// The measures of the columns of the table being lowered.
     columns: &'a mut Vec<ColumnFacts>,
+    /// The `mstyle` elements that set the whole inline formula in display
+    /// style, which it is read without.
+    whole_display: &'a mut Vec<u32>,
     /// Whether tables keep the labels of their rows.
     labels: bool,
     /// The number of `Unknown` nodes open around the current element.
@@ -180,6 +188,7 @@ impl Lowering<'_> {
             slot,
         };
         match element.name {
+            Name::Mrow if self.one_sided_fence(at) => {}
             Name::Math | Name::Mrow => self.row_node(id, depth, slot),
             Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
                 Formula::Element(child) => self.element(child, depth + 1, position, slot),

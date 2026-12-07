@@ -211,10 +211,76 @@ fn skip_group(characters: &mut Peekable<CharIndices<'_>>) {
     }
 }
 
+/// Checks the markup of output in the target format `target`: MathML
+/// is a well-formed document with a `math` element at its root, and the
+/// other formats hold no raw tag that a page would take for markup.
+///
+/// # Errors
+///
+/// Returns a message that describes what is wrong.
+pub fn markup(target: &str, output: &str) -> Result<(), String> {
+    if target == "mathml" {
+        well_formed_math(output).map_err(|error| format!("{error} in {:?}", head(output)))
+    } else if has_raw_tag(output) {
+        Err(format!("raw tag in {:?}", head(output)))
+    } else {
+        Ok(())
+    }
+}
+
 fn has_raw_tag(text: &str) -> bool {
     text.chars().zip(text.chars().skip(1)).any(|(first, next)| {
         first == '<' && (next.is_alphabetic() || matches!(next, '/' | '!' | '?'))
     })
+}
+
+/// Whether MathML output is a well-formed XML document whose root is a
+/// `math` element.
+fn well_formed_math(output: &str) -> Result<(), String> {
+    let document = roxmltree::Document::parse(output).map_err(|error| format!("{error}"))?;
+    let root = document.root_element().tag_name().name();
+    if root == "math" {
+        Ok(())
+    } else {
+        Err(format!("root element {root}"))
+    }
+}
+
+/// Whether MathML output that is read and written again stays as it is.
+///
+/// # Errors
+///
+/// Returns the context of the first difference.
+pub fn rereads_alike(output: &str) -> Result<(), String> {
+    let Ok(converter) = Converter::from_names("mathml", "mathml", []) else {
+        return Ok(());
+    };
+    let mut workspace = Workspace::new();
+    let again = converter.convert(output, &mut workspace).output;
+    if again == output {
+        Ok(())
+    } else {
+        let at = output
+            .bytes()
+            .zip(again.bytes())
+            .position(|(a, b)| a != b)
+            .unwrap_or(output.len().min(again.len()));
+        let around = |text: &str| {
+            let start = (0..=at.saturating_sub(60))
+                .rev()
+                .find(|&i| text.is_char_boundary(i))
+                .unwrap_or(0);
+            head(text.get(start..).unwrap_or_default())
+                .chars()
+                .take(140)
+                .collect::<String>()
+        };
+        Err(format!(
+            "MathML output changes when read again at byte {at}: {:?} became {:?}",
+            around(output),
+            around(again)
+        ))
+    }
 }
 
 /// A control character other than tab, line feed and carriage return,
@@ -269,8 +335,8 @@ pub fn check_with(
         if elapsed >= limit.of(input.len()) {
             return Err(fail(format!("took {elapsed:?}")));
         }
-        if has_raw_tag(result.output) {
-            return Err(fail(format!("raw tag in {:?}", head(result.output))));
+        if let Err(error) = markup(target.name(), result.output) {
+            return Err(fail(error));
         }
         if target.name() == "latex"
             && result.taken_from == TakenFrom::Markup
@@ -310,7 +376,38 @@ pub fn check_with(
 
 #[cfg(test)]
 mod tests {
-    use super::double_script;
+    use super::{double_script, markup, rereads_alike};
+
+    #[test]
+    fn mathml_output_is_a_math_document() {
+        assert!(markup("mathml", "<math><mi>x</mi></math>").is_ok());
+        for output in [
+            "",
+            "<math><mi>x</math>",
+            "<mrow/>",
+            "<math/><math/>",
+            "<math>&x;</math>",
+        ] {
+            assert!(markup("mathml", output).is_err(), "{output}");
+        }
+    }
+
+    #[test]
+    fn other_output_has_no_raw_tag() {
+        assert!(markup("latex", "a < b").is_ok());
+        assert!(markup("latex", "a <b").is_err());
+        assert!(markup("text", "</x>").is_err());
+    }
+
+    #[test]
+    fn mathml_output_rereads_as_itself() {
+        // Builds without MathML on both sides have nothing to read back.
+        if mathconv::Converter::from_names("mathml", "mathml", []).is_err() {
+            return;
+        }
+        assert!(rereads_alike("<math><mi>x</mi><mo>+</mo><mn>1</mn></math>").is_ok());
+        assert!(rereads_alike("<math><mrow><mi>x</mi></mrow></math>").is_err());
+    }
 
     #[test]
     fn finds_a_second_script_on_one_item() {

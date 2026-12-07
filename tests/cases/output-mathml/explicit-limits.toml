@@ -1,0 +1,6 @@
+input = '\sum\limits_i a_i'
+source = "latex"
+target = "mathml"
+expected = '<math><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

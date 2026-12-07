@@ -1,0 +1,6 @@
+input = '\phantom{x} + \hphantom{yy} + \vphantom{z}'
+source = "latex"
+target = "mathml"
+expected = '<math><mphantom><mi>x</mi></mphantom><mo>+</mo><mpadded height="0" depth="0"><mphantom><mi>y</mi><mi>y</mi></mphantom></mpadded><mo>+</mo><mpadded width="0"><mphantom><mi>z</mi></mphantom></mpadded></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

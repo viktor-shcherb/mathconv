@@ -433,14 +433,14 @@ fn case_items() -> Result<Vec<Item>, Error> {
         }
         let origin = relative(&path);
         let case = Case::read(&path).map_err(|error| format!("{origin}: {error}"))?;
-        if case.reference.is_some() && !case.latex_target {
+        if case.reference.is_some() && case.target != "latex" {
             return Err(format!("{origin}: `reference` needs the latex target").into());
         }
         let Some(converter) = case.converter() else {
             continue;
         };
         let outcome = case.convert(converter, &mut Workspace::new());
-        if !case.latex_target || outcome.taken_from != "markup" {
+        if case.target != "latex" || outcome.taken_from != "markup" {
             continue;
         }
         items.push(Item {

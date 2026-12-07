@@ -1,0 +1,6 @@
+input = 'a \mid b, \{ x | x > 0 \}'
+source = "latex"
+target = "mathml"
+expected = '<math><mi>a</mi><mo>∣</mo><mi>b</mi><mo>,</mo><mrow><mo stretchy="false">{</mo><mrow><mi>x</mi><mo form="postfix" stretchy="false">|</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><mo stretchy="false">}</mo></mrow></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

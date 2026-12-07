@@ -1,0 +1,6 @@
+input = 'f(x) = \begin{cases} 1 & x > 0 \\ 0 & \text{otherwise} \end{cases}'
+source = "latex"
+target = "mathml"
+expected = '<math><mi>f</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo>{</mo><mtable displaystyle="false" columnalign="left left"><mtr><mtd><mn>1</mn></mtd><mtd><mi>x</mi><mo>&gt;</mo><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mtext>otherwise</mtext></mtd></mtr></mtable><mo></mo></mrow></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

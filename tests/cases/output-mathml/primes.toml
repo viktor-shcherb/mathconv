@@ -1,0 +1,6 @@
+input = "f'(x) + g''"
+source = "latex"
+target = "mathml"
+expected = '<math><msup><mi>f</mi><mo>′</mo></msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>+</mo><msup><mi>g</mi><mo>″</mo></msup></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use mathconv::{
-    Converter, LatexSourceOptions, MathMlOptions, OptionValue, Source, Target, Workspace,
+    Converter, LatexSourceOptions, MathMlSourceOptions, OptionValue, Source, Target, Workspace,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -577,6 +577,9 @@ pub const IDEMPOTENT: &str = "Idempotent";
 /// The check that a text output is the text of the LaTeX output of the
 /// same formula.
 pub const AGREES_WITH_LATEX: &str = "Same as text of LaTeX output";
+/// The check that an output of another format than LaTeX, converted to
+/// LaTeX, gives the LaTeX output of the same formula.
+pub const ROUND_TRIP: &str = "Round trip to LaTeX";
 
 /// The converters of one pair: with the default options, with the
 /// labels of lines left out, for the comparison with the reference, and
@@ -586,9 +589,13 @@ struct Converters {
     unlabelled: Converter,
     /// From the target format to itself, when it can be read.
     again: Option<Converter>,
-    /// For a target other than LaTeX: from the source to LaTeX, and from
-    /// LaTeX to the target, which the text of the LaTeX output takes.
-    through_latex: Option<(Converter, Converter)>,
+    /// For a target other than LaTeX: from the source to LaTeX.
+    to_latex: Option<Converter>,
+    /// For the text target: from LaTeX to text, which the text of the
+    /// LaTeX output takes.
+    from_latex: Option<Converter>,
+    /// For another target that the engine reads: from it to LaTeX.
+    back_to_latex: Option<Converter>,
 }
 
 impl Converters {
@@ -604,17 +611,16 @@ impl Converters {
         let with = |source: Source, target: Target| Converter::new(sourced(source), target).ok();
         let named = |source: &str, target: &str| Converter::from_names(source, target, []).ok();
         let latex = Target::ALL.iter().copied().find(|t| t.name() == "latex");
-        let through_latex = match latex {
-            Some(latex) if target.name() == "text" => {
-                with(source.clone(), latex).zip(named("latex", target.name()))
-            }
-            _ => None,
-        };
+        let other = target.name() != "latex";
         Some(Self {
             converter: with(source.clone(), target)?,
             unlabelled: with(without_labels(source.clone()), target)?,
             again: named(target.name(), target.name()),
-            through_latex,
+            to_latex: latex
+                .filter(|_| other)
+                .and_then(|latex| with(source.clone(), latex)),
+            from_latex: named("latex", target.name()).filter(|_| target.name() == "text"),
+            back_to_latex: named(target.name(), "latex").filter(|_| other),
         })
     }
 
@@ -624,7 +630,9 @@ impl Converters {
             converter: self.converter.clone(),
             unlabelled: self.unlabelled.clone(),
             again: self.again.clone(),
-            through_latex: self.through_latex.clone(),
+            to_latex: self.to_latex.clone(),
+            from_latex: self.from_latex.clone(),
+            back_to_latex: self.back_to_latex.clone(),
         }
     }
 }
@@ -815,7 +823,7 @@ fn time(
 /// reference leaves labels out on both sides.
 fn without_labels(source: Source) -> Source {
     match source {
-        Source::MathMl(options) => Source::MathMl(MathMlOptions {
+        Source::MathMl(options) => Source::MathMl(MathMlSourceOptions {
             drop_labels: true,
             ..options
         }),
@@ -855,11 +863,19 @@ fn outcome(
         let again = again.convert(&input, workspace).output;
         checks.push((IDEMPOTENT, difference(target, &output, again)));
     }
-    if let Some((to_latex, from_latex)) = &converters.through_latex {
+    if let Some(to_latex) = &converters.to_latex {
         let latex = to_latex.convert(&formula.input, workspace);
-        let input = as_input("latex", latex.output, latex.display);
-        let through = from_latex.convert(&input, workspace).output;
-        checks.push((AGREES_WITH_LATEX, difference(target, &output, through)));
+        let (latex, latex_display) = (latex.output.to_owned(), latex.display);
+        if let Some(from_latex) = &converters.from_latex {
+            let input = as_input("latex", &latex, latex_display);
+            let through = from_latex.convert(&input, workspace).output;
+            checks.push((AGREES_WITH_LATEX, difference(target, &output, through)));
+        }
+        if let Some(back) = &converters.back_to_latex {
+            let input = as_input(target, &output, display);
+            let back = back.convert(&input, workspace).output;
+            checks.push((ROUND_TRIP, difference("latex", &latex, back)));
+        }
     }
     Outcome {
         codes,

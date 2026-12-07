@@ -33,7 +33,7 @@ export function initSync(source: BufferSource | WebAssembly.Module): void;
 export type Source = "mathml" | "latex";
 
 /** The target formats. */
-export type Target = "latex" | "text";
+export type Target = "latex" | "text" | "mathml";
 
 /** The formats of a conversion and the options of the engine. */
 export interface Options {

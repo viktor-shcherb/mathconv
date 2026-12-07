@@ -1,0 +1,4 @@
+input = '<math><mfrac><mi>c</mi><mi>d</mi></mfrac><mo>=</mo><mstyle displaystyle="true"><mfrac><mi>a</mi><mi>b</mi></mfrac></mstyle></math>'
+expected = '\frac{c}{d} = \dfrac{a}{b}'
+tags = ["style"]
+origin = "hand-written"

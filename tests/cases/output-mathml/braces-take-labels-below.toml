@@ -1,0 +1,6 @@
+input = '\underbrace{a+b}_{n} + \overbrace{c}^{m}'
+source = "latex"
+target = "mathml"
+expected = '<math><munder><munder><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>⏟</mo></munder><mi>n</mi></munder><mo>+</mo><mover><mover><mi>c</mi><mo>⏞</mo></mover><mi>m</mi></mover></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

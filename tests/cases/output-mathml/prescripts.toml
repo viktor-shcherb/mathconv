@@ -1,0 +1,6 @@
+input = '{}_a^b X_c^d'
+source = "latex"
+target = "mathml"
+expected = '<math><mmultiscripts><mi>X</mi><mi>c</mi><mi>d</mi><mprescripts/><mi>a</mi><mi>b</mi></mmultiscripts></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

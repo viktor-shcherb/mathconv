@@ -134,7 +134,11 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
                 fit(context.marks, tree);
                 set(context.marks, parts.content, Mark::Braces);
             }
+            // A table with a delimiter on one side only, as `cases` has,
+            // stays as it is.
             if let Some(parts) = tree.fence_parts(id)
+                && delimiter(tree, parts.open, context.texts()).is_some()
+                && delimiter(tree, parts.close, context.texts()).is_some()
                 && let Some(table) = tree.whole_content(parts.content)
                 && is_left_lines(tree, table)
             {
@@ -611,8 +615,10 @@ fn settle_bars(tree: &Tree, row: NodeId, context: &mut Context) {
     let mut previous: Option<NodeId> = None;
     let mut children = tree.children(row).peekable();
     while let Some(id) = children.next() {
+        // A bar whose form its source states keeps it.
         let lone = matches!(delimiter_of(tree.kind(id), texts), Some((_, Role::Either)))
-            && matches!(mark(marks, id), Mark::None | Mark::Within(_));
+            && matches!(mark(marks, id), Mark::None | Mark::Within(_))
+            && !has_stated_form(tree, id);
         if lone {
             let after_operand = previous.is_some_and(|p| is_operand(tree, p, marks, texts));
             let before_item = children.peek().is_some_and(|&n| {
@@ -667,6 +673,16 @@ fn is_ordinary(tree: &Tree, id: NodeId) -> bool {
 
 fn is_relation_bar(tree: &Tree, id: NodeId, texts: Texts) -> bool {
     matches!(tree.kind(id), Kind::Token(Token { text, .. }) if plain_bar(texts.get(text)) != texts.get(text))
+}
+
+fn has_stated_form(tree: &Tree, id: NodeId) -> bool {
+    matches!(
+        tree.kind(id),
+        Kind::Token(Token {
+            class: Class::Operator(operator),
+            ..
+        }) if operator.stated.contains(Stated::FORM)
+    )
 }
 
 fn current_form(tree: &Tree, id: NodeId) -> Option<Form> {

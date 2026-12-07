@@ -263,7 +263,7 @@ impl Lowering<'_> {
             };
             self.document
                 .attribute(element, Attr::DisplayStyle, texts)
-                .is_some_and(|value| value.trim().eq_ignore_ascii_case("true"))
+                .map(|value| value.trim().eq_ignore_ascii_case("true"))
         };
         let shape = self.shape(element, base, &rows_seen, display);
         let label_column = self.columns.iter().skip(base).position(|c| c.label);
@@ -462,7 +462,13 @@ impl Lowering<'_> {
 
     /// Decides which columns the table keeps and whether it is a table
     /// of equations, from the measures of its columns.
-    fn shape(&mut self, table: Element, base: usize, seen: &RowsSeen, display: bool) -> Shape {
+    fn shape(
+        &mut self,
+        table: Element,
+        base: usize,
+        seen: &RowsSeen,
+        display: Option<bool>,
+    ) -> Shape {
         self.drop_padding(base);
         self.merge_relations(base);
         // The columns alternate right and left as they stand, or once the
@@ -615,7 +621,7 @@ impl Lowering<'_> {
     /// The role of the table when it has the columns now kept, and
     /// whether they are lines of equations that align right and left in
     /// turn.
-    fn classify(&self, base: usize, seen: &RowsSeen, display: bool, stand: bool) -> Shape {
+    fn classify(&self, base: usize, seen: &RowsSeen, display: Option<bool>, stand: bool) -> Shape {
         let kept = self.columns.iter().skip(base).filter(|c| c.keep).count();
         let (mut alternates, mut paired, mut odd_filled) = (kept >= 2, kept >= 2, false);
         for (position, facts) in self
@@ -638,15 +644,17 @@ impl Lowering<'_> {
                 paired && odd_filled && kept % 2 == 0
             };
         alternates |= stand;
-        // Rows that carry labels are numbered equations.
-        let equations = display || seen.labelled > 0 || alternates || lines;
+        // Rows that carry labels are numbered equations. A table that
+        // sets its cells in display style holds equations, and one that
+        // states it does not, without labels, is a matrix.
+        let equations = seen.labelled > 0 || display.unwrap_or(alternates || lines);
         Shape {
             role: if equations {
                 TableRole::Equations
             } else {
                 TableRole::Matrix
             },
-            pairs: lines && !display && !alternates && kept % 2 == 0,
+            pairs: lines && display != Some(true) && !alternates && kept % 2 == 0,
         }
     }
 

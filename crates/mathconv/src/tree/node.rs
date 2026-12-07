@@ -463,6 +463,14 @@ impl Variant {
             .map(|(variant, _)| *variant)
     }
 
+    /// The MathML name of the variant; none for the roundhand script.
+    pub fn name(self) -> Option<&'static str> {
+        VARIANTS
+            .iter()
+            .find(|(variant, _)| *variant == self)
+            .and_then(|(_, name)| *name)
+    }
+
     fn number(self) -> u32 {
         self as u32
     }
@@ -560,6 +568,15 @@ impl Notations {
 
     pub fn contains(self, other: Self) -> bool {
         self.0 & other.0 == other.0
+    }
+
+    /// The names of the notations, in the order of the list of names.
+    pub fn names(self) -> impl Iterator<Item = &'static str> {
+        NOTATIONS
+            .iter()
+            .enumerate()
+            .filter(move |&(bit, _)| self.0 & 1 << bit != 0)
+            .map(|(_, name)| *name)
     }
 
     /// The layers a writer draws, outermost first, up to five.

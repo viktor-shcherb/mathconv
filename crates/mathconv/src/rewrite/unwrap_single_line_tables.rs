@@ -2,14 +2,18 @@
 //! and a table of equations with one row is the cells of that row one
 //! after another. Such a table only wraps a display equation, or splits
 //! one equation at its relation sign. MathML producers write such tables
-//! for layout, so the rule belongs to conversions from MathML.
+//! for layout, so the rule belongs to conversions from MathML, and to
+//! conversions to MathML, whose output reads back the same.
 
 use super::{Action, Context, Mark, Reach, Rule, Scope};
 use crate::tree::{Class, Features, Kind, NodeId, TableRole, Texts, Token, Tree};
 
 pub const RULE: Rule = Rule {
     name: "unwrap-single-line-tables",
-    scope: Scope::Sources(&["mathml"]),
+    scope: Scope::Formats {
+        sources: &["mathml"],
+        targets: &["mathml"],
+    },
     reach: Reach::Row,
     needs: Features::TABLE,
     changes,

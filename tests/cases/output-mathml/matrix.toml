@@ -1,0 +1,6 @@
+input = '\begin{pmatrix} a & b \\ c & d \end{pmatrix}'
+source = "latex"
+target = "mathml"
+expected = '<math><mrow><mo>(</mo><mtable displaystyle="false"><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

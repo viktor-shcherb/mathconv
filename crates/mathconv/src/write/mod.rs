@@ -1,8 +1,8 @@
 //! Writers: each turns a math tree into one target format.
 //!
 //! A writer implements [`Emitter`] in a module of its own and depends on
-//! no other writer. The writers of linear notations, LaTeX and plain
-//! text, share the walk over the tree, the spacing between items and the
+//! no other writer. The MathML writer walks the tree itself. The writers
+//! of linear notations, LaTeX and plain text, share the walk over the tree, the spacing between items and the
 //! output buffer: [`Writer`] visits each node and asks the target format,
 //! a [`Format`], how to spell it. Each format has one function per kind
 //! of node, in the file of that kind's family. What they read off the
@@ -11,6 +11,8 @@
 
 #[cfg(feature = "write-latex")]
 pub mod latex;
+#[cfg(feature = "write-mathml")]
+pub mod mathml;
 #[cfg(feature = "write-text")]
 pub mod text;
 mod under_over;
@@ -35,7 +37,13 @@ pub trait Emitter {
 
     /// What follows a `<` that would start a raw tag in the output, which
     /// [`guard`] adds: text that changes nothing of what the format shows.
-    const TAG_BREAK: &'static str;
+    /// None for a format written as markup, whose writer escapes every
+    /// text it writes and leaves out the characters that never reach the
+    /// output.
+    const TAG_BREAK: Option<&'static str>;
+
+    /// The output of a conversion that finds no formula to convert.
+    const NO_FORMULA: &'static str = "";
 
     /// Appends the formula `tree`, a display formula when `display` says
     /// so, to `out`. Each character of a token or text node that is

@@ -1,0 +1,6 @@
+input = '\color{red}{x} + \boxed{y}'
+source = "latex"
+target = "mathml"
+expected = '<math><mstyle mathcolor="red"><mi>x</mi><mo>+</mo><menclose notation="box"><mi>y</mi></menclose></mstyle></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

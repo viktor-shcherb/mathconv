@@ -6,7 +6,7 @@ The source and target formats of a conversion and every option they take: math d
 
 Each conversion has a **source format**, the format of its input, and a
 **target format**, the format of its output.
-<!-- formats:start -->The source formats are `mathml` and `latex`, and the target formats are `latex` and `text`. The defaults are `mathml` and `latex`.<!-- formats:end -->
+<!-- formats:start -->The source formats are `mathml` and `latex`, and the target formats are `latex`, `text` and `mathml`. The defaults are `mathml` and `latex`.<!-- formats:end -->
 
 ```python
 import mathconv

@@ -69,8 +69,8 @@ pub struct Case {
     pub reference: Option<String>,
     /// The source format.
     pub source: String,
-    /// Whether the target format is LaTeX.
-    pub latex_target: bool,
+    /// The target format.
+    pub target: String,
     /// The markers around the LaTeX output.
     pub delimiters: Delimiters,
     /// The converter the case asks for; none when this build of the
@@ -124,8 +124,9 @@ impl Case {
         let source = string(&document, "source")?
             .unwrap_or(declared_default(Role::Source))
             .to_owned();
-        let target = string(&document, "target")?.unwrap_or(declared_default(Role::Target));
-        let latex_target = target == "latex";
+        let target = string(&document, "target")?
+            .unwrap_or(declared_default(Role::Target))
+            .to_owned();
         let (converter, delimiters) = converter(&document)?;
         Ok(Case {
             document,
@@ -137,7 +138,7 @@ impl Case {
             fallbacks,
             reference,
             source,
-            latex_target,
+            target,
             delimiters,
             converter,
         })

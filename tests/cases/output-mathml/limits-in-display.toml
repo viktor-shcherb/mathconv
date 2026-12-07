@@ -1,0 +1,7 @@
+input = '\[\lim_{n} x_n + \frac{\lim_n a}{2}\]'
+source = "latex"
+target = "mathml"
+display = true
+expected = '<math display="block"><munder><mi>lim</mi><mi>n</mi></munder><mo>⁡</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><msub><mi>lim</mi><mi>n</mi></msub><mo>⁡</mo><mi>a</mi></mrow><mn>2</mn></mfrac></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

@@ -1,6 +1,7 @@
 //! Recognises function names: an upright identifier that spells a known
 //! function name, any other upright identifier that function application
-//! follows, and a run of one-letter identifiers
+//! follows, alone or with the scripts or limits it is the base of, and a
+//! run of one-letter identifiers
 //! that spells a known function name with function application after it.
 //! The function application itself stays for the rule that drops
 //! invisible operators, except at the end of a token's own text, where
@@ -19,7 +20,10 @@ pub const RULE: Rule = Rule {
     name: "recognise-function-names",
     // LaTeX states function names with their commands, and draws a name
     // in `\mathrm` with other spaces.
-    scope: Scope::Sources(&["mathml"]),
+    scope: Scope::Formats {
+        sources: &["mathml"],
+        targets: &[],
+    },
     reach: Reach::Row,
     needs: Features::UPRIGHT_LETTER
         .union(Features::FUNCTION_WORD)
@@ -70,7 +74,11 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
     // Function application at the end of the text applies the name.
     let (name_ref, name, applied) = match text.strip_suffix(FUNCTION_APPLICATION) {
         Some(head) if !head.is_empty() => (token.text.slice(0, head.len()), head, true),
-        _ => (token.text, text, is_application_after(tree, context)),
+        _ => (
+            token.text,
+            text,
+            is_application_after(tree, context) || is_applied_base(tree, id, context),
+        ),
     };
     if token.variant == Variant::Normal && is_spaced_name(name) {
         // Words that spell a known name without their spaces are that
@@ -219,6 +227,12 @@ fn function_name(text: TextRef) -> Kind {
 fn is_application_after(tree: &Tree, context: &Context) -> bool {
     let after = &context.neighbours.after;
     after.start < after.end && is_application(tree, after.start, context)
+}
+
+/// Whether node `id` is the base of a script or of an under and over
+/// construct that function application follows, as in `sinh²⁡x`.
+fn is_applied_base(tree: &Tree, id: NodeId, context: &Context) -> bool {
+    is_base(tree, id) && is_application(tree, tree.end(id - 1), context)
 }
 
 fn is_application(tree: &Tree, id: NodeId, context: &Context) -> bool {

@@ -27,7 +27,7 @@ pub struct Text;
 
 impl Emitter for Text {
     type Options = TextOptions;
-    const TAG_BREAK: &'static str = " ";
+    const TAG_BREAK: Option<&'static str> = Some(" ");
 
     fn write(
         _options: TextOptions,

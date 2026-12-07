@@ -1,0 +1,6 @@
+input = '<math display="block"><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>=</mo><msqrt><mn>2</mn></msqrt></math>'
+target = "mathml"
+display = true
+expected = '<math display="block"><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>=</mo><msqrt><mn>2</mn></msqrt></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

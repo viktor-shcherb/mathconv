@@ -1,0 +1,6 @@
+input = '\left( \frac{1}{2} \right) + \bigl[ x \bigr] + f(x)'
+source = "latex"
+target = "mathml"
+expected = '<math><mrow><mo>(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></mrow><mo>+</mo><mrow><mo minsize="1.2em" maxsize="1.2em">[</mo><mi>x</mi><mo minsize="1.2em" maxsize="1.2em">]</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

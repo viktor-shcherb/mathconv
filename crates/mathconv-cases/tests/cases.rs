@@ -10,7 +10,7 @@ use std::path::Path;
 
 use libtest_mimic::{Arguments, Failed, Trial};
 use mathconv::Workspace;
-use mathconv_cases::checks::double_script;
+use mathconv_cases::checks::{double_script, markup, rereads_alike};
 use mathconv_cases::{Case, case_paths};
 use toml_edit::{Item, Value};
 
@@ -87,13 +87,13 @@ fn run(path: &Path, known_tags: &[String], bless: bool) -> Result<(), String> {
             "characters neither written nor removed by a named step: {unaccounted:?}"
         ));
     }
-    if has_raw_tag(&outcome.output) {
-        return Err(format!(
-            "the output contains a raw tag: {:?}",
-            outcome.output
-        ));
+    markup(&case.target, &outcome.output)?;
+    // MathML to MathML is idempotent; the evaluation measures how much
+    // MathML from other sources reads back as itself.
+    if case.source == "mathml" && case.target == "mathml" {
+        rereads_alike(&outcome.output)?;
     }
-    if case.latex_target
+    if case.target == "latex"
         && outcome.taken_from == "markup"
         && let Some(at) = double_script(&outcome.output)
     {
@@ -148,11 +148,4 @@ fn toml_string(text: &str) -> Result<Value, String> {
     let mut value: Value = literal.parse().map_err(|e| format!("{e}"))?;
     value.decor_mut().set_prefix(" ");
     Ok(value)
-}
-
-/// Whether text contains `<` followed by a letter, `/`, `!` or `?`.
-fn has_raw_tag(text: &str) -> bool {
-    text.chars().zip(text.chars().skip(1)).any(|(first, next)| {
-        first == '<' && (next.is_alphabetic() || matches!(next, '/' | '!' | '?'))
-    })
 }

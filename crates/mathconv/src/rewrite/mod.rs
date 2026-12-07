@@ -152,20 +152,22 @@ pub enum Scope {
     /// Every conversion: a normalisation that holds for any source and
     /// any target.
     All,
-    /// Conversions from these source formats: a clean-up of what their
-    /// producers write.
-    Sources(&'static [&'static str]),
-    /// Conversions to these target formats: a shape that their writers
-    /// expect.
-    Targets(&'static [&'static str]),
+    /// Conversions from one of the source formats, whose producers' output
+    /// the rule cleans up, or to one of the target formats, whose writers
+    /// expect the shape the rule gives.
+    Formats {
+        sources: &'static [&'static str],
+        targets: &'static [&'static str],
+    },
 }
 
 impl Scope {
     fn holds(self, source: &str, target: &str) -> bool {
         match self {
             Scope::All => true,
-            Scope::Sources(names) => names.contains(&source),
-            Scope::Targets(names) => names.contains(&target),
+            Scope::Formats { sources, targets } => {
+                sources.contains(&source) || targets.contains(&target)
+            }
         }
     }
 }
@@ -1042,12 +1044,14 @@ mod tests {
     #[test]
     fn scopes_name_declared_formats() {
         for rule in RULES {
-            let (names, role) = match rule.scope {
-                Scope::All => continue,
-                Scope::Sources(names) => (names, crate::Role::Source),
-                Scope::Targets(names) => (names, crate::Role::Target),
+            let Scope::Formats { sources, targets } = rule.scope else {
+                continue;
             };
-            for name in names {
+            let named = sources
+                .iter()
+                .map(|name| (name, crate::Role::Source))
+                .chain(targets.iter().map(|name| (name, crate::Role::Target)));
+            for (name, role) in named {
                 assert!(
                     crate::FORMATS
                         .iter()

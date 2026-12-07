@@ -1,0 +1,7 @@
+input = '\begin{align} a &= b \tag{1} \\ c &= d \end{align}'
+source = "latex"
+target = "mathml"
+display = true
+expected = '<math display="block"><mtable displaystyle="true" columnalign="right left"><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd></mlabeledtr><mlabeledtr><mtd></mtd><mtd><mi>c</mi></mtd><mtd><mo>=</mo><mi>d</mi></mtd></mlabeledtr></mtable></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

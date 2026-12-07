@@ -1,6 +1,6 @@
 {
-  "commit": "65b00437ae06c876e7db32ae470d23cffae6368b",
-  "date": "2026-12-06",
+  "commit": "3a7cc6954fcdae1027a605f4580e1335bc2b4869",
+  "date": "2026-12-07",
   "machine": "aarch64-macos",
   "wasm_opt": false,
   "builds": [
@@ -9,46 +9,61 @@
         "read-mathml",
         "read-latex",
         "write-latex",
-        "write-text"
+        "write-text",
+        "write-mathml"
       ],
-      "native": 1295184,
-      "wasm_gzipped": 283491
+      "native": 1344816,
+      "wasm_gzipped": 298048
     },
     {
       "features": [
         "read-latex",
         "write-latex",
-        "write-text"
+        "write-text",
+        "write-mathml"
       ],
-      "native": 964000,
-      "wasm_gzipped": 200710
+      "native": 997088,
+      "wasm_gzipped": 209363
     },
     {
       "features": [
         "read-mathml",
         "write-latex",
-        "write-text"
+        "write-text",
+        "write-mathml"
       ],
-      "native": 1162896,
-      "wasm_gzipped": 241036
+      "native": 1212512,
+      "wasm_gzipped": 256212
     },
     {
       "features": [
         "read-mathml",
         "read-latex",
-        "write-text"
-      ],
-      "native": 1212480,
-      "wasm_gzipped": 264690
-    },
-    {
-      "features": [
-        "read-mathml",
-        "read-latex",
-        "write-latex"
+        "write-text",
+        "write-mathml"
       ],
       "native": 1262096,
-      "wasm_gzipped": 275948
+      "wasm_gzipped": 276923
+    },
+    {
+      "features": [
+        "read-mathml",
+        "read-latex",
+        "write-latex",
+        "write-mathml"
+      ],
+      "native": 1311728,
+      "wasm_gzipped": 291902
+    },
+    {
+      "features": [
+        "read-mathml",
+        "read-latex",
+        "write-latex",
+        "write-text"
+      ],
+      "native": 1311728,
+      "wasm_gzipped": 287796
     }
   ]
 }

@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use super::html;
 use super::rules::Rule;
 use super::tally::{Agreement, Cluster, Example, Tally};
-use super::{AGREES_WITH_LATEX, DATASET_URL, IDEMPOTENT, Pair, REVISION};
+use super::{AGREES_WITH_LATEX, DATASET_URL, IDEMPOTENT, Pair, REVISION, ROUND_TRIP};
 use crate::throughput::{self, Throughput};
 
 /// Entries listed per failure kind for the whole corpus and for a group.
@@ -72,6 +72,12 @@ const COLUMNS: &[Column] = &[
         right: true,
         applies: |target| target == "text",
         cell: |pair, _| check(pair, AGREES_WITH_LATEX),
+    },
+    Column {
+        header: ROUND_TRIP,
+        right: true,
+        applies: |target| target != "latex" && readable(target),
+        cell: |pair, _| check(pair, ROUND_TRIP),
     },
     Column {
         header: "Looks like author's LaTeX",
@@ -212,7 +218,9 @@ pub fn table(pairs: &[Pair], throughput: Option<&Throughput>) -> String {
          renderer displays the LaTeX without error. *Idempotent*: the \
          output, converted again from its own format, comes out unchanged. \
          *Same as text of LaTeX output*: the text equals the text that the \
-         LaTeX output of the formula converts to. *Looks like*: the output \
+         LaTeX output of the formula converts to. *Round trip to LaTeX*: \
+         the output, converted to LaTeX, gives the LaTeX output of the \
+         formula. *Looks like*: the output \
          and the LaTeX input, or for other input the LaTeX that its source \
          also gives, look the same in MathJax, once the reference's \
          spellings that the output writes in one form, such as `\\ldots`, \

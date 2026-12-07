@@ -1,7 +1,7 @@
 //! Fenced content: `mfenced`.
 
 use super::{At, Lowering, OperatorItem, RowItems, is_whitespace};
-use crate::read::mathml::names::Attr;
+use crate::read::mathml::names::{Attr, Name};
 use crate::tables;
 use crate::tables::is_left_out;
 use crate::tree::{
@@ -44,6 +44,79 @@ impl Lowering<'_> {
         self.close_row(content);
         self.delimiter(close, Form::Postfix);
         self.tree.close(fence);
+    }
+
+    /// Lowers an `mrow` that a fence operator starts and an empty `mo`
+    /// ends, or the other way round, as a `Fence` with no delimiter on
+    /// the empty side, as `\left|` and `\right.` make it. Returns
+    /// whether the row is one.
+    pub(super) fn one_sided_fence(&mut self, at: At) -> bool {
+        let document = self.document;
+        let mut elements = document
+            .children(at.id)
+            .filter(|&child| document.element(child).is_some());
+        let (Some(first), Some(last)) = (elements.next(), elements.last()) else {
+            return false;
+        };
+        // One of the two is an empty `mo`, which most rows rule out
+        // before any text is joined.
+        let empty_mo = |id: u32| {
+            document
+                .element(id)
+                .is_some_and(|element| element.name == Name::Mo)
+                && document
+                    .texts_inside(id)
+                    .all(|text| self.texts().get(text.decoded).chars().all(is_whitespace))
+        };
+        if empty_mo(first) == empty_mo(last) {
+            return false;
+        }
+        let (Some(open), Some(close)) = (
+            self.fence_operator(first, Form::Prefix),
+            self.fence_operator(last, Form::Postfix),
+        ) else {
+            return false;
+        };
+        let empty = |text: TextRef| {
+            self.texts()
+                .get(text)
+                .trim_matches(is_whitespace)
+                .is_empty()
+        };
+        if empty(open) == empty(close) {
+            return false;
+        }
+        let fence = self.tree.open(Kind::Fence { stretchy: true });
+        self.delimiter(open, Form::Prefix);
+        let content = self.open_row(Kind::Row, Slot::Row);
+        let inner = document
+            .children(at.id)
+            .skip_while(|&child| child != first)
+            .skip(1)
+            .take_while(|&child| child != last);
+        self.items(inner, at.depth, None);
+        self.close_row(content);
+        self.delimiter(close, Form::Postfix);
+        self.tree.close(fence);
+        true
+    }
+
+    /// The text of an `mo` element that is empty or that the dictionary
+    /// lists as a fence in `form`.
+    fn fence_operator(&mut self, id: u32, form: Form) -> Option<TextRef> {
+        if self.document.element(id)?.name != Name::Mo {
+            return None;
+        }
+        let text = self.joined_text(id);
+        let full = self.texts().get(text);
+        let start = full.len() - full.trim_start_matches(is_whitespace).len();
+        let end = full.trim_end_matches(is_whitespace).len().max(start);
+        let text = text.slice(start, end);
+        let characters = self.texts().get(text);
+        (characters.is_empty()
+            || tables::operator(characters, form)
+                .is_some_and(|entry| entry.properties.contains(OperatorProperties::FENCE)))
+        .then_some(text)
     }
 
     /// The value of an attribute without the whitespace around it and

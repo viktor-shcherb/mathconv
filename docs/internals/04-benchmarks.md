@@ -298,15 +298,16 @@ committed measurement; `cargo xtask size --docs` writes it from that
 file, and `cargo xtask check` fails when the two differ.
 
 <!-- size:start -->
-Measured at 65b00437ae06 on 2026-12-06; native code for aarch64-macos, WebAssembly not optimised with wasm-opt.
+Measured at 3a7cc6954fcd on 2026-12-07; native code for aarch64-macos, WebAssembly not optimised with wasm-opt.
 
 | Feature | Native code, stripped | WebAssembly module, gzipped |
 | --- | ---: | ---: |
-| `read-mathml` | 331,184 bytes | 82,781 bytes |
-| `read-latex` | 132,288 bytes | 42,455 bytes |
-| `write-latex` | 82,704 bytes | 18,801 bytes |
-| `write-text` | 33,088 bytes | 7,543 bytes |
-| every format | 1,295,184 bytes | 283,491 bytes |
+| `read-mathml` | 347,728 bytes | 88,685 bytes |
+| `read-latex` | 132,304 bytes | 41,836 bytes |
+| `write-latex` | 82,720 bytes | 21,125 bytes |
+| `write-text` | 33,088 bytes | 6,146 bytes |
+| `write-mathml` | 33,088 bytes | 10,252 bytes |
+| every format | 1,344,816 bytes | 298,048 bytes |
 <!-- size:end -->
 
 ## The allocation check

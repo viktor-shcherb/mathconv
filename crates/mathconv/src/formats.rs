@@ -95,7 +95,7 @@ pub trait FormatOptions: Clone {
 
 /// Options of the `mathml` source.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct MathMlOptions {
+pub struct MathMlSourceOptions {
     /// Return the formula's suitable carried TeX, when it has some,
     /// instead of converting the markup. Belongs to the `mathml` source
     /// with a target that takes carried TeX.
@@ -105,7 +105,7 @@ pub struct MathMlOptions {
     pub drop_labels: bool,
 }
 
-impl FormatOptions for MathMlOptions {
+impl FormatOptions for MathMlSourceOptions {
     const DEFAULT: Self = Self {
         prefer_carried_tex: false,
         drop_labels: false,
@@ -268,6 +268,17 @@ impl Delimiters {
             .into_iter()
             .find(|delimiters| delimiters.name() == name)
     }
+}
+
+/// Options of the `mathml` target, which has none.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MathMlOptions {}
+
+impl FormatOptions for MathMlOptions {
+    const DEFAULT: Self = Self {};
+    const INFO: &'static [OptionInfo] = &[];
+
+    fn set(&mut self, _name: &str, _value: OptionValue<'_>) {}
 }
 
 /// Options of the `text` target, which has none.
@@ -611,6 +622,12 @@ macro_rules! formats {
                 }
             }
 
+            pub(crate) fn no_formula(self) -> &'static str {
+                match self {
+                    $( #[cfg(feature = $target_feature)] Target::$Target(_) => <$writer as Emitter>::NO_FORMULA, )+
+                }
+            }
+
             pub(crate) fn accepts_carried_tex(self, tex: &str) -> bool {
                 match self {
                     $( #[cfg(feature = $target_feature)] Target::$Target(options) => <$writer as Emitter>::accepts_carried_tex(options, tex), )+
@@ -640,9 +657,12 @@ macro_rules! formats {
                         <$writer as Emitter>::write(options, tree, texts, display, out, fallbacks, ledger);
                         // Only text the source gave as it stands can hold
                         // what the guard changes; the writers keep it out
-                        // of everything else.
-                        if tree.features().meets(crate::tree::Features::SOURCE_TEXT) {
-                            crate::write::guard(out, start, <$writer as Emitter>::TAG_BREAK);
+                        // of everything else. A writer of markup escapes
+                        // the text it writes itself.
+                        if let Some(tag_break) = <$writer as Emitter>::TAG_BREAK
+                            && tree.features().meets(crate::tree::Features::SOURCE_TEXT)
+                        {
+                            crate::write::guard(out, start, tag_break);
                         }
                     } )+
                 }
@@ -653,12 +673,13 @@ macro_rules! formats {
 
 formats! {
     sources {
-        "mathml", "read-mathml": MathMl(MathMlOptions) => crate::read::mathml::MathMl;
+        "mathml", "read-mathml": MathMl(MathMlSourceOptions) => crate::read::mathml::MathMl;
         "latex", "read-latex": Latex(LatexSourceOptions) => crate::read::latex::Latex;
     }
     targets {
         "latex", "write-latex": Latex(LatexOptions) => crate::write::latex::Latex;
         "text", "write-text": Text(TextOptions) => crate::write::text::Text;
+        "mathml", "write-mathml": MathMl(MathMlOptions) => crate::write::mathml::MathMl;
     }
 }
 

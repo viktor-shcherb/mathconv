@@ -17,7 +17,7 @@ the type that implements it.
 ```rust
 formats! {
     sources {
-        "mathml", "read-mathml": MathMl(MathMlOptions) => crate::read::mathml::MathMl;
+        "mathml", "read-mathml": MathMl(MathMlSourceOptions) => crate::read::mathml::MathMl;
         "latex", "read-latex": Latex(LatexSourceOptions) => crate::read::latex::Latex;
     }
     targets { … }
@@ -74,9 +74,9 @@ styled letters.
 A reader's fallback codes are variants of `FallbackCode` in
 `src/lib.rs`, each with its name and its place in `ALL`, and rows of the
 fallback table in the user guide. A rewrite rule that cleans up a habit
-of the new format's producers names the format in its scope,
-`Scope::Sources`. The rules scoped to other sources do not apply to the
-new reader; extend a rule's scope where the same habit occurs.
+of the new format's producers names the format in the `sources` of its
+scope, `Scope::Formats`. The rules scoped to other sources do not apply
+to the new reader; extend a rule's scope where the same habit occurs.
 
 ## A writer
 
@@ -93,9 +93,12 @@ How the format spells a character or a name is a side table keyed as
 the shared tables are, `src/tables/<format>/`, as `src/tables/latex/` is
 for LaTeX. When `unicode.xml` provides the spellings, `cargo xtask
 tables` generates the side table; otherwise it is committed with a
-note of its source. A rule with `Scope::Targets` lists the targets that
-need it: add the new target to `drop-invisible-operators` when the
-format cannot write invisible operators.
+note of its source. The `targets` of a rule's `Scope::Formats` list the
+targets that need it: add the new target to `drop-invisible-operators`
+when the format cannot write invisible operators. A target whose output
+another reader reads takes the rules of that reader that change what it
+reads, as MathML takes `unwrap-single-line-tables`, so that its output
+converts to itself.
 
 ## Tests
 

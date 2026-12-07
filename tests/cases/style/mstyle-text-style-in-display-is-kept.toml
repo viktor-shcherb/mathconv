@@ -1,0 +1,5 @@
+input = '<math display="block"><mstyle displaystyle="false"><mfrac><mi>a</mi><mi>b</mi></mfrac></mstyle><mo>+</mo><mi>c</mi></math>'
+expected = '\tfrac{a}{b} + c'
+tags = ["style"]
+origin = "hand-written"
+display = true

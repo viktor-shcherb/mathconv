@@ -495,6 +495,7 @@ dependencies = [
  "libtest-mimic",
  "mathconv",
  "mathconv-cases",
+ "roxmltree",
  "toml_edit 0.23.10+spec-1.0.0",
 ]
 

@@ -1,0 +1,6 @@
+input = '\sqrt{x} + \sqrt[3]{y}'
+source = "latex"
+target = "mathml"
+expected = '<math><msqrt><mi>x</mi></msqrt><mo>+</mo><mroot><mi>y</mi><mn>3</mn></mroot></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

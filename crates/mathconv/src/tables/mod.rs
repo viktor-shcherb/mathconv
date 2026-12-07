@@ -92,6 +92,12 @@ pub fn takes_limits(name: &str) -> bool {
     functions::LIMITS.binary_search(&name).is_ok()
 }
 
+/// Whether a character is a horizontal brace, as `\overbrace` and
+/// `\underbrace` set above and below an item.
+pub fn is_horizontal_brace(text: &str) -> bool {
+    matches!(text, "\u{23de}" | "\u{23df}" | "\u{fe37}" | "\u{fe38}")
+}
+
 /// Whether a known function name is also a common unit or abbreviation.
 pub fn is_unit_name(name: &str) -> bool {
     functions::UNITS.binary_search(&name).is_ok()

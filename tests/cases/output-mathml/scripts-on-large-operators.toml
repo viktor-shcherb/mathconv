@@ -1,0 +1,6 @@
+input = '\sum_{i=1}^n a_i + \int_0^1 f\,dx'
+source = "latex"
+target = "mathml"
+expected = '<math><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>f</mi><mspace width="0.167em"/><mi>d</mi><mi>x</mi></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

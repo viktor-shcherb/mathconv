@@ -1,0 +1,6 @@
+input = '\dfrac{1}{2} + \tfrac{a}{b}'
+source = "latex"
+target = "mathml"
+expected = '<math><mstyle displaystyle="true" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mi>a</mi><mi>b</mi></mfrac></mstyle></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

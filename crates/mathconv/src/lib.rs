@@ -24,7 +24,11 @@
 
 #[cfg(not(any(feature = "read-mathml", feature = "read-latex")))]
 compile_error!("mathconv needs a reader: enable a `read-<format>` feature, such as `read-mathml`");
-#[cfg(not(any(feature = "write-latex", feature = "write-text")))]
+#[cfg(not(any(
+    feature = "write-latex",
+    feature = "write-text",
+    feature = "write-mathml"
+)))]
 compile_error!("mathconv needs a writer: enable a `write-<format>` feature, such as `write-latex`");
 
 mod formats;
@@ -41,8 +45,8 @@ mod write;
 
 pub use formats::{
     ConfigError, Delimiters, FORMATS, FormatInfo, FormatOptions, LatexOptions, LatexSourceOptions,
-    MathMlOptions, NameError, OptionInfo, OptionValue, Preamble, Role, Source, Target, TextOptions,
-    Values,
+    MathMlOptions, MathMlSourceOptions, NameError, OptionInfo, OptionValue, Preamble, Role, Source,
+    Target, TextOptions, Values,
 };
 pub use workspace::Workspace;
 
@@ -128,6 +132,7 @@ impl Converter {
     /// output came from.
     fn run(&self, input: &str, workspace: &mut Workspace) -> (bool, TakenFrom) {
         let fail = |workspace: &mut Workspace, code| {
+            workspace.output.push_str(self.target.no_formula());
             workspace.fallbacks.push(Recorded {
                 code,
                 detail: TextRef::EMPTY,

@@ -239,8 +239,12 @@ fn deep_nesting_is_cut_at_the_depth_limit() {
     let Ok(converter) = Converter::from_names("mathml", Target::default().name(), []) else {
         return;
     };
+    let shallow = converter
+        .convert("<math><mi>x</mi></math>", &mut workspace)
+        .output
+        .to_owned();
     let result = converter.convert(&input, &mut workspace);
-    assert_eq!(result.output, "x");
+    assert_eq!(result.output, shallow);
     let codes: Vec<_> = result.fallbacks.iter().map(|f| f.code).collect();
     assert_eq!(codes, [FallbackCode::DepthLimit]);
 }

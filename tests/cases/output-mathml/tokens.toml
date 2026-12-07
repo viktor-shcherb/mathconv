@@ -1,0 +1,6 @@
+input = 'x^2 + y_i - 3.5'
+source = "latex"
+target = "mathml"
+expected = '<math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mn>3.5</mn></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

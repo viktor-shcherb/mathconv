@@ -1,0 +1,6 @@
+input = '\frac{a}{b} + \binom{n}{k}'
+source = "latex"
+target = "mathml"
+expected = '<math><mfrac><mi>a</mi><mi>b</mi></mfrac><mo>+</mo><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

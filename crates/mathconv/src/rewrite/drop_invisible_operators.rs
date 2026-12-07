@@ -10,7 +10,10 @@ use crate::tree::{Class, Features, Kind, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "drop-invisible-operators",
-    scope: Scope::Targets(&["latex", "text"]),
+    scope: Scope::Formats {
+        sources: &[],
+        targets: &["latex", "text"],
+    },
     reach: Reach::Node,
     needs: Features::INVISIBLE,
     changes,

@@ -1,0 +1,6 @@
+input = '\mathbb{R} + \mathcal{F} + \mathbf{v} + \mathrm{d}x + \mathbf{12} + \mathfrak{g}_1'
+source = "latex"
+target = "mathml"
+expected = '<math><mi>ℝ</mi><mo>+</mo><mi>ℱ</mi><mo>+</mo><mi>𝐯</mi><mo>+</mo><mi mathvariant="normal">d</mi><mi>x</mi><mo>+</mo><mn>𝟏𝟐</mn><mo>+</mo><msub><mi>𝔤</mi><mn>1</mn></msub></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

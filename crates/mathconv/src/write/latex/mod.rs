@@ -28,7 +28,7 @@ pub struct Latex;
 
 impl Emitter for Latex {
     type Options = LatexOptions;
-    const TAG_BREAK: &'static str = "{}";
+    const TAG_BREAK: Option<&'static str> = Some("{}");
 
     /// Writes the body between the delimiters that the options choose.
     fn write(

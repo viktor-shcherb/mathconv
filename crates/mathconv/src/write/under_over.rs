@@ -162,10 +162,7 @@ pub fn composed<F: Format>(w: &Writer<'_, F>, id: NodeId) -> Option<Composed> {
 
 /// Whether item `id` is a horizontal brace: a mark of one character.
 pub fn is_brace<F: Format>(w: &Writer<'_, F>, id: NodeId) -> bool {
-    matches!(
-        mark(w, id),
-        Some('\u{23de}' | '\u{23df}' | '\u{fe37}' | '\u{fe38}')
-    )
+    mark(w, id).is_some_and(|mark| tables::is_horizontal_brace(mark.encode_utf8(&mut [0; 4])))
 }
 
 /// The character of node `id` when it is a token of one character.
