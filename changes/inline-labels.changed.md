@@ -1,1 +1,0 @@
-In LaTeX output, the label of a line that follows it after `\qquad` is written as reading the output gives it, without spaces around `\qquad`: `<mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mtd></mlabeledtr></mtable>` gave `E = mc^2 \qquad \text{(1)}` and now gives `E = mc^2\qquad\text{(1)}`.

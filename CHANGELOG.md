@@ -3,6 +3,40 @@
 Release notes for every version of mathconv, newest first. Unreleased
 changes are described by the fragments in [`changes/`](changes).
 
+## 0.1.0a5 (2026-12-07)
+
+### Added
+
+- mathconv reads LaTeX: `source="latex"` converts one LaTeX formula, bare or in its delimiters `$…$`, `$$…$$`, `\(…\)` or `\[…\]` or a display environment such as `equation` or `align`, to every target, and LaTeX to LaTeX writes it in the one style of the LaTeX output. It reads the commands and environments that KaTeX and MathJax share and expands the macros that a formula defines with `\newcommand`, `\def`, `\let` or `\DeclareMathOperator`; the new `preamble` option gives a converter the definitions of a whole document. mhchem's `\ce` and `\pu` are kept as written, and so is any command or environment the reader does not know, reported with the new fallbacks `unknown-command` and `unknown-environment`; `unbalanced-group` reports a brace without its partner and `macro-limit` a macro whose expansion passes the limits. [Supported LaTeX](https://mathconv.dev/docs/guide/supported-latex/) lists what is read.
+- The Rust crate builds each reader and writer behind a Cargo feature of its own, `read-mathml`, `read-latex`, `write-latex` and `write-text`, all enabled by default, so that a program can leave out the formats it does not use. The Python and npm packages ship every format.
+- The website has a page for LaTeX to LaTeX and for LaTeX to text, and its playground converts LaTeX input.
+
+### Changed
+
+- In LaTeX output, content that an `mstyle` colours with `mathcolor` or `color` is written with `\textcolor`: `<mstyle mathcolor="blue"><mi>y</mi></mstyle>` gave `y` and now gives `\textcolor{blue}{y}`.
+- In LaTeX output of a display formula, scripts that MathML sets beside a sum or another operator with movable limits are written with `\nolimits`, so that LaTeX keeps them beside it, except in the cells of matrices, arrays and cases, which LaTeX sets in text style: `<msub><mo>∑</mo><mi>i</mi></msub>` in a display formula gave `\sum_i` and now gives `\sum\nolimits_i`.
+- In LaTeX output, scripts on an empty base keep their empty group, so they stay where the source sets them: `a = {}^1 b` gave `a =^1 b` and now gives `a = {}^{1}b`. Only primes or a degree sign attach to a preceding identifier, number or fence, as in `f'` and `90^{\circ}`.
+- In LaTeX output, an operator that is a run of full stops is spaced as a full stop: `<mi>a</mi><mo>...</mo><mi>b</mi>` gave `a ... b` and now gives `a...b`.
+- In LaTeX output, the label of a line that follows it after `\qquad` is written as reading the output gives it, without spaces around `\qquad`: `<mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mtd></mlabeledtr></mtable>` gave `E = mc^2 \qquad \text{(1)}` and now gives `E = mc^2\qquad\text{(1)}`.
+- `lg` is a known function name, which LaTeX output writes as `\lg`: `<mi>lg</mi><mi>x</mi>` gave `\mathrm{lg}x` and now gives `\lg x`.
+- In LaTeX output, an operator `mod` is written `\bmod`: `<mi>a</mi><mo>mod</mo><mi>b</mi>` gave `a \mathrm{mod} b` and now gives `a \bmod b`.
+- In LaTeX output, an arrow that MathML keeps from stretching takes its label with `\overset`: `<mover><mo stretchy="false">→</mo><mi>f</mi></mover>` gave `\xrightarrow{f}` and now gives `\overset{f}{\to}`.
+- In LaTeX output, the spaces around an operator are the ones that reading the output gives it: an operator that is a letter, such as `<mo>Δ</mo>`, stands without spaces, and an identifier that is a relation or a binary operator stands between them: `<mi>N</mi><mo>Δ</mo><mi>E</mi>` gave `N \Delta E` and now gives `N\Delta E`.
+- In LaTeX output, a script base written as one command, such as `\underline{x}` or letters in `\mathrm{…}`, takes no braces, and rows of one empty cell at the end of a table are left out. The angle brackets U+2329, U+232A, U+3008 and U+3009 pair as `\langle` and `\rangle` do.
+- In LaTeX output, a delimiter of a fixed size, from equal `minsize` and `maxsize` of 1.2 em to 2.5 em, keeps it as `\bigl`, `\Bigr`, `\biggm` and their kin, and a fence with one is not written with `\left` and `\right`: `<mo minsize="1.2em" maxsize="1.2em">(</mo><mi>x</mi><mo minsize="1.2em" maxsize="1.2em">)</mo>` gave `(x)` and now gives `\bigl(x\bigr)`.
+- In LaTeX output, a space of 4 eighteenths of an em is written `\:` and the control space `\ ` keeps its own width of a third of an em: `<mspace width="0.222em"/>` gave `\ ` and now gives `\:`.
+- In LaTeX output, an operator is spaced by the form its place in the written group gives it, as reading the output gives it, rather than by the form of its markup: `<mi>X</mi><mi>~</mi><mi>F</mi>` gave `X\sim F` and now gives `X \sim F`, and `<mi>a</mi><mo>⋯</mo><mi>b</mi>` gave `a \cdots b` and now gives `a\cdots b`. An operator whose markup sets a form that changes its spacing in TeX keeps it with a class command, as in `a{+}b`.
+
+### Fixed
+
+- LaTeX output writes the fullwidth relations `＜`, `＝` and `＞` and the CJK white square brackets `〚` and `〛` as `<`, `=`, `>`, `⟦` and `⟧`, spaced as those: `<mo>＝</mo>` gave `\text{＝}` with an `unmapped-character` fallback and now gives `=`.
+- MathML input reads a script capital followed by variation selector 2, the roundhand script, apart from the chancery script of `\mathcal`: LaTeX output writes it as `\mathscr`, and text output keeps the selector. A script capital alone or with variation selector 1 is still `\mathcal`.
+- In LaTeX output, a superscript that starts with primes writes the primes as apostrophes and the rest after `^`, which TeX joins to them: `<msup><mi>f</mi><mrow><mo>′</mo><mn>2</mn></mrow></msup>` gave `f^{'2}`, which TeX sets as a prime raised inside the superscript, and now gives `f'^2`.
+- A `*` at the start of a table row in LaTeX output is written `{*}`, so that `\\` does not take it for its star.
+- In LaTeX output, a left script directly before a base that starts with a letter or digit is braced, a degree sign as a script base keeps its own group, a point that starts a number stands against its digits, and the divides sign at the start of a row is the bar `|`.
+
+Measured speed, MathML to LaTeX on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor): 576,578 typical formulas a second through `Converter.convert_batch` and 598,090 in the Rust core; over the whole benchmark set, with its large and stress formulas, 230,141 and 235,561. LaTeX to LaTeX: 141,916 and 145,059 typical formulas a second, and 21,822 and 22,640 over the whole set of LaTeX formulas (commit 82b3a5cf5d07, 2026-12-07).
+
 ## 0.1.0a4 (2026-12-04)
 
 ### Added

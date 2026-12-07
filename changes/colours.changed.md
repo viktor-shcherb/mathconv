@@ -1,1 +1,0 @@
-In LaTeX output, content that an `mstyle` colours with `mathcolor` or `color` is written with `\textcolor`: `<mstyle mathcolor="blue"><mi>y</mi></mstyle>` gave `y` and now gives `\textcolor{blue}{y}`.

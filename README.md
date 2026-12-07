@@ -31,7 +31,7 @@ at [mathconv.dev](https://mathconv.dev/).
 
 - **One style:** a formula gives the same LaTeX whichever tool wrote its MathML or its LaTeX.
 - **Renders:** KaTeX and MathJax, the common web renderers, accept every output.
-- **Fast:** <!-- speed:start -->about 810,000 typical formulas a second through `convert_batch`, 850,000 in the Rust core, on one core of a GitHub-hosted runner ([measured](https://mathconv.dev/docs/guide/performance/) on 2026-12-04)<!-- speed:end -->.
+- **Fast:** <!-- speed:start -->about 580,000 typical formulas a second through `convert_batch`, 600,000 in the Rust core, on one core of a GitHub-hosted runner ([measured](https://mathconv.dev/docs/guide/performance/) on 2026-12-07)<!-- speed:end -->.
 - **Nothing silently lost:** broken markup is repaired, and anything left unconverted is kept as text and reported.
 
 ## Installation

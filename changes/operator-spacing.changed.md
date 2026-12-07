@@ -1,1 +1,0 @@
-In LaTeX output, the spaces around an operator are the ones that reading the output gives it: an operator that is a letter, such as `<mo>Δ</mo>`, stands without spaces, and an identifier that is a relation or a binary operator stands between them: `<mi>N</mi><mo>Δ</mo><mi>E</mi>` gave `N \Delta E` and now gives `N\Delta E`.

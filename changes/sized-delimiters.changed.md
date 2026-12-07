@@ -1,1 +1,0 @@
-In LaTeX output, a delimiter of a fixed size, from equal `minsize` and `maxsize` of 1.2 em to 2.5 em, keeps it as `\bigl`, `\Bigr`, `\biggm` and their kin, and a fence with one is not written with `\left` and `\right`: `<mo minsize="1.2em" maxsize="1.2em">(</mo><mi>x</mi><mo minsize="1.2em" maxsize="1.2em">)</mo>` gave `(x)` and now gives `\bigl(x\bigr)`.
