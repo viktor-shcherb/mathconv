@@ -147,11 +147,24 @@ impl Format for Latex {
     /// Writes a token: its variant command around its characters.
     fn token(w: &mut Writer<'_, Self>, id: NodeId, token: Token, text: &str) {
         if token.class == Class::FunctionName {
+            if text == "mod" && id >= w.row.saturating_add(2) && fence::plain_mod(w, id - 1) {
+                // Written with the space before it as `\mod`.
+                for (offset, _) in text.char_indices() {
+                    w.ledger.written(token.text, offset);
+                }
+                return;
+            }
             function_name(w, token, text);
             return;
         }
         if matches!(token.class, Class::Operator(_)) && w.follows_relation(id, text) {
             w.cancel_space();
+        }
+        if text == "\u{2026}" && before_centring(w, id) {
+            // `\dots` there would be `\cdots`.
+            w.command("\\ldots");
+            w.ledger.written(token.text, 0);
+            return;
         }
         if matches!(token.class, Class::Operator(_)) && text == "mod" {
             // The modulo operator between two items.
@@ -319,8 +332,17 @@ impl Format for Latex {
     /// eighteenth. A negative space is the negative command, as many times
     /// as comes nearest to its width, and at least once.
     fn space(w: &mut Writer<'_, Self>, width: i32) {
-        // The quad before the parentheses of `\pmod` belongs to it.
-        if width == 18
+        // The spaces of `\mod` are part of it, written with the space
+        // before it.
+        if matches!(width, 12 | 18) && fence::plain_mod(w, w.item) {
+            w.command("\\mod");
+            return;
+        }
+        if width == 6 && w.item >= w.row.saturating_add(3) && fence::plain_mod(w, w.item - 2) {
+            return;
+        }
+        // The space before the parentheses of `\pmod` belongs to it.
+        if matches!(width, 8 | 18)
             && let item = w.item
             && let (_, Some(next)) = w.neighbours(item)
             && fence::pmod(w, item, next).is_some()
@@ -1117,6 +1139,31 @@ fn record_omitted(w: &mut Writer<'_, Latex>, text: TextRef, offset: usize, chara
 
 /// Writes a character that has no text-mode spelling both renderers
 /// accept as its math-mode spelling between `$` marks.
+/// Whether the item after node `id` in its row starts with a binary
+/// operator, a relation or an integral, before which amsmath sets
+/// `\dots` as `\cdots`.
+fn before_centring(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    let Some(mut next) = w.neighbours(id).1 else {
+        return false;
+    };
+    // The base of a script or of limits is what follows first.
+    while matches!(w.tree.kind(next), Kind::Script { .. } | Kind::UnderOver(_)) {
+        match w.tree.children(next).next() {
+            Some(base) => next = base,
+            None => return false,
+        }
+    }
+    match w.tree.kind(next) {
+        Kind::Token(Token { text, .. }) => w
+            .texts
+            .get(text)
+            .chars()
+            .next()
+            .is_some_and(tables::latex::centres_dots),
+        _ => false,
+    }
+}
+
 fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
     w.char('$');
     match spelling(character, Class::Identifier) {

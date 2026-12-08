@@ -42,10 +42,28 @@ impl Emitter for Text {
     }
 }
 
+/// Writes a function name, apart from a letter or digit before it, and a
+/// name of two words, such as `lim sup`, with a space between them.
+#[inline(never)]
+fn function_name(w: &mut Writer<'_, Text>, token: Token, text: &str) {
+    if w.after_alphanumeric() {
+        w.ask_space();
+    }
+    if let Some(at) = tables::second_word_at(text) {
+        let (first, second) = text.split_at(at);
+        styled_chars(w, token.text.slice(0, at), first, token.variant);
+        w.char(' ');
+        styled_chars(w, token.text.slice(at, text.len()), second, token.variant);
+    } else {
+        styled_chars(w, token.text, text, token.variant);
+    }
+}
+
 impl Format for Text {
     fn token(w: &mut Writer<'_, Self>, _id: NodeId, token: Token, text: &str) {
-        if token.class == Class::FunctionName && w.after_alphanumeric() {
-            w.ask_space();
+        if token.class == Class::FunctionName {
+            function_name(w, token, text);
+            return;
         }
         styled_chars(w, token.text, text, token.variant);
     }

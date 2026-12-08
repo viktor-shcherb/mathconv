@@ -35,7 +35,7 @@ Characters of tokens and text are written as they are. Operators are
 spaced as in LaTeX rule [S2](11-latex-style.md#s2-operators-are-spaced-as-the-operator-dictionary-spaces-them),
 except that inside scripts, limits and indices no operator gets spaces.
 A function name is separated by a space from a letter or digit on
-either side.
+either side, and `lim sup` and `lim inf` are written as two words.
 Text keeps its whitespace as in LaTeX rule
 [T2](11-latex-style.md#t2-text-keeps-one-space-at-each-end). A `Space`
 at least 5 eighteenths of an em wide is one space; a narrower one is

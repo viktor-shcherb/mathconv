@@ -91,10 +91,17 @@ pub struct Parser<'a> {
     /// A line asked for by `\hline` at the start of a row, solid or
     /// dashed, not yet given to the row before it.
     hline: Option<bool>,
+    /// Whether the formula is a display formula.
+    display: bool,
 }
 
 impl<'a> Parser<'a> {
-    pub fn new(lex: Lexer<'a>, syntax: &'a mut Syntax, fallbacks: &'a mut Vec<Recorded>) -> Self {
+    pub fn new(
+        lex: Lexer<'a>,
+        syntax: &'a mut Syntax,
+        fallbacks: &'a mut Vec<Recorded>,
+        display: bool,
+    ) -> Self {
         syntax.clear();
         Self {
             lex,
@@ -102,6 +109,7 @@ impl<'a> Parser<'a> {
             fallbacks,
             depth: 0,
             hline: None,
+            display,
         }
     }
 
@@ -788,6 +796,12 @@ impl<'a> Parser<'a> {
             return self.syntax.add(Syn::List);
         }
         if let Some(character) = tables::latex::reading(name) {
+            // `\dots`, and not `\ldots` or `\dotsc`, chooses its dots.
+            let (character, name) = if character == '\u{2026}' && name.len() == 4 {
+                (self.dots(), self.get(tok.name()))
+            } else {
+                (character, name)
+            };
             // A command that writes the character only as an operator,
             // such as `\perp` beside the identifier `\bot`, makes it one,
             // and so does a command that TeX sets as an operator, such
@@ -810,6 +824,26 @@ impl<'a> Parser<'a> {
             return self.syntax.add(Syn::Function { text: tok.name() });
         }
         self.unknown(tok)
+    }
+
+    /// The character of `\dots`: U+22EF before a binary operator, a
+    /// relation or an integral, where amsmath sets it as `\cdots`, and
+    /// U+2026 elsewhere. The next token decides, which is read and put
+    /// back.
+    #[cold]
+    fn dots(&mut self) -> char {
+        let next = self.lex.next_raw_nonspace();
+        let centred = match next.kind {
+            TokKind::Char(character) => tables::latex::centres_dots(character),
+            TokKind::Control => {
+                let name = self.get(next.name());
+                name == "not"
+                    || tables::latex::reading(name).is_some_and(tables::latex::centres_dots)
+            }
+            _ => false,
+        };
+        self.lex.back(next);
+        if centred { '\u{22ef}' } else { '\u{2026}' }
     }
 
     /// Keeps an unknown command as written, with the groups that follow
@@ -1559,7 +1593,10 @@ impl<'a> Parser<'a> {
         content
     }
 
-    /// Reads `\bmod`, `\pmod`, `\mod` and `\pod`.
+    /// Reads `\bmod`, `\pmod`, `\mod` and `\pod`. The space before the
+    /// others is 18 mu in a display formula, and in an inline one 12 mu
+    /// before `\mod` and 8 mu before `\pmod` and `\pod`, as amsmath
+    /// sets it.
     fn modulo(&mut self, kind: ModKind, tok: Tok) -> SynId {
         let name = self.scratch_str("mod");
         if kind == ModKind::Binary {
@@ -1573,7 +1610,12 @@ impl<'a> Parser<'a> {
         }
         let function = self.syntax.add(Syn::Function { text: name });
         let argument = self.argument(tok);
-        let quad = self.syntax.add(Syn::Space { width: 18 });
+        let width = match (self.display, kind) {
+            (true, _) => 18,
+            (false, ModKind::Plain) => 12,
+            (false, _) => 8,
+        };
+        let quad = self.syntax.add(Syn::Space { width });
         let space = self.syntax.add(Syn::Space { width: 6 });
         let content = match kind {
             ModKind::Plain => {

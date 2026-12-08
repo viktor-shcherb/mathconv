@@ -1,5 +1,5 @@
 input = '''a \equiv b \pmod{n} + a \equiv b \mod{n}'''
-expected = 'a \equiv b\pmod{n} + a \equiv b\quad\operatorname{mod}\ n'
+expected = 'a \equiv b\pmod{n} + a \equiv b\mod n'
 source = "latex"
 tags = ["latex"]
 origin = "hand-written"

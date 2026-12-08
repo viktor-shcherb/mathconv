@@ -1,0 +1,6 @@
+input = '''\limsup_n a_n + \liminf a'''
+source = "latex"
+target = "mathml"
+expected = '<math><msub><mi>lim sup</mi><mi>n</mi></msub><mo>⁡</mo><msub><mi>a</mi><mi>n</mi></msub><mo>+</mo><mi>lim inf</mi><mo>⁡</mo><mi>a</mi></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

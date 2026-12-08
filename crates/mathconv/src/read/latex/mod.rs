@@ -60,7 +60,7 @@ impl Reader for Latex {
             preamble: options.preamble.get(),
         };
         let lexer = Lexer::new(input, delimited.body, scratch, macros, lex);
-        let mut parser = Parser::new(lexer, syntax, fallbacks);
+        let mut parser = Parser::new(lexer, syntax, fallbacks, delimited.display);
         let root = parser.formula();
         parser.syntax.root = root;
         for name in parser.lex.stopped() {

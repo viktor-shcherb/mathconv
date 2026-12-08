@@ -38,6 +38,19 @@ pub fn command_class(character: char, name: &str) -> TexClass {
         .map_or(TexClass::Undeclared, |(_, _, class)| *class)
 }
 
+/// Whether `\dots` before `character` is `\cdots`, as amsmath sets it
+/// before a binary operator, a relation and an integral; elsewhere it is
+/// `\ldots`.
+pub fn centres_dots(character: char) -> bool {
+    match character {
+        '+' | '-' | '*' | '=' | '<' | '>' | ':' => true,
+        _ if character.is_ascii() => false,
+        '\u{2212}' | '\u{222b}'..='\u{2233}' | '\u{2a0c}'..='\u{2a1c}' => true,
+        _ => symbol_entry(character)
+            .is_some_and(|(_, _, class)| matches!(class, TexClass::Bin | TexClass::Rel)),
+    }
+}
+
 fn symbol_entry(character: char) -> Option<&'static (char, &'static str, TexClass)> {
     commands::SYMBOLS
         .binary_search_by(|(known, ..)| known.cmp(&character))

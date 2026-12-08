@@ -291,6 +291,11 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
+    /// Whether the formula is a display formula.
+    pub fn is_display(&self) -> bool {
+        self.top_style == MathStyle::Display
+    }
+
     /// Sets the math style of the whole formula.
     pub fn set_top_style(&mut self, style: MathStyle) {
         self.top_style = style;

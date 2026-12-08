@@ -1,0 +1,6 @@
+input = '''a + \dots + b, x_1, \dots, x_n'''
+source = "latex"
+target = "text"
+expected = 'a + ⋯ + b, x_1, …, x_n'
+tags = ["output:text"]
+origin = "hand-written"

@@ -49,7 +49,10 @@ pub enum Rule {
     /// only: pandoc writes both as a space of 4 eighteenths, the width
     /// of `\:` (S4).
     ControlSpaces,
-    /// `\ldots` is `\dots`, which the engine writes for U+2026 (C1).
+    /// `\ldots` is `\dots`, which the engine writes for U+2026, and
+    /// `\dots` is `\cdots` where amsmath draws it so, before a binary
+    /// operator, a relation or an integral, where the engine writes
+    /// U+2026 as `\ldots` (C1).
     Dots,
     /// An operator name that the document defines, `\def\Tr{\operatorname{Tr}}`
     /// as the preamble for the renderers has it, is `\operatorname{Tr}`
@@ -186,7 +189,7 @@ fn rewrite(rule: Rule, tokens: &[Token]) -> Vec<Token> {
         Rule::Limits => limits(tokens),
         Rule::Sizes => removed(tokens, |_, word| SIZES.contains(&word)),
         Rule::LeftRight => within(tokens, left_right),
-        Rule::Dots => renamed(tokens, &[("ldots", "dots")]),
+        Rule::Dots => dots(tokens),
         Rule::DefinedOperatorNames => defined_operator_names(tokens),
         Rule::ControlSpaces => tokens
             .iter()
@@ -234,6 +237,42 @@ const SIZES: &[&str] = &[
 const INTEGRALS: &[&str] = &[
     "int", "iint", "iiint", "iiiint", "idotsint", "oint", "oiint", "oiiint",
 ];
+
+/// The tokens with `\ldots` and `\dots` in the spelling the engine
+/// writes for what they draw: `\ldots` before a token where `\dots` is
+/// centred, `\cdots` for `\dots` there, and `\dots` elsewhere.
+fn dots(tokens: &[Token]) -> Vec<Token> {
+    tokens
+        .iter()
+        .enumerate()
+        .map(|(i, token)| match token {
+            Token::Word(word) if word == "ldots" || word == "dots" => {
+                let centred = tokens.get(i + 1).is_some_and(centres_dots);
+                Token::Word(
+                    match (word.as_str(), centred) {
+                        ("ldots", true) => "ldots",
+                        (_, true) => "cdots",
+                        (_, false) => "dots",
+                    }
+                    .to_owned(),
+                )
+            }
+            other => other.clone(),
+        })
+        .collect()
+}
+
+/// Whether `\dots` before `next` draws `⋯`, as the engine reads it.
+fn centres_dots(next: &Token) -> bool {
+    let Ok(converter) = mathconv::Converter::from_names("latex", "text", []) else {
+        return false;
+    };
+    let input = format!("\\dots {}", next.text());
+    converter
+        .convert(&input, &mut mathconv::Workspace::new())
+        .output
+        .starts_with('\u{22ef}')
+}
 
 fn renamed(tokens: &[Token], names: &[(&str, &str)]) -> Vec<Token> {
     tokens
@@ -821,6 +860,8 @@ mod tests {
     fn latex_references_take_the_latex_rules() {
         let rewritten = |tex| normalise(&apply_only(tex, &Rule::LATEX).tex);
         assert_eq!(rewritten(r"a, \ldots, z"), r"a,\dots,z");
+        assert_eq!(rewritten(r"a + \dots + z"), r"a+\cdots+z");
+        assert_eq!(rewritten(r"a + \ldots + z"), r"a+\ldots+z");
         assert_eq!(
             rewritten(r"\def\Tr{\operatorname{Tr}}\Tr A + \Trace"),
             r"\operatorname{Tr}A+\Trace"

@@ -1,0 +1,5 @@
+input = '''a + \dots + b, x_1, \dots, x_n, a \leq \dots \leq b, \dots \int, x_1 \dots x_n'''
+expected = 'a + \cdots + b, x_1, \dots, x_n, a \leq \cdots \leq b, \cdots \int, x_1\dots x_n'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"

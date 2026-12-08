@@ -76,13 +76,16 @@ characters in a row are one operator, as TeX sets them.
 A function name such as `sin`, or one made with `\operatorname`, is an
 `mi` followed by the invisible operator function application, U+2061,
 which tells readers and screen readers that the name applies to what
-follows. A name with limits keeps it after its scripts.
+follows. A name with limits keeps it after its scripts. `lim sup` and
+`lim inf` hold the thin space, U+2009, that TeX sets between their
+words.
 
 | Input                  | Output |
 |------------------------|--------|
 | `\sin x`               | `<mi>sin</mi><mo>⁡</mo><mi>x</mi>` |
 | `\operatorname{sgn} x` | `<mi>sgn</mi><mo>⁡</mo><mi>x</mi>` |
 | `\lim_{x \to 0} f`     | `<msub><mi>lim</mi><mrow><mi>x</mi><mo stretchy="false">→</mo><mn>0</mn></mrow></msub><mo>⁡</mo><mi>f</mi>` |
+| `\limsup a`            | `<mi>lim sup</mi><mo>⁡</mo><mi>a</mi>` |
 
 ### T3. A styled letter is its Unicode character
 

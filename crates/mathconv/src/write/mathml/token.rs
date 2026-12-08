@@ -69,6 +69,13 @@ impl Walk<'_> {
         if minus {
             self.out.push_str(text);
             self.account(token.text);
+        } else if token.class == Class::FunctionName
+            && let Some(at) = tables::second_word_at(text)
+        {
+            // The two words of `lim sup` with the thin space of TeX.
+            self.styled_text(token.text.slice(0, at), styled);
+            self.out.push('\u{2009}');
+            self.styled_text(token.text.slice(at, text.len()), styled);
         } else {
             self.styled_text(token.text, styled);
         }

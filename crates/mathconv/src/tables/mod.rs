@@ -86,6 +86,13 @@ pub fn is_function_name(name: &str) -> bool {
         .is_ok()
 }
 
+/// The length of the first word of a known function name that TeX sets
+/// as two words with a thin space between them: `lim` of `limsup`,
+/// which is `lim\,sup`.
+pub fn second_word_at(name: &str) -> Option<usize> {
+    matches!(name, "liminf" | "limsup").then_some(3)
+}
+
 /// Whether LaTeX sets the items below and above a known function name
 /// as limits, as it does for `lim`.
 pub fn takes_limits(name: &str) -> bool {

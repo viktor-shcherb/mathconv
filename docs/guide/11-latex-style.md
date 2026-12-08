@@ -89,7 +89,14 @@ some generators write for `\varnothing`, is `\varnothing`. The role of a
 token can also decide: `\perp` is the relation and `\bot` the identifier
 for U+22A5, and an identifier holding the divides sign (U+2223) is the
 bar `|`, where the operator is `\mid` between two items and the bar `|`
-where a delimiter stands (rules B4 and B6).
+where a delimiter stands (rules B4 and B6). amsmath draws `\dots` before
+a binary operator, a relation or an integral as `\cdots`, so LaTeX input
+reads it there as U+22EF, and U+2026 there is `\ldots`.
+
+| Input                                              | Output           |
+|----------------------------------------------------|------------------|
+| LaTeX `a + \dots + b`                              | `a + \cdots + b` |
+| `<mi>a</mi><mo>+</mo><mi>…</mi><mo>+</mo><mi>b</mi>` | `a + \ldots + b` |
 
 | Input                            | Output    |
 |----------------------------------|-----------|
@@ -704,17 +711,19 @@ is written `\mathrm{…}`.
 ### L5. The modulo operator is `\bmod`, a congruence modulus `\pmod`
 
 An operator token `mod`, which LaTeX input reads from `\bmod`, is the
-binary operator `\bmod`. A quad followed by parentheses that hold the
-function name `mod`, a control space and more, which LaTeX input reads
-from `\pmod{n}`, is `\pmod{n}`. `\mod{n}` and `\pod{n}` have no such
-mark: they are written as what they draw, a quad followed by
-`\operatorname{mod}\ n` or by `(n)`.
+binary operator `\bmod`. amsmath sets a space before `\pmod{n}`,
+`\mod{n}` and `\pod{n}`: 18 mu in a display formula, and in an inline
+one 8 mu before `\pmod` and `\pod` and 12 mu before `\mod`. That space
+followed by parentheses that hold the function name `mod`, a control
+space and more is `\pmod{n}`; followed by the function name `mod`, a
+control space and more it is `\mod n`; and in an inline formula,
+followed by any other parentheses, it is `\pod{n}`.
 
 | Input                                       | Output                  |
 |---------------------------------------------|-------------------------|
 | `<mi>a</mi><mo>mod</mo><mi>b</mi>`          | `a \bmod b`             |
 | LaTeX `a \equiv b \pmod{n}`                 | `a \equiv b\pmod{n}`     |
-| LaTeX `a \equiv b \mod{n}`                  | `a \equiv b\quad\operatorname{mod}\ n` |
+| LaTeX `a \equiv b \mod{n}`                  | `a \equiv b\mod n`       |
 
 ## Fractions and roots
 

@@ -1,0 +1,6 @@
+input = '''$$a \equiv b \pmod{n}, a \equiv b \mod{n}, a = b \pod{n}$$'''
+expected = 'a \equiv b\pmod{n}, a \equiv b\mod n, a = b\quad(n)'
+source = "latex"
+tags = ["latex", "display"]
+origin = "hand-written"
+display = true

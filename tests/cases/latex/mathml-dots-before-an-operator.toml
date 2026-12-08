@@ -1,0 +1,4 @@
+input = '<math><mi>a</mi><mo>+</mo><mi>…</mi><mo>+</mo><mi>b</mi><mo>,</mo><mi>…</mi><mo>,</mo><mi>c</mi><mo>−</mo><mi>…</mi><mo>−</mo><mi>d</mi></math>'
+expected = 'a + \ldots + b, \dots, c - \ldots - d'
+tags = ["latex"]
+origin = "hand-written"

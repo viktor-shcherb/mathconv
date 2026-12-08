@@ -1,0 +1,6 @@
+input = '''\limsup a_n + \liminf a'''
+source = "latex"
+target = "text"
+expected = 'lim sup a_n + lim inf a'
+tags = ["output:text"]
+origin = "hand-written"

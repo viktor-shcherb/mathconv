@@ -1,0 +1,6 @@
+input = '''a \pmod{n} + b \mod{n}'''
+source = "latex"
+target = "mathml"
+expected = '<math><mi>a</mi><mspace width="0.444em"/><mrow><mo>(</mo><mrow><mi>mod</mi><mo>⁡</mo><mspace width="0.333em"/><mi>n</mi></mrow><mo>)</mo></mrow><mo>+</mo><mi>b</mi><mspace width="0.667em"/><mi>mod</mi><mo>⁡</mo><mspace width="0.333em"/><mi>n</mi></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

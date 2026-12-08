@@ -15,9 +15,9 @@ pub(super) fn fence(w: &mut Writer<'_, Latex>, id: NodeId, stretchy: bool) {
         return;
     };
     if let (Some(quad), _) = w.neighbours(id)
-        && let Some(argument) = pmod(w, quad, id)
+        && let Some((command, argument)) = pmod(w, quad, id)
     {
-        w.command("\\pmod");
+        w.command(command);
         w.open_group();
         for item in w.tree.children(parts.content).skip(argument) {
             w.node(item);
@@ -81,13 +81,21 @@ pub(super) fn fence(w: &mut Writer<'_, Latex>, id: NodeId, stretchy: bool) {
     }
 }
 
-/// Whether the quad space `quad` and the fence `fence` after it are what
-/// `\pmod{n}` reads as: a space of 18 eighteenths, then `(`, the function
-/// name `mod`, a space of 6 eighteenths, the argument and `)`. Gives the
-/// index of the argument's first item in the fence's content. The space
-/// is then not written, and the fence is written as `\pmod`.
-pub(super) fn pmod(w: &Writer<'_, Latex>, quad: NodeId, fence: NodeId) -> Option<usize> {
-    if w.tree.kind(quad) != (Kind::Space { width: 18 }) {
+/// The command that the space `quad` and the fence `fence` after it are
+/// what reads as, with the index of its argument's first item in the
+/// fence's content: `\pmod{n}`, a space of 18 eighteenths in a display
+/// formula and of 8 in an inline one, as amsmath sets it, then `(`, the
+/// function name `mod`, a space of 6 eighteenths, the argument and `)`;
+/// and in an inline formula `\pod{n}`, the space of 8 and the argument
+/// in parentheses. The space is then not written, and the fence is
+/// written as the command.
+pub(super) fn pmod(
+    w: &Writer<'_, Latex>,
+    quad: NodeId,
+    fence: NodeId,
+) -> Option<(&'static str, usize)> {
+    let width = if w.is_display() { 18 } else { 8 };
+    if w.tree.kind(quad) != (Kind::Space { width }) {
         return None;
     }
     let parts = w.tree.fence_parts(fence)?;
@@ -95,12 +103,38 @@ pub(super) fn pmod(w: &Writer<'_, Latex>, quad: NodeId, fence: NodeId) -> Option
         return None;
     }
     let mut items = w.tree.children(parts.content);
+    let first = items.next()?;
     let name = matches!(
-        w.tree.kind(items.next()?),
+        w.tree.kind(first),
         Kind::Token(Token { class: Class::FunctionName, text, .. }) if w.texts.get(text) == "mod"
     );
-    let space = matches!(w.tree.kind(items.next()?), Kind::Space { width: 6 });
-    (name && space && items.next().is_some()).then_some(2)
+    if name
+        && items
+            .next()
+            .is_some_and(|space| w.tree.kind(space) == (Kind::Space { width: 6 }))
+        && items.next().is_some()
+    {
+        return Some(("\\pmod", 2));
+    }
+    (width == 8).then_some(("\\pod", 0))
+}
+
+/// Whether node `quad`, an item of the row being written, starts what
+/// `\mod{n}` reads as: a space of 18 eighteenths in a display formula and
+/// of 12 in an inline one, as amsmath sets it, the function name `mod`, a
+/// space of 6 eighteenths and the argument. The three are then written as
+/// `\mod`.
+pub(super) fn plain_mod(w: &Writer<'_, Latex>, quad: NodeId) -> bool {
+    let width = if w.is_display() { 18 } else { 12 };
+    let (name, space) = (quad.saturating_add(1), quad.saturating_add(2));
+    quad > w.row
+        && space.saturating_add(1) < w.tree.end(w.row)
+        && w.tree.kind(quad) == (Kind::Space { width })
+        && matches!(
+            w.tree.kind(name),
+            Kind::Token(Token { class: Class::FunctionName, text, .. }) if w.texts.get(text) == "mod"
+        )
+        && w.tree.kind(space) == (Kind::Space { width: 6 })
 }
 
 /// Writes a delimiter after `\left` or `\right`, or a dot when the side
