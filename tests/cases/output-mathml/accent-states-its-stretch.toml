@@ -1,0 +1,6 @@
+input = '\widehat{G} + \hat{G} + \overrightarrow{E} + \vec{E}'
+source = "latex"
+target = "mathml"
+expected = '<math><mover><mi>G</mi><mo form="postfix" stretchy="true">^</mo></mover><mo>+</mo><mover><mi>G</mi><mo form="postfix" stretchy="false">^</mo></mover><mo>+</mo><mover><mi>E</mi><mo form="postfix" stretchy="true">→</mo></mover><mo>+</mo><mover><mi>E</mi><mo form="postfix" stretchy="false">→</mo></mover></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

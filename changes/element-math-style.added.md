@@ -1,0 +1,1 @@
+MathML output sets the math style of a lone fraction, script, limits or root on its element, as `<mfrac displaystyle="true" scriptlevel="0">` for `\dfrac`, and MathML input reads it there, so `\dfrac` and `\tfrac` survive a round trip through MathML.

@@ -6,8 +6,8 @@ use crate::read::mathml::parse::Element;
 use crate::tables;
 use crate::tables::is_left_out;
 use crate::tree::{
-    Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, Slot, Stated,
-    TextRef, Texts, Token, UnderOver, Variant, append_text,
+    Class, FUNCTION_APPLICATION, Form, Kind, MAX_SPACE, Operator, OperatorProperties, Position,
+    Slot, Stated, TextRef, Texts, Token, UnderOver, Variant, append_text,
 };
 
 /// The degree sign, which lowers as a script on an empty base.
@@ -444,13 +444,11 @@ impl Lowering<'_> {
         let kind = match at.element.name {
             Name::Mi => token(Class::Identifier, text, variant),
             Name::Mn => token(Class::Number, text, variant),
-            Name::Mo => {
-                let form = self
-                    .tree
-                    .form_at(at.position, self.texts().get(text), self.texts());
-                let operator = self.operator(at.element, text, form);
-                token(Class::Operator(operator), text, variant)
-            }
+            Name::Mo => token(
+                Class::Operator(self.operator(at.element, text, at.position)),
+                text,
+                variant,
+            ),
             _ => Kind::Text { text, variant },
         };
         self.leaf(kind);
@@ -580,8 +578,9 @@ impl Lowering<'_> {
 
     /// The form and properties of an `mo`: its form attribute or row
     /// position, the operator dictionary, and the property attributes.
-    pub(super) fn operator(&self, element: Element, text: TextRef, form: Form) -> Operator {
+    pub(super) fn operator(&self, element: Element, text: TextRef, position: Position) -> Operator {
         let texts = self.texts();
+        let form = self.tree.form_at(position, texts.get(text), texts);
         let attribute = self
             .document
             .attribute(element, Attr::Form, texts)
@@ -600,7 +599,15 @@ impl Lowering<'_> {
             (Attr::Accent, OperatorProperties::ACCENT),
         ] {
             match self.document.attribute(element, name, texts).map(str::trim) {
-                Some("true") => operator.properties.set(property, true),
+                Some("true") => {
+                    operator.properties.set(property, true);
+                    // An accent stated to stretch is wide over any base.
+                    // An operator among other items, such as a fence,
+                    // stretches whatever its statement.
+                    if name == Attr::Stretchy && position.count == 1 {
+                        operator.stated.set(Stated::STRETCH, true);
+                    }
+                }
                 // `accent="false"` says where a browser puts the mark, not
                 // that it is no accent, so it leaves the property alone.
                 Some("false")
@@ -609,8 +616,7 @@ impl Lowering<'_> {
                 {
                     operator.properties.set(property, false);
                     // An accent that does not stretch stays narrow over a
-                    // wide base. Producers also mark narrow accents as
-                    // stretchy, so only this statement counts.
+                    // wide base.
                     if name == Attr::Stretchy {
                         operator.stated.set(Stated::STRETCH, true);
                     }

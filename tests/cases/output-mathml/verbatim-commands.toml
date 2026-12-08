@@ -1,7 +1,7 @@
-input = '\nicefrac{1}{2} + \foo{x}'
+input = '\Cov{1}{2} + \foo{x}'
 source = "latex"
 target = "mathml"
-expected = '<math><mtext>\nicefrac</mtext><mrow><mo stretchy="false">{</mo><mn>1</mn><mo stretchy="false">}</mo></mrow><mrow><mo stretchy="false">{</mo><mn>2</mn><mo stretchy="false">}</mo></mrow><mo>+</mo><mtext>\foo</mtext><mrow><mo stretchy="false">{</mo><mi>x</mi><mo stretchy="false">}</mo></mrow></math>'
+expected = '<math><mrow class="latex"><mtext>\Cov</mtext><mrow><mo stretchy="false">{</mo><mn>1</mn><mo stretchy="false">}</mo></mrow><mrow><mo stretchy="false">{</mo><mn>2</mn><mo stretchy="false">}</mo></mrow></mrow><mo>+</mo><mrow class="latex"><mtext>\foo</mtext><mrow><mo stretchy="false">{</mo><mi>x</mi><mo stretchy="false">}</mo></mrow></mrow></math>'
 fallbacks = ["unknown-command", "unknown-command"]
 tags = ["output:mathml"]
 origin = "hand-written"

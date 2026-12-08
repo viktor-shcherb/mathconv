@@ -1,0 +1,4 @@
+input = '<math><mover><mi>G</mi><mo stretchy="true">^</mo></mover><mo>+</mo><mover><mi>E</mi><mo stretchy="true">→</mo></mover><mo>+</mo><mover><mi>a</mi><mo>~</mo></mover></math>'
+expected = '\widehat{G} + \overrightarrow{E} + \tilde{a}'
+tags = ["under-over"]
+origin = "hand-written"

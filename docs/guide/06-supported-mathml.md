@@ -65,8 +65,21 @@ converts these elements:
 | `maligngroup`, `malignmark` | nothing; they only mark alignment points |
 
 `displaystyle` and `scriptlevel` set the math style of `math`, `mstyle`
-and `mtable`; an `mstyle` with `displaystyle="true"` around the whole
-formula is a renderer's wrapper and is dropped. `lspace` and `rspace`
+and `mtable`, and of a fraction, script, limits or root they stand on;
+an `mstyle` with `displaystyle="true"` around the whole formula is a
+renderer's wrapper and is dropped. `stretchy` on an accent states
+whether it is wide, so `stretchy="true"` over one letter is `\widehat`.
+An `mrow` between a vertical bar and another bracket, such as the ket
+`|x⟩`, is a fence with those delimiters.
+
+An element of class `latex` holds a LaTeX command or environment that
+the MathML writer kept as written: an `mtext` with the command name,
+or an `mrow` of the name as text, each argument as an `mrow` in its
+braces or square brackets, and for an environment its body as an
+`mtable` and `\end{…}` as text. It reads back as that command or
+environment, so LaTeX output writes it as LaTeX wrote it, with the
+fallback `unknown-command` or `unknown-environment` that LaTeX input
+records for it. Any other element of class `latex` is read as usual. `lspace` and `rspace`
 together on an `mo` with `form="infix"` set its class when they are
 the spaces of a relation, a binary or large operator, punctuation or an
 ordinary symbol, or a colon spaced as `\colon`.

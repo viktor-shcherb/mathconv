@@ -810,10 +810,11 @@ character that the markup sets not to stretch (`stretchy="false"`) keep
 `\bar` over one character, and a horizontal bar, or a macron or overline
 character that stretches, is `\overline` over any base. Generators
 write `\bar` and `\overline` with these characters and attributes, so
-each of them gives back the command the author typed. An accent read
-from LaTeX states whether it stretches, so it keeps its command whatever
-the width of its base: `\hat{xy}` stays `\hat{xy}` and `\widehat{x}`
-stays `\widehat{x}`.
+each of them gives back the command the author typed. An accent alone
+in its place that states whether it stretches, with `stretchy` or as
+read from LaTeX, keeps its command whatever the width of its base:
+`\hat{xy}` stays `\hat{xy}`, `\widehat{x}` stays `\widehat{x}`, and
+`<mo stretchy="true">^</mo>` over one letter is `\widehat`.
 Over nothing, an accent is on an empty group. A line below, `_` or `¯`,
 is `\underline`, and an arrow below is `\underrightarrow`,
 `\underleftarrow` or `\underleftrightarrow`; any other accent below
@@ -838,6 +839,7 @@ below, the one below is outside.
 | `<munder accentunder="true"><mi>x</mi><mo>_</mo></munder>`                 | `\underline{x}`      |
 | `<mover accent="false"><mi>x</mi><mo>^</mo></mover>`                       | `\hat{x}`            |
 | `<mover accent="false"><mrow><mi>a</mi><mi>b</mi></mrow><mo>¯</mo></mover>` | `\overline{ab}`      |
+| `<mover><mi>G</mi><mo stretchy="true">^</mo></mover>`                     | `\widehat{G}`        |
 | `<mover><mi>r</mi><mtext>→</mtext></mover>`                                | `\vec{r}`            |
 | `<mover><mi>x</mi><mtext>ab</mtext></mover>`                               | `\overset{\text{ab}}{x}` |
 

@@ -1,0 +1,1 @@
+MathML output states `stretchy="true"` on a wide accent as it states `stretchy="false"` on a narrow one, and MathML input takes either statement on an accent mark, so `\widehat`, `\widetilde` and `\overrightarrow` over one letter stay wide.

@@ -147,11 +147,7 @@ impl Walk<'_> {
             };
             match item {
                 Item::Node(id) => {
-                    // The parts of a kept command stand in the row.
-                    match self.tree.kind(id) {
-                        Kind::Verbatim(verbatim) => self.verbatim(id, verbatim, false),
-                        _ => self.element(id, position),
-                    }
+                    self.element(id, position);
                     if !self.tree.is_invisible(id, self.texts) {
                         previous = Some(id);
                     }
@@ -311,7 +307,7 @@ impl Walk<'_> {
                 self.out.push_str("\"/>");
             }
             Kind::Phantom { shown, kept } => self.phantom(id, shown, kept),
-            Kind::Verbatim(verbatim) => self.verbatim(id, verbatim, true),
+            Kind::Verbatim(verbatim) => self.verbatim(id, verbatim),
             Kind::Style(style) => self.style(id, style),
         }
     }
@@ -581,6 +577,61 @@ impl Walk<'_> {
     /// with `displaystyle` and `scriptlevel`, and the colour with
     /// `mathcolor`.
     fn style(&mut self, id: NodeId, style: Style) {
+        // A math style of a fraction, script, limits or root alone is set
+        // on its element, which the reader takes back as this style
+        // rather than as a wrapper around the formula.
+        if let (Some(math_style), TextRef::EMPTY) = (style.math_style, style.colour)
+            && let Some(content) = self.tree.children(id).next()
+            && matches!(
+                self.tree.kind(content),
+                Kind::Fraction { .. } | Kind::Script { .. } | Kind::UnderOver(_) | Kind::Root
+            )
+        {
+            let start = self.out.len();
+            self.element(content, Position::ALONE);
+            let name_end = self
+                .out
+                .get(start..)
+                .and_then(|written| written.find([' ', '>', '/']))
+                .map(|end| start + end)
+                .filter(|&end| {
+                    matches!(
+                        self.out.get(start + 1..end),
+                        Some(
+                            "mfrac"
+                                | "msub"
+                                | "msup"
+                                | "msubsup"
+                                | "mmultiscripts"
+                                | "munder"
+                                | "mover"
+                                | "munderover"
+                                | "msqrt"
+                                | "mroot"
+                        )
+                    )
+                });
+            let (display, level) = style_values(math_style);
+            let (at, before) = match name_end {
+                Some(end) => (end, ""),
+                None => (start, "<mstyle"),
+            };
+            let attributes = [
+                before,
+                " displaystyle=\"",
+                display,
+                "\" scriptlevel=\"",
+                level,
+                if name_end.is_some() { "\"" } else { "\">" },
+            ];
+            for piece in attributes.into_iter().rev() {
+                self.out.insert_str(at, piece);
+            }
+            if name_end.is_none() {
+                self.out.push_str("</mstyle>");
+            }
+            return;
+        }
         self.out.push_str("<mstyle");
         if let Some(math_style) = style.math_style {
             self.style_attributes(math_style);
@@ -596,32 +647,26 @@ impl Walk<'_> {
 
     /// Writes the `displaystyle` and `scriptlevel` of a math style.
     fn style_attributes(&mut self, math_style: MathStyle) {
-        let (display, level) = match math_style {
-            MathStyle::Display => ("true", "0"),
-            MathStyle::Text => ("false", "0"),
-            MathStyle::Script => ("false", "1"),
-            MathStyle::ScriptScript => ("false", "2"),
-        };
+        let (display, level) = style_values(math_style);
         self.attribute("displaystyle", display);
         self.attribute("scriptlevel", level);
     }
 
     /// Writes a command or environment that is kept as its source wrote
-    /// it: its name as text, then each argument in the brackets that
-    /// hold it, and the body of an environment as a table; in an `mrow`
-    /// when `grouped`, as an argument needs.
-    fn verbatim(&mut self, id: NodeId, verbatim: Verbatim, grouped: bool) {
+    /// it, in an element of class `latex` that the reader takes back as
+    /// the command: a command without arguments as its name in an
+    /// `mtext`, anything else as an `mrow` of the name as text, each
+    /// argument in the brackets that hold it, and the body of an
+    /// environment as a table.
+    fn verbatim(&mut self, id: NodeId, verbatim: Verbatim) {
         let head = self.texts.get(verbatim.head);
         if verbatim.form == VerbatimForm::Command && self.tree.children(id).next().is_none() {
-            self.out.push_str("<mtext>");
+            self.out.push_str("<mtext class=\"latex\">");
             let _ = escape(self.out, head, false);
             self.out.push_str("</mtext>");
             return;
         }
-        if grouped {
-            self.out.push_str("<mrow>");
-        }
-        self.out.push_str("<mtext>");
+        self.out.push_str("<mrow class=\"latex\"><mtext>");
         if verbatim.form == VerbatimForm::Environment {
             let _ = escape(self.out, "\\begin{", false);
             let _ = escape(self.out, head, false);
@@ -657,9 +702,7 @@ impl Walk<'_> {
             let _ = escape(self.out, head, false);
             self.out.push_str("}</mtext>");
         }
-        if grouped {
-            self.out.push_str("</mrow>");
-        }
+        self.out.push_str("</mrow>");
     }
 
     fn open(&mut self, name: &str) {
@@ -717,6 +760,16 @@ impl Walk<'_> {
         for (offset, _) in self.texts.get(text).char_indices() {
             self.ledger.written(text, offset);
         }
+    }
+}
+
+/// The values of `displaystyle` and `scriptlevel` for a math style.
+fn style_values(math_style: MathStyle) -> (&'static str, &'static str) {
+    match math_style {
+        MathStyle::Display => ("true", "0"),
+        MathStyle::Text => ("false", "0"),
+        MathStyle::Script => ("false", "1"),
+        MathStyle::ScriptScript => ("false", "2"),
     }
 }
 

@@ -1,0 +1,4 @@
+input = '<math displaystyle="true"><mo>=</mo><msub><mi>p</mi><mi>t</mi></msub><mo>,</mo></math>'
+expected = '{\displaystyle = p_t,}'
+tags = ["style"]
+origin = "hand-written"

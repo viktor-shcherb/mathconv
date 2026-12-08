@@ -48,8 +48,10 @@ impl Lowering<'_> {
 
     /// Lowers an `mrow` that a fence operator starts and an empty `mo`
     /// ends, or the other way round, as a `Fence` with no delimiter on
-    /// the empty side, as `\left|` and `\right.` make it. Returns
-    /// whether the row is one.
+    /// the empty side, as `\left|` and `\right.` make it. So is a row
+    /// between a vertical bar and another fence operator, with no other
+    /// fence operator in it, such as the ket `|x⟩`, whose delimiters
+    /// would not pair otherwise. Returns whether the row is one.
     pub(super) fn one_sided_fence(&mut self, at: At) -> bool {
         let document = self.document;
         let mut elements = document
@@ -68,7 +70,8 @@ impl Lowering<'_> {
                     .texts_inside(id)
                     .all(|text| self.texts().get(text.decoded).chars().all(is_whitespace))
         };
-        if empty_mo(first) == empty_mo(last) {
+        let one_sided = empty_mo(first) != empty_mo(last);
+        if !one_sided && !self.mismatched_ends(at.id, first, last) {
             return false;
         }
         let (Some(open), Some(close)) = (
@@ -83,7 +86,7 @@ impl Lowering<'_> {
                 .trim_matches(is_whitespace)
                 .is_empty()
         };
-        if empty(open) == empty(close) {
+        if one_sided && empty(open) == empty(close) {
             return false;
         }
         let fence = self.tree.open(Kind::Fence { stretchy: true });
@@ -99,6 +102,45 @@ impl Lowering<'_> {
         self.delimiter(close, Form::Postfix);
         self.tree.close(fence);
         true
+    }
+
+    /// Whether the first and the last element of row `row` are `mo`
+    /// elements, one a vertical bar and the other some other text, and
+    /// no other element of the row is an `mo` that the dictionary lists
+    /// as a fence.
+    fn mismatched_ends(&mut self, row: u32, first: u32, last: u32) -> bool {
+        let document = self.document;
+        let is_mo = |id: u32| {
+            document
+                .element(id)
+                .is_some_and(|element| element.name == Name::Mo)
+        };
+        if first == last || !is_mo(first) || !is_mo(last) {
+            return false;
+        }
+        let (open, close) = (self.joined_text(first), self.joined_text(last));
+        let texts = self.texts();
+        let (open, close) = (
+            texts.get(open).trim_matches(is_whitespace),
+            texts.get(close).trim_matches(is_whitespace),
+        );
+        let is_bar = |text: &str| matches!(text, "|" | "\u{2016}" | "\u{2223}" | "\u{2225}");
+        if open.is_empty() || close.is_empty() || is_bar(open) == is_bar(close) {
+            return false;
+        }
+        !document
+            .children(row)
+            .filter(|&child| child != first && child != last && is_mo(child))
+            .any(|child| {
+                document.texts_inside(child).any(|piece| {
+                    let text = texts.get(piece.decoded).trim_matches(is_whitespace);
+                    [Form::Prefix, Form::Postfix].into_iter().any(|form| {
+                        tables::operator(text, form).is_some_and(|entry| {
+                            entry.properties.contains(OperatorProperties::FENCE)
+                        })
+                    })
+                })
+            })
     }
 
     /// The text of an `mo` element that is empty or that the dictionary

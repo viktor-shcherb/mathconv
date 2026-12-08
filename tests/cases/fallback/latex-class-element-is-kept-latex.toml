@@ -1,0 +1,5 @@
+input = '<math><mrow class="latex"><mtext>\begin{smallmatrix}</mtext><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr></mtable><mtext>\end{smallmatrix}</mtext></mrow><mo>+</mo><mtext class="latex">\varprojlim</mtext><mo>+</mo><mrow class="latex"><mtext>foo</mtext></mrow></math>'
+expected = '\begin{smallmatrix}a & b\end{smallmatrix} + \varprojlim + \text{foo}'
+fallbacks = ["unknown-environment", "unknown-command"]
+tags = ["fallback", "fallback:unknown-command"]
+origin = "hand-written"

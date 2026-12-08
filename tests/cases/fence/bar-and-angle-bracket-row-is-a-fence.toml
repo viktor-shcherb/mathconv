@@ -1,0 +1,4 @@
+input = '<math><mrow><mo>|</mo><mi>m</mi><mo>⟩</mo></mrow><mrow><mo>⟨</mo><mi>n</mi><mo>|</mo></mrow><mrow><mo>|</mo><mi>a</mi><mo>|</mo><mi>b</mi><mo>⟩</mo></mrow></math>'
+expected = '\left|m\right\rangle\left\langle n\right||a|b\rangle'
+tags = ["fence"]
+origin = "hand-written"

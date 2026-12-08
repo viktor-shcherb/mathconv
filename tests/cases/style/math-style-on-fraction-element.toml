@@ -1,0 +1,4 @@
+input = '<math><mi>x</mi><mo>=</mo><mfrac displaystyle="true" scriptlevel="0"><mi>a</mi><mi>b</mi></mfrac><mo>+</mo><munderover displaystyle="true"><mo>∑</mo><mi>i</mi><mi>n</mi></munderover><mi>y</mi></math>'
+expected = 'x = \dfrac{a}{b} + {\displaystyle \sum_i^n}y'
+tags = ["style"]
+origin = "hand-written"

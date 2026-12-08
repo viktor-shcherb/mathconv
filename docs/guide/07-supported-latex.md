@@ -160,7 +160,12 @@ fallback: KaTeX and MathJax render them with mhchem loaded.
 A command or environment that the reader does not know is kept as
 written, with its arguments or body, and recorded with the fallback
 `unknown-command` or `unknown-environment`, whose detail is its name.
-Renderers that know it still draw it.
+Renderers that know it still draw it. MathML output marks it with
+`class="latex"`, from which the MathML reader takes it back:
+
+```html
+<mrow class="latex"><mtext>\foo</mtext><mrow><mo stretchy="false">{</mo><mi>x</mi><mo stretchy="false">}</mo></mrow></mrow>
+```
 
 ```python
 import mathconv

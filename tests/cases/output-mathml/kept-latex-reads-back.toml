@@ -1,0 +1,6 @@
+input = '<math><mrow class="latex"><mtext>\foo</mtext><mrow><mo>[</mo><mi>a</mi><mo>]</mo></mrow><mrow><mo>{</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo>}</mo></mrow></mrow></math>'
+target = "mathml"
+expected = '<math><mrow class="latex"><mtext>\foo</mtext><mrow><mo stretchy="false">[</mo><mi>a</mi><mo stretchy="false">]</mo></mrow><mrow><mo stretchy="false">{</mo><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mo stretchy="false">}</mo></mrow></mrow></math>'
+fallbacks = ["unknown-command"]
+tags = ["output:mathml"]
+origin = "hand-written"

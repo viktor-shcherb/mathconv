@@ -117,6 +117,32 @@ impl Lowering<'_> {
         self.inherited = outer;
     }
 
+    /// Lowers a fraction, script, limits or root that sets its own math
+    /// style with `displaystyle` and `scriptlevel` as a `Style` node
+    /// around it. Returns whether the element sets one.
+    pub(super) fn styled_element(&mut self, at: At) -> bool {
+        let (display, level) = self.style_attributes(at.element);
+        let Some(math_style) = math_style(display, level) else {
+            return false;
+        };
+        let style = self.tree.open(Kind::Style(Style {
+            math_style: Some(math_style),
+            colour: TextRef::EMPTY,
+        }));
+        let at = At {
+            slot: Slot::Fixed,
+            ..at
+        };
+        match at.element.name {
+            Name::Mfrac => self.fraction(at),
+            Name::Msqrt | Name::Mroot => self.root(at),
+            Name::Munder | Name::Mover | Name::Munderover => self.under_over(at),
+            _ => self.script(at),
+        }
+        self.tree.close(style);
+        true
+    }
+
     /// The `displaystyle` and the `scriptlevel` of 0 to 2 of an element.
     fn style_attributes(&self, element: Element) -> (Option<bool>, Option<u8>) {
         let texts = self.texts();
@@ -139,9 +165,7 @@ impl Lowering<'_> {
     /// The math style that the `displaystyle` and `scriptlevel` of the
     /// `math` element at `root` set for the whole formula, when it is
     /// not the one the formula has anyway.
-    /// A display style over content that display style does not change
-    /// is left out, as in an `mstyle`.
-    pub(super) fn formula_style(&mut self, root: u32, block: bool) -> Option<MathStyle> {
+    pub(super) fn formula_style(&self, root: u32, block: bool) -> Option<MathStyle> {
         let element = self.document.element(root)?;
         let (display, level) = self.style_attributes(element);
         let own = if block {
@@ -149,8 +173,7 @@ impl Lowering<'_> {
         } else {
             MathStyle::Text
         };
-        let style = math_style(display, level).filter(|&style| style != own)?;
-        (style != MathStyle::Display || !self.display_neutral(root, 0, false)).then_some(style)
+        math_style(display, level).filter(|&style| style != own)
     }
 
     /// Records in `whole_display` the `mstyle` elements with display

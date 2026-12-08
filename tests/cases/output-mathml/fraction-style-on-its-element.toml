@@ -1,0 +1,6 @@
+input = '\left(\dfrac{a}{b}\right)^3 + \tfrac{1}{2} + {\displaystyle \sum_{i}} x'
+source = "latex"
+target = "mathml"
+expected = '<math><msup><mrow><mo>(</mo><mfrac displaystyle="true" scriptlevel="0"><mi>a</mi><mi>b</mi></mfrac><mo>)</mo></mrow><mn>3</mn></msup><mo>+</mo><mfrac displaystyle="false" scriptlevel="0"><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><munder displaystyle="true" scriptlevel="0"><mo>∑</mo><mi>i</mi></munder><mi>x</mi></math>'
+tags = ["output:mathml"]
+origin = "hand-written"

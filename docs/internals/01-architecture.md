@@ -327,9 +327,10 @@ Lowering also resolves what MathML leaves to defaults:
   row of one node per run, so `𝐱y` becomes a bold `x` and an italic
   `y`.
 - **Math styles.** `displaystyle` and `scriptlevel` on an `mstyle` put
-  its content in a `Style`, and on `math` the whole formula, unless
-  they give the formula's own style. An `mstyle` that sets display
-  style around a whole formula is dropped.
+  its content in a `Style`, on a fraction, script, limits or root that
+  element, and on `math` the whole formula, unless they give the
+  formula's own style. An `mstyle` that sets display style around a
+  whole formula is dropped.
 - **Characters left out.** Control characters other than tab, line
   feed and carriage return, and the invisible format characters, are
   left out of every token and of loose text, and each is recorded in
@@ -430,7 +431,9 @@ Lowering also resolves what MathML leaves to defaults:
   itself. `accentunder` decides the same for the item
   below. A one-character `mtext` or `mi` item whose character has the
   accent property is read as that operator, so `<mtext>→</mtext>` and
-  `<mo>→</mo>` over a base are the same accent.
+  `<mo>→</mo>` over a base are the same accent. `stretchy` on an
+  operator alone in its place, as the mark of an accent is, is stated
+  stretch: the accent is wide or narrow whatever its base.
 - **Space as an item.** A space set below or above a base only widens
   it; it becomes an empty row. Space at either end of a base that is a
   row holding one operator, as in
@@ -453,7 +456,8 @@ Lowering also resolves what MathML leaves to defaults:
   `mprescripts` outside it is unknown content.
 - **Fraction lines.** A `linethickness` of zero, in any unit, gives a
   fraction without a line; any other value gives a normal line.
-  `bevelled` is dropped: a bevelled fraction is a fraction.
+  `bevelled` is dropped: a bevelled fraction is a fraction, which
+  MathML Core draws stacked as well.
 - **Space elements.** An `mspace` becomes a `Space` of its `width`,
   0 when it has none. A width is a number with a unit (`em`, `ex`,
   `px`, `pt`, `pc`, `in`, `cm`, `mm` or `q`) or a named width
@@ -518,7 +522,18 @@ Lowering also resolves what MathML leaves to defaults:
   written, so the next gap takes the next character. A child that is a
   row beginning or ending with an operator
   is not an operator child and keeps its separators. Each delimiter and
-  separator is a single token.
+  separator is a single token. An `mrow` that a bracket starts and an
+  empty `mo` ends, or the other way round, is a `Fence` with no
+  delimiter on the empty side, and so is an `mrow` between a vertical
+  bar and another bracket with no other bracket in it, such as the ket
+  `|x⟩`, whose delimiters do not pair otherwise.
+- **Kept LaTeX.** An element of class `latex` in the shape the MathML
+  writer gives a `Verbatim` node becomes that node again, with the
+  fallback that LaTeX input records for it: an `mtext`
+  holding a command name, or an `mrow` of the name as text, each
+  argument as an `mrow` in its braces or square brackets, and for an
+  environment its body as an `mtable` and `\end{…}` as text. An
+  element of another shape is read as usual.
 - **Tables.** The cells of a table are the `mtd` elements of its `mtr`
   and `mlabeledtr` rows. The first child of an `mlabeledtr` is its
   label when another child follows it: the label is not a cell, and the
@@ -947,7 +962,8 @@ Chrome 158 gives these results, which the writer follows:
 | `columnlines`, `rowlines` | nothing |
 | `menclose` | its content, without box or strike |
 | `mathvariant` other than `normal` | nothing; text, names and characters without styled code points are drawn plain |
-| `displaystyle`, `scriptlevel` on `math` and `mstyle` | the style |
+| `displaystyle`, `scriptlevel` on `math`, `mstyle`, `mfrac` and `munderover` | the style |
+| `stretchy="true"` or `"false"` on an accent over one character | the same mark |
 
 Firefox and Safari are unchecked. A headless Firefox screenshot does
 not finish on macOS, so a check there needs a desktop browser.

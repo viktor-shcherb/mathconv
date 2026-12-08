@@ -182,13 +182,16 @@ impl Walk<'_> {
         for (property, name) in PROPERTY_ATTRIBUTES {
             let has = operator.properties.contains(property);
             let differs = has != entry.properties.contains(property);
-            let written = if property == OperatorProperties::STRETCHY && !has {
+            let written = if property == OperatorProperties::STRETCHY {
                 // A brace stretches over what it stands below or above,
                 // and a delimiter of fixed size to that size. An accent
-                // that does not stretch says so, which keeps `\hat` narrow
-                // over a wide base.
-                !(operator.size > 0 || tables::is_horizontal_brace(text))
-                    && (differs || operator.stated.contains(Stated::STRETCH))
+                // states whether it stretches, which keeps `\hat` narrow
+                // over a wide base and `\widehat` wide over a narrow one;
+                // the reader takes that it stretches only from an
+                // operator alone in its place.
+                let stated =
+                    operator.stated.contains(Stated::STRETCH) && (!has || position.count == 1);
+                !(operator.size > 0 || tables::is_horizontal_brace(text)) && (differs || stated)
             } else {
                 differs
             };

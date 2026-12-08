@@ -20,6 +20,7 @@ mod style;
 mod table;
 mod token;
 mod under_over;
+mod verbatim;
 
 use super::annotation::{self, Formula};
 use super::names::Name;
@@ -208,6 +209,18 @@ impl Lowering<'_> {
             slot,
         };
         match element.name {
+            Name::Mrow | Name::Mtext if element.has_attributes() && self.verbatim(at) => {}
+            Name::Mfrac
+            | Name::Msub
+            | Name::Msup
+            | Name::Msubsup
+            | Name::Mmultiscripts
+            | Name::Munder
+            | Name::Mover
+            | Name::Munderover
+            | Name::Msqrt
+            | Name::Mroot
+                if element.has_attributes() && self.styled_element(at) => {}
             Name::Mrow if self.one_sided_fence(at) => {}
             Name::Math | Name::Mrow => self.row_node(id, depth, slot),
             Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
@@ -555,12 +568,13 @@ impl Lowering<'_> {
             count: items.count,
             previous: items.previous,
         };
-        let form = self
-            .tree
-            .form_at(position, self.texts().get(token.text), self.texts());
         let operator = match item.element {
-            Some(element) => self.operator(element, token.text, form),
-            None => tables::dictionary_operator(self.texts().get(token.text), form),
+            Some(element) => self.operator(element, token.text, position),
+            None => tables::dictionary_operator(
+                self.texts().get(token.text),
+                self.tree
+                    .form_at(position, self.texts().get(token.text), self.texts()),
+            ),
         };
         self.replace(
             item.id,
