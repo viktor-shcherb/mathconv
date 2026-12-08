@@ -35,6 +35,7 @@ use crate::tree::{
 };
 use crate::{FallbackCode, Recorded};
 use fence::Separators;
+pub use style::{RootStyle, root_style};
 pub use table::ColumnFacts;
 
 /// Elements nested deeper than this are replaced by their text. The bound
@@ -49,7 +50,7 @@ pub fn lower(
     build: Build<'_>,
     columns: &mut Vec<ColumnFacts>,
     whole_display: &mut Vec<u32>,
-    block: bool,
+    root_style: RootStyle,
     labels: bool,
 ) {
     let Build {
@@ -76,8 +77,8 @@ pub fn lower(
     };
     match document.root() {
         Some(root) => {
-            lowering.find_whole_display(root, block);
-            match lowering.formula_style(root, block) {
+            lowering.find_whole_display(root, root_style.block);
+            match root_style.math_style {
                 // A math style on the `math` element is the whole formula's.
                 Some(math_style) => {
                     let row = lowering.open_row(Kind::Row, Slot::Row);
@@ -209,7 +210,10 @@ impl Lowering<'_> {
             slot,
         };
         match element.name {
-            Name::Mrow | Name::Mtext if element.has_attributes() && self.verbatim(at) => {}
+            Name::Mrow | Name::Mtext
+                if element.has_attributes()
+                    && self.is_latex_class(element)
+                    && self.verbatim(at) => {}
             Name::Mfrac
             | Name::Msub
             | Name::Msup
@@ -221,7 +225,9 @@ impl Lowering<'_> {
             | Name::Msqrt
             | Name::Mroot
                 if element.has_attributes() && self.styled_element(at) => {}
-            Name::Mrow if self.delimited_row(at) => {}
+            Name::Mrow
+                if let Some((first, tail)) = self.operator_ends(id)
+                    && self.delimited_row(at, first, tail) => {}
             Name::Math | Name::Mrow => self.row_node(id, depth, slot),
             Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
                 Formula::Element(child) => self.element(child, depth + 1, position, slot),

@@ -20,8 +20,6 @@ pub struct Document {
     open: Vec<u32>,
     /// The number of `math` elements that follow the first one.
     extra_math: u32,
-    /// Whether it holds an `mstyle` element.
-    styled: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -81,11 +79,6 @@ impl Document {
         self.extra_math
     }
 
-    /// Whether the document holds an `mstyle` element.
-    pub fn styled(&self) -> bool {
-        self.styled
-    }
-
     /// The root `math` element, when the input has one.
     pub fn root(&self) -> Option<u32> {
         (!self.items.is_empty()).then_some(0)
@@ -93,6 +86,14 @@ impl Document {
 
     pub fn item(&self, id: u32) -> Option<ItemData> {
         self.get(id).map(|item| item.data)
+    }
+
+    /// The last element inside item `id`, at any depth: the element
+    /// that the item's last child is or ends in.
+    pub fn last_element_inside(&self, id: u32) -> Option<u32> {
+        (id.saturating_add(1)..self.end(id))
+            .rev()
+            .find(|&inside| self.element(inside).is_some())
     }
 
     pub fn element(&self, id: u32) -> Option<Element> {
@@ -181,7 +182,6 @@ pub fn parse(input: &str, document: &mut Document, scratch: &mut String) {
     document.attributes.clear();
     document.open.clear();
     document.extra_math = 0;
-    document.styled = false;
     let mut parser = Parser {
         input,
         document,
@@ -282,7 +282,6 @@ impl Parser<'_> {
         }
         self.merge_target = None;
         let id = count(self.document.items.len());
-        self.document.styled |= name == Name::Mstyle;
         self.document.items.push(Item {
             data: ItemData::Element(Element {
                 name,

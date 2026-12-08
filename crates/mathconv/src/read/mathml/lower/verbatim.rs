@@ -3,13 +3,33 @@
 
 use super::{At, Lowering};
 use crate::read::mathml::names::{Attr, Name};
+use crate::read::mathml::parse::Element;
 use crate::tree::{Kind, Notation, Position, Slot, TextRef, Verbatim, VerbatimForm};
 use crate::{FallbackCode, Recorded};
+
+/// The class of an element kept as LaTeX wrote it.
+const LATEX_CLASS: &str = "latex";
 
 /// The most arguments whose brackets a `Verbatim` node records.
 const MAX_BRACKETED: usize = 16;
 
 impl Lowering<'_> {
+    /// Whether an element has the class `latex`.
+    #[inline]
+    pub(super) fn is_latex_class(&self, element: Element) -> bool {
+        // A list of class names shorter than `latex` has no room for it.
+        self.document
+            .attribute_ref(element, Attr::Class)
+            .filter(|names| names.end() - names.start() >= LATEX_CLASS.len())
+            .is_some_and(|names| {
+                self.texts()
+                    .get(names)
+                    .as_bytes()
+                    .split(u8::is_ascii_whitespace)
+                    .any(|name| name == LATEX_CLASS.as_bytes())
+            })
+    }
+
     /// Lowers an element of class `latex`, as the MathML writer writes
     /// a command or environment kept as written, as a `Verbatim` node
     /// with the fallback that LaTeX input records for it:
@@ -18,18 +38,8 @@ impl Lowering<'_> {
     /// or square brackets, and for an environment its body as an `mtable` and its
     /// end as text.
     /// Returns whether the element has that shape; one that does not is
-    /// lowered as an ordinary element.
+    /// lowered as an ordinary element. The caller has checked the class.
     pub(super) fn verbatim(&mut self, at: At) -> bool {
-        let marked = self
-            .document
-            .attribute(at.element, Attr::Class, self.texts())
-            .is_some_and(|names| {
-                names.contains("latex")
-                    && names.split_ascii_whitespace().any(|name| name == "latex")
-            });
-        if !marked {
-            return false;
-        }
         if at.element.name == Name::Mtext {
             let Some(head) = self.command_name(at.id) else {
                 return false;

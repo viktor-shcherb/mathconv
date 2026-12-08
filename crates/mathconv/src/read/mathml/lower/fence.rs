@@ -20,6 +20,9 @@ pub(super) struct Separators {
     last: Option<TextRef>,
 }
 
+/// The vertical bars, which open and close alike.
+const BARS: [char; 4] = ['|', '\u{2016}', '\u{2223}', '\u{2225}'];
+
 impl Lowering<'_> {
     /// Lowers `mfenced` as a `Fence` around a row of its children, with
     /// the separators between them, except next to a child that is an
@@ -46,6 +49,25 @@ impl Lowering<'_> {
         self.tree.close(fence);
     }
 
+    /// The first element of row `row` and the last element inside it, when
+    /// both are `mo` elements or the last an `mglyph`, which may be in
+    /// one: the shape of a row that [`Self::delimited_row`] may take.
+    /// An `mo` holds no element but `mglyph`, so the last element inside
+    /// a row that ends in an `mo` is that `mo` or in it. Most rows are
+    /// ruled out here before their children are walked.
+    #[inline]
+    pub(super) fn operator_ends(&self, row: u32) -> Option<(u32, u32)> {
+        let document = self.document;
+        let first = document
+            .children(row)
+            .find(|&child| document.element(child).is_some())?;
+        if !matches!(document.element(first)?.name, Name::Mo) {
+            return None;
+        }
+        let tail = document.last_element_inside(row)?;
+        matches!(document.element(tail)?.name, Name::Mo | Name::Mglyph).then_some((first, tail))
+    }
+
     /// Lowers an `mrow` that a fence operator starts and an empty `mo`
     /// ends, or the other way round, as a `Fence` with no delimiter on
     /// the empty side, as `\left|` and `\right.` make it, and one that
@@ -53,30 +75,45 @@ impl Lowering<'_> {
     /// on either side, as `\left.` and `\right.` make it. So is a row
     /// between a vertical bar and another fence operator, with no other
     /// fence operator in it, such as the ket `|x⟩`, whose delimiters
-    /// would not pair otherwise. Returns whether the row is one.
-    pub(super) fn delimited_row(&mut self, at: At) -> bool {
+    /// would not pair otherwise. Its ends are `first` and `tail`, as
+    /// [`Self::operator_ends`] gives them; one of them is empty or holds a
+    /// vertical bar. Returns whether the row is one.
+    pub(super) fn delimited_row(&mut self, at: At, first: u32, tail: u32) -> bool {
         let document = self.document;
-        let mut elements = document
-            .children(at.id)
-            .filter(|&child| document.element(child).is_some());
-        let (Some(first), Some(last)) = (elements.next(), elements.last()) else {
-            return false;
-        };
-        let is_mo = |id: u32| {
+        let name = |id: u32| document.element(id).map(|element| element.name);
+        // Whether an `mo` is empty, and whether it holds a vertical bar.
+        let end = |id: u32| {
             document
-                .element(id)
-                .is_some_and(|element| element.name == Name::Mo)
+                .texts_inside(id)
+                .fold((true, false), |(empty, bar), piece| {
+                    let text = self.texts().get(piece.decoded);
+                    (
+                        empty && text.chars().all(is_whitespace),
+                        bar || text.contains(BARS),
+                    )
+                })
         };
-        if !is_mo(first) && !is_mo(last) {
+        if matches!(name(tail), Some(Name::Mo))
+            && end(first) == (false, false)
+            && end(tail) == (false, false)
+        {
             return false;
         }
-        // One of the two is an empty `mo`, which most rows rule out
-        // before any text is joined.
+        let Some(last) = document
+            .children(at.id)
+            .filter(|&child| name(child).is_some())
+            .last()
+        else {
+            return false;
+        };
+        let is_mo = |id: u32| matches!(name(id), Some(Name::Mo));
+        if !is_mo(last) {
+            return false;
+        }
         let empty_mo = |id: u32| {
-            is_mo(id)
-                && document
-                    .texts_inside(id)
-                    .all(|text| self.texts().get(text.decoded).chars().all(is_whitespace))
+            document
+                .texts_inside(id)
+                .all(|text| self.texts().get(text.decoded).chars().all(is_whitespace))
         };
         let (empty_first, empty_last) = (empty_mo(first), empty_mo(last));
         let one_sided = empty_first != empty_last;
@@ -130,11 +167,9 @@ impl Lowering<'_> {
         // Most rows between two `mo` elements are between brackets that
         // pair, without a bar at either end.
         let has_bar = |id: u32| {
-            document.texts_inside(id).any(|piece| {
-                self.texts()
-                    .get(piece.decoded)
-                    .contains(['|', '\u{2016}', '\u{2223}', '\u{2225}'])
-            })
+            document
+                .texts_inside(id)
+                .any(|piece| self.texts().get(piece.decoded).contains(BARS))
         };
         if !has_bar(first) && !has_bar(last) {
             return false;

@@ -2,7 +2,7 @@
 //! one base with one subscript and one superscript, as limits do.
 
 use super::{Latex, under_over, variant_command};
-use crate::tree::{Class, Kind, MathStyle, NodeId, Token};
+use crate::tree::{Class, Kind, MathStyle, NodeId, Stated, Token};
 use crate::write::under_over::{Limits, limits};
 use crate::write::{Held, Superscript, Writer};
 
@@ -363,11 +363,12 @@ fn leading_primes(w: &Writer<'_, Latex>, id: NodeId) -> Option<usize> {
 }
 
 /// Writes a script after its marker: bare when it is one Latin letter or
-/// one digit and `brace` is false, in braces otherwise.
+/// one digit and `brace` is false, or an operator written in a group of
+/// its own, which is the whole script; in braces otherwise.
 fn part(w: &mut Writer<'_, Latex>, marker: char, id: NodeId, brace: bool) {
     w.char(marker);
     w.in_script(|w| {
-        if (!brace && is_letter_or_digit(w, id)) || is_own_group(w, id) {
+        if is_bare(w, id, brace) {
             w.node(id);
         } else {
             w.open_group();
@@ -377,23 +378,25 @@ fn part(w: &mut Writer<'_, Latex>, marker: char, id: NodeId, brace: bool) {
     });
 }
 
-/// Whether node `id` is an operator written in a group of its own, which
-/// is the whole script.
-fn is_own_group(w: &Writer<'_, Latex>, id: NodeId) -> bool {
-    matches!(
-        w.tree.kind(id),
-        Kind::Token(Token { class: Class::Operator(operator), text, .. })
-            if super::class_written(w, id, operator, w.texts.get(text)) == Some("")
-    )
-}
-
-/// Whether node `id` is written as exactly one Latin letter or digit.
-fn is_letter_or_digit(w: &Writer<'_, Latex>, id: NodeId) -> bool {
-    let Kind::Token(Token { text, variant, .. }) = w.tree.kind(id) else {
+/// Whether node `id` is a script part written without braces of its own:
+/// one Latin letter or digit, unless `brace`, or an operator whose class
+/// command groups it. Only an operator whose form the source states
+/// takes a class.
+fn is_bare(w: &Writer<'_, Latex>, id: NodeId, brace: bool) -> bool {
+    let Kind::Token(Token {
+        class,
+        text,
+        variant,
+    }) = w.tree.kind(id)
+    else {
         return false;
     };
     let text = w.texts.get(text);
     let mut characters = text.chars();
-    matches!((characters.next(), characters.next()), (Some(c), None) if c.is_ascii_alphanumeric())
-        && variant_command(variant, text).is_none()
+    let letter_or_digit = matches!((characters.next(), characters.next()), (Some(c), None) if c.is_ascii_alphanumeric())
+        && variant_command(variant, text).is_none();
+    (!brace && letter_or_digit)
+        || matches!(class, Class::Operator(operator)
+            if operator.stated.contains(Stated::FORM)
+                && super::class_written(w, id, operator, text) == Some(""))
 }

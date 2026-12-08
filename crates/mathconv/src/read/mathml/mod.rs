@@ -10,19 +10,8 @@ mod parse;
 use super::{Build, Parsed, Reader};
 use crate::tree::Texts;
 use crate::{FallbackCode, MathMlSourceOptions};
-use lower::ColumnFacts;
-use names::Attr;
+use lower::{ColumnFacts, RootStyle};
 use parse::Document;
-
-/// Whether the `math` element sets a display formula.
-fn is_display(document: &Document, math: parse::Element, texts: Texts<'_>) -> bool {
-    let is = |name: Attr, value: &str| {
-        document
-            .attribute(math, name, texts)
-            .is_some_and(|found| found.trim().eq_ignore_ascii_case(value))
-    };
-    is(Attr::Display, "block") || is(Attr::Mode, "display")
-}
 
 /// The reader of the `mathml` source.
 pub struct MathMl;
@@ -35,8 +24,8 @@ pub struct Buffers {
     /// The `mstyle` elements that set the whole inline formula in display
     /// style, which it is read without.
     whole_display: Vec<u32>,
-    /// Whether the `math` element is a display formula.
-    display: bool,
+    /// What the `math` element says of the whole formula.
+    root_style: RootStyle,
 }
 
 impl Reader for MathMl {
@@ -58,8 +47,8 @@ impl Reader for MathMl {
         parse::parse(input, document, scratch);
         let root = document.root().and_then(|root| document.element(root))?;
         let texts = Texts { input, scratch };
-        let display = is_display(document, root, texts);
-        buffers.display = display;
+        buffers.root_style = lower::root_style(document, root, texts);
+        let display = buffers.root_style.block;
         let carried_tex = carried_tex
             .and_then(|accepts| annotation::carried_tex(document, input, scratch, accepts));
         let extra_math = document.extra_math();
@@ -77,7 +66,7 @@ impl Reader for MathMl {
             build,
             &mut buffers.columns,
             &mut buffers.whole_display,
-            buffers.display,
+            buffers.root_style,
             !options.drop_labels,
         );
     }
