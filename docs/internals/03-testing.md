@@ -158,31 +158,39 @@ Some output reads back as a slightly different formula, which the
 writer then writes differently. Each such kind is an exclusion, a named
 test of the output in `NOT_IDEMPOTENT` in
 `crates/mathconv-cases/src/checks.rs`, and output of an excluded kind is
-not checked:
+not checked. An exclusion is **by design** when the difference follows
+from a deliberate reading of the input, and a **defect** when a reader
+or a writer could remove it; the defects are to be worked down, each
+removing its exclusion.
 
-- in both formats, vertical bars, which pair by their context; brackets
-  that do not pair, pair in reverse or nest more than 16 deep;
-- in LaTeX, empty groups; a style command around a symbol or several
-  characters, or two in a row, such as `\mathrm{a}\mathrm{b}`, which
-  read back as one name; a relation negated with `\not`; a large
-  operator under `\overset` or `\underset`; a script or prime on a
-  space command; text that holds a command or math; text commands in a
-  row, which read back as one; `array`, whose
-  column alignment is derived again; a prime without the item it
-  marks; a braced number with a script; `\left` and `\right` around an
-  operator with limits, which the reader sets beside it inline; a
-  relation in braces, set as an ordinary symbol; `\limits` or
-  `\nolimits` without scripts;
-- in MathML, a display or text style switch; a table of several
-  columns, whose alignment is derived again; an upright name that is
-  not applied as a function, from `\mathrm{deg}` among others; the
-  italic partial differential `𝜕`; text that is only spaces or holds a
-  run of them; relation characters in separate operators; a LaTeX
-  colour expression, `accentunder="false"` and `fence="false"`, which
-  the reader drops; a precomposed accented letter of loose text; a
-  fence of characters that are not delimiters; an operator of several
-  invisible operators; combining accents in a row beyond those set
-  over the letter.
+| Format | Kind | Class |
+|--------|------|-------|
+| both   | vertical bars, which pair by their context | defect: the writer does not state how bars pair |
+| both   | brackets that do not pair, pair in reverse or nest more than 16 deep | by design: the reader pairs what it can of malformed input |
+| LaTeX  | empty groups | defect: the writer keeps groups the reader drops |
+| LaTeX  | a style command around a symbol or several characters, or two in a row such as `\mathrm{a}\mathrm{b}` | defect: the writer splits runs the reader joins |
+| LaTeX  | a relation negated with `\not` | defect: the writer spells a negated relation that has a command of its own |
+| LaTeX  | a large operator under `\overset` or `\underset` | defect: the reader takes the operator's limits back as scripts |
+| LaTeX  | a script or prime on a space command | defect: the writer leaves the base of the script unbraced |
+| LaTeX  | text that holds a command or math | defect: the writer escapes text that the reader reads as symbols |
+| LaTeX  | text commands in a row | defect: the writer splits text the reader joins |
+| LaTeX  | `array` | defect: the reader derives the column alignment again |
+| LaTeX  | a prime without the item it marks | by design: malformed input |
+| LaTeX  | a braced number with a script | defect: the writer braces a number the reader reads whole |
+| LaTeX  | `\left` and `\right` around an operator with limits | by design: inline, the limits move beside the operator and the content is shorter |
+| LaTeX  | a relation in braces, set as an ordinary symbol | defect: the reader drops the braces that make it ordinary |
+| LaTeX  | `\limits` or `\nolimits` without scripts | by design: the switch sets nothing |
+| MathML | a display or text style switch | defect: the reader drops a switch the content does not need |
+| MathML | a table of several columns | defect: the reader derives the column alignment again |
+| MathML | an upright name not applied as a function, as from `\mathrm{deg}` | by design: a known name reads as a function |
+| MathML | the italic partial differential `𝜕` | by design: the reader reads it as `∂` |
+| MathML | text that is only spaces or holds a run of them | defect: the writer writes spaces that the reader collapses |
+| MathML | relation characters in separate operators | by design: relation characters in a row read as one relation |
+| MathML | a LaTeX colour expression, `accentunder="false"` or `fence="false"` | by design: the reader takes CSS colours only and drops defaults |
+| MathML | a precomposed accented letter in loose text | defect: loose text keeps a letter that an `mi` decomposes |
+| MathML | a fence of characters that are not delimiters | by design: malformed input |
+| MathML | an operator of several invisible operators | defect: each reading drops one |
+| MathML | combining accents in a row beyond those set over the letter | by design: the readers set a fixed number of accents |
 
 **Renderers accept.** The render check runs the LaTeX output through
 KaTeX and MathJax in Node.js, in batches, so that tens of thousands of
