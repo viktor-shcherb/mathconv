@@ -100,21 +100,28 @@ impl Walk<'_> {
     /// `math`, `msqrt` and `mtd` do: the items of a row each as an
     /// element, anything else as its one element.
     fn inferred(&mut self, id: NodeId) {
-        match self.tree.kind(id) {
-            Kind::Row => self.items(id),
-            _ => self.element(id, Position::ALONE),
+        if self.tree.kind(id) == Kind::Row {
+            self.items(id);
+        } else {
+            self.element(id, Position::ALONE);
+            if Self::is_function(self.tree, id) {
+                self.out.push_str("<mo>\u{2061}</mo>");
+            }
         }
     }
 
     /// Writes a node where an element takes one argument: a row whose
     /// items make other than one element in an `mrow`, the one element
-    /// of the others, or the node.
+    /// of the others, or the node. Function application follows a
+    /// function name here as in a row, so that the name reads back as one.
     fn argument(&mut self, id: NodeId) {
         if !matches!(self.tree.kind(id), Kind::Row) {
-            if Items::is_primes(self.tree, self.texts, id) {
-                self.primes(id, 1);
-            } else {
+            if Self::is_function(self.tree, id) {
+                self.out.push_str("<mrow>");
                 self.element(id, Position::ALONE);
+                self.out.push_str("<mo>\u{2061}</mo></mrow>");
+            } else {
+                self.base(id);
             }
             return;
         }
@@ -129,6 +136,18 @@ impl Walk<'_> {
                 self.items(id);
                 self.out.push_str("</mrow>");
             }
+        }
+    }
+
+    /// Writes the base of a script or of limits, which function
+    /// application follows after the whole element.
+    fn base(&mut self, id: NodeId) {
+        if matches!(self.tree.kind(id), Kind::Row) {
+            self.argument(id);
+        } else if Items::is_primes(self.tree, self.texts, id) {
+            self.primes(id, 1);
+        } else {
+            self.element(id, Position::ALONE);
         }
     }
 
@@ -351,7 +370,7 @@ impl Walk<'_> {
                 _ => "msubsup",
             };
             self.open(name);
-            self.argument(base);
+            self.base(base);
             if name != "msup" {
                 self.argument(sub);
             }
@@ -362,7 +381,7 @@ impl Walk<'_> {
             return;
         }
         self.open("mmultiscripts");
-        self.argument(base);
+        self.base(base);
         for (index, script) in children.enumerate() {
             if index == 2 * right_pairs as usize {
                 self.out.push_str("<mprescripts/>");
@@ -421,7 +440,7 @@ impl Walk<'_> {
             }
         }
         self.out.push('>');
-        self.argument(base);
+        self.base(base);
         for item in [below, above].into_iter().flatten() {
             self.argument(item);
         }

@@ -1,0 +1,4 @@
+input = '<math><msup><mi>q</mi><mrow><mi>min</mi><mo>⁡</mo></mrow></msup><mo>+</mo><msup><mi>H</mi><mrow><mi>div</mi><mo>⁡</mo></mrow></msup></math>'
+expected = 'q^{\min} + H^{\operatorname{div}}'
+tags = ["output:mathml"]
+origin = "hand-written"

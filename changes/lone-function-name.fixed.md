@@ -1,0 +1,1 @@
+MathML output writes function application after a function name that stands alone as a script or other argument, as in `q^{\min}`, so that reading the MathML back gives `\min` again rather than `\mathrm{min}`.

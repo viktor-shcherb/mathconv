@@ -1,0 +1,6 @@
+input = 'q^{\min} + H^{\operatorname{div}} + \sqrt{\max} + \min_x f'
+source = "latex"
+target = "mathml"
+expected = '<math><msup><mi>q</mi><mrow><mi>min</mi><mo>⁡</mo></mrow></msup><mo>+</mo><msup><mi>H</mi><mrow><mi>div</mi><mo>⁡</mo></mrow></msup><mo>+</mo><msqrt><mi>max</mi><mo>⁡</mo></msqrt><mo>+</mo><msub><mi>min</mi><mi>x</mi></msub><mo>⁡</mo><mi>f</mi></math>'
+tags = ["output:mathml"]
+origin = "hand-written"
