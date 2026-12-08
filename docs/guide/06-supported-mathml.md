@@ -84,7 +84,9 @@ fallback `unknown-command` or `unknown-environment` that LaTeX input
 records for it. Any other element of class `latex` is read as usual. `lspace` and `rspace`
 together on an `mo` with `form="infix"` set its class when they are
 the spaces of a relation, a binary or large operator, punctuation or an
-ordinary symbol, or a colon spaced as `\colon`.
+ordinary symbol, or a colon spaced as `\colon`. Both zero on an `mo`
+with `form="prefix"` or `form="postfix"` are the spaces TeX leaves at
+the ends of a row, and are kept too.
 
 Settings that do not change which formula is shown are dropped: colours,
 sizes, other `lspace` and `rspace`, and `mpadded` dimensions. Of a table, `rowalign`, `align`,

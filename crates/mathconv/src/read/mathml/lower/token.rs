@@ -630,12 +630,18 @@ impl Lowering<'_> {
         // Spaces on both sides of an operator stated infix, those
         // of a relation, a binary or large operator, punctuation, an
         // ordinary symbol or the colon of `\colon`, set it in that TeX
-        // atom class. Other spaces are left to the renderer: producers set
-        // them for the look of a formula more than for its classes.
-        if attribute == Some(Form::Infix)
+        // atom class, and no space on an operator stated prefix or
+        // postfix is the space TeX leaves at the ends of a row. Other
+        // spaces are left to the renderer: producers set them for the
+        // look of a formula more than for its classes.
+        if let Some(form) = attribute
             && let (Some(before), Some(after)) = (size(Attr::LSpace), size(Attr::RSpace))
-            && (matches!((before, after), (5, 5) | (4, 4) | (3, 3) | (0, 3 | 0))
-                || (before, after) == (2, 6) && texts.get(text) == ":")
+            && if form == Form::Infix {
+                matches!((before, after), (5, 5) | (4, 4) | (3, 3) | (0, 3 | 0))
+                    || (before, after) == (2, 6) && texts.get(text) == ":"
+            } else {
+                (before, after) == (0, 0)
+            }
             && let (Ok(before), Ok(after)) = (u8::try_from(before), u8::try_from(after))
             && (before, after) != (operator.space_before, operator.space_after)
         {

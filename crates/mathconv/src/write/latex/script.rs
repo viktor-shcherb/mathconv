@@ -367,7 +367,13 @@ fn leading_primes(w: &Writer<'_, Latex>, id: NodeId) -> Option<usize> {
 fn part(w: &mut Writer<'_, Latex>, marker: char, id: NodeId, brace: bool) {
     w.char(marker);
     w.in_script(|w| {
-        if !brace && is_letter_or_digit(w, id) {
+        // An operator written in a group of its own is the whole script.
+        let grouped = matches!(
+            w.tree.kind(id),
+            Kind::Token(Token { class: Class::Operator(operator), text, .. })
+                if super::class_written(w, id, operator, w.texts.get(text)) == Some("")
+        );
+        if (!brace && is_letter_or_digit(w, id)) || grouped {
             w.node(id);
         } else {
             w.open_group();

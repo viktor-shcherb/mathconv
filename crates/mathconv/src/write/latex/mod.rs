@@ -183,8 +183,7 @@ impl Format for Latex {
             return;
         }
         if let Class::Operator(operator) = token.class
-            && operator.stated.contains(Stated::FORM)
-            && let Some(command) = class_command(operator, text, reread_form(w, id, operator, text))
+            && let Some(command) = class_written(w, id, operator, text)
         {
             // An operator set in an atom class other than its own.
             if command == "\\colon" {
@@ -716,6 +715,28 @@ pub(super) fn reread_form(
     } else {
         place_form(w, id, tables::forms(text))
     }
+}
+
+/// The class command, or the empty command of a group, that the
+/// operator `text` at node `id` is written in: one stated in a form whose
+/// space differs from the one reading the output gives it, other than
+/// the modulo operator, a delimiter of fixed size and a bar that stands
+/// as a delimiter, which are written otherwise.
+pub(super) fn class_written(
+    w: &Writer<'_, Latex>,
+    id: NodeId,
+    operator: Operator,
+    text: &str,
+) -> Option<&'static str> {
+    let relation_bar = matches!(text, "\u{2223}" | "\u{2225}") && operator.form != Form::Infix;
+    if text == "mod"
+        || relation_bar
+        || size_command(operator, text).is_some()
+        || !operator.stated.contains(Stated::FORM)
+    {
+        return None;
+    }
+    class_command(operator, text, reread_form(w, id, operator, text))
 }
 
 /// The command that sets an operator in the atom class its space gives

@@ -1,0 +1,6 @@
+input = 'M \mid \forall i + v_{\parallel B}'
+source = "latex"
+target = "mathml"
+expected = '<math><mi>M</mi><mo form="postfix" lspace="0em" rspace="0em">∣</mo><mo>∀</mo><mi>i</mi><mo>+</mo><msub><mi>v</mi><mrow><mo form="prefix" lspace="0em" rspace="0em">∥</mo><mi>B</mi></mrow></msub></math>'
+tags = ["token", "output:mathml"]
+origin = "hand-written"

@@ -627,8 +627,10 @@ Lowering also resolves what MathML leaves to defaults:
   TeX atom class: 5 and 5 eighteenths of an em for a relation, 4 and 4
   for a binary operator, 3 and 3 for a large operator, 0 and 3 for
   punctuation, 0 and 0 for an ordinary symbol, and 2 and 6 for a colon,
-  which is `\colon`. The MathML writer states the form with every space
-  it writes, so its classes read back.
+  which is `\colon`. Both zero on an `mo` stated prefix or postfix set
+  its spaces as well: they are the spaces TeX leaves at the ends of a
+  row, as for `\mid` first in a group. The MathML writer states the
+  form with every space it writes, so its classes read back.
 - **Dropped settings.** Colours, sizes, other `lspace` and `rspace`,
   `mpadded` dimensions, and `scriptlevel` and `displaystyle` of an
   `mstyle` that sets display style around a whole formula are dropped;
