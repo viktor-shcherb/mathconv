@@ -1136,7 +1136,7 @@ pub(super) fn spelling(character: char, class: Class) -> Spelling {
         ('^', _) => Spelling::Command("\\hat{}"),
         ('~', _) => Spelling::Command("\\sim"),
         // A prime is written as apostrophes, one for each prime.
-        ('\'' | '\u{2032}', _) => Spelling::Command("'"),
+        ('\'' | '\u{2019}' | '\u{2032}', _) => Spelling::Command("'"),
         ('\u{2033}', _) => Spelling::Command("''"),
         ('\u{2034}', _) => Spelling::Command("'''"),
         ('\u{2057}', _) => Spelling::Command("''''"),
@@ -1238,7 +1238,7 @@ fn style_span(variant: Variant, text: &str) -> Option<(&'static str, usize, usiz
     let primes = text
         .get(after..)?
         .chars()
-        .take_while(|&c| matches!(c, '\'' | '\u{2032}'..='\u{2034}' | '\u{2057}'))
+        .take_while(|&c| super::prime_count(c) > 0)
         .map(char::len_utf8)
         .sum::<usize>();
     Some((command, start, after + primes))

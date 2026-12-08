@@ -64,7 +64,8 @@ mathematics:
   `\binom` and its kin, `\genfrac`, the infix `\over`, `\choose`,
   `\atop` and `\above`, `\sqrt` with its optional index, and
   `\root … \of …`.
-- **Scripts**: `_`, `^` and primes. Empty groups with scripts before a
+- **Scripts**: `_`, `^` and primes, written `'` or `’`, which authors
+  type for a prime and which is written `'`. Empty groups with scripts before a
   base, as in `{}^{14}_{6}\mathrm{C}`, are the base's left scripts.
   `\limits` and `\nolimits` move the scripts of an operator such as
   `\sum` or `\int` below and above it or beside it.

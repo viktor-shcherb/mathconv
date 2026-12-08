@@ -1,0 +1,5 @@
+input = "f’(x) + a’’ + \\text{don’t}"
+source = "latex"
+expected = "f'(x) + a'' + \\text{don’t}"
+tags = ["latex", "script"]
+origin = "hand-written"

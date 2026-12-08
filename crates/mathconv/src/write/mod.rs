@@ -1139,11 +1139,11 @@ impl<'a, F: Format> Writer<'a, F> {
 }
 
 /// The number of apostrophes that write a prime character, or 0 for any
-/// other character. The apostrophe is a prime as well: producers type it
-/// for one.
+/// other character. The apostrophe and the right single quotation mark
+/// are a prime as well: authors and producers type them for one.
 pub fn prime_count(character: char) -> usize {
     match character {
-        '\'' | '\u{2032}' => 1,
+        '\'' | '\u{2019}' | '\u{2032}' => 1,
         '\u{2033}' => 2,
         '\u{2034}' => 3,
         '\u{2057}' => 4,

@@ -190,7 +190,8 @@ impl<'a> Parser<'a> {
                     items.push(self.syntax, group);
                 }
                 TokKind::Super | TokKind::Sub => self.script(&mut items, tok),
-                TokKind::Char('\'') => self.prime(&mut items, tok),
+                // A right single quotation mark is a prime, as authors type it.
+                TokKind::Char('\'' | '\u{2019}') => self.prime(&mut items, tok),
                 TokKind::Shift if stops.shift => break Stop::Shift,
                 TokKind::Shift | TokKind::Space => {}
                 TokKind::Tie => {
@@ -480,7 +481,7 @@ impl<'a> Parser<'a> {
             let prime = self.syntax.add(Syn::Symbol { text: tok.text });
             primes.push(self.syntax, prime);
             tok = self.lex.next();
-            if tok.kind != TokKind::Char('\'') {
+            if !matches!(tok.kind, TokKind::Char('\'' | '\u{2019}')) {
                 self.lex.back(tok);
                 break;
             }
@@ -2152,7 +2153,7 @@ fn is_prime_text(text: &str) -> bool {
     !text.is_empty()
         && text
             .chars()
-            .all(|c| matches!(c, '\'' | '\u{2032}'..='\u{2034}' | '\u{2057}'))
+            .all(|c| matches!(c, '\'' | '\u{2019}' | '\u{2032}'..='\u{2034}' | '\u{2057}'))
 }
 
 /// The combining mark of a text accent command, such as `\'`.
