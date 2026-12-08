@@ -1,4 +1,5 @@
-//! Drops phantoms that hold nothing. An empty phantom takes no space, so
+//! Drops phantoms that hold nothing: content that writes nothing, such
+//! as another phantom of nothing. An empty phantom takes no space, so
 //! leaving it out changes nothing that a reader sees.
 
 use super::{Action, Context, Reach, Rule, Scope};
@@ -13,18 +14,18 @@ pub const RULE: Rule = Rule {
     visit,
 };
 
-fn changes(tree: &Tree, id: NodeId, kind: Kind, _: Texts) -> bool {
-    is_empty_phantom(tree, id, kind)
+fn changes(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> bool {
+    is_empty_phantom(tree, id, kind, texts)
 }
 
-fn visit(tree: &Tree, id: NodeId, kind: Kind, _: &mut Context) -> Action {
-    if is_empty_phantom(tree, id, kind) {
+fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
+    if is_empty_phantom(tree, id, kind, context.texts()) {
         Action::Drop
     } else {
         Action::Keep
     }
 }
 
-fn is_empty_phantom(tree: &Tree, id: NodeId, kind: Kind) -> bool {
-    matches!(kind, Kind::Phantom { .. }) && tree.children(id).all(|child| tree.is_empty(child))
+fn is_empty_phantom(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> bool {
+    matches!(kind, Kind::Phantom { .. }) && tree.writes_nothing(id, texts)
 }

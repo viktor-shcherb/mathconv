@@ -1,0 +1,5 @@
+input = '<math><mi>&#x388;&#x308;</mi><mi>&#x388;</mi></math>'
+target = "mathml"
+expected = '<math><mover><mover><mi>Ε</mi><mo form="postfix">́</mo></mover><mo form="postfix">̈</mo></mover><mover><mi>Ε</mi><mo form="postfix">́</mo></mover></math>'
+tags = ["token", "output:mathml"]
+origin = "hand-written"

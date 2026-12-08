@@ -100,14 +100,20 @@ pub(crate) fn degree_sign(tree: &mut Tree, input: &str, scratch: &mut String, le
 }
 
 /// The text of a letter that Unicode composes from a base letter and
-/// accents, such as `ĥ`, as the base letter followed by the combining
-/// accents, written to the end of `scratch`, so that a reader sets the
-/// accents over the letter as it sets typed combining accents. `None`
-/// for any other letter.
+/// accents, such as `ĥ`, followed by any combining accents typed after
+/// it, as the base letter followed by all the accents, innermost first,
+/// written to the end of `scratch`, so that a reader sets every accent
+/// over the letter as it sets typed combining accents. `None` for any
+/// other text.
 #[cfg(any(feature = "read-latex", feature = "read-mathml"))]
 #[inline]
-pub(crate) fn decomposed_letter(letter: char, scratch: &mut String) -> Option<TextRef> {
-    if letter.is_ascii() || !letter.is_alphabetic() {
+pub(crate) fn decomposed_letter(text: &str, scratch: &mut String) -> Option<TextRef> {
+    let mut characters = text.chars();
+    let letter = characters.next()?;
+    if letter.is_ascii()
+        || !letter.is_alphabetic()
+        || !characters.clone().all(tables::is_combining_accent)
+    {
         return None;
     }
     let mut base = letter;
@@ -131,5 +137,6 @@ pub(crate) fn decomposed_letter(letter: char, scratch: &mut String) -> Option<Te
     for mark in marks.iter().take(count).rev().flatten() {
         scratch.push(*mark);
     }
+    scratch.extend(characters);
     Some(TextRef::scratch(start, scratch.len()))
 }

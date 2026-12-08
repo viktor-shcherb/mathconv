@@ -1,0 +1,4 @@
+input = '<math><mtable><mtr><mtd><mi>x</mi></mtd></mtr><mtr><mtd><mtable><mtr><mtd><mtext></mtext></mtd><mtd></mtd></mtr></mtable></mtd></mtr></mtable></math>'
+expected = 'x'
+tags = ["table"]
+origin = "hand-written"

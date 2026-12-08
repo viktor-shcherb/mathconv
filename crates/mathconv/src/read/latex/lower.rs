@@ -140,14 +140,16 @@ impl Lowering<'_> {
                 // A precomposed letter is its base letter with combining
                 // accents, as MathML reads it. Letters of ASCII are one
                 // byte and have none.
-                let text = if text.end() - text.start() > 1 {
-                    let mut characters = self.text(text).chars();
-                    match (characters.next(), characters.next()) {
-                        (Some(letter), None) => {
-                            crate::read::decomposed_letter(letter, self.scratch).unwrap_or(text)
-                        }
-                        _ => text,
-                    }
+                let text = if text.end() - text.start() > 1
+                    && self
+                        .text(text)
+                        .chars()
+                        .next()
+                        .and_then(tables::decompose)
+                        .is_some()
+                {
+                    let letter = self.text(text).to_owned();
+                    crate::read::decomposed_letter(&letter, self.scratch).unwrap_or(text)
                 } else {
                     text
                 };
@@ -690,7 +692,9 @@ impl Lowering<'_> {
                     || [Form::Infix, Form::Prefix, Form::Postfix]
                         .iter()
                         .all(|&form| tables::operator(characters, form).is_none());
-                (ordinary && !characters.is_empty()).then_some(Part::Text(text))
+                // A control character is left out on its own.
+                (ordinary && !characters.is_empty() && !characters.chars().any(tables::is_left_out))
+                    .then_some(Part::Text(text))
             }
             Syn::UnderOver {
                 accent_below: false,

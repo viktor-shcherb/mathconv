@@ -169,11 +169,18 @@ impl Lowering<'_> {
     /// the combining accents, which [`Lowering::marked`] sets over it.
     /// Any other text stays as it is.
     fn decomposed(&mut self, text: TextRef) -> TextRef {
-        let mut characters = self.texts().get(text).chars();
-        let (Some(letter), None) = (characters.next(), characters.next()) else {
+        let letter = self.texts().get(text);
+        if letter.is_ascii()
+            || letter.chars().next().and_then(tables::decompose).is_none()
+            || letter
+                .chars()
+                .skip(1)
+                .any(|c| !tables::is_combining_accent(c))
+        {
             return text;
-        };
-        crate::read::decomposed_letter(letter, self.scratch).unwrap_or(text)
+        }
+        let letter = letter.to_owned();
+        crate::read::decomposed_letter(&letter, self.scratch).unwrap_or(text)
     }
 
     /// The element that lowers `element` of node `id`: an `mtext` that

@@ -817,10 +817,11 @@ says otherwise:
    matrix and stays a table, a labelled table stays a table, which
    keeps its labels, and so does the body of an environment kept as
    written.
-2. **Drop empty phantoms.** A phantom whose content is empty, as the
-   hidden left-hand side that an equation line continues from, takes no
-   space and is left out. The items after it take the forms their new
-   positions give them. A phantom with content stays.
+2. **Drop empty phantoms.** A phantom whose content writes nothing,
+   as the hidden left-hand side that an equation line continues from
+   or a phantom of an empty phantom, takes no space and is left out.
+   The items after it take the forms their new positions give them. A
+   phantom with content stays.
 3. **Flatten rows.** A row inside a row is replaced by its children. A
    row with one child, in a place where any node may stand, is replaced
    by that child; the rows inside it are flattened first, so

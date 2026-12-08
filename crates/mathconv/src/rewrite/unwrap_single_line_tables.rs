@@ -111,7 +111,10 @@ fn replacement(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> Option<Acti
         row_lines
             .get(index - 1)
             .is_some_and(|&line| line != Line::None)
-            || !(cells.next().is_some_and(|cell| tree.is_empty(cell)) && cells.next().is_none())
+            || !(cells
+                .next()
+                .is_some_and(|cell| tree.writes_nothing(cell, texts))
+                && cells.next().is_none())
     });
     // A line of equations with display content in more than one cell
     // stays a table, which keeps the display style.
@@ -119,7 +122,7 @@ fn replacement(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> Option<Acti
         role == TableRole::Equations
             && tree
                 .children(id)
-                .filter(|&cell| !tree.is_empty(cell))
+                .filter(|&cell| !tree.writes_nothing(cell, texts))
                 .nth(1)
                 .is_some()
             && tree.children(id).any(|cell| tree.is_tall(cell))

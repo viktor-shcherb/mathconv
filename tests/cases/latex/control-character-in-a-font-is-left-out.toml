@@ -1,0 +1,5 @@
+input = "\\mathtt{\u0001tt}"
+expected = '\mathtt{tt}'
+source = "latex"
+tags = ["latex"]
+origin = "hand-written"
