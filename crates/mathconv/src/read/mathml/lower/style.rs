@@ -5,7 +5,7 @@
 use super::{At, Inherited, Lowering, MAX_DEPTH, RowItems, is_dropped};
 use crate::read::mathml::annotation::{self, Formula};
 use crate::read::mathml::names::{Attr, Name};
-use crate::read::mathml::parse::{Document, Element, ItemData};
+use crate::read::mathml::parse::{Document, Element, ItemData, trimmed};
 use crate::tables;
 use crate::tables::is_left_out;
 use crate::tree::{
@@ -96,7 +96,7 @@ impl Lowering<'_> {
         let variant = self
             .document
             .attribute(at.element, Attr::MathVariant, self.texts())
-            .and_then(|name| Variant::from_name(name.trim()));
+            .and_then(|name| Variant::from_name(trimmed(name)));
         let colour = [Attr::MathColor, Attr::Color]
             .into_iter()
             .find_map(|attribute| self.document.attribute_ref(at.element, attribute))
@@ -527,7 +527,7 @@ pub struct RootStyle {
 pub fn root_style(document: &Document, root: Element, texts: Texts<'_>) -> RootStyle {
     let (mut display_attribute, mut mode, mut display, mut level) = (None, None, None, None);
     for attribute in document.attributes(root) {
-        let value = || texts.get(attribute.value).trim();
+        let value = || trimmed(texts.get(attribute.value));
         match attribute.name {
             Attr::Display if display_attribute.is_none() => display_attribute = Some(value()),
             Attr::Mode if mode.is_none() => mode = Some(value()),

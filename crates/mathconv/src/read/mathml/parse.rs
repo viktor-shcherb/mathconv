@@ -173,6 +173,15 @@ impl Document {
     }
 }
 
+/// An attribute value without the whitespace around it. Most values
+/// have none, which their first and last byte show.
+pub fn trimmed(value: &str) -> &str {
+    match (value.as_bytes().first(), value.as_bytes().last()) {
+        (Some(first), Some(last)) if first.is_ascii_graphic() && last.is_ascii_graphic() => value,
+        _ => value.trim(),
+    }
+}
+
 /// Parses the first `math` element of the input into `document`,
 /// writing decoded text to `scratch`, and counts the `math` elements
 /// after it. Leaves `document` empty when the input has no `math`

@@ -2,7 +2,7 @@
 
 use super::{At, Lowering, is_whitespace};
 use crate::read::mathml::names::{Attr, Name};
-use crate::read::mathml::parse::Element;
+use crate::read::mathml::parse::{Element, trimmed};
 use crate::tables;
 use crate::tables::is_left_out;
 use crate::tree::{
@@ -211,7 +211,7 @@ impl Lowering<'_> {
     fn variant(&self, element: Element) -> Option<Variant> {
         self.document
             .attribute(element, Attr::MathVariant, self.texts())
-            .and_then(|name| Variant::from_name(name.trim()))
+            .and_then(|name| Variant::from_name(trimmed(name)))
             .or(self.inherited.variant)
     }
 
@@ -563,7 +563,7 @@ impl Lowering<'_> {
         );
         let mut stretch_stated = false;
         for attribute in self.document.attributes(element) {
-            let value = texts.get(attribute.value).trim();
+            let value = trimmed(texts.get(attribute.value));
             let property = match attribute.name {
                 Attr::Form => {
                     stated_form = stated_form.or_else(|| Some(Form::from_name(value)));
