@@ -55,8 +55,10 @@ pub enum Action {
     /// Leave the node out and walk its children in its place. Allowed in a
     /// row, or where any node may stand and the node has exactly one
     /// child, or is a row that has exactly one once its children are
-    /// walked; elsewhere the node is kept. Operators among the children
-    /// take the forms their new positions in the row give them.
+    /// walked; elsewhere the node is kept. A node whose one child is a
+    /// row leaves the row's items in a row, and the row where a row is
+    /// needed. Operators among the children take the forms their new
+    /// positions in the row give them.
     Unwrap,
     /// Replace the node and the siblings after it that come before node
     /// `until` by one node of this kind. Only the siblings in
@@ -469,10 +471,17 @@ impl<'a> Walk<'a, '_> {
             self.remove(rule, id, kind);
         }
         let mut children = self.from.children(id);
-        let single = children.next().is_some() && children.next().is_none();
-        if slot.can_unwrap(single) {
+        let only = children.next().filter(|_| children.next().is_none());
+        let row = only.filter(|&child| self.from.is_row(child));
+        if let Some(row) = row
+            && slot == Slot::Row
+        {
+            let mut none = Siblings::of(self.from, NodeId::MAX);
+            self.node(row, slot, &mut none);
+        } else if slot.can_unwrap(only.is_some()) {
             self.spliced |= slot == Slot::Item;
-            let mut inner = Siblings::of(self.from, id);
+            let parent = row.filter(|_| slot == Slot::Item).unwrap_or(id);
+            let mut inner = Siblings::of(self.from, parent);
             while let Some((_, child)) = inner.next() {
                 self.node(child, slot, &mut inner);
             }

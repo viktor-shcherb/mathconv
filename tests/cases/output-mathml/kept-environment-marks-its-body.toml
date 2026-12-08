@@ -1,0 +1,7 @@
+input = '\begin{tikzcd}a\end{tikzcd} + \prd'
+source = "latex"
+target = "mathml"
+expected = '<math><mrow class="latex"><mtext>\begin{tikzcd}</mtext><mtable displaystyle="false"><mtr><mtd><mi>a</mi></mtd></mtr></mtable><mtext>\end{tikzcd}</mtext></mrow><mo>+</mo><mtext class="latex">\prd</mtext></math>'
+fallbacks = ["unknown-environment", "unknown-command"]
+tags = ["output:mathml"]
+origin = "hand-written"

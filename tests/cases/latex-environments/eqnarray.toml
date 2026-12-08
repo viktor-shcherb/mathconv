@@ -1,5 +1,5 @@
-input = '\begin{eqnarray} a &=& b \end{eqnarray}'
-expected = '\begin{aligned}a & = b\end{aligned}'
+input = '\begin{eqnarray} a &=& b \\ c &=& d \end{eqnarray}'
+expected = '\begin{aligned}a & = b \\ c & = d\end{aligned}'
 source = "latex"
 display = true
 tags = ["latex:environments", "table", "display"]

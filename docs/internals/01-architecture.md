@@ -796,14 +796,19 @@ A rule:
 The rules run in this order; each belongs to every conversion unless it
 says otherwise:
 
-1. **Unwrap single-line tables**, from `mathml`. A table of one cell is
+1. **Unwrap single-line tables.** A table of one cell is
    replaced by its cell. A table of equations with one row is replaced by a row of
-   its cells. Such tables only wrap a single equation or split one at
+   its cells. Rows of one empty cell at the end of a table do not count.
+   Lines of equations are in display style, so a cell of equations
+   that holds tall content becomes that cell in display style, and a
+   row of several such cells stays a table. Such tables only wrap a
+   single equation or split one at
    its relation. Flattening then joins the cells, so the cells `a = b`
    and `+ c` read `a = b + c`. A row of equations
    that is alone between two brackets, or inside a fence, is a row of a
-   matrix and stays a table, and a labelled table stays a table, which
-   keeps its labels.
+   matrix and stays a table, a labelled table stays a table, which
+   keeps its labels, and so does the body of an environment kept as
+   written.
 2. **Drop empty phantoms.** A phantom whose content is empty, as the
    hidden left-hand side that an equation line continues from, takes no
    space and is left out. The items after it take the forms their new

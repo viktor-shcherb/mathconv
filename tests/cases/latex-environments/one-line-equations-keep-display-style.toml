@@ -1,0 +1,5 @@
+input = '$\begin{aligned} x = \frac{1}{2} \end{aligned} + \begin{aligned} a &= \sum_i b_i \end{aligned}$'
+expected = '{\displaystyle x = \frac{1}{2}} + \begin{aligned}a & = \sum_i b_i\end{aligned}'
+source = "latex"
+tags = ["latex:environments", "table", "style"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '\begin{aligned} a &= b \end{aligned} + \begin{matrix} x \end{matrix} + \begin{pmatrix} y \end{pmatrix}'
+expected = 'a = b + x + (y)'
+source = "latex"
+tags = ["latex:environments", "table"]
+origin = "hand-written"

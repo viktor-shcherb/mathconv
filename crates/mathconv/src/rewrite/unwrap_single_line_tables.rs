@@ -1,19 +1,22 @@
 //! Unwraps tables that hold one line: a table of one cell is its cell,
 //! and a table of equations with one row is the cells of that row one
 //! after another. Such a table only wraps a display equation, or splits
-//! one equation at its relation sign. MathML producers write such tables
-//! for layout, so the rule belongs to conversions from MathML, and to
-//! conversions to MathML, whose output reads back the same.
+//! one equation at its relation sign, and looks the same as the line.
+//! Lines of equations are in display style: a cell of one that display
+//! style changes is that cell in display style, and several such cells
+//! stay a table.
+//! MathML producers write such tables for layout, and every writer
+//! writes the line, so that each conversion gives the same output.
 
 use super::{Action, Context, Mark, Reach, Rule, Scope};
-use crate::tree::{Class, Features, Kind, NodeId, TableRole, Texts, Token, Tree};
+use crate::tree::{
+    Class, Features, Kind, Line, MathStyle, NodeId, Style, TableRole, TextRef, Texts, Token, Tree,
+    Verbatim, VerbatimForm,
+};
 
 pub const RULE: Rule = Rule {
     name: "unwrap-single-line-tables",
-    scope: Scope::Formats {
-        sources: &["mathml"],
-        targets: &["mathml"],
-    },
+    scope: Scope::All,
     reach: Reach::Row,
     needs: Features::TABLE,
     changes,
@@ -21,16 +24,25 @@ pub const RULE: Rule = Rule {
 };
 
 fn changes(tree: &Tree, id: NodeId, kind: Kind, _: Texts) -> bool {
-    replacement(tree, id, kind).is_some()
+    matches!(kind, Kind::Table { .. }) && replacement(tree, id, kind).is_some()
 }
 
 /// A row of equations that is the whole content of a fence is a row of
-/// a matrix in that fence, so it stays a table.
+/// a matrix in that fence, so it stays a table, and so does the body of
+/// an environment kept as written.
 fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
-    if matches!(kind, Kind::Fence { .. })
-        && let Some(parts) = tree.fence_parts(id)
-        && let Some(table) = tree.whole_content(parts.content)
-    {
+    let kept = match kind {
+        Kind::Fence { .. } => tree
+            .fence_parts(id)
+            .and_then(|parts| tree.whole_content(parts.content))
+            .map(|table| (table, Mark::Fenced)),
+        Kind::Verbatim(Verbatim {
+            form: VerbatimForm::Environment,
+            ..
+        }) => tree.children(id).last().map(|body| (body, Mark::Body)),
+        _ => None,
+    };
+    if let Some((table, mark)) = kept {
         let size = usize::try_from(tree.next_id()).unwrap_or(0);
         if context.marks.len() < size {
             context.marks.resize(size, Mark::None);
@@ -39,17 +51,19 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
             .ok()
             .and_then(|i| context.marks.get_mut(i))
         {
-            *slot = Mark::Fenced;
+            *slot = mark;
         }
         return Action::Keep;
     }
-    let fenced = usize::try_from(id)
+    let mark = usize::try_from(id)
         .ok()
         .and_then(|i| context.marks.get(i))
-        .is_some_and(|&mark| mark == Mark::Fenced)
-        || between_brackets(tree, context);
+        .copied();
+    let fenced = mark == Some(Mark::Fenced) || between_brackets(tree, context);
     match replacement(tree, id, kind) {
-        Some(Action::Replace(_)) if fenced => Action::Keep,
+        _ if mark == Some(Mark::Body) => Action::Keep,
+        // A table of one cell is its cell wherever it stands.
+        Some(Action::Replace(_)) if fenced && tree.children(id).take(2).count() > 1 => Action::Keep,
         action => action.unwrap_or(Action::Keep),
     }
 }
@@ -65,14 +79,47 @@ fn replacement(tree: &Tree, id: NodeId, kind: Kind) -> Option<Action> {
         return None;
     };
     let width = tree.columns(layout).len();
-    let cells = tree.children(id).take(width.saturating_add(1)).count();
-    if cells == 1 {
-        Some(Action::Unwrap)
-    } else if role == TableRole::Equations && width > 0 && cells == width {
-        Some(Action::Replace(Kind::Row))
-    } else {
-        None
+    if tree.children(id).take(2).count() == 1 {
+        // Lines of equations are in display style, which a fraction or a
+        // large operator in their one cell shows.
+        let display =
+            role == TableRole::Equations && tree.children(id).any(|cell| tree.is_tall(cell));
+        return Some(if display {
+            Action::Replace(Kind::Style(Style {
+                math_style: Some(MathStyle::Display),
+                colour: TextRef::EMPTY,
+            }))
+        } else {
+            Action::Unwrap
+        });
     }
+    if width == 0 || !(role == TableRole::Equations || width == 1) {
+        return None;
+    }
+    // Rows of one empty cell at the end are no lines: LaTeX output leaves
+    // them out, as a row break before `\end` starts no row.
+    let row_lines = tree.row_lines(layout);
+    let mut rows = tree.rows(id).enumerate();
+    rows.next()?;
+    let more_lines = rows.any(|(index, row)| {
+        let mut cells = row.cells.clone();
+        row_lines
+            .get(index - 1)
+            .is_some_and(|&line| line != Line::None)
+            || !(cells.next().is_some_and(|cell| tree.is_empty(cell)) && cells.next().is_none())
+    });
+    // A line of equations with display content in more than one cell
+    // stays a table, which keeps the display style.
+    let display = || {
+        role == TableRole::Equations
+            && tree
+                .children(id)
+                .filter(|&cell| !tree.is_empty(cell))
+                .nth(1)
+                .is_some()
+            && tree.children(id).any(|cell| tree.is_tall(cell))
+    };
+    (!more_lines && !display()).then_some(Action::Replace(Kind::Row))
 }
 
 /// Whether the visited node stands directly between an opening and a

@@ -1,0 +1,5 @@
+input = '\begin{gathered} a = b \\ \\ \end{gathered} + \begin{aligned} c &= d \\ \end{aligned}'
+expected = 'a = b + c = d'
+source = "latex"
+tags = ["latex:environments", "table"]
+origin = "hand-written"

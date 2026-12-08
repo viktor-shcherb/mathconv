@@ -40,6 +40,8 @@ pub enum Mark {
     Braces,
     /// A table that is the whole content of a fence.
     Fenced,
+    /// The table of the body of an environment kept as written.
+    Body,
     /// A bar without a partner, with the form it has among its siblings.
     Lone(Form),
     /// An opening delimiter without a partner that stands directly before

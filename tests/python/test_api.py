@@ -140,7 +140,7 @@ def test_preamble_skips_what_is_not_a_definition_and_yields_to_the_formula():
         ("$$x$$", "x", True),
         (r"\[x\]", "x", True),
         (r"\begin{equation}x\end{equation}", "x", True),
-        (r"$\begin{align}x\end{align}$", r"\begin{aligned}x\end{aligned}", True),
+        (r"$\begin{align}x\\y\end{align}$", r"\begin{aligned}x \\ y\end{aligned}", True),
     ],
 )
 def test_latex_delimiters_give_the_display_flag(text, output, display):
