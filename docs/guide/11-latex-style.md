@@ -1430,15 +1430,16 @@ name as its detail.
 ### P1. A phantom is `\phantom`
 
 Hidden content that keeps all its dimensions, as `mphantom` gives, is
-`\phantom{…}`. Of the combinations that no current reader produces,
-hidden content keeping only its width is `\hphantom`, hidden content
-keeping only its height and depth is `\vphantom`, shown content without
-height and depth is `\smash`, and any other combination takes the
-nearest of these.
+`\phantom{…}`. Hidden content keeping only its width is `\hphantom`,
+hidden content keeping only its height and depth is `\vphantom`, shown
+content without height and depth is `\smash`, shown content without
+height `\smash[t]` and shown content without depth `\smash[b]`. Any
+other combination takes the nearest of these.
 
-| Input                             | Output        |
-|-----------------------------------|---------------|
-| `<mphantom><mi>x</mi></mphantom>` | `\phantom{x}` |
+| Input                                                                                                   | Output                         |
+|---------------------------------------------------------------------------------------------------------|--------------------------------|
+| `<mphantom><mi>x</mi></mphantom>`                                                                       | `\phantom{x}`                  |
+| `<msub><mpadded width="0"><mphantom><mi>A</mi></mphantom></mpadded><mpadded height="0"><mn>2</mn></mpadded></msub>` | `{\vphantom{A}}_{\smash[t]{2}}` |
 
 A phantom with no content takes no space and is not written, so the
 line that continues a split equation starts with its relation, or with

@@ -92,7 +92,8 @@ mathematics:
   `\hspace`, `\kern`, `\mkern`, `\hskip`, `\mskip` and the named
   spaces such as `\thinspace`. A backslash before a tab or a line break
   is a control space, the same as `\ `.
-- **Other layout**: `\phantom`, `\hphantom`, `\vphantom`, `\smash`,
+- **Other layout**: `\phantom`, `\hphantom`, `\vphantom`, `\smash`
+  with its `[t]` and `[b]` options,
   `\boxed`, `\fbox`, `\cancel`, `\bcancel`, `\xcancel`, `\not`,
   `\color`, `\textcolor`, `\displaystyle` and the other math styles,
   `\mathchoice`, `\bmod`, `\pmod`, `\mod`, `\pod` and `\tag`.

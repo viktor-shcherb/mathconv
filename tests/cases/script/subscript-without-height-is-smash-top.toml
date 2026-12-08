@@ -1,0 +1,4 @@
+input = '<math><msub><mpadded width="0"><mphantom><mi>A</mi></mphantom></mpadded><mpadded height="0"><mn>2</mn></mpadded></msub></math>'
+expected = '{\vphantom{A}}_{\smash[t]{2}}'
+tags = ["script", "style"]
+origin = "hand-written"

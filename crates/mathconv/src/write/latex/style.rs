@@ -45,7 +45,8 @@ fn nest(w: &mut Writer<'_, Latex>, id: NodeId, remaining: &[Option<Layer>]) {
 /// Writes phantom content as the command that keeps the dimensions it
 /// keeps. Hidden content keeping width and some height or depth is
 /// `\phantom`, only width `\hphantom`, only height or depth `\vphantom`;
-/// shown content without height and depth is `\smash`. Content that
+/// shown content without height and depth is `\smash`, without height
+/// `\smash[t]` and without depth `\smash[b]`. Content that
 /// keeps nothing and is hidden is not written; any other shown content
 /// is written plainly.
 pub(super) fn phantom(w: &mut Writer<'_, Latex>, id: NodeId, shown: bool, kept: Dimensions) {
@@ -55,6 +56,13 @@ pub(super) fn phantom(w: &mut Writer<'_, Latex>, id: NodeId, shown: bool, kept: 
         (false, true, false) => "\\hphantom",
         (false, false, true) => "\\vphantom",
         (true, _, false) => "\\smash",
+        (true, _, true) if kept.height != kept.depth => {
+            if kept.depth {
+                "\\smash[t]"
+            } else {
+                "\\smash[b]"
+            }
+        }
         _ => {
             if shown {
                 w.children(id);

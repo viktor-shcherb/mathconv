@@ -1,0 +1,6 @@
+input = 'a\smash[b]{y} \smash[t]{x}'
+expected = '<math><mi>a</mi><mpadded depth="0"><mi>y</mi></mpadded><mpadded height="0"><mi>x</mi></mpadded></math>'
+source = "latex"
+target = "mathml"
+tags = ["output:mathml", "style"]
+origin = "hand-written"

@@ -1093,14 +1093,21 @@ impl<'a> Parser<'a> {
                 )
             }
             Command::Smash => {
-                self.lex.read_raw_optional();
+                // `[t]` takes away only the height, `[b]` only the depth.
+                let (height, depth) = self.lex.read_raw_optional().map_or((false, false), |side| {
+                    match self.get(side).trim() {
+                        "t" => (false, true),
+                        "b" => (true, false),
+                        _ => (false, false),
+                    }
+                });
                 let content = self.argument(tok);
                 self.syntax.node_of(
                     Syn::Phantom {
                         shown: true,
                         width: true,
-                        height: false,
-                        depth: false,
+                        height,
+                        depth,
                     },
                     &[content],
                 )

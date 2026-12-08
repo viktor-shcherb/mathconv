@@ -1,0 +1,1 @@
+LaTeX input reads `\smash[t]` as content without height and `\smash[b]` as content without depth, and LaTeX output writes them for such content, as MathML `mpadded` with only `height="0"` or `depth="0"` gives.
