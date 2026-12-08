@@ -191,7 +191,11 @@ impl Walk<'_> {
         };
         let tree = self.tree;
         self.out.push_str("<mtext");
-        self.text_style(variant);
+        let texts = siblings(tree, first, length).filter_map(|id| match tree.kind(id) {
+            Kind::Text { text, .. } => Some(text),
+            _ => None,
+        });
+        self.text_style(variant, texts);
         self.out.push('>');
         for id in siblings(tree, first, length) {
             if let Kind::Text { text, .. } = tree.kind(id) {

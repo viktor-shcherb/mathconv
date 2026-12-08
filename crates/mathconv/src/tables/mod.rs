@@ -115,6 +115,16 @@ pub fn is_math_symbol(character: char) -> bool {
     in_ranges(characters::MATH_SYMBOLS, character)
 }
 
+/// Whether text of this character alone is math that an author typed as
+/// text: a punctuation mark, a Greek letter or a symbol with a name of
+/// its own. The MathML reader reads an `mtext` of it as an `mo` or `mi`.
+#[cfg(any(feature = "read-mathml", feature = "write-mathml"))]
+pub fn is_math_as_text(character: char) -> bool {
+    matches!(character, '.' | ',' | ';' | ':' | '!' | '?')
+        || is_greek_letter(character)
+        || is_math_symbol(character)
+}
+
 /// Whether the character changes nothing of what is drawn, so that
 /// lowering leaves it out of every token and text.
 pub fn is_dropped(character: char) -> bool {

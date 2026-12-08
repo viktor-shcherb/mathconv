@@ -78,7 +78,7 @@ impl Walk<'_> {
     /// Writes ordinary text as `mtext`.
     pub(super) fn text_element(&mut self, text: TextRef, variant: Variant) {
         self.out.push_str("<mtext");
-        self.text_style(variant);
+        self.text_style(variant, std::iter::once(text));
         self.out.push('>');
         self.styled_text(text, None);
         self.out.push_str("</mtext>");
@@ -122,8 +122,21 @@ impl Walk<'_> {
 
     /// Writes the `mathvariant` of text in a style other than upright:
     /// text has no styled letters of Unicode.
-    pub(super) fn text_style(&mut self, variant: Variant) {
-        if let Some(variant_name) = variant.name().filter(|_| variant != Variant::Normal) {
+    /// Writes the letter style of the text of `texts`. The normal style,
+    /// the default of `mtext`, is stated where the text is a punctuation
+    /// mark, a Greek letter or a named symbol alone, which an `mtext`
+    /// without a style reads back as math.
+    pub(super) fn text_style(&mut self, variant: Variant, texts: impl Iterator<Item = TextRef>) {
+        if variant == Variant::Normal {
+            let all = self.texts;
+            let mut characters = texts
+                .flat_map(|text| all.get(text).chars())
+                .filter(|character| !character.is_whitespace());
+            if characters.next().is_some_and(tables::is_math_as_text) && characters.next().is_none()
+            {
+                self.attribute("mathvariant", "normal");
+            }
+        } else if let Some(variant_name) = variant.name() {
             self.attribute("mathvariant", variant_name);
         }
     }

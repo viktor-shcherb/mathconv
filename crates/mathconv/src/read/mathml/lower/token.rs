@@ -211,14 +211,12 @@ impl Lowering<'_> {
                 }
             }
         }
+        // A symbol that math writes as an ASCII character, such as the
+        // minus sign or the en dash, stays text, as does a letter of
+        // another alphabet, such as the dotless i.
         let name = match found {
-            Some('.' | ',' | ';' | ':' | '!' | '?') => Name::Mo,
             Some(character) if tables::is_greek_letter(character) => Name::Mi,
-            // A symbol that has a name of its own. One that math writes as
-            // an ASCII character, such as the minus sign or the en dash,
-            // stays text, as does a letter of another alphabet, such as
-            // the dotless i.
-            Some(character) if tables::is_math_symbol(character) => Name::Mo,
+            Some(character) if tables::is_math_as_text(character) => Name::Mo,
             _ => return element,
         };
         element.named(name)

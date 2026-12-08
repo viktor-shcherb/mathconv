@@ -926,7 +926,10 @@ MathML Core wherever Core can show the construct, and the MathML 3
 element or attribute where it cannot. Function application (U+2061)
 follows every function name, also one that stands alone as a script or
 other argument, as in `<msup><mi>q</mi><mrow><mi>min</mi><mo>⁡</mo></mrow></msup>`,
-so that the MathML reader takes the name back as one.
+so that the MathML reader takes the name back as one. For the same
+reason text of one punctuation mark, Greek letter or named symbol,
+which the reader takes for math when an `mtext` holds it alone, states
+its normal style: `<mtext mathvariant="normal">.</mtext>`.
 
 ### Checking MathML output in browsers
 
