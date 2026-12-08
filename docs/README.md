@@ -1,11 +1,11 @@
 # mathconv documentation
 
-The documentation of mathconv, the converter of MathML and LaTeX to LaTeX and plain text, in two sections: a guide for users and internals for contributors.
+The documentation of mathconv, the converter of MathML and LaTeX to LaTeX, MathML and plain text, in two sections: a guide for users and internals for contributors.
 
 ## Guide
 
 For people who convert formulas with mathconv. The first pages are
-read in order; the last three are references to look things up in.
+read in order; the last four are references to look things up in.
 
 1. [Getting started](guide/01-getting-started.md): installation, a
    first conversion and what a conversion returns.
@@ -32,6 +32,8 @@ read in order; the last three are references to look things up in.
     LaTeX output, each with examples.
 12. [Text output](guide/12-text-output.md): the rules of the plain text
     output.
+13. [MathML output](guide/13-mathml-output.md): the rules of the MathML
+    output and the renderers that draw it.
 
 ## Internals
 

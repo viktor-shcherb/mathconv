@@ -1,6 +1,7 @@
 //! `cargo xtask formats`: writes what the documentation and the npm
 //! package say about the formats from the engine's declaration of them:
-//! the formats sentence and the table of options of the options guide, and
+//! the formats sentence, the format matrix and the table of options of the
+//! options guide, and
 //! the format, option and fallback types of the TypeScript declarations.
 //! With `--check` it fails when a file differs; `cargo xtask check` runs it
 //! so.
@@ -24,6 +25,7 @@ pub fn run(check: bool) -> Result<(), Error> {
             GUIDE,
             vec![
                 ("<!-- formats:start -->", "<!-- formats:end -->", sentence()),
+                ("<!-- matrix:start -->\n", "<!-- matrix:end -->", matrix()?),
                 ("<!-- options:start -->\n", "<!-- options:end -->", table()),
             ],
         ),
@@ -105,6 +107,56 @@ fn sentence() -> String {
         default(Role::Source),
         default(Role::Target)
     )
+}
+
+/// The guide page of each format: what a reader takes, or the rules of
+/// what a writer writes.
+const FORMAT_PAGES: [(Role, &str, &str); 5] = [
+    (Role::Source, "mathml", "06-supported-mathml.md"),
+    (Role::Source, "latex", "07-supported-latex.md"),
+    (Role::Target, "latex", "11-latex-style.md"),
+    (Role::Target, "text", "12-text-output.md"),
+    (Role::Target, "mathml", "13-mathml-output.md"),
+];
+
+/// A format's name in backticks, linked to its guide page.
+fn linked(format: &FormatInfo) -> Result<String, Error> {
+    FORMAT_PAGES
+        .iter()
+        .find(|(role, name, _)| *role == format.role && *name == format.name)
+        .map(|(_, name, page)| format!("[`{name}`]({page})"))
+        .ok_or_else(|| {
+            format!(
+                "the {} format `{}` has no guide page in FORMAT_PAGES",
+                format.role.name(),
+                format.name
+            )
+            .into()
+        })
+}
+
+/// The format matrix of the guide: a row for each source, a column for
+/// each target, and in each cell whether the converter of the pair
+/// exists. The headings link to the guide pages of the formats.
+fn matrix() -> Result<String, Error> {
+    let mut table = String::from("| From \\ to |");
+    for target in of_role(Role::Target) {
+        write!(table, " {} |", linked(target)?)?;
+    }
+    table.push_str("\n|---|");
+    for _ in of_role(Role::Target) {
+        table.push_str("---|");
+    }
+    table.push('\n');
+    for source in of_role(Role::Source) {
+        write!(table, "| {} |", linked(source)?)?;
+        for target in of_role(Role::Target) {
+            let built = mathconv::Converter::from_names(source.name, target.name, []).is_ok();
+            table.push_str(if built { " yes |" } else { " no |" });
+        }
+        table.push('\n');
+    }
+    Ok(table)
 }
 
 /// The targets that take carried TeX, which an option that needs it

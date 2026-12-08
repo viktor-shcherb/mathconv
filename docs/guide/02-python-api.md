@@ -28,6 +28,8 @@ mathconv.convert("<math><mfrac><mn>1</mn><mi>x</mi></mfrac></math>", target="tex
 # '1/x'
 mathconv.convert("<math><mi>x</mi></math>", delimiters="paren")
 # '\\(x\\)'
+mathconv.convert(r"\frac{1}{x}", source="latex", target="mathml")
+# '<math><mfrac><mn>1</mn><mi>x</mi></mfrac></math>'
 ```
 
 ## Converter

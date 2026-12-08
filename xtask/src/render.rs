@@ -357,7 +357,7 @@ pub fn isolation() -> Result<(), Error> {
 pub fn check() -> Result<(), Error> {
     isolation()?;
     let mut items = case_items()?;
-    items.extend(document_items()?);
+    items.extend(document_items(STYLE_DOCUMENT, "latex")?);
     items.extend(mark_items()?);
     let mut requests = Vec::new();
     for item in &items {
@@ -478,21 +478,22 @@ fn without_delimiters(output: &str, delimiters: Delimiters, display: bool) -> St
         .to_owned()
 }
 
-/// The outputs shown in the examples of the LaTeX style document: the
-/// cells of two-column tables headed Input and Output, and the lines
-/// that start with `output:` in code blocks, after an input that may go
-/// on over indented lines. Fails when the converter writes another
-/// output for an example's input: MathML, or LaTeX where it does not
-/// start with `<`. An input that ends in `…` is cut short and is not
-/// converted.
-fn document_items() -> Result<Vec<Item>, Error> {
-    let text = std::fs::read_to_string(root().join(STYLE_DOCUMENT))?;
+/// The outputs shown in the examples of an output document in format
+/// `target`: the cells of two-column tables headed Input and Output, and
+/// the lines that start with `output:` in code blocks, after an input
+/// that may go on over indented lines. Fails when the converter writes
+/// another output for an example's input: MathML, or LaTeX where it does
+/// not start with `<`. An input that ends in `…` is cut short and is not
+/// converted. MathML shown without its `math` element stands for the
+/// output of an inline formula.
+fn document_items(document: &str, target: &str) -> Result<Vec<Item>, Error> {
+    let text = std::fs::read_to_string(root().join(document))?;
     let mut items = Vec::new();
     let mut in_examples = false;
     let mut input = String::new();
     let mut in_code = false;
     for (index, line) in text.lines().enumerate() {
-        let origin = format!("{STYLE_DOCUMENT}:{}", index + 1);
+        let origin = format!("{document}:{}", index + 1);
         if line.starts_with("```") {
             in_code = !in_code;
             continue;
@@ -523,8 +524,8 @@ fn document_items() -> Result<Vec<Item>, Error> {
             _ => {}
         }
     }
-    let from_mathml = Converter::new(Source::default(), Target::default())?;
-    let from_latex = Converter::from_names("latex", "latex", [])?;
+    let from_mathml = Converter::from_names("mathml", target, [])?;
+    let from_latex = Converter::from_names("latex", target, [])?;
     let mut workspace = Workspace::new();
     let mut differing = Vec::new();
     for item in items
@@ -541,7 +542,16 @@ fn document_items() -> Result<Vec<Item>, Error> {
             from_latex.convert(&item.input, &mut workspace)
         };
         item.display = conversion.display;
-        let written = conversion.output.to_owned();
+        let written = conversion.output;
+        let written = if target == "mathml" && !item.output.starts_with("<math") {
+            written
+                .strip_prefix("<math>")
+                .and_then(|body| body.strip_suffix("</math>"))
+                .unwrap_or(written)
+        } else {
+            written
+        }
+        .to_owned();
         if written != item.output {
             differing.push(format!(
                 "{}: the converter writes `{written}`, the example shows `{}`",
@@ -637,15 +647,21 @@ fn code(cell: &str) -> Option<&str> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Difference, TOLERANCE, document_items};
+    use super::{Difference, STYLE_DOCUMENT, TOLERANCE, document_items};
+
+    /// The document of the MathML output rules, whose examples are
+    /// checked as those of [`STYLE_DOCUMENT`] are.
+    const MATHML_DOCUMENT: &str = "docs/guide/13-mathml-output.md";
     use serde_json::json;
 
-    /// Each example of the style document shows what the converter
+    /// Each example of the output documents shows what the converter
     /// writes for its input.
     #[test]
     fn style_examples_are_the_converter_output() {
-        if let Err(error) = document_items() {
-            panic!("{error}");
+        for (document, target) in [(STYLE_DOCUMENT, "latex"), (MATHML_DOCUMENT, "mathml")] {
+            if let Err(error) = document_items(document, target) {
+                panic!("{error}");
+            }
         }
     }
 

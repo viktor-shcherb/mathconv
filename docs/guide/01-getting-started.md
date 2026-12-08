@@ -67,13 +67,16 @@ mathconv.convert("<p>Let <math><msub><mi>a</mi><mi>n</mi></msub></math> be a seq
 Finding the formulas in a document is up to the caller;
 [FAQ](09-faq.md#how-do-i-convert-the-formulas-of-a-whole-document)
 shows one way. For plain Unicode text instead of LaTeX, pass
-`target="text"`:
+`target="text"`, and for MathML, `target="mathml"`; LaTeX input takes
+`source="latex"`:
 
 ```python
 import mathconv
 
 mathconv.convert("<math><mfrac><mi>a</mi><mn>2</mn></mfrac></math>", target="text")
 # 'a/2'
+mathconv.convert(r"\frac{a}{2}", source="latex", target="mathml")
+# '<math><mfrac><mi>a</mi><mn>2</mn></mfrac></math>'
 ```
 
 ## Converting many formulas

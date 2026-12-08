@@ -136,8 +136,9 @@ and option types of the TypeScript declarations. Describe each option
 in its section of that page. A reader gets a guide page of the input it
 supports, as [Supported MathML](../guide/06-supported-mathml.md) is for
 MathML, and a writer a page of the rules of its output, as
-[LaTeX output style](../guide/11-latex-style.md) and
-[Text output](../guide/12-text-output.md) are. List new pages in
+[LaTeX output style](../guide/11-latex-style.md),
+[Text output](../guide/12-text-output.md) and
+[MathML output](../guide/13-mathml-output.md) are. List new pages in
 `docs/README.md`.
 
 The website has a page for every pair of the coverage table, built from

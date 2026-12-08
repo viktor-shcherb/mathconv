@@ -925,7 +925,8 @@ such as `x^2 + 1`. Its rules are in [Text output](../guide/12-text-output.md).
 The **MathML writer**, in `write/mathml/`, walks the tree on its own,
 since MathML nests where the linear notations sequence. It writes
 MathML Core wherever Core can show the construct, and the MathML 3
-element or attribute where it cannot. Function application (U+2061)
+element or attribute where it cannot. Its rules are in
+[MathML output](../guide/13-mathml-output.md). Function application (U+2061)
 follows every function name, also one that stands alone as a script or
 other argument, as in `<msup><mi>q</mi><mrow><mi>min</mi><mo>⁡</mo></mrow></msup>`,
 so that the MathML reader takes the name back as one. For the same

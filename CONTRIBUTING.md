@@ -43,8 +43,8 @@ issue for them.
 For a change in behaviour, such as a different LaTeX form for some
 construct, open an issue first and describe the input, the output you
 propose and why it is better. The rules in
-[LaTeX output style](docs/guide/11-latex-style.md) and [Text output](docs/guide/12-text-output.md)
-fit together, so agreeing on the rule before writing code saves you
+[LaTeX output style](docs/guide/11-latex-style.md), [Text output](docs/guide/12-text-output.md)
+and [MathML output](docs/guide/13-mathml-output.md) fit together, so agreeing on the rule before writing code saves you
 work. A small fix, such as an output that clearly breaks a documented
 rule, can go straight to a pull request.
 
@@ -331,8 +331,9 @@ a release is cut.
 
 ### Add a test case
 
-1. Find the behaviour in [LaTeX output style](docs/guide/11-latex-style.md) or
-   [Text output](docs/guide/12-text-output.md).
+1. Find the behaviour in [LaTeX output style](docs/guide/11-latex-style.md),
+   [Text output](docs/guide/12-text-output.md) or
+   [MathML output](docs/guide/13-mathml-output.md).
 2. Write its smallest input as a case file in the directory of its
    area, as described in [Testing](docs/internals/03-testing.md#test-cases).
 3. Run it with `cargo test --test cases -- <directory>/`.
