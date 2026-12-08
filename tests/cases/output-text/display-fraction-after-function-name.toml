@@ -1,0 +1,6 @@
+input = '\tan \dfrac{x}{2}'
+expected = 'tan(x/2)'
+source = "latex"
+target = "text"
+tags = ["output:text", "fraction", "style"]
+origin = "hand-written"

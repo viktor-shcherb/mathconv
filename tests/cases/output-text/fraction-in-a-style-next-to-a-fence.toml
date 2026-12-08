@@ -1,0 +1,5 @@
+input = '<math><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo></math>'
+expected = '(1/2)(a + b)'
+target = "text"
+tags = ["output:text", "fraction", "style"]
+origin = "hand-written"

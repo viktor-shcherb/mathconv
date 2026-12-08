@@ -129,7 +129,7 @@ pub(super) fn starts_with_letter_or_digit(w: &Writer<'_, Text>, id: NodeId) -> b
             .chars()
             .next()
             .is_some_and(char::is_alphanumeric),
-        Kind::Script { left_pairs: 0, .. } | Kind::Row | Kind::Unknown => w
+        Kind::Script { left_pairs: 0, .. } | Kind::Row | Kind::Unknown | Kind::Style(_) => w
             .tree
             .children(id)
             .next()

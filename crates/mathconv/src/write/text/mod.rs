@@ -164,8 +164,12 @@ impl Format for Text {
     }
 
     /// Writes the content; plain text has no styles or colours.
+    /// A style shows nothing in text: the items of its content stand in
+    /// the row around it.
     fn style(w: &mut Writer<'_, Self>, id: NodeId, _style: Style) {
-        w.children(id);
+        if let Some(content) = w.tree.children(id).next() {
+            w.content_in_place(id, content);
+        }
     }
 
     fn phantom(w: &mut Writer<'_, Self>, id: NodeId, shown: bool, kept: Dimensions) {

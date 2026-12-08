@@ -1,0 +1,1 @@
+Text output treats a math style, such as `\dfrac` or `{\displaystyle …}`, as part of the row around it: a fraction in one is put in parentheses next to an item, as `tan(x/2)` for `\tan \dfrac{x}{2}`, and a script in one before a letter keeps its parentheses.

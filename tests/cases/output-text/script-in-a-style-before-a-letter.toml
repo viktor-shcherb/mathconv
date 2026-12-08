@@ -1,0 +1,5 @@
+input = '<math><mstyle displaystyle="false"><msub><mi>R</mi><mn>1</mn></msub></mstyle><mstyle displaystyle="false"><mi>s</mi></mstyle></math>'
+expected = 'R_(1)s'
+target = "text"
+tags = ["output:text", "script", "style"]
+origin = "hand-written"

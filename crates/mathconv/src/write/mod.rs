@@ -425,14 +425,35 @@ impl<'a, F: Format> Writer<'a, F> {
     /// single-character tokens in one style are written in one style
     /// command.
     pub fn children(&mut self, id: NodeId) {
+        let outer = self.scan.replace(Scan::START);
+        self.items(id, id, None);
+        self.scan.set(outer);
+    }
+
+    /// Writes `content`, the content of node `id`: when `id` is an item
+    /// of the row being written, in its place, as items of that row, so
+    /// that the items around `id` are its neighbours; otherwise as a node
+    /// of its own.
+    pub fn content_in_place(&mut self, id: NodeId, content: NodeId) {
+        if self.item != id {
+            self.node(content);
+        } else if matches!(self.tree.kind(content), Kind::Row) {
+            self.items(content, self.row, self.before);
+        } else {
+            self.item = content;
+            self.node(content);
+        }
+    }
+
+    /// Writes the children of node `id` as items of `row`, after the item
+    /// `before`.
+    fn items(&mut self, id: NodeId, row: NodeId, mut before: Option<NodeId>) {
         let tree = self.tree;
         let mut items = tree.children(id);
         // The items of a run that is written item by item.
         let mut plain = 0;
-        let mut before = None;
-        let outer = self.scan.replace(Scan::START);
         while let Some(child) = items.next() {
-            self.row = id;
+            self.row = row;
             self.item = child;
             self.before = before.replace(child);
             let kind = tree.kind(child);
@@ -454,7 +475,6 @@ impl<'a, F: Format> Writer<'a, F> {
             }
             self.node_of(child, kind);
         }
-        self.scan.set(outer);
     }
 
     /// The length of the run of pieces that starts at `first`, of kind
