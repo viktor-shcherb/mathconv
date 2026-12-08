@@ -79,7 +79,12 @@ mathematics:
 - **Function names**: the known function names, such as `\sin` and
   `\lim`, `\operatorname` and `\operatorname*`. An upright name written
   as `\mathrm{name}` stays as written: `\mathrm{sin}` is not turned
-  into `\sin`.
+  into `\sin`. Through MathML it does become `\sin`: MathML writes
+  both as an upright `mi`, and publishers state known names upright
+  without function application, so the MathML reader reads an upright
+  known name as a [function name](10-concepts.md#function-names),
+  except a [unit](10-concepts.md#function-names-that-are-also-units)
+  with no sign of use.
 - **Letter styles**: `\mathbf`, `\mathit`, `\mathrm`, `\mathsf`,
   `\mathtt`, `\mathbb`, `\mathfrak`, `\mathcal`, `\mathscr`,
   `\boldsymbol` and `\bm`, and the old switches such as `\bf` and

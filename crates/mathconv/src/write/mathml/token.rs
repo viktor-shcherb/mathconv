@@ -120,8 +120,6 @@ impl Walk<'_> {
         None
     }
 
-    /// Writes the `mathvariant` of text in a style other than upright:
-    /// text has no styled letters of Unicode.
     /// Writes the letter style of the text of `texts`. The normal style,
     /// the default of `mtext`, is stated where the text is a punctuation
     /// mark, a Greek letter or a named symbol alone, which an `mtext`
