@@ -528,25 +528,20 @@ fn document_items() -> Result<Vec<Item>, Error> {
     let mut workspace = Workspace::new();
     let mut differing = Vec::new();
     for item in items
-        .iter()
+        .iter_mut()
         .filter(|item| !item.input.ends_with('\u{2026}'))
     {
-        let written = if item.input.starts_with("<math") {
-            from_mathml
-                .convert(&item.input, &mut workspace)
-                .output
-                .to_owned()
+        let markup;
+        let conversion = if item.input.starts_with("<math") {
+            from_mathml.convert(&item.input, &mut workspace)
         } else if item.input.starts_with('<') {
-            from_mathml
-                .convert(&format!("<math>{}</math>", item.input), &mut workspace)
-                .output
-                .to_owned()
+            markup = format!("<math>{}</math>", item.input);
+            from_mathml.convert(&markup, &mut workspace)
         } else {
-            from_latex
-                .convert(&item.input, &mut workspace)
-                .output
-                .to_owned()
+            from_latex.convert(&item.input, &mut workspace)
         };
+        item.display = conversion.display;
+        let written = conversion.output.to_owned();
         if written != item.output {
             differing.push(format!(
                 "{}: the converter writes `{written}`, the example shows `{}`",
@@ -560,15 +555,14 @@ fn document_items() -> Result<Vec<Item>, Error> {
     Ok(items)
 }
 
-/// An example of the style document. Its input is markup without the
-/// `math` element, an inline formula, unless it is a whole display
-/// formula.
+/// An example of the style document, inline until its conversion says
+/// whether it is a display formula.
 fn example(origin: String, input: &str, output: &str) -> Item {
     Item {
         origin,
         input: input.to_owned(),
         output: output.to_owned(),
-        display: input.starts_with(r#"<math display="block">"#),
+        display: false,
         reference: None,
         source_tex: None,
     }

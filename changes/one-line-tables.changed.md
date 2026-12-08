@@ -1,1 +1,1 @@
-A table of one cell, or a table of equations with one row, is written as its line in every conversion, so a one-line `aligned` or `align` in LaTeX input is its equation in LaTeX output.
+A one-line table is written as its line in every conversion, so a one-line `align`, `gather`, `aligned` or `eqnarray` in LaTeX input no longer comes out as an `aligned` or `align*` environment: `\begin{align} a &= b \tag{1} \end{align}` gives `a = b \tag*{(1)}`. The formula stays a display formula, its tag stays on the line, and a one-cell line with display-size content keeps display style.

@@ -1,5 +1,5 @@
 input = '$\begin{align} a &= \sum_{i} b \tag{1} \end{align}$'
-expected = '\begin{align*}a & = \sum_i b \tag*{(1)}\end{align*}'
+expected = 'a = \sum_i b \tag*{(1)}'
 source = "latex"
 tags = ["latex:environments", "table", "display"]
 origin = "hand-written"

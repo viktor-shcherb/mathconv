@@ -105,6 +105,12 @@ equations `aligned`, `gathered`, `split`, `align`, `gather`,
 tables `\matrix{…}` and `\eqalign{…}` are read too. In a table `&`
 separates cells, `\\`, `\cr` and `\newline` end a row, and `\hline`
 and `\hdashline` draw lines between rows.
+A table of one line is written as that line in every output: a
+one-line `align`, `gather` or `aligned` comes out as its equation
+([rule M5](11-latex-style.md#m5-a-table-of-one-line-is-not-an-environment)).
+A display environment keeps the formula a display formula, a `\tag`
+follows the line as `\tag*`, and content that display style sets
+larger keeps display style, as `{\displaystyle …}` in an inline formula.
 
 These commands produce nothing: `\label`, `\nonumber`, `\notag`,
 `\relax`, `\nobreak`, `\@`, `\xspace`, `\require{…}`, and the size

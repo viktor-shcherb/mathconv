@@ -85,9 +85,9 @@ impl Surround {
 
 /// Writes a table as an environment: cells separated by `&`, rows by
 /// `\\`, and a line between rows after the row separator. A labelled
-/// table of one cell is written as its cell followed by its label.
+/// table of one line is written as the line followed by its label.
 pub(super) fn table(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layout: u32) {
-    if let Some(row) = labelled_cell(w, id) {
+    if let Some(row) = labelled_line(w, id) {
         let tagged = w.whole_display == Some(id);
         for cell in row.cells {
             w.node(cell);
@@ -98,12 +98,24 @@ pub(super) fn table(w: &mut Writer<'_, Latex>, id: NodeId, role: TableRole, layo
     write(w, id, role, layout, Surround::Nothing);
 }
 
-/// The one row of a labelled table of one cell.
-fn labelled_cell<'a>(w: &Writer<'a, Latex>, id: NodeId) -> Option<TableRow<'a>> {
+/// The one row of a labelled table of one line: a table of one cell, or
+/// a row of equations. A row of equations with display content in more
+/// than one cell keeps its environment, which keeps the display style,
+/// unless the table is the whole of a display formula.
+fn labelled_line<'a>(w: &Writer<'a, Latex>, id: NodeId) -> Option<TableRow<'a>> {
+    let Kind::Table { role, .. } = w.tree.kind(id) else {
+        return None;
+    };
     let mut rows = w.tree.rows(id);
     let row = rows.next()?;
-    let single = row.label.is_some() && row.cells.clone().count() == 1 && rows.next().is_none();
-    single.then_some(row)
+    if row.label.is_none() || rows.next().is_some() {
+        return None;
+    }
+    let mut cells = row.cells.clone();
+    let line = cells.nth(1).is_none()
+        || role == TableRole::Equations
+            && (w.whole_display == Some(id) || !row.cells.clone().any(|cell| w.tree.is_tall(cell)));
+    line.then_some(row)
 }
 
 /// Writes the label of a row at its end, unless it is empty: as `\tag*`
@@ -133,7 +145,7 @@ pub(super) fn fenced(w: &mut Writer<'_, Latex>, id: NodeId, surround: Surround) 
     let Kind::Table { role, layout, .. } = w.tree.kind(id) else {
         return false;
     };
-    if labelled_cell(w, id).is_some() {
+    if labelled_line(w, id).is_some() {
         return false;
     }
     let environment = environment(

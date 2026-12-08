@@ -1402,7 +1402,9 @@ followed by its label (rule M4). A matrix of one row or one column
 keeps its environment, and so does a row of equations that is alone
 inside a fence, which is a row of a matrix there (rule M1). The rule
 holds for LaTeX input too, so a one-line `aligned` or `align` is
-written as its line. Rows of one empty cell at the end of a table are
+written as its line. A display environment such as `align` still makes
+the formula a display formula, and its `\tag` follows the line as
+`\tag*`. Rows of one empty cell at the end of a table are
 no lines, as a row break before `\end` starts no row. Lines of
 equations are in display style: one cell that holds a fraction, a
 large operator or other content that display style sets larger is
@@ -1417,6 +1419,7 @@ environment.
 | `<mtable columnalign="right left"><mtr><mtd><mi>a</mi><mo>=</mo><mi>b</mi></mtd><mtd><mo>+</mo><mi>c</mi></mtd></mtr></mtable>` | `a = b + c` |
 | `\begin{aligned} a &= b \end{aligned}`                                                                                          | `a = b`     |
 | `$\begin{aligned} x = \frac{1}{2} \end{aligned}$`                                                                              | `{\displaystyle x = \frac{1}{2}}` |
+| `\begin{align} a &= b \tag{1} \end{align}`                                                                                     | `a = b \tag*{(1)}` |
 
 ## Enclosures
 
