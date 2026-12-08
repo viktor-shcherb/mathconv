@@ -1,0 +1,6 @@
+input = '''<math display="block"><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mo>=</mo><mi>b</mi></mtd><mtd intent=":equation-label"><mi></mi></mtd></mtr></mtable></math>'''
+target = "mathml"
+expected = '<math display="block"><mi>a</mi><mo>=</mo><mi>b</mi></math>'
+tags = ["table", "output:mathml"]
+origin = "hand-written"
+display = true

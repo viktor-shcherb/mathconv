@@ -732,19 +732,6 @@ impl<'a, F: Format> Writer<'a, F> {
         }
     }
 
-    /// Whether node `id` writes nothing: an empty row, an empty token or
-    /// text, or a space without width.
-    fn writes_nothing(&self, id: NodeId) -> bool {
-        match self.tree.kind(id) {
-            Kind::Row | Kind::Unknown => self.tree.is_empty(id),
-            Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => {
-                self.texts.get(text).is_empty()
-            }
-            Kind::Space { width } => width == 0,
-            _ => false,
-        }
-    }
-
     /// Whether the row `id` is written as one run of pieces, such as
     /// letters in one style command.
     pub fn is_one_run(&self, id: NodeId) -> bool {
@@ -766,7 +753,9 @@ impl<'a, F: Format> Writer<'a, F> {
         let mut id = id;
         while matches!(self.tree.kind(id), Kind::Row) {
             let tree = self.tree;
-            let mut items = tree.children(id).filter(|&item| !self.writes_nothing(item));
+            let mut items = tree
+                .children(id)
+                .filter(|&item| !tree.writes_nothing(item, self.texts));
             let mut children = tree.children(id);
             let only_child = match (children.next(), children.next()) {
                 (Some(only), None) => Some(only),

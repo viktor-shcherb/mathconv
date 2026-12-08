@@ -345,7 +345,14 @@ impl Lowering<'_> {
         }
         self.columns.truncate(base);
         match node {
-            Some(node) => self.tree.close(node),
+            Some(node) => {
+                self.tree.close(node);
+                let texts = Texts {
+                    input: self.input,
+                    scratch: self.scratch,
+                };
+                self.tree.drop_blank_labels(node, texts);
+            }
             None => self.empty_row(at.slot),
         }
     }

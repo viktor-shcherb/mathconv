@@ -178,6 +178,10 @@ means "nothing here": a missing superscript, a missing root index.
   `Row`, and an empty `Row` is an empty cell. A **labelled** table has
   one more child before the cells of each row, the row's **label**,
   such as an equation number: a `Row`, empty for a row without one.
+  The readers make a table whose labels all show nothing but space,
+  such as `\tag*{}`, a table without labels, or an empty `Row` when its
+  cells write nothing either, and every writer leaves out a label that
+  shows nothing but space.
 - **`Enclosure`** is content with MathML `menclose` notations drawn
   around or across it, such as a box or a diagonal strike.
 - **`Space`** has a width in eighteenths of an em, the unit in which

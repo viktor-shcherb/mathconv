@@ -1,0 +1,6 @@
+input = 'a \tag*{{}}'
+source = "latex"
+target = "mathml"
+expected = '<math><mi>a</mi></math>'
+tags = ["latex", "output:mathml"]
+origin = "hand-written"

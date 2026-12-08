@@ -227,7 +227,9 @@ which Chrome reads. Centred columns state nothing.
 
 An equation label is an extra last cell with
 `intent=":equation-label"`, so that browsers draw it right of its
-equation and assistive technology can tell it from the equation.
+equation and assistive technology can tell it from the equation. A row
+without a label, or with one that shows nothing but space, has no such
+cell.
 
 | Input                                        | Output |
 |----------------------------------------------|--------|

@@ -62,7 +62,10 @@ fn write(w: &mut Writer<'_, Text>, id: NodeId, layout: u32, commas: bool, bracke
             }
             w.node(cell);
         }
-        if let Some(label) = row.label {
+        if let Some(label) = row
+            .label
+            .filter(|&label| !w.tree.shows_nothing(label, w.texts))
+        {
             w.ask_space();
             w.node(label);
         }

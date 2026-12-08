@@ -1,0 +1,6 @@
+input = '\begin{align} a &= b \tag*{} \\ c &= d \end{align}'
+source = "latex"
+expected = '\begin{aligned}a & = b \\ c & = d\end{aligned}'
+tags = ["latex:environments", "table", "display"]
+origin = "hand-written"
+display = true

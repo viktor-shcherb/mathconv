@@ -106,6 +106,7 @@ impl Lowering<'_> {
             self.label(tags);
             self.node(root, Slot::Row);
             self.tree.close(table);
+            self.drop_blank_labels(table);
             return;
         }
         self.node(root, Slot::Row);
@@ -1183,6 +1184,17 @@ impl Lowering<'_> {
         }
         self.math_style = outer;
         self.tree.close(table);
+        self.drop_blank_labels(table);
+    }
+
+    /// Leaves out the labels of the table `id`, just closed, when none
+    /// writes anything.
+    fn drop_blank_labels(&mut self, id: NodeId) {
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        self.tree.drop_blank_labels(id, texts);
     }
 
     /// The tag of a row: the first that one of its cells holds.

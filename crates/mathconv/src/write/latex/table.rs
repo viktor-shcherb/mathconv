@@ -118,11 +118,11 @@ fn labelled_line<'a>(w: &Writer<'a, Latex>, id: NodeId) -> Option<TableRow<'a>> 
     line.then_some(row)
 }
 
-/// Writes the label of a row at its end, unless it is empty: as `\tag*`
+/// Writes the label of a row at its end, unless it shows nothing: as `\tag*`
 /// where the line takes a tag, and otherwise as the label itself after a
 /// `\qquad`.
 fn label(w: &mut Writer<'_, Latex>, label: Option<NodeId>, tagged: bool) {
-    let Some(label) = label.filter(|&label| !w.tree.is_empty(label)) else {
+    let Some(label) = label.filter(|&label| !w.tree.shows_nothing(label, w.texts)) else {
         return;
     };
     if tagged {
@@ -275,7 +275,8 @@ fn rows(w: &mut Writer<'_, Latex>, id: NodeId, row_lines: &[Line], ahead: bool, 
 fn is_blank(w: &Writer<'_, Latex>, row: TableRow<'_>, line_above: Option<&Line>) -> bool {
     let mut cells = row.cells;
     let line_above = line_above.is_some_and(|&line| line != Line::None);
-    row.label.is_none_or(|label| w.tree.is_empty(label))
+    row.label
+        .is_none_or(|label| w.tree.shows_nothing(label, w.texts))
         && !line_above
         && cells
             .next()

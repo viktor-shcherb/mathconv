@@ -181,6 +181,32 @@ impl Tree {
             && self.children(id).all(|child| self.is_empty(child))
     }
 
+    /// Whether a node writes nothing in any format: a token or text
+    /// without characters, a space without width, or a row or unknown
+    /// content of nothing but such nodes.
+    pub fn writes_nothing(&self, id: NodeId, texts: Texts) -> bool {
+        match self.kind(id) {
+            Kind::Row | Kind::Unknown => self
+                .children(id)
+                .all(|child| self.writes_nothing(child, texts)),
+            Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => texts.get(text).is_empty(),
+            Kind::Space { width } => width == 0,
+            _ => false,
+        }
+    }
+
+    /// Whether a node shows nothing: it writes nothing but spaces. A
+    /// token or text of space characters still writes them.
+    pub fn shows_nothing(&self, id: NodeId, texts: Texts) -> bool {
+        match self.kind(id) {
+            Kind::Row | Kind::Unknown => self
+                .children(id)
+                .all(|child| self.shows_nothing(child, texts)),
+            Kind::Space { .. } => true,
+            _ => self.writes_nothing(id, texts),
+        }
+    }
+
     /// Whether a node is tall: it holds, at any depth, a fraction, a
     /// root, a table, an under or over construct that is more than
     /// accents, or a large operator. A fence around tall content grows
@@ -292,6 +318,85 @@ impl Tree {
     pub fn has_one_child(&self, id: NodeId) -> bool {
         let mut children = self.children(id);
         children.next().is_some() && children.next().is_none()
+    }
+
+    /// Makes the labelled table `id`, the last node opened and closed, a
+    /// table without labels when none of its labels shows anything, as
+    /// an empty `\tag*{}` or an empty label cell: the table then shows
+    /// the same as one without labels, and every format writes it so. A
+    /// table whose cells write nothing either becomes an empty row, as
+    /// the readers make such a table without labels.
+    pub fn drop_blank_labels(&mut self, id: NodeId, texts: Texts) {
+        let Kind::Table {
+            role,
+            layout,
+            labelled: true,
+        } = self.kind(id)
+        else {
+            return;
+        };
+        let mut removed = Vec::new();
+        for row in self.rows(id) {
+            match row.label {
+                Some(label) if self.shows_nothing(label, texts) => {
+                    removed.push(label..self.end(label));
+                }
+                Some(_) => return,
+                None => {}
+            }
+        }
+        let blank = self
+            .rows(id)
+            .all(|mut row| row.cells.all(|cell| self.writes_nothing(cell, texts)));
+        let kind = if blank {
+            removed.clear();
+            removed.push(id + 1..self.end(id));
+            Kind::Row
+        } else {
+            Kind::Table {
+                role,
+                layout,
+                labelled: false,
+            }
+        };
+        // The ranges are in order. Each kept node moves back by the nodes
+        // removed before it, and its end by those removed before the end.
+        let mut total: NodeId = 0;
+        let removed: Vec<(std::ops::Range<NodeId>, NodeId)> = removed
+            .into_iter()
+            .map(|nodes| {
+                total += nodes.end - nodes.start;
+                (nodes, total)
+            })
+            .collect();
+        let removed_before = |at: NodeId| -> NodeId {
+            let count = removed.partition_point(|(nodes, _)| nodes.end <= at);
+            count
+                .checked_sub(1)
+                .and_then(|last| removed.get(last))
+                .map_or(0, |&(_, before)| before)
+        };
+        let start = usize::try_from(id).unwrap_or(usize::MAX);
+        let mut next = removed.iter().map(|(nodes, _)| nodes).peekable();
+        let mut kept = start;
+        for index in start..self.nodes.len() {
+            let at = count(index);
+            while next.peek().is_some_and(|nodes| nodes.end <= at) {
+                next.next();
+            }
+            if next.peek().is_some_and(|nodes| nodes.contains(&at)) {
+                continue;
+            }
+            if let Some(mut node) = self.nodes.get(index).copied() {
+                node.end -= removed_before(node.end);
+                if let Some(slot) = self.nodes.get_mut(kept) {
+                    *slot = node;
+                }
+                kept += 1;
+            }
+        }
+        self.nodes.truncate(kept);
+        self.replace(id, kind, texts);
     }
 
     /// Replaces node `id`, the last node opened and closed, by its only

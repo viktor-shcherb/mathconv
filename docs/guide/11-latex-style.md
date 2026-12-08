@@ -1359,7 +1359,8 @@ brackets and punctuation `( ) [ ] . , : ; /` is written there as text,
 with the escapes of rule T3 and text in another style in its text
 command, as in `\tag*{\textbf{(1)}}`. A label that holds other math,
 such as a Greek identifier, is math between `$` signs, as in
-`\tag*{$(\alpha)$}`. An empty label adds nothing. The `side` attribute,
+`\tag*{$(\alpha)$}`. A label that shows nothing but space, such as
+an empty label cell, adds nothing, in every output format. The `side` attribute,
 which places labels on the left, is not followed: the side of a tag is
 a setting of the renderer. The option
 [`drop_labels`](04-options.md#drop_labels) leaves labels out.

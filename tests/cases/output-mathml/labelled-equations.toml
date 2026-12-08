@@ -2,6 +2,6 @@ input = '\begin{align} a &= b \tag{1} \\ c &= d \end{align}'
 source = "latex"
 target = "mathml"
 display = true
-expected = '<math display="block"><mtable displaystyle="true" columnalign="right left"><mtr><mtd style="text-align: -webkit-right"><mi>a</mi></mtd><mtd style="text-align: -webkit-left"><mo>=</mo><mi>b</mi></mtd><mtd intent=":equation-label"><mtext>(1)</mtext></mtd></mtr><mtr><mtd style="text-align: -webkit-right"><mi>c</mi></mtd><mtd style="text-align: -webkit-left"><mo>=</mo><mi>d</mi></mtd><mtd intent=":equation-label"></mtd></mtr></mtable></math>'
+expected = '<math display="block"><mtable displaystyle="true" columnalign="right left"><mtr><mtd style="text-align: -webkit-right"><mi>a</mi></mtd><mtd style="text-align: -webkit-left"><mo>=</mo><mi>b</mi></mtd><mtd intent=":equation-label"><mtext>(1)</mtext></mtd></mtr><mtr><mtd style="text-align: -webkit-right"><mi>c</mi></mtd><mtd style="text-align: -webkit-left"><mo>=</mo><mi>d</mi></mtd></mtr></mtable></math>'
 tags = ["output:mathml"]
 origin = "hand-written"

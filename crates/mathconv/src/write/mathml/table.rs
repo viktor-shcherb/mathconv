@@ -6,7 +6,8 @@ use crate::tree::{Align, Kind, Line, NodeId, TableRole};
 impl Walk<'_> {
     /// Writes a table as an `mtable` of `mtr` rows. The label of a row is
     /// a last cell with the intent property `:equation-label` of MathML
-    /// 4, which browsers lay out as a cell. The columns' alignment and the
+    /// 4, which browsers lay out as a cell; a row whose label shows
+    /// nothing has no such cell. The columns' alignment and the
     /// lines between columns and rows are attributes of the `mtable` when
     /// any differs from the default, and the alignment is also the
     /// `text-align` of each cell that is not centred.
@@ -70,7 +71,10 @@ impl Walk<'_> {
                 self.inferred(cell);
                 self.close("mtd");
             }
-            if let Some(label) = row.label {
+            if let Some(label) = row
+                .label
+                .filter(|&label| !self.tree.shows_nothing(label, self.texts))
+            {
                 self.out.push_str("<mtd intent=\":equation-label\">");
                 self.inferred(label);
                 self.close("mtd");
