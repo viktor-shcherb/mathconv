@@ -88,8 +88,8 @@ impl Walk<'_> {
     /// is not in its element's default style, and returns the style its
     /// characters are written in: `mathvariant="normal"` for an
     /// identifier of one character, the styled letters of Unicode where
-    /// every character has one, and the `mathvariant` of MathML 3
-    /// otherwise.
+    /// every character that reaches the output has one, and the
+    /// `mathvariant` of MathML 3 otherwise.
     pub(super) fn letter_style(
         &mut self,
         text: &str,
@@ -107,7 +107,7 @@ impl Walk<'_> {
             Variant::Roundhand => Variant::Script,
             other => other,
         };
-        let letters = text.chars().all(|c| {
+        let letters = text.chars().filter(|&c| !tables::is_left_out(c)).all(|c| {
             tables::styled_letter(c, styled).is_some()
                 && (variant != Variant::Roundhand || c.is_ascii_uppercase())
         });
@@ -154,7 +154,7 @@ impl Walk<'_> {
                     Variant::Roundhand => Variant::Script,
                     other => other,
                 };
-                for character in characters.chars() {
+                for character in characters.chars().filter(|&c| !tables::is_left_out(c)) {
                     self.out
                         .push(tables::styled_letter(character, plain).unwrap_or(character));
                     if variant == Variant::Roundhand {

@@ -1,0 +1,6 @@
+input = "\\mathcal{\u200bF} + \\mathbf{\u202ev}"
+source = "latex"
+target = "mathml"
+expected = '<math><mi>ℱ</mi><mo>+</mo><mi>𝐯</mi></math>'
+tags = ["latex", "output:mathml", "style"]
+origin = "fuzzing"
