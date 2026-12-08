@@ -1,0 +1,5 @@
+input = '''<math><mi>a</mi> <mi>b</mi>°</math>'''
+expected = '''<math><mi>a</mi><mspace width="1em"/><mi>b</mi><msup><mrow/><mo>∘</mo></msup></math>'''
+target = "mathml"
+tags = ["space", "output:mathml"]
+origin = "hand-written"

@@ -135,7 +135,23 @@ impl Lowering<'_> {
             Syn::Letter { text } if self.text(text).chars().any(tables::is_left_out) => {
                 self.symbol(text, slot);
             }
-            Syn::Letter { text } => self.marked(text, slot, Self::letter),
+            Syn::Letter { text } => {
+                // A precomposed letter is its base letter with combining
+                // accents, as MathML reads it. Letters of ASCII are one
+                // byte and have none.
+                let text = if text.end() - text.start() > 1 {
+                    let mut characters = self.text(text).chars();
+                    match (characters.next(), characters.next()) {
+                        (Some(letter), None) => {
+                            crate::read::decomposed_letter(letter, self.scratch).unwrap_or(text)
+                        }
+                        _ => text,
+                    }
+                } else {
+                    text
+                };
+                self.marked(text, slot, Self::letter);
+            }
             Syn::Number { text } => {
                 let variant = self.variant.unwrap_or(Variant::Normal);
                 self.leaf(Kind::Token(Token {

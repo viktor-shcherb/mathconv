@@ -116,23 +116,29 @@ impl Lowering<'_> {
         }
     }
 
-    /// Token text without the space characters at its ends, unless it
-    /// holds nothing else.
+    /// Token text without the space characters at its ends, inside any
+    /// whitespace there, unless it holds nothing else.
     fn trim_space_characters(&mut self, text: TextRef) -> TextRef {
         let texts = Texts {
             input: self.input,
             scratch: self.scratch,
         };
         let full = texts.get(text);
-        let is_space = |c: char| c != ' ' && space_width(c.encode_utf8(&mut [0; 4])).is_some();
-        let trimmed = full.trim_matches(is_space);
-        if trimmed.len() == full.len() || trimmed.is_empty() {
+        // Every space character but the space is outside ASCII.
+        if full.is_ascii() {
             return text;
         }
-        let start = full.len() - full.trim_start_matches(is_space).len();
+        let is_space = |c: char| c != ' ' && space_width(c.encode_utf8(&mut [0; 4])).is_some();
+        let inner = full.trim_matches(is_whitespace);
+        let trimmed = inner.trim_matches(is_space);
+        if trimmed.len() == inner.len() || trimmed.is_empty() {
+            return text;
+        }
+        let start = full.len() - full.trim_start_matches(is_whitespace).len();
+        let start = start + inner.len() - inner.trim_start_matches(is_space).len();
         let end = start + trimmed.len();
         for (offset, character) in full.char_indices() {
-            if offset < start || offset >= end {
+            if (offset < start || offset >= end) && !is_whitespace(character) {
                 self.ledger.left_out("space-characters", character);
             }
         }
@@ -167,28 +173,7 @@ impl Lowering<'_> {
         let (Some(letter), None) = (characters.next(), characters.next()) else {
             return text;
         };
-        let mut base = letter;
-        let mut marks = [None; tables::MAX_ACCENTS];
-        let mut count = 0;
-        while let Some((next, mark)) = tables::decompose(base)
-            && tables::is_combining_accent(mark)
-            && let Some(slot) = marks.get_mut(count)
-        {
-            *slot = Some(mark);
-            base = next;
-            count += 1;
-        }
-        if count == 0 {
-            return text;
-        }
-        let start = self.scratch.len();
-        self.scratch.push(base);
-        // The accent applied last is the first one found and the
-        // outermost, so it comes last in the text.
-        for mark in marks.iter().take(count).rev().flatten() {
-            self.scratch.push(*mark);
-        }
-        TextRef::scratch(start, self.scratch.len())
+        crate::read::decomposed_letter(letter, self.scratch).unwrap_or(text)
     }
 
     /// The element that lowers `element` of node `id`: an `mtext` that

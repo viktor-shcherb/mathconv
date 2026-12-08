@@ -1,0 +1,6 @@
+input = '''{a\color{red}} + b'''
+expected = '''<math><mi>a</mi><mo>+</mo><mi>b</mi></math>'''
+source = "latex"
+target = "mathml"
+tags = ["latex", "style"]
+origin = "hand-written"

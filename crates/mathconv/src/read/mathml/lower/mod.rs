@@ -479,8 +479,8 @@ impl Lowering<'_> {
     }
 
     /// Lowers loose text as one token per character: digits are numbers,
-    /// letters are identifiers, other characters are operators, and
-    /// whitespace is dropped. A styled letter becomes its plain letter in
+    /// letters are identifiers, space characters are spaces, other
+    /// characters are operators, and whitespace is dropped. A styled letter becomes its plain letter in
     /// its variant.
     fn char_tokens(&mut self, text: TextRef, items: &mut RowItems) {
         // Most loose text is the whitespace that indents markup.
@@ -497,6 +497,20 @@ impl Lowering<'_> {
             }
             if is_left_out(character) {
                 self.ledger.left_out("dropped-characters", character);
+                continue;
+            }
+            // A space character is the space it stands for, and a degree
+            // sign a script, as in an `mo`.
+            if let Some(width) = tables::space_character_width(character) {
+                self.ledger.left_out("space-characters", character);
+                self.tree.leaf(Kind::Space { width });
+                items.add(None, None);
+                continue;
+            }
+            if character == '\u{b0}' {
+                let id = self.tree.next_id();
+                crate::read::degree_sign(self.tree, self.input, self.scratch, self.ledger);
+                items.add(None, Some(id));
                 continue;
             }
             let (piece, class, variant) =

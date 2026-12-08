@@ -283,6 +283,424 @@ pub fn rereads_alike(output: &str) -> Result<(), String> {
     }
 }
 
+/// A kind of output that does not come out the same when it is read
+/// again in its own format: the format, a name and the test of whether
+/// the output is of the kind.
+pub type Exclusion = (&'static str, &'static str, fn(&str) -> bool);
+
+/// The kinds of output that [`idempotent`] does not check: each reads
+/// back as a slightly different formula, which writes differently.
+pub const NOT_IDEMPOTENT: &[Exclusion] = &[
+    ("latex", "a vertical bar, which pairs by context", |tex| {
+        tex.contains('|') || tex.contains("\\mid") || tex.contains("\\parallel")
+    }),
+    ("latex", "an empty group", |tex| tex.contains("{}")),
+    (
+        "latex",
+        "a style command around a symbol, or one after another",
+        |tex| {
+            style_arguments(tex)
+                .any(|argument| argument.contains(|character: char| !character.is_alphanumeric()))
+                || STYLE_COMMANDS
+                    .iter()
+                    .any(|command| tex.contains(&format!("}}{command}")))
+        },
+    ),
+    ("latex", "a negated relation spelled with \\not", |tex| {
+        tex.contains("\\not\\")
+    }),
+    (
+        "latex",
+        "a large operator under \\overset or \\underset",
+        |tex| tex.contains("\\overset{") || tex.contains("\\underset{"),
+    ),
+    ("latex", "a script or prime on a space", |tex| {
+        [r"\ _", r"\ ^", r"\ '", r"\,'", r"\,^", r"\,_"]
+            .iter()
+            .any(|base| tex.contains(base))
+    }),
+    ("latex", "text that holds a command or math", |tex| {
+        tex.split("\\text{").skip(1).any(|text| {
+            text.split('}')
+                .next()
+                .is_some_and(|text| text.contains(['\\', '$']))
+        })
+    }),
+    (
+        "latex",
+        "text commands in a row, which read back as one",
+        |tex| tex.contains("}\\text{"),
+    ),
+    ("latex", "an array, whose columns are re-derived", |tex| {
+        tex.contains("\\begin{array}")
+    }),
+    ("latex", "a prime without the item it marks", |tex| {
+        tex.starts_with('\'') || tex.contains("{'")
+    }),
+    ("latex", "a braced number with a script", |tex| {
+        tex.split('{').skip(1).any(|rest| {
+            let number = rest.trim_start_matches(|character: char| {
+                character.is_ascii_digit() || character == '.'
+            });
+            number.len() < rest.len() && (number.starts_with("}_") || number.starts_with("}^"))
+        })
+    }),
+    (
+        "latex",
+        "a stretched delimiter around an operator with limits",
+        |tex| {
+            tex.contains("\\left")
+                && [
+                    "\\max_", "\\min_", "\\sup_", "\\inf_", "\\lim_", "\\sum_", "\\prod_",
+                ]
+                .iter()
+                .any(|operator| tex.contains(operator))
+        },
+    ),
+    ("latex", "a relation braced as an ordinary symbol", |tex| {
+        ["{<", "{>", "{=", "{:"]
+            .iter()
+            .any(|relation| tex.contains(relation))
+    }),
+    ("latex", "\\limits or \\nolimits without scripts", |tex| {
+        ["\\limits", "\\nolimits"].iter().any(|command| {
+            tex.split(command)
+                .skip(1)
+                .any(|rest| !rest.trim_start().starts_with(['_', '^']))
+        })
+    }),
+    ("latex", "brackets that do not pair or nest deep", |tex| {
+        !brackets_pair(tex_tokens(tex))
+    }),
+    (
+        "mathml",
+        "a vertical bar, which pairs by context",
+        |mathml| {
+            ["|</mo>", "‖</mo>", "∣</mo>", "∥</mo>"]
+                .iter()
+                .any(|bar| mathml.contains(bar))
+        },
+    ),
+    ("mathml", "a display or text style switch", |mathml| {
+        mathml.contains("<mstyle displaystyle=")
+    }),
+    (
+        "mathml",
+        "a table of several columns, whose alignment is re-derived",
+        |mathml| mathml.contains("<mtable") && mathml.contains("</mtd><mtd"),
+    ),
+    (
+        "mathml",
+        "an upright name that is not applied as a function",
+        |mathml| mathml.matches("\u{2061}").count() < multi_letter_identifiers(mathml),
+    ),
+    ("mathml", "an italic partial differential", |mathml| {
+        mathml.contains('𝜕')
+    }),
+    (
+        "mathml",
+        "text of spaces only or with a run of spaces",
+        |mathml| {
+            mathml.contains("  ")
+                || mathml.split("<mtext>").skip(1).any(|rest| {
+                    rest.split("</mtext>")
+                        .next()
+                        .is_some_and(|text| text.trim().is_empty())
+                })
+        },
+    ),
+    (
+        "mathml",
+        "relation characters in separate operators",
+        |mathml| {
+            mathml.match_indices("</mo><mo>").any(|(at, pair)| {
+                mathml[..at].ends_with([':', '=', ';'])
+                    && mathml[at + pair.len()..].starts_with([':', '=', '&'])
+            })
+        },
+    ),
+    (
+        "mathml",
+        "brackets that do not pair or nest deep",
+        |mathml| {
+            [
+                "form=\"postfix\">(",
+                "form=\"postfix\">[",
+                "form=\"prefix\">)",
+                "form=\"prefix\">]",
+            ]
+            .iter()
+            .any(|reversed| mathml.contains(reversed))
+                || !brackets_pair(
+                    mathml
+                        .split("<mo")
+                        .skip(1)
+                        .filter_map(|rest| rest.split_once('>'))
+                        .filter_map(|(_, rest)| rest.split("</mo>").next()),
+                )
+        },
+    ),
+    (
+        "mathml",
+        "a LaTeX colour expression or a default attribute, which the reader drops",
+        |mathml| {
+            ["accentunder=\"false\"", "fence=\"false\""]
+                .iter()
+                .any(|attribute| mathml.contains(attribute))
+                || mathml.split("color=\"").skip(1).any(|rest| {
+                    let value = rest.split('"').next().unwrap_or_default();
+                    let hex = value.strip_prefix('#').unwrap_or(value);
+                    hex.is_empty() || !hex.bytes().all(|byte| byte.is_ascii_alphanumeric())
+                })
+        },
+    ),
+    (
+        "mathml",
+        "loose text with a precomposed accented letter",
+        |mathml| {
+            mathml.split("<mi>").skip(1).any(|rest| {
+                let mut letter = rest.chars();
+                matches!(
+                    (letter.next(), letter.next()),
+                    (Some('\u{c0}'..='\u{24f}' | '\u{1e00}'..='\u{1eff}'), Some('<'))
+                )
+            })
+        },
+    ),
+    (
+        "mathml",
+        "a fence of characters that are not delimiters",
+        |mathml| {
+            mathml.split("<mo ").skip(1).any(|rest| {
+                rest.split_once('>').is_some_and(|(attributes, text)| {
+                    attributes.contains("fence=\"true\"")
+                        && !text.starts_with("</mo>")
+                        && !text
+                            .starts_with(|character| "()[]{}⟨⟩⟦⟧⌊⌋⌈⌉|‖∣∥/\\".contains(character))
+                })
+            })
+        },
+    ),
+    (
+        "mathml",
+        "an operator of several invisible operators",
+        |mathml| {
+            mathml.split("<mo").skip(1).any(|rest| {
+                let text = rest
+                    .split_once('>')
+                    .and_then(|(_, rest)| rest.split("</mo>").next())
+                    .unwrap_or_default();
+                text.chars().nth(1).is_some()
+                    && text.chars().all(|c| ('\u{2061}'..='\u{2064}').contains(&c))
+            })
+        },
+    ),
+    (
+        "mathml",
+        "a token with combining accents in a row, beyond those set over it",
+        |mathml| {
+            let accent = |character: char| ('\u{300}'..='\u{36f}').contains(&character);
+            mathml
+                .chars()
+                .zip(mathml.chars().skip(1))
+                .any(|(first, second)| accent(first) && accent(second))
+        },
+    ),
+];
+
+/// The LaTeX commands that set the letter style of their argument.
+const STYLE_COMMANDS: [&str; 9] = [
+    "\\mathrm{",
+    "\\mathbf{",
+    "\\mathit{",
+    "\\mathsf{",
+    "\\mathtt{",
+    "\\mathcal{",
+    "\\boldsymbol{",
+    "\\textbf{",
+    "\\textit{",
+];
+
+/// The arguments of the LaTeX style commands in `tex`, as far as their
+/// first closing brace.
+fn style_arguments(tex: &str) -> impl Iterator<Item = &str> {
+    STYLE_COMMANDS
+        .into_iter()
+        .flat_map(move |command| tex.split(command).skip(1))
+        .filter_map(|rest| rest.split('}').next())
+}
+
+/// Whether every opening bracket among `symbols` is closed by the
+/// matching closing bracket, in order, nested at most 16 deep. A
+/// self-closing element splits into no symbol, so `\left.` and
+/// `\right.` pair with anything.
+fn brackets_pair<'a>(symbols: impl Iterator<Item = &'a str>) -> bool {
+    const PAIRS: [(&str, &str); 8] = [
+        ("(", ")"),
+        ("[", "]"),
+        ("{", "}"),
+        ("\\{", "\\}"),
+        ("⟨", "⟩"),
+        ("\\langle", "\\rangle"),
+        ("\\lfloor", "\\rfloor"),
+        ("\\lceil", "\\rceil"),
+    ];
+    let mut open = Vec::new();
+    for symbol in symbols {
+        if PAIRS.iter().any(|(opening, _)| *opening == symbol) {
+            open.push(symbol);
+            if open.len() > 16 {
+                return false;
+            }
+        } else if let Some((opening, _)) = PAIRS.iter().find(|(_, closing)| *closing == symbol)
+            && open.pop() != Some(opening)
+        {
+            return false;
+        }
+    }
+    open.is_empty()
+}
+
+/// The number of identifiers of more than one character in MathML.
+fn multi_letter_identifiers(mathml: &str) -> usize {
+    mathml
+        .split("<mi>")
+        .skip(1)
+        .filter(|rest| {
+            rest.split("</mi>")
+                .next()
+                .is_some_and(|name| name.chars().nth(1).is_some())
+        })
+        .count()
+}
+
+/// The longest output that [`idempotent`] checks. Reading it again takes
+/// up to three conversions more, which inputs that make long output
+/// would take past the fuzzer's timeout; the classes it finds show in
+/// short output.
+const IDEMPOTENT_MAX_LEN: usize = 4096;
+
+/// Whether output in LaTeX or MathML that is read again in its own
+/// format comes out the same: MathML byte for byte, LaTeX as the same
+/// tokens, so that only the spaces between tokens may differ, or as
+/// LaTeX that reads as the same MathML, so that only braces that group
+/// nothing may differ; a build without MathML output compares the tokens
+/// without their braces. Display LaTeX is read again in display
+/// delimiters. Only output of the converters with default options is
+/// checked, none longer than [`IDEMPOTENT_MAX_LEN`] and none of a kind in
+/// [`NOT_IDEMPOTENT`].
+///
+/// # Errors
+///
+/// Returns the context of the first difference.
+pub fn idempotent(converter: &Converter, output: &str, display: bool) -> Result<(), String> {
+    let target = converter.target();
+    let format = target.name();
+    if !matches!(format, "latex" | "mathml")
+        || output.len() > IDEMPOTENT_MAX_LEN
+        || !Source::ALL
+            .iter()
+            .any(|source| Converter::new(source.clone(), target).as_ref() == Ok(converter))
+        || !Target::ALL.contains(&target)
+    {
+        return Ok(());
+    }
+    let Some(again) = Source::ALL
+        .iter()
+        .find(|source| source.name() == format)
+        .and_then(|source| Converter::new(source.clone(), target).ok())
+    else {
+        return Ok(());
+    };
+    let latex = format == "latex";
+    let delimit = |tex: &str| {
+        if display {
+            format!("$${tex}$$")
+        } else {
+            tex.to_owned()
+        }
+    };
+    let input = if latex {
+        delimit(output)
+    } else {
+        output.to_owned()
+    };
+    let mut workspace = Workspace::new();
+    let second = again.convert(&input, &mut workspace).output.to_owned();
+    let same = if latex {
+        tex_tokens(output).eq(tex_tokens(&second))
+            || if let Ok(to_mathml) = Converter::from_names("latex", "mathml", []) {
+                let first = to_mathml.convert(&input, &mut workspace).output.to_owned();
+                first == to_mathml.convert(&delimit(&second), &mut workspace).output
+            } else {
+                // A build without MathML output compares the tokens
+                // without the braces.
+                let unbraced = |token: &&str| !matches!(*token, "{" | "}");
+                tex_tokens(output)
+                    .filter(unbraced)
+                    .eq(tex_tokens(&second).filter(unbraced))
+            }
+    } else {
+        second == output
+    };
+    // The exclusions are tested only on a difference, which is rare, so
+    // that the check costs the fuzz targets little.
+    if same
+        || NOT_IDEMPOTENT
+            .iter()
+            .any(|(of, _, applies)| *of == format && applies(output))
+    {
+        Ok(())
+    } else {
+        Err(format!(
+            "{format} output changes when read again: {} became {}",
+            around_difference(output, &second),
+            around_difference(&second, output)
+        ))
+    }
+}
+
+/// The tokens of LaTeX as TeX reads them, without the spaces between
+/// them: control words, control symbols and other characters.
+fn tex_tokens(tex: &str) -> impl Iterator<Item = &str> {
+    let mut rest = tex;
+    std::iter::from_fn(move || {
+        rest = rest.trim_start();
+        let mut characters = rest.char_indices();
+        let (_, first) = characters.next()?;
+        let end = match (first, characters.next()) {
+            ('\\', Some((at, next))) if next.is_ascii_alphabetic() => rest[at..]
+                .find(|character: char| !character.is_ascii_alphabetic())
+                .map_or(rest.len(), |len| at + len),
+            ('\\', Some((at, next))) => at + next.len_utf8(),
+            _ => first.len_utf8(),
+        };
+        let (token, after) = rest.split_at(end);
+        rest = after;
+        Some(token)
+    })
+}
+
+/// The text around the first byte at which `text` and `other` differ.
+fn around_difference(text: &str, other: &str) -> String {
+    let at = text
+        .bytes()
+        .zip(other.bytes())
+        .position(|(a, b)| a != b)
+        .unwrap_or(text.len().min(other.len()));
+    let start = (0..=at.saturating_sub(60))
+        .rev()
+        .find(|&i| text.is_char_boundary(i))
+        .unwrap_or(0);
+    format!(
+        "{:?}",
+        head(text.get(start..).unwrap_or_default())
+            .chars()
+            .take(140)
+            .collect::<String>()
+    )
+}
+
 /// A control character other than tab, line feed and carriage return,
 /// or the byte order mark.
 fn is_control(character: char) -> bool {
@@ -360,6 +778,13 @@ pub fn check_with(
         }
         if result.fallbacks.iter().count() != result.fallbacks.len() {
             return Err(fail("the fallback count differs from the fallbacks".into()));
+        }
+        if result.taken_from == TakenFrom::Markup
+            && result.fallbacks.is_empty()
+            && result.left_out().is_empty()
+            && let Err(error) = idempotent(converter, result.output, result.display)
+        {
+            return Err(fail(error));
         }
         let outcome = Outcome::of(&result);
         if Outcome::of(&converter.convert(input, workspace)) != outcome {

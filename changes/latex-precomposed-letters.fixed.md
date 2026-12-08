@@ -1,0 +1,1 @@
+LaTeX input reads a precomposed accented letter, such as `Ò`, as its base letter under the accent, and a styled letter at a place that Unicode leaves free, such as U+1D455, as its plain letter, as MathML input reads them.

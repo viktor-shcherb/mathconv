@@ -281,7 +281,11 @@ impl<'a> Parser<'a> {
             }
             return self.syntax.add(Syn::Number { text: tok.text });
         }
-        if character.is_alphabetic() {
+        // A styled letter of Unicode is a letter, also at the places
+        // that Unicode leaves free, such as U+1D455 for an italic h.
+        if character.is_alphabetic()
+            || (!character.is_ascii() && tables::plain_letter(character).is_some())
+        {
             return self.syntax.add(Syn::Letter { text: tok.text });
         }
         if character == '.' && numbers {
@@ -670,6 +674,9 @@ impl<'a> Parser<'a> {
             Command::Color => {
                 let colour = self.colour();
                 let (content, stop) = self.list(stops);
+                if self.syntax.is_empty_list(content) {
+                    return Some(stop);
+                }
                 let node = self.syntax.node_of(
                     Syn::Style {
                         math_style: None,

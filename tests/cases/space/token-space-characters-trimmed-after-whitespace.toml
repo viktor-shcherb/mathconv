@@ -1,0 +1,5 @@
+input = '''<math><mo form="prefix">   2</mo><mi>x</mi></math>'''
+expected = '''<math><mo form="prefix">2</mo><mi>x</mi></math>'''
+target = "mathml"
+tags = ["space", "output:mathml"]
+origin = "hand-written"

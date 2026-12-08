@@ -117,6 +117,7 @@ an unrecoverable internal error.
 | Characters accounted for | every token character of the input reaches the output or was removed by a named step | cases, arbitrary input, fuzzing |
 | Deterministic            | converting the same input again, alone or in a batch, gives the same result | cases, corpus, arbitrary input, fuzzing |
 | Bounded time             | a conversion takes at most a fixed time plus a time in proportion to the length of the input | arbitrary input, fuzzing |
+| Idempotent               | LaTeX or MathML output read again in its own format comes out the same, outside the listed exclusions | arbitrary input, fuzzing |
 | Renderers accept         | KaTeX and MathJax both accept the converted LaTeX, as described below | cases, combining marks, corpus |
 | Reference match          | the output looks like the reference TeX | cases with `reference`; corpus formulas with a `tex` field |
 
@@ -139,6 +140,49 @@ writer marks each character it writes, directly or through a command. A
 character entered and left unmarked fails the check, which catches
 content that disappears silently. Without the feature the ledger does
 nothing.
+
+**Idempotent.** Output in LaTeX or MathML of a converter with default
+options, at most 4 KiB long, taken from the markup with no fallback and
+with nothing left out by a lowering step, is converted again from its
+format to itself. Longer output would take the fuzz targets past their
+timeout, and the kinds of difference the check finds show in short
+output. MathML must come out byte for byte. LaTeX must come out as
+the same tokens (control words, control symbols and other characters,
+so only spaces may differ), or as LaTeX that converts to the same
+MathML, so that braces that group nothing may differ too: `x^n` and
+`x^{n}` are the same formula. A build without MathML output compares
+the tokens without their braces. Display LaTeX is read again in `$$`
+delimiters.
+
+Some output reads back as a slightly different formula, which the
+writer then writes differently. Each such kind is an exclusion, a named
+test of the output in `NOT_IDEMPOTENT` in
+`crates/mathconv-cases/src/checks.rs`, and output of an excluded kind is
+not checked:
+
+- in both formats, vertical bars, which pair by their context; brackets
+  that do not pair, pair in reverse or nest more than 16 deep;
+- in LaTeX, empty groups; a style command around a symbol or several
+  characters, or two in a row, such as `\mathrm{a}\mathrm{b}`, which
+  read back as one name; a relation negated with `\not`; a large
+  operator under `\overset` or `\underset`; a script or prime on a
+  space command; text that holds a command or math; text commands in a
+  row, which read back as one; `array`, whose
+  column alignment is derived again; a prime without the item it
+  marks; a braced number with a script; `\left` and `\right` around an
+  operator with limits, which the reader sets beside it inline; a
+  relation in braces, set as an ordinary symbol; `\limits` or
+  `\nolimits` without scripts;
+- in MathML, a display or text style switch; a table of several
+  columns, whose alignment is derived again; an upright name that is
+  not applied as a function, from `\mathrm{deg}` among others; the
+  italic partial differential `𝜕`; text that is only spaces or holds a
+  run of them; relation characters in separate operators; a LaTeX
+  colour expression, `accentunder="false"` and `fence="false"`, which
+  the reader drops; a precomposed accented letter of loose text; a
+  fence of characters that are not delimiters; an operator of several
+  invisible operators; combining accents in a row beyond those set
+  over the letter.
 
 **Renderers accept.** The render check runs the LaTeX output through
 KaTeX and MathJax in Node.js, in batches, so that tens of thousands of
