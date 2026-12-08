@@ -21,17 +21,14 @@ pub(super) fn under_over(w: &mut Writer<'_, Latex>, id: NodeId, flags: UnderOver
         .is_some_and(|next| script::starts_with_letter_or_digit(w, next));
     match under_over::shape(w, id) {
         Shape::Limits(limits) => {
-            script::base(w, items.base);
             // In display style an operator whose limits the dictionary
             // moves sets them below and above without `\limits`.
             let shown = limits == Limits::Explicit
                 && !(w.math_style() == MathStyle::Display && moves_limits(w, items.base));
             if shown && !(w.is_blank(items.below) && w.is_blank(items.above)) {
-                let space = w.take_space();
-                w.command("\\limits");
-                if space {
-                    w.ask_space();
-                }
+                script::limited_base(w, items.base, "\\limits");
+            } else {
+                script::base(w, items.base);
             }
             script::scripts(w, items.below, items.above, followed);
         }

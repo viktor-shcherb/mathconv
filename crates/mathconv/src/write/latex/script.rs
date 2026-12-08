@@ -31,7 +31,6 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
             .zip(before)
             .is_some_and(|((sub, sup), before)| attaches(w, before, sub, sup));
     if !attached {
-        base(w, base_id);
         // In display style LaTeX sets the scripts of an operator with
         // movable limits below and above it; scripts beside it need
         // `\nolimits` there, unless the operator is written as an
@@ -41,15 +40,54 @@ pub(super) fn script(w: &mut Writer<'_, Latex>, id: NodeId, right_pairs: u32, le
             && limits(w, base_id) == Some(Limits::Plain)
             && !is_written_ordinary(w, base_id)
         {
-            let space = w.take_space();
-            w.command("\\nolimits");
-            if space {
-                w.ask_space();
-            }
+            limited_base(w, base_id, "\\nolimits");
+        } else {
+            base(w, base_id);
         }
     }
     let followed = after.is_some_and(|next| starts_with_letter_or_digit(w, next));
     pairs(w, tree.children(id).skip(1), right_pairs, false, followed);
+}
+
+/// Writes the base at `id` followed by `control`, `\limits` or
+/// `\nolimits`. These follow only an operator, so an operator that
+/// LaTeX knows only as its character is written in `\mathop`.
+pub(super) fn limited_base(w: &mut Writer<'_, Latex>, id: NodeId, control: &str) {
+    if is_bare_character(w, id) {
+        w.command("\\mathop");
+        w.open_group();
+        w.node(id);
+        w.close_group();
+    } else {
+        base(w, id);
+    }
+    let space = w.take_space();
+    w.command(control);
+    if space {
+        w.ask_space();
+    }
+}
+
+/// Whether the base at `id` is an operator written as its one character
+/// without a class command.
+fn is_bare_character(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    let Kind::Token(Token {
+        class: class @ Class::Operator(operator),
+        text,
+        ..
+    }) = w.tree.kind(w.sole(id))
+    else {
+        return false;
+    };
+    let text = w.texts.get(text);
+    let mut characters = text.chars();
+    let (Some(character), None) = (characters.next(), characters.next()) else {
+        return false;
+    };
+    !matches!(
+        super::spelling(character, class),
+        super::Spelling::Command(_)
+    ) && super::class_command(operator, text, super::reread_form(w, id, operator, text)).is_none()
 }
 
 /// Whether the base at `id` is an operator written in a group or with a

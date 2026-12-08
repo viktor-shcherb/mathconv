@@ -1,0 +1,4 @@
+input = '<math><munder><mo movablelimits="false">⫿</mo><mi>x</mi></munder></math>'
+expected = '\mathop{⫿}\limits_x'
+tags = ["under-over"]
+origin = "hand-written"

@@ -788,12 +788,15 @@ and superscripts do not. Any other base takes its items by rule U4.
 Scripts beside such an operator, as a subscript in the markup sets them,
 are written with `\nolimits` where the operator is in display style, so
 that LaTeX does not set them below and above it; in text style they are
-plain scripts.
+plain scripts. `\limits` and `\nolimits` follow only an operator, so an
+operator that has no command, such as ⫿, is written in `\mathop` before
+them.
 
 | Input                                                                         | Output                |
 |-------------------------------------------------------------------------------|-----------------------|
 | `<math display="block"><msub><mo>∑</mo><mi>i</mi></msub><mi>x</mi></math>`    | `\sum\nolimits_i x`   |
 | `<msub><mo>∑</mo><mi>i</mi></msub><mi>x</mi>`                                 | `\sum_i x`            |
+| `<math display="block"><msup><mo>⫿</mo><mi>x</mi></msup></math>`             | `\mathop{⫿}\nolimits^x` |
 
 ### U2. Accents use the narrow or the wide command
 

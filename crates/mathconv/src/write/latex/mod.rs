@@ -126,7 +126,7 @@ fn fits(body: &str, delimiters: Delimiters) -> bool {
 }
 
 /// How one character of a token is written in math mode.
-enum Spelling {
+pub(super) enum Spelling {
     Char(char),
     Command(&'static str),
     /// A character that math mode has no symbol for, written in `\text{}`
@@ -1095,7 +1095,7 @@ fn math_in_text(w: &mut Writer<'_, Latex>, character: char) {
 }
 
 /// How a character of a token of this class is written in math mode.
-fn spelling(character: char, class: Class) -> Spelling {
+pub(super) fn spelling(character: char, class: Class) -> Spelling {
     match (character, class) {
         // Letters and digits, most of what is written, are themselves.
         _ if character.is_ascii_alphanumeric() => Spelling::Char(character),
