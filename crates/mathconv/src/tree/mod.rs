@@ -182,15 +182,17 @@ impl Tree {
     }
 
     /// Whether a node writes nothing in any format: a token or text
-    /// without characters, a space without width, or a row or unknown
-    /// content of nothing but such nodes.
+    /// without characters, a space without width, or a row, unknown
+    /// content or table of nothing but such nodes, or a phantom of
+    /// nothing, which rewriting leaves out.
     pub fn writes_nothing(&self, id: NodeId, texts: Texts) -> bool {
         match self.kind(id) {
-            Kind::Row | Kind::Unknown => self
+            Kind::Row | Kind::Unknown | Kind::Table { .. } => self
                 .children(id)
                 .all(|child| self.writes_nothing(child, texts)),
             Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => texts.get(text).is_empty(),
             Kind::Space { width } => width == 0,
+            Kind::Phantom { .. } => self.children(id).all(|child| self.is_empty(child)),
             _ => false,
         }
     }

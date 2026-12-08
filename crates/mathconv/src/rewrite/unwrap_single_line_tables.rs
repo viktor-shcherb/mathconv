@@ -1,4 +1,6 @@
-//! Unwraps tables that hold one line: a table of one cell is its cell,
+//! Unwraps tables that hold one line, and leaves out tables that hold
+//! none: a table of cells that write nothing is left out, whatever made
+//! them empty, a table of one cell is its cell,
 //! and a table of equations with one row is the cells of that row one
 //! after another. Such a table only wraps a display equation, or splits
 //! one equation at its relation sign, and looks the same as the line.
@@ -23,8 +25,8 @@ pub const RULE: Rule = Rule {
     visit,
 };
 
-fn changes(tree: &Tree, id: NodeId, kind: Kind, _: Texts) -> bool {
-    matches!(kind, Kind::Table { .. }) && replacement(tree, id, kind).is_some()
+fn changes(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> bool {
+    matches!(kind, Kind::Table { .. }) && replacement(tree, id, kind, texts).is_some()
 }
 
 /// A row of equations that is the whole content of a fence is a row of
@@ -60,7 +62,7 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
         .and_then(|i| context.marks.get(i))
         .copied();
     let fenced = mark == Some(Mark::Fenced) || between_brackets(tree, context);
-    match replacement(tree, id, kind) {
+    match replacement(tree, id, kind, context.texts()) {
         _ if mark == Some(Mark::Body) => Action::Keep,
         // A table of one cell is its cell wherever it stands.
         Some(Action::Replace(_)) if fenced && tree.children(id).take(2).count() > 1 => Action::Keep,
@@ -69,7 +71,10 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
 }
 
 /// What replaces node `id` of kind `kind`, when it is a table of one line.
-fn replacement(tree: &Tree, id: NodeId, kind: Kind) -> Option<Action> {
+fn replacement(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> Option<Action> {
+    if matches!(kind, Kind::Table { .. }) && tree.writes_nothing(id, texts) {
+        return Some(Action::Drop);
+    }
     let Kind::Table {
         role,
         layout,

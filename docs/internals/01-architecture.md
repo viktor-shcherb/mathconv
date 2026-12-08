@@ -802,7 +802,9 @@ A rule:
 The rules run in this order; each belongs to every conversion unless it
 says otherwise:
 
-1. **Unwrap single-line tables.** A table of one cell is
+1. **Unwrap single-line tables.** A table whose cells all write
+   nothing, labels included, is left out, whether its source or an
+   earlier step emptied them. A table of one cell is
    replaced by its cell. A table of equations with one row is replaced by a row of
    its cells. Rows of one empty cell at the end of a table do not count.
    Lines of equations are in display style, so a cell of equations
