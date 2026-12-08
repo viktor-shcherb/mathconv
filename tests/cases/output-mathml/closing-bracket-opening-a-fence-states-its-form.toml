@@ -1,0 +1,6 @@
+input = '\left] \frac{a}{b} \right.'
+expected = '<math><mrow><mo form="prefix">]</mo><mfrac><mi>a</mi><mi>b</mi></mfrac><mo></mo></mrow></math>'
+source = "latex"
+target = "mathml"
+tags = ["output:mathml", "fence"]
+origin = "hand-written"

@@ -102,11 +102,18 @@ impl Lowering<'_> {
     }
 
     /// The text of an `mo` element that is empty or that the dictionary
-    /// lists as a fence in `form`.
+    /// lists as a fence in `form`, the form the element states or else
+    /// one the dictionary lists for it, so that an opening bracket
+    /// closes a fence only when the markup says so.
     fn fence_operator(&mut self, id: u32, form: Form) -> Option<TextRef> {
-        if self.document.element(id)?.name != Name::Mo {
+        let element = self.document.element(id)?;
+        if element.name != Name::Mo {
             return None;
         }
+        let stated = self
+            .document
+            .attribute(element, Attr::Form, self.texts())
+            .and_then(|name| Form::from_name(name.trim()));
         let text = self.joined_text(id);
         let full = self.texts().get(text);
         let start = full.len() - full.trim_start_matches(is_whitespace).len();
@@ -114,7 +121,10 @@ impl Lowering<'_> {
         let text = text.slice(start, end);
         let characters = self.texts().get(text);
         (characters.is_empty()
-            || tables::operator(characters, form)
+            || stated.map_or_else(
+                || tables::forms(characters).has(form),
+                |stated| stated == form,
+            ) && tables::operator(characters, form)
                 .is_some_and(|entry| entry.properties.contains(OperatorProperties::FENCE)))
         .then_some(text)
     }

@@ -1,0 +1,4 @@
+input = '<math><mi>τ</mi><mrow><mo/><mo>(</mo></mrow><mi>x</mi><mrow><mo/><mo>)</mo></mrow></math>'
+expected = '\tau(x)'
+tags = ["fence"]
+origin = "hand-written"

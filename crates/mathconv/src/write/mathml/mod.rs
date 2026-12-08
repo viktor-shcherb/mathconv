@@ -523,13 +523,17 @@ impl Walk<'_> {
             self.out.push_str("<mo></mo>");
             return false;
         }
-        // A delimiter takes the form of its place in the fence.
+        // A delimiter takes the form of its place in the fence, stated
+        // when the dictionary does not list the delimiter in that form,
+        // as for `]` opening a fence.
         if let Class::Operator(mut operator) = token.class {
             let form = self.tree.form_at(position, text, self.texts);
             if operator.form != form {
                 operator = tables::operator_in_form(operator, text, form);
             }
-            operator.stated.set(crate::tree::Stated::FORM, false);
+            operator
+                .stated
+                .set(crate::tree::Stated::FORM, !tables::forms(text).has(form));
             token.class = Class::Operator(operator);
         }
         self.token(id, token, position);
