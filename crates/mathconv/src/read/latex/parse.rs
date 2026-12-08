@@ -294,21 +294,48 @@ impl<'a> Parser<'a> {
             }
         }
         if is_relation_character(character) {
-            // Relation characters side by side, such as `:=` or `=>`, are
-            // one relation, as TeX sets them: it puts no space between
-            // relations.
+            // Relation characters in a row, such as `:=`, `=>` or `: =`,
+            // are one relation, as TeX sets them: it ignores the spaces
+            // between them and puts no space between relations.
             let mut text = tok.text;
+            // Where the joined text starts in the scratch buffer, once
+            // spaces part the characters.
+            let mut copied: Option<usize> = None;
             loop {
                 let next = self.lex.next_raw();
-                if let TokKind::Char(second) = next.kind
+                let (second, spaced) = if next.kind == TokKind::Space {
+                    let after = self.lex.next_raw();
+                    if let TokKind::Char(second) = after.kind
+                        && is_relation_character(second)
+                    {
+                        (second, true)
+                    } else {
+                        self.lex.back(after);
+                        self.lex.back(next);
+                        break;
+                    }
+                } else if let TokKind::Char(second) = next.kind
                     && is_relation_character(second)
-                    && adjacent(text, next.text)
                 {
-                    text = text.extended_to(next.text.end());
+                    (second, !adjacent(text, next.text))
                 } else {
                     self.lex.back(next);
                     break;
+                };
+                if !spaced && copied.is_none() {
+                    text = text.extended_to(next.text.end());
+                    continue;
                 }
+                let start = *copied.get_or_insert_with(|| {
+                    let start = self.lex.scratch.len();
+                    for index in 0..text.end() - text.start() {
+                        let byte = self.lex.get(text).as_bytes().get(index).copied();
+                        self.lex.scratch.extend(byte.map(char::from));
+                    }
+                    start
+                });
+                self.lex.scratch.push(second);
+                text = TextRef::scratch(start, self.lex.scratch.len());
             }
             if text != tok.text {
                 return self

@@ -314,23 +314,8 @@ impl Lowering<'_> {
         self.close_row(row);
     }
 
-    /// Lowers a degree sign as the ring operator in the superscript of
-    /// a script with an empty base, the construct that markup uses for
-    /// it, so that both are written alike.
     fn degree_sign(&mut self) {
-        self.ledger.left_out("degree-sign", '\u{b0}');
-        let start = self.scratch.len();
-        self.scratch.push('\u{2218}');
-        let ring = TextRef::scratch(start, self.scratch.len());
-        let operator = tables::dictionary_operator("\u{2218}", Form::Infix);
-        let script = self.tree.open(Kind::Script {
-            right_pairs: 1,
-            left_pairs: 0,
-        });
-        self.tree.leaf(Kind::Row);
-        self.tree.leaf(Kind::Row);
-        self.leaf(token(Class::Operator(operator), ring, Variant::Normal));
-        self.tree.close(script);
+        crate::read::degree_sign(self.tree, self.input, self.scratch, self.ledger);
     }
 
     /// Lowers token text as one node per run of styled letters of one

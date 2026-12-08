@@ -11,7 +11,8 @@ pub mod latex;
 pub mod mathml;
 
 use crate::ledger::Ledger;
-use crate::tree::{TextRef, Tree};
+use crate::tables;
+use crate::tree::{Class, Form, Kind, TextRef, Texts, Token, Tree, Variant};
 use crate::{FallbackCode, Recorded, TakenFrom};
 
 /// A source format's reader. A conversion parses the input, which may
@@ -67,4 +68,33 @@ pub struct Build<'a> {
     pub scratch: &'a mut String,
     pub fallbacks: &'a mut Vec<Recorded>,
     pub ledger: &'a mut Ledger,
+}
+
+/// Lowers a degree sign as the ring operator in the superscript of a
+/// script with an empty base, as LaTeX writes it with `^\circ`, so that
+/// every way of writing it gives one tree.
+#[cfg(any(feature = "read-latex", feature = "read-mathml"))]
+pub(crate) fn degree_sign(tree: &mut Tree, input: &str, scratch: &mut String, ledger: &mut Ledger) {
+    ledger.left_out("degree-sign", '\u{b0}');
+    let start = scratch.len();
+    scratch.push('\u{2218}');
+    let ring = TextRef::scratch(start, scratch.len());
+    let operator = tables::dictionary_operator("\u{2218}", Form::Infix);
+    let script = tree.open(Kind::Script {
+        right_pairs: 1,
+        left_pairs: 0,
+    });
+    tree.leaf(Kind::Row);
+    tree.leaf(Kind::Row);
+    let texts = Texts { input, scratch };
+    ledger.enter(ring, texts);
+    tree.text_leaf(
+        Kind::Token(Token {
+            class: Class::Operator(operator),
+            text: ring,
+            variant: Variant::Normal,
+        }),
+        texts,
+    );
+    tree.close(script);
 }

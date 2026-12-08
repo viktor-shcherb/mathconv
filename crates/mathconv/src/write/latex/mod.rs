@@ -150,6 +150,9 @@ impl Format for Latex {
             function_name(w, token, text);
             return;
         }
+        if matches!(token.class, Class::Operator(_)) && follows_relation(w, id, text) {
+            w.cancel_space();
+        }
         if matches!(token.class, Class::Operator(_)) && text == "mod" {
             // The modulo operator between two items.
             w.command("\\bmod");
@@ -364,6 +367,16 @@ impl Format for Latex {
     #[inline]
     fn spacing(w: &Writer<'_, Self>, id: NodeId, token: Token, text: &str) -> Option<Operator> {
         let first = *text.as_bytes().first()?;
+        if text == ":"
+            && w.neighbours(id)
+                .1
+                .is_some_and(|next| starts_relation(w, next))
+        {
+            // A colon that another relation character follows is the
+            // start of the one relation they read back as, such as `:=`.
+            let operator = tables::dictionary_operator(":=", Form::Infix);
+            return (!w.is_in_script()).then_some(operator);
+        }
         if is_full_stops(text) {
             let operator = tables::dictionary_operator(".", place_form(w, id, tables::forms(".")));
             return (!w.is_in_script()).then_some(operator);
@@ -1309,6 +1322,33 @@ fn text_command(variant: Variant) -> Option<&'static str> {
         Variant::Monospace => Some("\\texttt"),
         _ => None,
     }
+}
+
+/// Whether a byte is a character that LaTeX input joins with the
+/// relation characters beside it into one relation.
+fn is_relation_character(byte: u8) -> bool {
+    matches!(byte, b':' | b'<' | b'=' | b'>')
+}
+
+/// Whether node `id` is an operator token that starts with a relation
+/// character.
+fn starts_relation(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    matches!(w.tree.kind(id), Kind::Token(Token { class: Class::Operator(_), text, .. })
+        if w.texts.get(text).as_bytes().first().is_some_and(|&byte| is_relation_character(byte)))
+}
+
+/// Whether operator text that starts with a relation character follows
+/// a token that ends in one, node `id` being the operator. LaTeX input
+/// joins them into one relation, as TeX sets them, so they are written
+/// as one, as `:=`.
+fn follows_relation(w: &Writer<'_, Latex>, id: NodeId, text: &str) -> bool {
+    text.as_bytes()
+        .first()
+        .is_some_and(|&byte| is_relation_character(byte))
+        && w.neighbours(id).0.is_some_and(|before| {
+            matches!(w.tree.kind(before), Kind::Token(Token { text, .. })
+                if w.texts.get(text).as_bytes().last().is_some_and(|&byte| is_relation_character(byte)))
+        })
 }
 
 #[cfg(test)]

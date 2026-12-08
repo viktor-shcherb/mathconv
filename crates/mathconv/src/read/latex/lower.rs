@@ -724,6 +724,10 @@ impl Lowering<'_> {
             self.symbol(kept, slot);
             return;
         }
+        if characters == "\u{b0}" {
+            crate::read::degree_sign(self.tree, self.input, self.scratch, self.ledger);
+            return;
+        }
         let single = characters.chars().nth(1).is_none();
         if !tables::is_operator_symbol(characters) && !is_prime(characters) {
             let variant = match self.variant {

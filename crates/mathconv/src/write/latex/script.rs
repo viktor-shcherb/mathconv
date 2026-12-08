@@ -392,10 +392,9 @@ fn is_bare(w: &Writer<'_, Latex>, id: NodeId, brace: bool) -> bool {
         return false;
     };
     let text = w.texts.get(text);
-    let mut characters = text.chars();
-    let letter_or_digit = matches!((characters.next(), characters.next()), (Some(c), None) if c.is_ascii_alphanumeric())
-        && variant_command(variant, text).is_none();
-    (!brace && letter_or_digit)
+    (!brace
+        && matches!(text.as_bytes(), [byte] if byte.is_ascii_alphanumeric())
+        && variant_command(variant, text).is_none())
         || matches!(class, Class::Operator(operator)
             if operator.stated.contains(Stated::FORM)
                 && super::class_written(w, id, operator, text) == Some(""))

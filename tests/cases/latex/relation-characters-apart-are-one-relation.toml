@@ -1,0 +1,5 @@
+input = '''a : = b,\ x < = y,\ f : A \to B'''
+expected = 'a := b, \ x <= y, \ f: A \to B'
+source = "latex"
+tags = ["latex", "row"]
+origin = "hand-written"

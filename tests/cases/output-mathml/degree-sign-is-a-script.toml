@@ -1,0 +1,6 @@
+input = '90°'
+source = "latex"
+target = "mathml"
+expected = '<math><mn>90</mn><msup><mrow/><mo>∘</mo></msup></math>'
+tags = ["output:mathml"]
+origin = "hand-written"
