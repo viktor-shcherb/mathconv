@@ -734,7 +734,7 @@ impl Lowering<'_> {
         if characters.chars().any(tables::is_left_out) {
             // Control characters and invisible format characters never
             // reach the output.
-            let kept = self.without_left_out(text);
+            let kept = self.without_left_out(text, tables::is_left_out);
             if kept.start() == kept.end() {
                 // A place that needs a node keeps an empty row.
                 if slot != Slot::Item {
@@ -1014,9 +1014,10 @@ impl Lowering<'_> {
             self.leaf(Kind::Space { width: 6 });
             return;
         }
-        // Control characters never reach the output.
-        let text = if characters.chars().any(tables::is_left_out) {
-            self.without_left_out(text)
+        // Control characters never reach the output, and invisible
+        // operators are noise in text, as MathML input reads them.
+        let text = if characters.chars().any(is_left_out_of_text) {
+            self.without_left_out(text, is_left_out_of_text)
         } else {
             text
         };
@@ -1081,9 +1082,10 @@ impl Lowering<'_> {
     }
 
     /// Copies the characters of `text` that reach the output to the
-    /// scratch buffer and records the others as left out: control
+    /// scratch buffer and records the others as left out: the
+    /// characters that `left_out` selects, which include the control
     /// characters and invisible format characters.
-    fn without_left_out(&mut self, text: TextRef) -> TextRef {
+    fn without_left_out(&mut self, text: TextRef, left_out: fn(char) -> bool) -> TextRef {
         let start = self.scratch.len();
         let mut offset = 0;
         while let Some(character) = self
@@ -1094,6 +1096,8 @@ impl Lowering<'_> {
             offset += character.len_utf8();
             if tables::is_left_out(character) {
                 self.ledger.left_out("dropped-characters", character);
+            } else if left_out(character) {
+                self.ledger.left_out("invisible-operators", character);
             } else {
                 self.scratch.push(character);
             }
@@ -1353,4 +1357,10 @@ fn is_prime(text: &str) -> bool {
         && text
             .chars()
             .all(|c| matches!(c, '\'' | '\u{2032}'..='\u{2034}' | '\u{2057}'))
+}
+
+/// Whether a character of text is left out: a control character or an
+/// invisible operator.
+fn is_left_out_of_text(character: char) -> bool {
+    tables::is_left_out(character) || matches!(character, '\u{2061}'..='\u{2064}')
 }

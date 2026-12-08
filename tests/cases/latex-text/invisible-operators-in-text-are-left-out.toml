@@ -1,0 +1,6 @@
+input = '\text{a⁡b} + \text⁡x'
+target = "mathml"
+source = "latex"
+expected = '<math><mtext>ab</mtext><mo>+</mo><mtext></mtext><mi>x</mi></math>'
+tags = ["latex:text", "output:mathml"]
+origin = "hand-written"
