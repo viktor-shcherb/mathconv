@@ -70,7 +70,9 @@ an `mstyle` with `displaystyle="true"` around the whole formula is a
 renderer's wrapper and is dropped. `stretchy` on an accent states
 whether it is wide, so `stretchy="true"` over one letter is `\widehat`.
 An `mrow` between a vertical bar and another bracket, such as the ket
-`|x⟩`, is a fence with those delimiters.
+`|x⟩`, is a fence with those delimiters. So is an `mrow` that an empty `mo`
+starts and ends, a fence without delimiters, as `\left.` and
+`\right.` make it.
 
 An element of class `latex` holds a LaTeX command or environment that
 the MathML writer kept as written: an `mtext` with the command name,

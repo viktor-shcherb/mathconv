@@ -346,6 +346,7 @@ const COMMANDS: &[(&str, Command)] = &[
     ("sf", C::FontSwitch(Variant::SansSerif)),
     ("small", C::Ignore(0)),
     ("smash", C::Smash),
+    ("space", C::Space(6)),
     ("sqrt", C::Sqrt),
     ("stackrel", C::Stackrel),
     ("strut", C::Phantom(false, false, true, true)),

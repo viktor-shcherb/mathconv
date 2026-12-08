@@ -221,7 +221,7 @@ impl Lowering<'_> {
             | Name::Msqrt
             | Name::Mroot
                 if element.has_attributes() && self.styled_element(at) => {}
-            Name::Mrow if self.one_sided_fence(at) => {}
+            Name::Mrow if self.delimited_row(at) => {}
             Name::Math | Name::Mrow => self.row_node(id, depth, slot),
             Name::Semantics => match annotation::formula(self.document, id, self.texts()) {
                 Formula::Element(child) => self.element(child, depth + 1, position, slot),

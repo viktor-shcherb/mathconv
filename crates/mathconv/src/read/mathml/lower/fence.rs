@@ -48,11 +48,13 @@ impl Lowering<'_> {
 
     /// Lowers an `mrow` that a fence operator starts and an empty `mo`
     /// ends, or the other way round, as a `Fence` with no delimiter on
-    /// the empty side, as `\left|` and `\right.` make it. So is a row
+    /// the empty side, as `\left|` and `\right.` make it, and one that
+    /// empty `mo` elements start and end as a `Fence` with no delimiter
+    /// on either side, as `\left.` and `\right.` make it. So is a row
     /// between a vertical bar and another fence operator, with no other
     /// fence operator in it, such as the ket `|x⟩`, whose delimiters
     /// would not pair otherwise. Returns whether the row is one.
-    pub(super) fn one_sided_fence(&mut self, at: At) -> bool {
+    pub(super) fn delimited_row(&mut self, at: At) -> bool {
         let document = self.document;
         let mut elements = document
             .children(at.id)
@@ -70,8 +72,9 @@ impl Lowering<'_> {
                     .texts_inside(id)
                     .all(|text| self.texts().get(text.decoded).chars().all(is_whitespace))
         };
-        let one_sided = empty_mo(first) != empty_mo(last);
-        if !one_sided && !self.mismatched_ends(at.id, first, last) {
+        let (empty_first, empty_last) = (empty_mo(first), empty_mo(last));
+        let one_sided = empty_first != empty_last;
+        if !empty_first && !empty_last && !self.mismatched_ends(at.id, first, last) {
             return false;
         }
         let (Some(open), Some(close)) = (
