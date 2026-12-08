@@ -9,8 +9,11 @@
 use arbitrary::Unstructured;
 
 /// The generator stops opening new elements and long runs once the
-/// output is this long.
-const MAX_LEN: usize = 1 << 19;
+/// output is this long. Each input runs through every MathML converter
+/// three times, so the longest one takes about 7 s in a fuzz build on a
+/// laptop, which leaves room under the fuzzer's timeout of 30 s on a
+/// slower CI runner.
+const MAX_LEN: usize = 1 << 18;
 
 /// Nesting of the ordinary productions; the deep chains go further.
 const MAX_DEPTH: usize = 7;
