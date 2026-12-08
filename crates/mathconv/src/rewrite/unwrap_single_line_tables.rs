@@ -11,6 +11,7 @@
 //! writes the line, so that each conversion gives the same output.
 
 use super::{Action, Context, Mark, Reach, Rule, Scope};
+use crate::tables;
 use crate::tree::{
     Class, Features, Kind, Line, MathStyle, NodeId, Style, TableRole, TextRef, Texts, Token, Tree,
     Verbatim, VerbatimForm,
@@ -72,7 +73,7 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
 
 /// What replaces node `id` of kind `kind`, when it is a table of one line.
 fn replacement(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> Option<Action> {
-    if matches!(kind, Kind::Table { .. }) && tree.writes_nothing(id, texts) {
+    if matches!(kind, Kind::Table { .. }) && is_blank(tree, id, texts) {
         return Some(Action::Drop);
     }
     let Kind::Table {
@@ -111,9 +112,7 @@ fn replacement(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> Option<Acti
         row_lines
             .get(index - 1)
             .is_some_and(|&line| line != Line::None)
-            || !(cells
-                .next()
-                .is_some_and(|cell| tree.writes_nothing(cell, texts))
+            || !(cells.next().is_some_and(|cell| is_blank(tree, cell, texts))
                 && cells.next().is_none())
     });
     // A line of equations with display content in more than one cell
@@ -122,7 +121,7 @@ fn replacement(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> Option<Acti
         role == TableRole::Equations
             && tree
                 .children(id)
-                .filter(|&cell| !tree.writes_nothing(cell, texts))
+                .filter(|&cell| !is_blank(tree, cell, texts))
                 .nth(1)
                 .is_some()
             && tree.children(id).any(|cell| tree.is_tall(cell))
@@ -172,4 +171,20 @@ fn between_brackets(tree: &Tree, context: &Context) -> bool {
                 | "\u{2309}"
                 | "\u{230b}"
         )
+}
+
+/// Whether a node shows nothing: it writes nothing, or holds nothing but
+/// invisible operators, which MathML input leaves out of a table.
+fn is_blank(tree: &Tree, id: NodeId, texts: Texts) -> bool {
+    match tree.kind(id) {
+        Kind::Row | Kind::Unknown | Kind::Table { .. } => {
+            tree.children(id).all(|child| is_blank(tree, child, texts))
+        }
+        Kind::Token(Token {
+            class: Class::Operator(_),
+            text,
+            ..
+        }) if tables::is_invisible_operator(texts.get(text)) => true,
+        _ => tree.writes_nothing(id, texts),
+    }
 }
