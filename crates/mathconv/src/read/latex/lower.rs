@@ -876,6 +876,11 @@ impl Lowering<'_> {
             count += 1;
             rest = rest.get(..split).unwrap_or("");
         }
+        // Accents stand over a character that is not an accent.
+        if rest.chars().all(tables::is_combining_accent) {
+            count = 0;
+            rest = self.text(text);
+        }
         if count == 0 {
             lower(self, text, slot);
             return;

@@ -237,6 +237,11 @@ impl Lowering<'_> {
             count += 1;
             rest = rest.get(..split).unwrap_or("");
         }
+        // Accents stand over a character that is not an accent.
+        if rest.chars().all(tables::is_combining_accent) {
+            count = 0;
+            rest = self.texts().get(text);
+        }
         let base_len = rest.len();
         let accents = accents.get(..count).unwrap_or(&[]);
         let mut nodes = [0; tables::MAX_ACCENTS];

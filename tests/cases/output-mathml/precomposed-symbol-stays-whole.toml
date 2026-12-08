@@ -1,0 +1,6 @@
+input = '''= \text{a}΅'''
+source = "latex"
+target = "mathml"
+expected = '<math><mo>=</mo><mtext>a</mtext><mi>΅</mi></math>'
+tags = ["token", "output:mathml"]
+origin = "hand-written"

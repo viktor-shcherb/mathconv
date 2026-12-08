@@ -107,7 +107,7 @@ pub(crate) fn degree_sign(tree: &mut Tree, input: &str, scratch: &mut String, le
 #[cfg(any(feature = "read-latex", feature = "read-mathml"))]
 #[inline]
 pub(crate) fn decomposed_letter(letter: char, scratch: &mut String) -> Option<TextRef> {
-    if letter.is_ascii() {
+    if letter.is_ascii() || !letter.is_alphabetic() {
         return None;
     }
     let mut base = letter;
