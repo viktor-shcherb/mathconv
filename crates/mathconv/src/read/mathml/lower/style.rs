@@ -5,7 +5,7 @@
 use super::{At, Inherited, Lowering, MAX_DEPTH, RowItems, is_dropped};
 use crate::read::mathml::annotation::{self, Formula};
 use crate::read::mathml::names::{Attr, Name};
-use crate::read::mathml::parse::{Element, ItemData};
+use crate::read::mathml::parse::Element;
 use crate::tables;
 use crate::tables::is_left_out;
 use crate::tree::{
@@ -188,11 +188,7 @@ impl Lowering<'_> {
         if block {
             return;
         }
-        let styled = self
-            .document
-            .descendants(root)
-            .any(|item| matches!(item, ItemData::Element(element) if element.name == Name::Mstyle));
-        if !styled {
+        if !self.document.styled() {
             return;
         }
         if !self.display_neutral(root, 0, true) {

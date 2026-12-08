@@ -578,88 +578,130 @@ impl Lowering<'_> {
     /// position, the operator dictionary, and the property attributes.
     pub(super) fn operator(&self, element: Element, text: TextRef, position: Position) -> Operator {
         let texts = self.texts();
-        let form = self.tree.form_at(position, texts.get(text), texts);
-        let attribute = self
-            .document
-            .attribute(element, Attr::Form, texts)
-            .and_then(|name| Form::from_name(name.trim()));
-        let mut operator = tables::dictionary_operator(texts.get(text), attribute.unwrap_or(form));
-        operator.stated.set(Stated::FORM, attribute.is_some());
+        let characters = texts.get(text);
+        let form = self.tree.form_at(position, characters, texts);
         if !element.has_attributes() {
-            return operator;
+            return tables::dictionary_operator(characters, form);
         }
-        for (name, property) in [
-            (Attr::Stretchy, OperatorProperties::STRETCHY),
-            (Attr::LargeOp, OperatorProperties::LARGE_OPERATOR),
-            (Attr::MovableLimits, OperatorProperties::MOVABLE_LIMITS),
-            (Attr::Fence, OperatorProperties::FENCE),
-            (Attr::Separator, OperatorProperties::SEPARATOR),
-            (Attr::Accent, OperatorProperties::ACCENT),
-        ] {
-            match self.document.attribute(element, name, texts).map(str::trim) {
-                Some("true") => {
-                    operator.properties.set(property, true);
+        // The attributes the operator states, each the first of its name.
+        let mut stated_form = None;
+        let [mut before, mut after, mut least, mut greatest] = [None; 4];
+        let (mut on, mut off, mut seen) = (
+            OperatorProperties::NONE,
+            OperatorProperties::NONE,
+            OperatorProperties::NONE,
+        );
+        let mut stretch_stated = false;
+        for attribute in self.document.attributes(element) {
+            let value = texts.get(attribute.value).trim();
+            let property = match attribute.name {
+                Attr::Form => {
+                    stated_form = stated_form.or_else(|| Some(Form::from_name(value)));
+                    continue;
+                }
+                Attr::LSpace => {
+                    before = before.or(Some(value));
+                    continue;
+                }
+                Attr::RSpace => {
+                    after = after.or(Some(value));
+                    continue;
+                }
+                Attr::MinSize => {
+                    least = least.or(Some(value));
+                    continue;
+                }
+                Attr::MaxSize => {
+                    greatest = greatest.or(Some(value));
+                    continue;
+                }
+                Attr::Stretchy => OperatorProperties::STRETCHY,
+                Attr::LargeOp => OperatorProperties::LARGE_OPERATOR,
+                Attr::MovableLimits => OperatorProperties::MOVABLE_LIMITS,
+                Attr::Fence => OperatorProperties::FENCE,
+                Attr::Separator => OperatorProperties::SEPARATOR,
+                Attr::Accent => OperatorProperties::ACCENT,
+                _ => continue,
+            };
+            if seen.contains(property) {
+                continue;
+            }
+            seen = seen.union(property);
+            match value {
+                "true" => {
+                    on = on.union(property);
                     // An accent stated to stretch is wide over any base.
                     // An operator among other items, such as a fence,
                     // stretches whatever its statement.
-                    if name == Attr::Stretchy && position.count == 1 {
-                        operator.stated.set(Stated::STRETCH, true);
-                    }
+                    stretch_stated |=
+                        property == OperatorProperties::STRETCHY && position.count == 1;
                 }
                 // `accent="false"` says where a browser puts the mark, not
                 // that it is no accent, so it leaves the property alone.
-                Some("false")
-                    if name != Attr::Accent
-                        && !(name == Attr::MovableLimits && self.inherited.whole_display) =>
+                "false"
+                    if property != OperatorProperties::ACCENT
+                        && !(property == OperatorProperties::MOVABLE_LIMITS
+                            && self.inherited.whole_display) =>
                 {
-                    operator.properties.set(property, false);
+                    off = off.union(property);
                     // An accent that does not stretch stays narrow over a
                     // wide base.
-                    if name == Attr::Stretchy {
-                        operator.stated.set(Stated::STRETCH, true);
-                    }
+                    stretch_stated |= property == OperatorProperties::STRETCHY;
                 }
                 _ => {}
             }
         }
-        let size = |attribute| {
-            self.document
-                .attribute(element, attribute, texts)
-                .map(super::style::length_width)
-        };
-        // Spaces on both sides of an operator stated infix, those
-        // of a relation, a binary or large operator, punctuation, an
-        // ordinary symbol or the colon of `\colon`, set it in that TeX
-        // atom class, and no space on an operator stated prefix or
-        // postfix is the space TeX leaves at the ends of a row. Other
-        // spaces are left to the renderer: producers set them for the
-        // look of a formula more than for its classes.
+        let attribute = stated_form.flatten();
+        let mut operator = tables::dictionary_operator(characters, attribute.unwrap_or(form));
+        operator.stated.set(Stated::FORM, attribute.is_some());
+        if stretch_stated {
+            operator.stated.set(Stated::STRETCH, true);
+        }
+        operator.properties = operator.properties.without(off).union(on);
         if let Some(form) = attribute
-            && let (Some(before), Some(after)) = (size(Attr::LSpace), size(Attr::RSpace))
-            && if form == Form::Infix {
-                matches!((before, after), (5, 5) | (4, 4) | (3, 3) | (0, 3 | 0))
-                    || (before, after) == (2, 6) && texts.get(text) == ":"
-            } else {
-                (before, after) == (0, 0)
-            }
-            && let (Ok(before), Ok(after)) = (u8::try_from(before), u8::try_from(after))
-            && (before, after) != (operator.space_before, operator.space_after)
+            && let (Some(before), Some(after)) = (before, after)
+            && let Some(spaces) = stated_spaces(form, before, after, characters)
+            && spaces != (operator.space_before, operator.space_after)
         {
-            operator.space_before = before;
-            operator.space_after = after;
+            (operator.space_before, operator.space_after) = spaces;
             operator.properties = operator
                 .properties
                 .without(OperatorProperties::DICTIONARY_SPACING);
         }
         // A delimiter whose least and greatest size are one size of
         // `\big` to `\Bigg` has that fixed size.
-        if let (Some(least), Some(greatest)) = (size(Attr::MinSize), size(Attr::MaxSize))
-            && least == greatest
+        if let (Some(least), Some(greatest)) = (least, greatest)
+            && let least = super::style::length_width(least)
+            && least == super::style::length_width(greatest)
         {
             operator.size = delimiter_size(least);
         }
         operator
     }
+}
+
+/// The spaces in eighteenths of an em, `before` and `after` as stated,
+/// that set an operator stated in `form` in a TeX atom class: equal spaces
+/// on both sides of an infix operator, those of a relation, a binary or
+/// large operator, punctuation, an ordinary symbol or the colon of
+/// `\colon`, and no space on a prefix or postfix operator, the space TeX
+/// leaves at the ends of a row. Other spaces are left to the renderer:
+/// producers set them for the look of a formula more than for its
+/// classes.
+fn stated_spaces(form: Form, before: &str, after: &str, text: &str) -> Option<(u8, u8)> {
+    let spaces = (
+        super::style::length_width(before),
+        super::style::length_width(after),
+    );
+    let classed = if form == Form::Infix {
+        matches!(spaces, (5, 5) | (4, 4) | (3, 3) | (0, 3 | 0)) || spaces == (2, 6) && text == ":"
+    } else {
+        spaces == (0, 0)
+    };
+    if !classed {
+        return None;
+    }
+    Some((u8::try_from(spaces.0).ok()?, u8::try_from(spaces.1).ok()?))
 }
 
 /// The fixed size of a delimiter of `width` eighteenths of an em: the

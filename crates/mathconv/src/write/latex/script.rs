@@ -367,13 +367,7 @@ fn leading_primes(w: &Writer<'_, Latex>, id: NodeId) -> Option<usize> {
 fn part(w: &mut Writer<'_, Latex>, marker: char, id: NodeId, brace: bool) {
     w.char(marker);
     w.in_script(|w| {
-        // An operator written in a group of its own is the whole script.
-        let grouped = matches!(
-            w.tree.kind(id),
-            Kind::Token(Token { class: Class::Operator(operator), text, .. })
-                if super::class_written(w, id, operator, w.texts.get(text)) == Some("")
-        );
-        if (!brace && is_letter_or_digit(w, id)) || grouped {
+        if (!brace && is_letter_or_digit(w, id)) || is_own_group(w, id) {
             w.node(id);
         } else {
             w.open_group();
@@ -381,6 +375,16 @@ fn part(w: &mut Writer<'_, Latex>, marker: char, id: NodeId, brace: bool) {
             w.close_group();
         }
     });
+}
+
+/// Whether node `id` is an operator written in a group of its own, which
+/// is the whole script.
+fn is_own_group(w: &Writer<'_, Latex>, id: NodeId) -> bool {
+    matches!(
+        w.tree.kind(id),
+        Kind::Token(Token { class: Class::Operator(operator), text, .. })
+            if super::class_written(w, id, operator, w.texts.get(text)) == Some("")
+    )
 }
 
 /// Whether node `id` is written as exactly one Latin letter or digit.

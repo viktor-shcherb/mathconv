@@ -728,12 +728,11 @@ pub(super) fn class_written(
     operator: Operator,
     text: &str,
 ) -> Option<&'static str> {
+    if !operator.stated.contains(Stated::FORM) {
+        return None;
+    }
     let relation_bar = matches!(text, "\u{2223}" | "\u{2225}") && operator.form != Form::Infix;
-    if text == "mod"
-        || relation_bar
-        || size_command(operator, text).is_some()
-        || !operator.stated.contains(Stated::FORM)
-    {
+    if text == "mod" || relation_bar || size_command(operator, text).is_some() {
         return None;
     }
     class_command(operator, text, reread_form(w, id, operator, text))

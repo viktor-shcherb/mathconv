@@ -62,12 +62,18 @@ impl Lowering<'_> {
         let (Some(first), Some(last)) = (elements.next(), elements.last()) else {
             return false;
         };
-        // One of the two is an empty `mo`, which most rows rule out
-        // before any text is joined.
-        let empty_mo = |id: u32| {
+        let is_mo = |id: u32| {
             document
                 .element(id)
                 .is_some_and(|element| element.name == Name::Mo)
+        };
+        if !is_mo(first) && !is_mo(last) {
+            return false;
+        }
+        // One of the two is an empty `mo`, which most rows rule out
+        // before any text is joined.
+        let empty_mo = |id: u32| {
+            is_mo(id)
                 && document
                     .texts_inside(id)
                     .all(|text| self.texts().get(text.decoded).chars().all(is_whitespace))
@@ -119,6 +125,18 @@ impl Lowering<'_> {
                 .is_some_and(|element| element.name == Name::Mo)
         };
         if first == last || !is_mo(first) || !is_mo(last) {
+            return false;
+        }
+        // Most rows between two `mo` elements are between brackets that
+        // pair, without a bar at either end.
+        let has_bar = |id: u32| {
+            document.texts_inside(id).any(|piece| {
+                self.texts()
+                    .get(piece.decoded)
+                    .contains(['|', '\u{2016}', '\u{2223}', '\u{2225}'])
+            })
+        };
+        if !has_bar(first) && !has_bar(last) {
             return false;
         }
         let (open, close) = (self.joined_text(first), self.joined_text(last));

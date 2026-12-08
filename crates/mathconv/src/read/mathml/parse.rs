@@ -20,6 +20,8 @@ pub struct Document {
     open: Vec<u32>,
     /// The number of `math` elements that follow the first one.
     extra_math: u32,
+    /// Whether it holds an `mstyle` element.
+    styled: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -77,6 +79,11 @@ impl Document {
     /// The number of `math` elements after the root, which are ignored.
     pub fn extra_math(&self) -> u32 {
         self.extra_math
+    }
+
+    /// Whether the document holds an `mstyle` element.
+    pub fn styled(&self) -> bool {
+        self.styled
     }
 
     /// The root `math` element, when the input has one.
@@ -146,13 +153,18 @@ impl Document {
 
     /// The reference to the value of an element's attribute.
     pub fn attribute_ref(&self, element: Element, name: Attr) -> Option<TextRef> {
-        let start = usize::try_from(element.attributes_start).ok()?;
-        let end = start.checked_add(usize::try_from(element.attributes_len).ok()?)?;
-        self.attributes
-            .get(start..end)?
+        self.attributes(element)
             .iter()
             .find(|attribute| attribute.name == name)
             .map(|attribute| attribute.value)
+    }
+
+    /// The attributes of an element that the reader uses, in the order
+    /// they are written.
+    pub fn attributes(&self, element: Element) -> &[Attribute<Attr>] {
+        let start = usize::try_from(element.attributes_start).unwrap_or(usize::MAX);
+        let end = start.saturating_add(usize::try_from(element.attributes_len).unwrap_or(0));
+        self.attributes.get(start..end).unwrap_or_default()
     }
 
     fn get(&self, id: u32) -> Option<&Item> {
@@ -169,6 +181,7 @@ pub fn parse(input: &str, document: &mut Document, scratch: &mut String) {
     document.attributes.clear();
     document.open.clear();
     document.extra_math = 0;
+    document.styled = false;
     let mut parser = Parser {
         input,
         document,
@@ -269,6 +282,7 @@ impl Parser<'_> {
         }
         self.merge_target = None;
         let id = count(self.document.items.len());
+        self.document.styled |= name == Name::Mstyle;
         self.document.items.push(Item {
             data: ItemData::Element(Element {
                 name,

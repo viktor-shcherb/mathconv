@@ -321,6 +321,9 @@ fn ask(tree: &Tree, rules: &[Rule], asked: u32, texts: Texts) -> u32 {
         return changing;
     }
     for id in 0..tree.next_id() {
+        if changing == asked {
+            break;
+        }
         let kind = tree.kind(id);
         for (bit, rule) in rules.iter().enumerate() {
             if (changing | !asked) & (1 << bit) == 0 && (rule.changes)(tree, id, kind, texts) {

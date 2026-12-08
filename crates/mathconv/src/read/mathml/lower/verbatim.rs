@@ -23,7 +23,10 @@ impl Lowering<'_> {
         let marked = self
             .document
             .attribute(at.element, Attr::Class, self.texts())
-            .is_some_and(|names| names.split_ascii_whitespace().any(|name| name == "latex"));
+            .is_some_and(|names| {
+                names.contains("latex")
+                    && names.split_ascii_whitespace().any(|name| name == "latex")
+            });
         if !marked {
             return false;
         }
