@@ -653,6 +653,10 @@ impl<'a> Parser<'a> {
             }
             Command::MathStyle(style) => {
                 let (content, stop) = self.list(stops);
+                // A switch with nothing after it in its group sets nothing.
+                if self.syntax.is_empty_list(content) {
+                    return Some(stop);
+                }
                 let node = self.syntax.node_of(
                     Syn::Style {
                         math_style: Some(style),

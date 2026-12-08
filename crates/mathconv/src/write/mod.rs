@@ -987,6 +987,71 @@ impl<'a, F: Format> Writer<'a, F> {
         self.pending_space = true;
     }
 
+    /// Whether node `id` is an operator token that starts with a
+    /// relation character.
+    pub fn starts_relation(&self, id: NodeId) -> bool {
+        matches!(self.tree.kind(id), Kind::Token(Token { class: Class::Operator(_), text, .. })
+            if self.texts.get(text).as_bytes().first().is_some_and(|&byte| is_relation_character(byte)))
+    }
+
+    /// Whether operator text that starts with a relation character
+    /// follows a token that ends in one, node `id` being the operator.
+    /// Relation characters in a row read as one relation, as TeX sets
+    /// them, so they are written as one, as `:=`.
+    pub fn follows_relation(&self, id: NodeId, text: &str) -> bool {
+        text.as_bytes()
+            .first()
+            .is_some_and(|&byte| is_relation_character(byte))
+            && self.after_relation(id)
+    }
+
+    /// Whether the item before node `id` is a token that ends in a
+    /// relation character.
+    fn after_relation(&self, id: NodeId) -> bool {
+        self.neighbours(id).0.is_some_and(|before| {
+            matches!(self.tree.kind(before), Kind::Token(Token { text, .. })
+                if self.texts.get(text).as_bytes().last().is_some_and(|&byte| is_relation_character(byte)))
+        })
+    }
+
+    /// The spacing of operator `operator`, of text `text`, at node `id`.
+    /// Relation characters in a row are written as one relation, as
+    /// `:=`: no space between them, and a colon that starts them takes
+    /// the spacing of `:=`.
+    #[inline]
+    pub fn relation_spacing(&self, id: NodeId, text: &str, operator: Operator) -> Operator {
+        if text
+            .as_bytes()
+            .first()
+            .is_some_and(|&byte| is_relation_character(byte))
+        {
+            self.relation_run_spacing(id, text, operator)
+        } else {
+            operator
+        }
+    }
+
+    #[cold]
+    fn relation_run_spacing(&self, id: NodeId, text: &str, operator: Operator) -> Operator {
+        let before = self.after_relation(id);
+        let after = self
+            .neighbours(id)
+            .1
+            .is_some_and(|next| self.starts_relation(next));
+        let mut spaced = if text == ":" && after {
+            tables::dictionary_operator(":=", Form::Infix)
+        } else {
+            operator
+        };
+        if before {
+            spaced.space_before = 0;
+        }
+        if after {
+            spaced.space_after = 0;
+        }
+        spaced
+    }
+
     /// The last character written, unless the output is empty or at the
     /// start of a group, or ends with a control word or a function name.
     pub fn last_char(&self) -> Option<char> {
@@ -1243,6 +1308,12 @@ fn needs_guard(text: &str, at: usize) -> bool {
         tables::is_left_out(character)
             || (character == '<' && characters.next().is_some_and(starts_tag))
     })
+}
+
+/// Whether a byte is a character that joins the relation characters
+/// beside it into one relation.
+fn is_relation_character(byte: u8) -> bool {
+    matches!(byte, b':' | b'<' | b'=' | b'>')
 }
 
 #[cfg(test)]

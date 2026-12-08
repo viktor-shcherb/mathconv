@@ -218,12 +218,22 @@ impl Lowering<'_> {
         let end = full.trim_end_matches(is_whitespace).len().max(start);
         let text = text.slice(start, end);
         let characters = self.texts().get(text);
+        // The form and the fence property that the element states count
+        // as the dictionary's, as for a divides sign stated as a fence.
+        let fence = || {
+            tables::operator(characters, form)
+                .is_some_and(|entry| entry.properties.contains(OperatorProperties::FENCE))
+                || stated == Some(form)
+                    && self
+                        .document
+                        .attribute(element, Attr::Fence, self.texts())
+                        .is_some_and(|value| value.trim() == "true")
+        };
         (characters.is_empty()
             || stated.map_or_else(
                 || tables::forms(characters).has(form),
                 |stated| stated == form,
-            ) && tables::operator(characters, form)
-                .is_some_and(|entry| entry.properties.contains(OperatorProperties::FENCE)))
+            ) && fence())
         .then_some(text)
     }
 

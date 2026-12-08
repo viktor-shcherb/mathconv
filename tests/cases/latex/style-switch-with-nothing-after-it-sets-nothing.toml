@@ -1,0 +1,6 @@
+input = '''\left[\textstyle a\displaystyle\right]'''
+expected = '''<math><mrow><mo>[</mo><mstyle displaystyle="false" scriptlevel="0"><mi>a</mi></mstyle><mo>]</mo></mrow></math>'''
+source = "latex"
+target = "mathml"
+tags = ["latex", "style"]
+origin = "hand-written"

@@ -719,6 +719,8 @@ fn is_opener(tree: &Tree, id: NodeId, marks: &[Mark], texts: Texts) -> bool {
 
 /// Whether the delimiter at `id` stretches. A bar between items has no
 /// stretching in the dictionary, but a bar that delimits a fence does.
+/// An operator that its source sets as an ordinary symbol, as TeX sets
+/// `|`, never stretches.
 fn stretchy(tree: &Tree, id: NodeId, opening: bool, texts: Texts) -> bool {
     let Kind::Token(Token {
         class: Class::Operator(operator),
@@ -733,6 +735,9 @@ fn stretchy(tree: &Tree, id: NodeId, opening: bool, texts: Texts) -> bool {
         classify(texts.get(text)),
         Some((Family::Bar | Family::DoubleBar, Role::Either))
     );
+    if operator.stated.contains(Stated::ORDINARY) {
+        return false;
+    }
     let entry = plain_bar(texts.get(text));
     operator.properties.contains(OperatorProperties::STRETCHY)
         || (bar

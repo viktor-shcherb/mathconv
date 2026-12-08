@@ -1,0 +1,4 @@
+input = '''<math><mrow><mo form="prefix" fence="true" stretchy="true">∣</mo><mi>n</mi><mo>⟩</mo></mrow></math>'''
+expected = '''\left|n\right\rangle'''
+tags = ["fence"]
+origin = "hand-written"

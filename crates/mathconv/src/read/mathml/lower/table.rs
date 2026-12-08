@@ -470,6 +470,15 @@ impl Lowering<'_> {
         display: Option<bool>,
     ) -> Shape {
         self.drop_padding(base);
+        let stated = self.states_equation_columns(table, base);
+        if stated {
+            // A table that states right and left in turn for each of its
+            // columns, as lines of equations align, has no padding to
+            // drop.
+            for facts in self.columns.iter_mut().skip(base) {
+                facts.keep = true;
+            }
+        }
         self.merge_relations(base);
         // The columns alternate right and left as they stand, or once the
         // padding is gone.
@@ -482,6 +491,14 @@ impl Lowering<'_> {
                 .enumerate()
                 .all(|(index, facts)| facts.decided() == side_of(index));
         self.reindex(table, base);
+        if stated {
+            // Its blank columns are empty sides of the lines.
+            for facts in self.columns.iter_mut().skip(base) {
+                if facts.filled == 0 {
+                    facts.side = Some(facts.default);
+                }
+            }
+        }
         let mut shape = self.classify(base, seen, display, stand);
         // The last column of a table of equations that holds nothing but
         // the numbers of the lines, in parentheses, is their label.
@@ -570,6 +587,27 @@ impl Lowering<'_> {
         for facts in self.columns.iter_mut().skip(base).filter(|c| c.keep) {
             facts.default = words.next().map_or(Align::Center, align);
         }
+    }
+
+    /// Whether the `columnalign` list of the table states right and left
+    /// in turn, one for each of its columns, which are more than one.
+    fn states_equation_columns(&self, table: Element, base: usize) -> bool {
+        let every = self.columns.len() - base;
+        let texts = Texts {
+            input: self.input,
+            scratch: self.scratch,
+        };
+        every >= 2
+            && self
+                .document
+                .attribute(table, Attr::ColumnAlign, texts)
+                .is_some_and(|list| {
+                    let mut count = 0;
+                    list.split_ascii_whitespace().all(|word| {
+                        count += 1;
+                        word == if count % 2 == 1 { "right" } else { "left" }
+                    }) && count == every
+                })
     }
 
     fn set_keep(&mut self, index: usize, keep: bool) {

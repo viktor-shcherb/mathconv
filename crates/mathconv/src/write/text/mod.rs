@@ -84,9 +84,12 @@ impl Format for Text {
     }
 
     /// No operator gets spaces inside a script.
-    fn spacing(w: &Writer<'_, Self>, _id: NodeId, token: Token, _text: &str) -> Option<Operator> {
+    #[inline]
+    fn spacing(w: &Writer<'_, Self>, id: NodeId, token: Token, text: &str) -> Option<Operator> {
         match token.class {
-            Class::Operator(operator) if !w.is_in_script() => Some(operator),
+            Class::Operator(operator) if !w.is_in_script() => {
+                Some(w.relation_spacing(id, text, operator))
+            }
             _ => None,
         }
     }
