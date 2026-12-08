@@ -731,10 +731,24 @@ impl Lowering<'_> {
     /// identifier. A bracket written plainly does not stretch.
     fn symbol(&mut self, text: TextRef, slot: Slot) {
         let characters = self.text(text);
-        if characters.chars().any(tables::is_left_out) {
+        // Invisible operators among other characters are noise, as
+        // MathML input reads them.
+        let noise = characters.chars().nth(1).is_some()
+            && !tables::is_invisible_operator(characters)
+            && characters
+                .chars()
+                .any(|c| matches!(c, '\u{2061}'..='\u{2064}'));
+        if noise || characters.chars().any(tables::is_left_out) {
             // Control characters and invisible format characters never
             // reach the output.
-            let kept = self.without_left_out(text, tables::is_left_out);
+            let kept = self.without_left_out(
+                text,
+                if noise {
+                    is_left_out_of_text
+                } else {
+                    tables::is_left_out
+                },
+            );
             if kept.start() == kept.end() {
                 // A place that needs a node keeps an empty row.
                 if slot != Slot::Item {

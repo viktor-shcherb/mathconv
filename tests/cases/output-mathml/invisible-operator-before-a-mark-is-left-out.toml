@@ -1,0 +1,6 @@
+input = "a \u2061\u0341"
+source = "latex"
+target = "mathml"
+expected = '<math><mi>a</mi><mi>́</mi></math>'
+tags = ["token", "output:mathml"]
+origin = "hand-written"
