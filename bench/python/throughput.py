@@ -25,7 +25,7 @@ from pathlib import Path
 
 import mathconv
 
-TARGETS = ["latex", "text"]
+TARGETS = ["latex", "text", "mathml"]
 # Timed repetitions per run, of which the best counts.
 REPETITIONS = 9
 # A repetition lasts at least this long, in seconds.

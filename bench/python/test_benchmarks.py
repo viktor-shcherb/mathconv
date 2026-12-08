@@ -18,7 +18,7 @@ ONE_TOKEN = "<math><mi>x</mi></math>"
 TYPICAL = "<math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></math>"
 
 BATCH_SIZES = {"10": 10, "400": 400}
-TARGETS = ["latex", "text"]
+TARGETS = ["latex", "text", "mathml"]
 
 
 def _batch(size: int) -> list[str]:

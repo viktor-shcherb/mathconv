@@ -166,7 +166,7 @@ regression to a kind of input instead.
 The `python` job installs the built wheel and runs `bench/python/`
 with `pytest-codspeed`: `convert` on a formula of one element and on a
 typical one, and `Converter.convert_batch` and `result_batch` on the
-first 10 and the first 400 formulas of `scripts.txt`, each for both
+first 10 and the first 400 formulas of `scripts.txt`, each for every
 targets. These measure what a Python user calls, including the call and
 the creation of the returned strings and `Result` objects, so a change
 to the binding shows here and not in the Rust benchmarks.

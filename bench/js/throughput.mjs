@@ -22,7 +22,7 @@ import { pathToFileURL } from "node:url";
 const [packageDirectory, runs, formulasDirectory] = process.argv.slice(2);
 const mathconv = await import(pathToFileURL(join(resolve(packageDirectory), "node.js")).href);
 
-const TARGETS = ["latex", "text"];
+const TARGETS = ["latex", "text", "mathml"];
 // Timed repetitions per run, of which the best counts.
 const REPETITIONS = 9;
 // A repetition lasts at least this long, in milliseconds.
