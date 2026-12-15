@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: cargo
+    directories: ["/", "/fuzz"]
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      cargo:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directories: ["/tools/render-check", "/crates/mathconv-wasm/tests"]
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
