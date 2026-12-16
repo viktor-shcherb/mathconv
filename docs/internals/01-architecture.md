@@ -762,9 +762,15 @@ Consecutive rules that look only at the node they visit share one
 pass. A rule that reads the other items of a row, such as the siblings
 of the node it visits, runs in a pass of its own, so that it reads the
 items as the rules before it left them. Before the passes, one scan
-over the tree asks each rule whether it may change any node; a pass
-runs only when one of its rules may, and a tree that no rule changes is
-not copied. After a pass, the scan asks the rules after it again.
+over the tree asks each rule, node by node, whether it may change the
+node or one of its children, and lists those nodes with the rules that
+may. A pass runs only when one of its rules is listed, and a tree that
+no rule changes is not copied. After a pass, the scan asks the rules
+after it again. The walk copies a node with everything inside it as it
+stands, without offering it to the rules, when neither the node, a node
+inside it nor its parent is listed for a rule of the pass and no rule
+has left a mark on it, so a pass costs little beyond the nodes it
+changes.
 
 Most formulas need no rule, so the scan asks only the rules that could
 apply. The tree records its **features** as nodes are stored: a table,
@@ -777,7 +783,9 @@ scanned at all. The tree records the features itself, so every reader
 supplies them, and a token stored without its text counts as having
 every feature that a text can give. Builds with debug assertions, which
 the tests and the fuzz targets use, also ask every rule and check that
-no rule left out would have changed the tree.
+no rule left out would have changed the tree, and walk every node of
+each pass again to check that the copied nodes come out as the rules
+would have left them.
 
 Each rule also states the conversions it belongs to, by the names of
 their formats: every conversion, those from certain source formats, or

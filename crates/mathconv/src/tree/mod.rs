@@ -82,7 +82,7 @@ pub struct FenceParts {
 
 /// Column specifications and row lines of one table, as ranges of the
 /// side arrays of the tree.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct TableLayout {
     columns_start: u32,
     columns_len: u32,
@@ -553,6 +553,43 @@ impl Tree {
         };
         self.record(kind, Some(texts));
         self.push(node)
+    }
+
+    /// Appends node `id` of `from` with everything inside it, as they
+    /// are, and returns the copy. The tree takes all of `from`'s
+    /// features, which hold those of the copied nodes.
+    pub fn copy_subtree(&mut self, from: &Tree, id: NodeId) -> NodeId {
+        let copy = self.next_id();
+        let range = from.subtree(id);
+        let nodes = usize::try_from(range.start)
+            .ok()
+            .zip(usize::try_from(range.end).ok())
+            .and_then(|(start, end)| from.nodes.get(start..end))
+            .unwrap_or(&[]);
+        for &node in nodes {
+            let mut node = node;
+            node.end = node.end - id + copy;
+            if let Some(layout) = node.layout() {
+                let layout = self.add_layout(
+                    from.columns(layout).iter().copied(),
+                    from.row_lines(layout).iter().copied(),
+                );
+                node = node.with_layout(layout);
+            }
+            self.nodes.push(node);
+        }
+        self.features = self.features.union(from.features);
+        copy
+    }
+
+    /// Whether the two trees hold the same nodes with the same table
+    /// layouts; their features may differ.
+    #[cfg(debug_assertions)]
+    pub fn same_nodes(&self, other: &Tree) -> bool {
+        self.nodes == other.nodes
+            && self.layouts == other.layouts
+            && self.columns == other.columns
+            && self.row_lines == other.row_lines
     }
 
     /// The indices of node `id` and of every node inside it, in

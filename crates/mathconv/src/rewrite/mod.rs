@@ -11,10 +11,14 @@
 //! Consecutive rules that look at the visited node alone share a pass; a
 //! rule that reads the other items of a row runs in a pass of its own, so
 //! that the items it reads are those the rules before it left.
-//! One scan before the passes asks each rule whether it may change any
-//! node, and a pass runs only when one of its rules may. A tree that no
-//! rule changes is not copied. The scan asks only the rules whose needed
-//! features the tree has, so a tree without any is not scanned.
+//! One scan before the passes lists the nodes that rules may change,
+//! directly or through a child, with those rules, and a pass runs only
+//! when one of its rules is listed; after a pass, the scan asks the rules
+//! after it again. A tree that no rule changes is not copied. The walk copies a
+//! node with everything inside it as it stands when nothing inside it is
+//! listed, its parent is not, and no rule has marked it. The scan asks
+//! only the rules whose needed features the tree has, so a tree without
+//! any is not scanned.
 //!
 //! A rule does one job, may rely on the rules before it, gives the same
 //! tree when applied to its own output, and produces a valid tree. Its
@@ -185,7 +189,8 @@ pub struct Rule {
     pub needs: Features,
     /// Whether the rule may change node `id` of kind `kind` or one of its
     /// children. It may answer yes when the rule then changes nothing,
-    /// never no when it changes something.
+    /// never no when it changes something, except for a node that the
+    /// rule changes by a mark it left on it.
     pub changes: fn(&Tree, NodeId, Kind, Texts) -> bool,
     /// What the rule does with node `id`, whose kind the earlier rules of
     /// the pass may have replaced by `kind`.
@@ -213,60 +218,168 @@ pub fn rules_for(source: &str, target: &str) -> u32 {
         .fold(0, |bits, (bit, _)| bits | 1 << bit)
 }
 
+/// What rewriting keeps between conversions, so that a reused workspace
+/// stops allocating.
+#[derive(Debug, Default)]
+pub struct Buffers {
+    /// The marks of the pass being walked; see [`Context::marks`].
+    marks: Vec<Mark>,
+    /// The nodes that a rule may change, with their children, in order.
+    changing: Vec<Changing>,
+    /// What builds with debug assertions walk every node with.
+    #[cfg(debug_assertions)]
+    check: Check,
+}
+
+impl Buffers {
+    pub fn clear(&mut self) {
+        self.marks.clear();
+        self.changing.clear();
+    }
+}
+
+/// The buffers of the walk of every node that builds with debug
+/// assertions compare each pass with, kept so that a reused workspace
+/// stops allocating in those builds too.
+#[cfg(debug_assertions)]
+#[derive(Debug, Default)]
+struct Check {
+    tree: Tree,
+    everything: Vec<Changing>,
+    scratch: String,
+    ledger: Ledger,
+    marks: Vec<Mark>,
+}
+
+/// A node that rules may change, directly or through a child.
+#[derive(Clone, Copy, Debug)]
+struct Changing {
+    id: NodeId,
+    /// The rules that may change it, one bit per rule of [`RULES`].
+    rules: u32,
+}
+
 /// Applies the rules among `enabled`, one bit per rule of [`RULES`], to
 /// `tree`, using `spare` as the second tree.
 pub fn rewrite(
     tree: &mut Tree,
     spare: &mut Tree,
-    marks: &mut Vec<Mark>,
+    buffers: &mut Buffers,
     input: &str,
     scratch: &mut String,
     ledger: &mut Ledger,
     enabled: u32,
 ) {
+    let Buffers {
+        marks,
+        changing,
+        #[cfg(debug_assertions)]
+        check,
+    } = buffers;
+    let Some(root) = tree.root() else {
+        return;
+    };
+    let texts = Texts {
+        input,
+        scratch: scratch.as_str(),
+    };
+    // The rules that may change the tree, one bit per rule.
+    let mut pending = scan(tree, 0, enabled, texts, changing);
+    let mut start = 0;
+    while pending >> start != 0 {
+        // A rule that does not belong to the conversion runs in no pass.
+        if enabled & 1 << start == 0 {
+            start += 1;
+            continue;
+        }
+        let pass = pass_at(start, enabled);
+        let end = start + pass.len();
+        let bits = span(start, end);
+        if pending & bits != 0 {
+            spare.reserve_like(tree);
+            tree.reserve_like(spare);
+            spare.clear();
+            marks.clear();
+            #[cfg(debug_assertions)]
+            walk_everything(check, tree, pass, input, scratch, ledger);
+            let mut context = Context {
+                input,
+                scratch,
+                ledger,
+                marks,
+                neighbours: Neighbours::default(),
+                slot: Slot::Row,
+            };
+            Walk::new(pass, tree, spare, &mut context, changing, bits).root(root);
+            #[cfg(debug_assertions)]
+            debug_assert!(
+                spare.same_nodes(&check.tree),
+                "copying the nodes that no rule changes as they are gives the tree that walking them gives"
+            );
+            std::mem::swap(tree, spare);
+            // The rules after the pass see the tree it left.
+            let texts = Texts {
+                input,
+                scratch: scratch.as_str(),
+            };
+            pending = scan(tree, end, enabled, texts, changing);
+        }
+        start = end;
+    }
+}
+
+/// Walks every node of `tree` with the rules of a pass into
+/// `check.tree`, which a walk that copies the nodes no rule changes must
+/// give as well.
+#[cfg(debug_assertions)]
+fn walk_everything(
+    check: &mut Check,
+    tree: &Tree,
+    rules: &[Rule],
+    input: &str,
+    scratch: &str,
+    ledger: &Ledger,
+) {
+    let Check {
+        tree: out,
+        everything,
+        scratch: copy,
+        ledger: ledger_copy,
+        marks,
+    } = check;
+    out.reserve_like(tree);
+    out.clear();
+    everything.clear();
+    everything.extend((0..tree.next_id()).map(|id| Changing {
+        id,
+        rules: u32::MAX,
+    }));
+    copy.clear();
+    copy.push_str(scratch);
+    ledger_copy.clone_from(ledger);
+    marks.clear();
     let mut context = Context {
         input,
-        scratch,
-        ledger,
+        scratch: copy,
+        ledger: ledger_copy,
         marks,
         neighbours: Neighbours::default(),
         slot: Slot::Row,
     };
-    // One bit per rule that may change the tree, none for the rules
-    // before `start`.
-    let mut changing = scan(tree, RULES, enabled, context.texts());
-    let mut start = 0;
-    while changing != 0 {
-        // A rule that does not belong to the conversion runs in no pass.
-        while start < RULES.len() && enabled & 1 << start == 0 {
-            start += 1;
-        }
-        let pass = pass_at(start, enabled);
-        let end = start + pass.len();
-        let Some(root) = tree.root() else {
-            return;
-        };
-        if changing & span(start, end) != 0 {
-            spare.reserve_like(tree);
-            tree.reserve_like(spare);
-            spare.clear();
-            context.marks.clear();
-            let mut walk = Walk {
-                rules: pass,
-                from: tree,
-                out: spare,
-                context: &mut context,
-                spliced: false,
-                depth: 0,
-            };
-            walk.root(root);
-            std::mem::swap(tree, spare);
-            // The rules after the pass see the tree it left.
-            let rest = RULES.get(end..).unwrap_or(&[]);
-            changing = scan(tree, rest, enabled >> end, context.texts()) << end;
-        }
-        start = end;
+    if let Some(root) = tree.root() {
+        Walk::new(rules, tree, out, &mut context, everything, u32::MAX).root(root);
     }
+}
+
+/// Every node of the tree, as changed by every rule.
+#[cfg(test)]
+fn everything(tree: &Tree) -> Vec<Changing> {
+    (0..tree.next_id())
+        .map(|id| Changing {
+            id,
+            rules: u32::MAX,
+        })
+        .collect()
 }
 
 /// The pass that starts with rule `start`, which is among `enabled`: that
@@ -289,49 +402,74 @@ fn pass_at(start: usize, enabled: u32) -> &'static [Rule] {
 
 /// The bits of the rules from `start` to `end`.
 fn span(start: usize, end: usize) -> u32 {
-    (start..end).fold(0, |bits, rule| bits | 1 << rule)
+    let below = |rule: usize| {
+        u32::try_from(rule)
+            .ok()
+            .and_then(|rule| 1_u32.checked_shl(rule))
+            .map_or(u32::MAX, |bit| bit - 1)
+    };
+    below(end) & !below(start)
 }
 
-/// The rules among `enabled` of `rules` that may change the tree, one bit
-/// per rule in order. A rule whose needs the tree lacks is not asked.
-/// Builds with debug assertions, which the tests and the fuzz targets
-/// use, ask every enabled rule as well and check that the answers agree.
-fn scan(tree: &Tree, rules: &[Rule], enabled: u32, texts: Texts) -> u32 {
+/// Collects in `changing`, in order, the nodes of which a rule among
+/// `enabled` from rule `start` on says that it may change them or their
+/// children, with those rules, and returns the rules listed. A rule whose
+/// needs the tree lacks is not asked. Builds with debug assertions, which the tests and the fuzz
+/// targets use, ask every enabled rule as well and check that the
+/// answers agree.
+fn scan(
+    tree: &Tree,
+    start: usize,
+    enabled: u32,
+    texts: Texts,
+    changing: &mut Vec<Changing>,
+) -> u32 {
+    changing.clear();
     let features = tree.features();
-    let asked = rules
+    let asked = RULES
         .iter()
         .enumerate()
         .filter(|(_, rule)| rule.needs.meets(features))
-        .fold(0, |bits, (bit, _)| bits | 1 << bit)
-        & enabled;
-    let changing = ask(tree, rules, asked, texts);
-    debug_assert_eq!(
-        changing,
-        ask(tree, rules, enabled, texts),
-        "a rule may change a tree that lacks the features it needs"
-    );
-    changing
-}
-
-/// The rules among `asked`, one bit per rule of `rules` in order, that
-/// may change the tree.
-fn ask(tree: &Tree, rules: &[Rule], asked: u32, texts: Texts) -> u32 {
-    let mut changing = 0;
-    if asked == 0 {
-        return changing;
-    }
-    for id in 0..tree.next_id() {
-        if changing == asked {
-            break;
+        .fold(0_u32, |bits, (bit, _)| bits | 1 << bit)
+        & enabled
+        & !span(0, start);
+    let ask = |asked: u32, id: NodeId, kind: Kind| {
+        let mut rules = 0;
+        let mut left = asked;
+        while left != 0 {
+            let bit = left.trailing_zeros();
+            left &= left - 1;
+            if RULES
+                .get(bit as usize)
+                .is_some_and(|rule| (rule.changes)(tree, id, kind, texts))
+            {
+                rules |= 1 << bit;
+            }
         }
-        let kind = tree.kind(id);
-        for (bit, rule) in rules.iter().enumerate() {
-            if (changing | !asked) & (1 << bit) == 0 && (rule.changes)(tree, id, kind, texts) {
-                changing |= 1 << bit;
+        rules
+    };
+    let mut listed = 0;
+    if asked != 0 {
+        for id in 0..tree.next_id() {
+            let rules = ask(asked, id, tree.kind(id));
+            if rules != 0 {
+                changing.push(Changing { id, rules });
+                listed |= rules;
             }
         }
     }
-    changing
+    debug_assert!(
+        (0..tree.next_id()).all(|id| {
+            let listed = changing
+                .binary_search_by_key(&id, |node| node.id)
+                .ok()
+                .and_then(|index| changing.get(index))
+                .map_or(0, |node| node.rules);
+            ask(enabled & !span(0, start), id, tree.kind(id)) & !listed == 0
+        }),
+        "a rule may change a tree that lacks the features it needs"
+    );
+    listed
 }
 
 struct Walk<'a, 'b> {
@@ -344,6 +482,21 @@ struct Walk<'a, 'b> {
     spliced: bool,
     /// The number of nodes open in the copy: the depth of the next node.
     depth: u32,
+    /// The nodes that rules may change, with their children, in order.
+    /// The walk copies a node that no rule of the pass may change with
+    /// everything inside it as it is.
+    changing: &'a [Changing],
+    /// The rules of the pass, one bit per rule of [`RULES`].
+    bits: u32,
+    /// The index in `changing` of the first node at or after the visited
+    /// one.
+    next_changing: usize,
+    /// Whether a rule may change the visited node through its parent.
+    covered: bool,
+    /// The last node visited, in debug builds, where the walk checks that
+    /// it moves forward.
+    #[cfg(debug_assertions)]
+    last: NodeId,
 }
 
 /// The siblings of a node that a walk has not reached yet, with each
@@ -389,7 +542,64 @@ impl<'a> Siblings<'a> {
     }
 }
 
-impl<'a> Walk<'a, '_> {
+impl<'a, 'b> Walk<'a, 'b> {
+    fn new(
+        rules: &'a [Rule],
+        from: &'a Tree,
+        out: &'a mut Tree,
+        context: &'a mut Context<'b>,
+        changing: &'a [Changing],
+        bits: u32,
+    ) -> Self {
+        Self {
+            rules,
+            from,
+            out,
+            context,
+            spliced: false,
+            depth: 0,
+            changing,
+            bits,
+            next_changing: 0,
+            covered: false,
+            #[cfg(debug_assertions)]
+            last: 0,
+        }
+    }
+
+    /// The first node at or after node `id` that a rule may change. The
+    /// walk visits nodes in pre-order, so `id` never moves back.
+    fn first_changing(&mut self, id: NodeId) -> Option<NodeId> {
+        #[cfg(debug_assertions)]
+        {
+            debug_assert!(id >= self.last, "the walk moves forward");
+            self.last = id;
+        }
+        while let Some(next) = self.changing.get(self.next_changing)
+            && (next.id < id || next.rules & self.bits == 0)
+        {
+            self.next_changing += 1;
+        }
+        self.changing.get(self.next_changing).map(|next| next.id)
+    }
+
+    /// Whether no rule changes node `id` or anything inside it: no rule
+    /// may change it or a node inside it, its parent's rules leave it,
+    /// and no rule has left a mark on it.
+    fn is_unchanged(&mut self, id: NodeId) -> bool {
+        let end = self.from.end(id).max(id.saturating_add(1));
+        !self.covered
+            && self.first_changing(id).is_none_or(|next| next >= end)
+            && usize::try_from(id)
+                .ok()
+                .zip(usize::try_from(end).ok())
+                .and_then(|(start, end)| {
+                    let marks = &self.context.marks;
+                    marks.get(start.min(marks.len())..end.min(marks.len()))
+                })
+                .is_none_or(|marks| marks.iter().all(|&mark| mark == Mark::None))
+    }
+
     /// Walks the root of the tree, which has no siblings.
     fn root(&mut self, id: NodeId) {
         let mut none = Siblings::of(self.from, NodeId::MAX);
@@ -399,6 +609,10 @@ impl<'a> Walk<'a, '_> {
     /// Walks node `id`, which stands in `slot` before the nodes of
     /// `siblings`, offering it to each rule of the pass in turn.
     fn node(&mut self, id: NodeId, slot: Slot, siblings: &mut Siblings<'a>) {
+        if self.is_unchanged(id) {
+            self.out.copy_subtree(self.from, id);
+            return;
+        }
         let mut kind = self.from.kind(id);
         self.context.slot = slot;
         for rule in self.rules {
@@ -473,6 +687,7 @@ impl<'a> Walk<'a, '_> {
         if text_of(kind).is_some() {
             self.remove(rule, id, kind);
         }
+        let outer = std::mem::replace(&mut self.covered, true);
         let mut children = self.from.children(id);
         let only = children.next().filter(|_| children.next().is_none());
         let row = only.filter(|&child| self.from.is_row(child));
@@ -494,6 +709,7 @@ impl<'a> Walk<'a, '_> {
                 self.out.unwrap(copied);
             }
         }
+        self.covered = outer;
     }
 
     /// Marks the text of `kind` as removed by `rule` and enters the text of
@@ -604,12 +820,14 @@ impl<'a> Walk<'a, '_> {
         self.depth -= 1;
         self.out.close(enclosing);
         if let (Some(script), Some(kind)) = (script, scripted) {
+            let outer = std::mem::replace(&mut self.covered, true);
             let mut children = Siblings::of(self.from, end);
             children.next();
             while let Some((index, child)) = children.next() {
                 let last = children.peek().is_none();
                 self.node(child, kind.slot(index, last), &mut children);
             }
+            self.covered = outer;
             self.depth -= 1;
             self.out.close(script);
         }
@@ -635,6 +853,8 @@ impl<'a> Walk<'a, '_> {
     fn copy(&mut self, id: NodeId, kind: Kind) -> NodeId {
         let copied = self.out.open_from(self.from, kind, self.context.texts());
         let outer = std::mem::take(&mut self.spliced);
+        let changes = self.first_changing(id) == Some(id);
+        let covered = std::mem::replace(&mut self.covered, changes);
         let mut children = Siblings::of(self.from, id);
         self.depth += 1;
         while let Some((index, child)) = children.next() {
@@ -642,6 +862,7 @@ impl<'a> Walk<'a, '_> {
             self.node(child, kind.slot(index, last), &mut children);
         }
         self.depth -= 1;
+        self.covered = covered;
         self.out.close(copied);
         if self.spliced && matches!(kind, Kind::Row | Kind::Unknown) {
             self.out.settle_forms(copied, self.context.texts());
@@ -773,15 +994,15 @@ mod tests {
             neighbours: Neighbours::default(),
             slot: Slot::Row,
         };
-        let mut walk = Walk {
-            rules: std::slice::from_ref(rule),
-            from: tree,
-            out: &mut out,
-            context: &mut context,
-            spliced: false,
-            depth: 0,
-        };
-        walk.root(0);
+        Walk::new(
+            std::slice::from_ref(rule),
+            tree,
+            &mut out,
+            &mut context,
+            &everything(tree),
+            u32::MAX,
+        )
+        .root(0);
         out
     }
 
@@ -1027,15 +1248,15 @@ mod tests {
             neighbours: Neighbours::default(),
             slot: Slot::Row,
         };
-        let mut walk = Walk {
-            rules: &rules,
-            from: &tree,
-            out: &mut out,
-            context: &mut context,
-            spliced: false,
-            depth: 0,
-        };
-        walk.root(0);
+        Walk::new(
+            &rules,
+            &tree,
+            &mut out,
+            &mut context,
+            &everything(&tree),
+            u32::MAX,
+        )
+        .root(0);
         assert_eq!(shape_of(&out), "row(fence(x y z ) y y )");
     }
 

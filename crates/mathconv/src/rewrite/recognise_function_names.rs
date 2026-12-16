@@ -49,15 +49,41 @@ fn changes(tree: &Tree, id: NodeId, kind: Kind, texts: Texts) -> bool {
         && (text.ends_with(FUNCTION_APPLICATION)
             || (token.variant == Variant::Normal
                 && (tables::is_function_name(text) || is_spaced_name(text))));
-    // Without function application, a run of one-letter identifiers is
-    // a name only when it starts with an upright letter that another
-    // letter, or a script on one, follows.
-    named
-        || (token.class == Class::Identifier
-            && token.variant == Variant::Normal
-            && matches!(text.as_bytes(), [byte] if byte.is_ascii_alphabetic())
-            && (letter(tree, id.saturating_add(1), texts).is_some()
-                || matches!(tree.kind(id.saturating_add(1)), Kind::Script { .. })))
+    if named {
+        return true;
+    }
+    let applied = tree.features().meets(Features::FUNCTION_APPLICATION);
+    let upright = token.variant == Variant::Normal;
+    let letter = token.class == Class::Identifier
+        && (upright || token.variant == Variant::Italic)
+        && matches!(text.as_bytes(), [byte] if byte.is_ascii_alphabetic());
+    // Function application after an upright word, or after the script
+    // it is the base of, applies it. A run of one-letter identifiers that
+    // function application follows is a name, and without it a run that
+    // starts with an upright letter that another letter, or a script on
+    // one, follows.
+    (applied
+        && upright
+        && text.bytes().all(|byte| byte.is_ascii_alphabetic())
+        && (is_application(tree, tree.end(id), texts) || is_applied_base(tree, id, texts)))
+        || (letter
+            && ((upright
+                && (self::letter(tree, id.saturating_add(1), texts).is_some()
+                    || matches!(tree.kind(id.saturating_add(1)), Kind::Script { .. })))
+                || (applied && applied_run(tree, id, texts))))
+}
+
+/// Whether node `id` starts a run of one-letter identifiers, no longer
+/// than a known name, that function application follows.
+fn applied_run(tree: &Tree, id: NodeId, texts: Texts) -> bool {
+    let mut next = id;
+    for _ in 0..LONGEST_NAME {
+        if letter(tree, next, texts).is_none() {
+            return next > id && is_application(tree, next, texts);
+        }
+        next = next.saturating_add(1);
+    }
+    is_application(tree, next, texts)
 }
 
 fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
@@ -77,7 +103,7 @@ fn visit(tree: &Tree, id: NodeId, kind: Kind, context: &mut Context) -> Action {
         _ => (
             token.text,
             text,
-            is_application_after(tree, context) || is_applied_base(tree, id, context),
+            is_application_after(tree, context) || is_applied_base(tree, id, context.texts()),
         ),
     };
     if token.variant == Variant::Normal && is_spaced_name(name) {
@@ -226,18 +252,18 @@ fn function_name(text: TextRef) -> Kind {
 /// Whether the node after the visited one is function application.
 fn is_application_after(tree: &Tree, context: &Context) -> bool {
     let after = &context.neighbours.after;
-    after.start < after.end && is_application(tree, after.start, context)
+    after.start < after.end && is_application(tree, after.start, context.texts())
 }
 
 /// Whether node `id` is the base of a script or of an under and over
 /// construct that function application follows, as in `sinh²⁡x`.
-fn is_applied_base(tree: &Tree, id: NodeId, context: &Context) -> bool {
-    is_base(tree, id) && is_application(tree, tree.end(id - 1), context)
+fn is_applied_base(tree: &Tree, id: NodeId, texts: Texts) -> bool {
+    is_base(tree, id) && is_application(tree, tree.end(id - 1), texts)
 }
 
-fn is_application(tree: &Tree, id: NodeId, context: &Context) -> bool {
+fn is_application(tree: &Tree, id: NodeId, texts: Texts) -> bool {
     matches!(tree.kind(id), Kind::Token(token)
-        if context.texts().get(token.text).chars().eq([FUNCTION_APPLICATION]))
+        if texts.get(token.text).chars().eq([FUNCTION_APPLICATION]))
 }
 
 /// The letter of a one-letter identifier that is not styled, and
@@ -274,7 +300,7 @@ fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action
     let mut count = 1;
     let after = context.neighbours.after.clone();
     let mut next = after.start;
-    while next < after.end && !is_application(tree, next, context) {
+    while next < after.end && !is_application(tree, next, context.texts()) {
         let Some((letter, is_upright)) = letter(tree, next, context.texts()) else {
             break;
         };
@@ -286,7 +312,7 @@ fn join_letters(tree: &Tree, id: NodeId, context: &mut Context) -> Option<Action
     if next >= after.end {
         return None;
     }
-    let applied = is_application(tree, next, context);
+    let applied = is_application(tree, next, context.texts());
     let scripted = (upright && !applied)
         .then(|| scripted_letter(tree, next, context))
         .flatten();

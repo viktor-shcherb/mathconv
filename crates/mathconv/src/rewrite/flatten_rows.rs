@@ -70,7 +70,7 @@ mod tests {
         rewrite(
             &mut tree,
             &mut spare,
-            &mut Vec::new(),
+            &mut crate::rewrite::Buffers::default(),
             "x",
             &mut scratch,
             &mut Ledger::default(),

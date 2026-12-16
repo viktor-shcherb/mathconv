@@ -41,6 +41,28 @@ pub struct Ledger {
     unaccounted: Vec<TextRef>,
 }
 
+impl Clone for Ledger {
+    fn clone(&self) -> Self {
+        let mut copy = Self::default();
+        copy.clone_from(self);
+        copy
+    }
+
+    /// Copies `source` into the buffers already allocated.
+    fn clone_from(&mut self, source: &Self) {
+        #[cfg(feature = "ledger")]
+        {
+            self.entered.clone_from(&source.entered);
+            self.marked.clone_from(&source.marked);
+            self.left_out.clone_from(&source.left_out);
+            self.removed.clone_from(&source.removed);
+            self.unaccounted.clone_from(&source.unaccounted);
+        }
+        #[cfg(not(feature = "ledger"))]
+        let _ = source;
+    }
+}
+
 impl Ledger {
     pub fn clear(&mut self) {
         #[cfg(feature = "ledger")]

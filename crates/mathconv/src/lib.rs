@@ -147,7 +147,7 @@ impl Converter {
             tree,
             spare,
             scratch,
-            marks,
+            rewrite,
             fallbacks,
             output,
             ledger,
@@ -174,7 +174,7 @@ impl Converter {
                 ledger,
             },
         );
-        rewrite::rewrite(tree, spare, marks, input, scratch, ledger, self.rules);
+        rewrite::rewrite(tree, spare, rewrite, input, scratch, ledger, self.rules);
         let texts = Texts { input, scratch };
         target.write(tree, texts, parsed.display, output, fallbacks, ledger);
         ledger.settle();

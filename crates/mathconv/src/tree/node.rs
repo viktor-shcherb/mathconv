@@ -666,7 +666,7 @@ pub struct Column {
 }
 
 /// The stored record of one node.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct Node {
     head: u32,
     a: u32,
@@ -949,6 +949,11 @@ impl Node {
             }),
             _ => Kind::Row,
         }
+    }
+
+    /// The table layout index of a `Table` node.
+    pub(super) fn layout(self) -> Option<u32> {
+        (self.head & 0xF == TABLE).then_some(self.a)
     }
 
     /// The same node with its table layout index replaced.
