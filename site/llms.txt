@@ -1,6 +1,6 @@
 # mathconv
 
-> mathconv converts math formulas from MathML into LaTeX or plain text, in one consistent style that KaTeX and MathJax render. It is a Python package with its core written in Rust, made for converting formulas in bulk. The converter on this site is version {{version}}.
+> mathconv converts math formulas {{formats}}, in one consistent style that KaTeX, MathJax and browsers render. It is a Python package with its core written in Rust, made for converting formulas in bulk. The converter on this site is version {{version}}.
 
 Install: `{{install}}` (Python 3.10 or later; prebuilt wheels for Linux, macOS and Windows).{{npm}}
 
@@ -17,7 +17,7 @@ converter.convert_batch(texts) -> list[str]
 converter.result_batch(texts) -> list[mathconv.Result]
 ```
 
-Targets are `latex` and `text`. Options: `delimiters` (`"none"`, `"dollar"`, `"paren"`; target `latex`), `prefer_carried_tex` (`True` returns the TeX that the formula carries in an annotation or `alttext`; target `latex`) and `drop_labels` (`True` leaves out equation numbers). Each call takes one formula as a `str`; the first `math` element is converted. Broken markup is repaired, and anything left unconverted is kept as text and listed in `Result.fallbacks`. Converters are immutable and can be shared between threads; batch calls release the GIL.
+Sources are {{sources}}; targets are {{targets}}. Options: `delimiters` (`"none"`, `"dollar"`, `"paren"`; target `latex`), `prefer_carried_tex` (`True` returns the TeX that the formula carries in an annotation or `alttext`; target `latex`), `drop_labels` (`True` leaves out equation numbers) and `preamble` (the macro definitions of the formula's document; source `latex`). Each call takes one formula as a `str`; of MathML input, the first `math` element is converted. Broken markup is repaired, and anything left unconverted is kept as text and listed in `Result.fallbacks`. Converters are immutable and can be shared between threads; batch calls release the GIL.
 
 ## Pages
 

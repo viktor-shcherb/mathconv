@@ -1,9 +1,10 @@
 //! Checks of the built site: every address that a page links to or loads
 //! from the site exists, with the anchor it names, and so does every
-//! address of the site that the README links to; and the sitemap lists
-//! exactly the pages that are indexed under their own address.
+//! address of the site that the README links to; the sitemap lists
+//! exactly the pages that are indexed under their own address; and each
+//! of those pages is linked from another page.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -100,6 +101,8 @@ pub fn check(out: &Path, site_url: &str, readme: &str) -> Result<(), Error> {
         .map(|(path, html)| (path.as_str(), attribute_values(html, "id")))
         .collect();
     let mut broken = Vec::new();
+    // The pages that another page links to.
+    let mut linked = BTreeSet::new();
     for (page, html) in &pages {
         let urls = attribute_values(html, "href")
             .into_iter()
@@ -122,6 +125,8 @@ pub fn check(out: &Path, site_url: &str, readme: &str) -> Result<(), Error> {
                 broken.push(format!("{page}: {raw} leads to a missing {file}"));
             } else if !anchored {
                 broken.push(format!("{page}: {raw} names a missing anchor in {file}"));
+            } else if file != *page {
+                linked.insert(file);
             }
         }
     }
@@ -143,6 +148,14 @@ pub fn check(out: &Path, site_url: &str, readme: &str) -> Result<(), Error> {
         }
     }
     check_sitemap(out, &pages, site_url, &mut broken)?;
+    let listed = fs::read_to_string(out.join("sitemap.xml"))?;
+    for page in sitemap_pages(&listed, site_url) {
+        if !linked.contains(&page) {
+            broken.push(format!(
+                "{page} is listed in the sitemap but linked from no other page"
+            ));
+        }
+    }
     if broken.is_empty() {
         eprintln!("site: checked the links of {} pages", pages.len());
         Ok(())
@@ -164,15 +177,7 @@ fn check_sitemap(
     broken: &mut Vec<String>,
 ) -> Result<(), Error> {
     let sitemap = fs::read_to_string(out.join("sitemap.xml"))?;
-    let listed: Vec<String> = sitemap
-        .split("<loc>")
-        .skip(1)
-        .filter_map(|rest| rest.split("</loc>").next())
-        .map(|url| {
-            let path = url.strip_prefix(site_url).unwrap_or(url);
-            format!("{path}index.html")
-        })
-        .collect();
+    let listed = sitemap_pages(&sitemap, site_url);
     for (page, html) in pages {
         let indexed = !html.contains("<meta name=\"robots\" content=\"noindex\">");
         let own = format!(
@@ -200,6 +205,19 @@ fn check_sitemap(
     Ok(())
 }
 
+/// The page files that a sitemap lists.
+fn sitemap_pages(sitemap: &str, site_url: &str) -> Vec<String> {
+    sitemap
+        .split("<loc>")
+        .skip(1)
+        .filter_map(|rest| rest.split("</loc>").next())
+        .map(|url| {
+            let path = url.strip_prefix(site_url).unwrap_or(url);
+            format!("{path}index.html")
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -222,6 +240,36 @@ mod tests {
         assert_eq!(resolved("index.html", "https://example.org/"), None);
         assert_eq!(resolved("index.html", "mailto:a@b"), None);
         assert_eq!(resolved("index.html", "../x").unwrap(), "..#");
+    }
+
+    #[test]
+    fn a_listed_page_without_links_to_it_is_reported() {
+        let out = crate::npm::target_dir()
+            .join("site-links-tests")
+            .join(std::process::id().to_string());
+        let url = "https://example.org/";
+        let page = |links: &str| format!("<link rel=\"canonical\" href=\"{url}{{}}\">{links}");
+        let files = [
+            ("index.html", page("<a href=\"a/\">").replace("{}", "")),
+            ("a/index.html", page("<a href=\"../\">").replace("{}", "a/")),
+            ("b/index.html", page("<a href=\"../\">").replace("{}", "b/")),
+            (
+                "sitemap.xml",
+                format!("<loc>{url}</loc><loc>{url}a/</loc><loc>{url}b/</loc>"),
+            ),
+        ];
+        for (path, text) in &files {
+            let file = out.join(path);
+            fs::create_dir_all(file.parent().unwrap()).unwrap();
+            fs::write(file, text).unwrap();
+        }
+        let error = check(&out, url, "").unwrap_err().to_string();
+        fs::remove_dir_all(&out).unwrap();
+        assert!(
+            error.contains("b/index.html is listed in the sitemap but linked from no other page"),
+            "{error}"
+        );
+        assert!(!error.contains("a/index.html"), "{error}");
     }
 
     #[test]

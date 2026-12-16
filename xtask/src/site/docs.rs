@@ -25,7 +25,7 @@ use crate::Error;
 
 use super::REPOSITORY;
 use super::markdown;
-use super::template::{self, Page, Width, escape, root_of};
+use super::template::{self, Page, SectionNav, Width, escape, root_of};
 use super::versions::Library;
 
 /// The sections: directory, title and who they are for.
@@ -33,7 +33,7 @@ pub const SECTIONS: [(&str, &str, &str); 2] = [
     (
         "guide",
         "Guide",
-        "Using mathconv from Python and Rust, and what its output looks like.",
+        "Using mathconv from Python and JavaScript, the input it reads and the output it writes.",
     ),
     (
         "internals",
@@ -42,10 +42,26 @@ pub const SECTIONS: [(&str, &str, &str); 2] = [
     ),
 ];
 
-/// Subheadings of the side navigation: the section, the slug of the page
-/// under the subheading, and the subheading, shown where the page exists.
-/// The reference pages close the guide.
-const SUBHEADINGS: [(&str, &str, &str); 1] = [("guide", "concepts", "Reference")];
+/// The groups of a section's pages, in the side navigation and the index:
+/// the section, the slug of the first page of the group, and its heading.
+/// A group runs to the next group's first page, so the groups follow the
+/// numbering of the pages; a group whose first page a release lacks is
+/// left out there. The pages before the first group stand without a
+/// heading.
+const GROUPS: [(&str, &str, &str); 4] = [
+    ("guide", "python-api", "Usage"),
+    ("guide", "supported-mathml", "Supported input"),
+    ("guide", "performance", "Performance and troubleshooting"),
+    ("guide", "concepts", "Reference"),
+];
+
+/// The heading of the group that starts at the page `slug` of `section`.
+fn group_heading(section: &str, slug: &str) -> Option<&'static str> {
+    GROUPS
+        .iter()
+        .find(|(key, first, _)| *key == section && *first == slug)
+        .map(|(_, _, heading)| *heading)
+}
 
 /// The index of the documentation for readers on GitHub; the site has
 /// its own.
@@ -235,63 +251,40 @@ impl Docs {
         Ok(pages)
     }
 
-    /// The side navigation, with the page at `key` marked, below the
-    /// version menu.
-    fn sidebar(&self, library: &Library, edition: usize, root: &str, key: &str) -> String {
-        format!(
-            "<nav class=\"side-nav\" aria-label=\"Documentation\">{}{}</nav>",
-            library.menu(root, Some((edition, key))),
-            self.contents(root, key)
-        )
-    }
-
-    /// The same navigation for the header menu of narrow screens, below
-    /// the links of the site: the versions as a list, then the pages.
-    fn menu_group(&self, library: &Library, edition: usize, root: &str, key: &str) -> String {
-        format!(
-            "<nav class=\"menu-docs\" aria-label=\"Documentation\"><p class=\"nav-h\">Documentation</p>\
-             <div class=\"menu-versions\"><span>Version</span>{}</div>{}</nav>",
-            library.choices(root, Some((edition, key))),
-            self.contents(root, key)
-        )
-    }
-
-    /// The pages as lists by section, with the page at `key` marked.
-    fn contents(&self, root: &str, key: &str) -> String {
-        let mut html = String::new();
-        let marked = |this: &str| {
-            if this == key {
-                " aria-current=\"page\""
-            } else {
-                ""
-            }
-        };
-        let _ = write!(
-            html,
-            "<p><a href=\"{root}{}\"{}>Overview</a></p>",
-            self.base,
-            marked("")
+    /// The navigation of the documentation, with the page at `key`
+    /// marked: the versions, then the pages by section and group.
+    fn navigation(&self, library: &Library, edition: usize, root: &str, key: &str) -> SectionNav {
+        let mut contents = format!(
+            "<p>{}</p>",
+            template::nav_link(root, &self.base, "Overview", key.is_empty())
         );
         for section in &self.sections {
-            let _ = write!(html, "<p class=\"nav-h\">{}</p><ul>", escape(section.title));
+            let _ = write!(
+                contents,
+                "<p class=\"nav-h\">{}</p><ul>",
+                escape(section.title)
+            );
             for doc in &section.pages {
-                if let Some((_, _, subheading)) = SUBHEADINGS
-                    .iter()
-                    .find(|(key, slug, _)| *key == section.key && *slug == doc.slug)
-                {
-                    let _ = write!(html, "<li class=\"nav-sub\">{subheading}</li>");
+                if let Some(heading) = group_heading(section.key, &doc.slug) {
+                    let _ = write!(contents, "<li class=\"nav-sub\">{heading}</li>");
                 }
                 let _ = write!(
-                    html,
-                    "<li><a href=\"{root}{}\"{}>{}</a></li>",
-                    doc.path,
-                    marked(&doc.key()),
-                    escape(&doc.title)
+                    contents,
+                    "<li>{}</li>",
+                    template::nav_link(root, &doc.path, &doc.title, doc.key() == key)
                 );
             }
-            html.push_str("</ul>");
+            contents.push_str("</ul>");
         }
-        html
+        SectionNav {
+            label: "Documentation",
+            side_top: library.menu(root, Some((edition, key))),
+            menu_top: format!(
+                "<div class=\"menu-versions\"><span>Version</span>{}</div>",
+                library.choices(root, Some((edition, key)))
+            ),
+            contents,
+        }
     }
 
     fn index(&self, library: &Library, edition: usize) -> Result<Page, Error> {
@@ -301,12 +294,26 @@ impl Docs {
         for section in &self.sections {
             let _ = write!(
                 sections,
-                "<section aria-labelledby=\"{key}\"><h2 id=\"{key}\">{title}</h2><p>{about}</p><ul class=\"doc-list\">",
+                "<section aria-labelledby=\"{key}\"><h2 id=\"{key}\">{title}</h2><p>{about}</p>",
                 key = section.key,
                 title = escape(section.title),
                 about = escape(section.about)
             );
-            for doc in &section.pages {
+            for (index, doc) in section.pages.iter().enumerate() {
+                let heading = group_heading(section.key, &doc.slug);
+                if index > 0 && heading.is_some() {
+                    sections.push_str("</ul>");
+                }
+                if let Some(heading) = heading {
+                    let _ = write!(
+                        sections,
+                        "<h3 id=\"{}-{}\">{heading}</h3>",
+                        section.key, doc.slug
+                    );
+                }
+                if index == 0 || heading.is_some() {
+                    sections.push_str("<ul class=\"doc-list\">");
+                }
                 let _ = write!(
                     sections,
                     "<li><a href=\"{root}{}\">{}</a><p>{}</p></li>",
@@ -336,20 +343,20 @@ impl Docs {
             library.notice(edition, "", &root),
             template::outline(&headings, 2),
         );
-        let main = template::frame(&self.sidebar(library, edition, &root, ""), &article);
+        let navigation = self.navigation(library, edition, &root, "");
+        let main = template::frame(&navigation, &article);
         Ok(Page {
             title: "Documentation · mathconv".to_owned(),
-            description:
-                "The mathconv documentation: the Python and Rust APIs, the LaTeX and text \
-                          output styles, the architecture of the converter and how it is tested."
-                    .to_owned(),
+            description: "The mathconv documentation: the Python and JavaScript APIs, the \
+                          options, the supported input and the output styles, the architecture \
+                          of the converter and how it is tested."
+                .to_owned(),
             width: Width::Frame,
             section: "docs/".to_owned(),
             head: String::new(),
             main,
             index: library.index(edition, ""),
-            versions: Some(library.menu(&root, Some((edition, "")))),
-            navigation: Some(self.menu_group(library, edition, &root, "")),
+            navigation: Some(navigation),
             article: false,
             path,
         })
@@ -407,7 +414,8 @@ impl Docs {
             note = library.notice(edition, &key, &root),
             outline = template::outline(&rendered.headings, 3),
         );
-        let main = template::frame(&self.sidebar(library, edition, &root, &key), &article);
+        let navigation = self.navigation(library, edition, &root, &key);
+        let main = template::frame(&navigation, &article);
         let address = format!("{url}{path}");
         let head = template::structured_data(&serde_json::json!({
             "@context": "https://schema.org",
@@ -438,8 +446,7 @@ impl Docs {
             head,
             main,
             index: library.index(edition, &key),
-            versions: Some(library.menu(&root, Some((edition, &key)))),
-            navigation: Some(self.menu_group(library, edition, &root, &key)),
+            navigation: Some(navigation),
             article: true,
             path,
         })

@@ -147,14 +147,14 @@ impl Library {
         }
     }
 
-    /// The version menu: the badge of the version shown, which opens the
-    /// [`choices`](Library::choices).
+    /// The version menu at the top of the documentation's navigation: the
+    /// version shown, which opens the [`choices`](Library::choices).
     pub fn menu(&self, root: &str, current: Option<(usize, &str)>) -> String {
         let shown = &self.editions[current.map_or(0, |(edition, _)| edition)].version;
         fold(
             "versions",
             &format!(
-                "<span class=\"sr\">Documentation version </span>{}",
+                "<span class=\"versions-k\">Documentation version</span> {}",
                 escape(shown)
             ),
             &self.choices(root, current),
@@ -472,7 +472,11 @@ mod tests {
         let root = "../../../../";
         // On the page that only the oldest release has.
         let menu = library.menu(root, Some((3, "guide/gone")));
-        assert!(menu.contains("<span class=\"sr\">Documentation version </span>0.1.0</summary>"));
+        assert!(
+            menu.contains(
+                "<span class=\"versions-k\">Documentation version</span> 0.1.0</summary>"
+            )
+        );
         assert!(menu.contains(&format!("<a href=\"{root}docs/\">latest (0.3.0)</a>")));
         assert!(menu.contains(&format!("<a href=\"{root}docs/0.2.0/\">0.2.0</a>")));
         assert!(menu.contains(&format!(
@@ -551,10 +555,8 @@ mod tests {
         assert!(gone.main.contains("class=\"version-note\""));
         assert_eq!(gone.index, Index::Listed);
         assert!(
-            gone.versions
-                .as_ref()
-                .unwrap()
-                .contains("docs/0.1.0/guide/gone/\" aria-current")
+            gone.main
+                .contains("docs/0.1.0/guide/gone/\" aria-current=\"true\"")
         );
         let twin = page(&pages, "docs/0.2.0/guide/a/");
         assert_eq!(twin.index, Index::Twin("docs/guide/a/".to_owned()));

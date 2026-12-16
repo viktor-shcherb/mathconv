@@ -1,6 +1,9 @@
 //! The page of each conversion the engine offers, such as
-//! `/mathml-to-latex/`, and the compact converter that these pages and the
-//! home page share.
+//! `/mathml-to-latex/`, the index of the conversions at `/conversions/`
+//! with the matrix of input and output formats, and the compact converter
+//! that these pages and the home page share. The conversions pages share
+//! one side navigation, grouped by input format, so a new format adds a
+//! row to the matrix and a group to the navigation.
 //!
 //! The conversions are the rows of the coverage table, so a page exists
 //! exactly for each conversion that is measured. Each needs a content
@@ -28,7 +31,7 @@ use super::Context;
 use super::engine::{Choice, Converted, Request};
 use super::examples::{self, Example};
 use super::markdown;
-use super::template::{self, Icon, Index, Page, Width, escape, root_of};
+use super::template::{self, Icon, Index, Page, SectionNav, Width, escape, root_of};
 
 /// The placeholders a conversion page fills, each on a line of its own.
 const SECTIONS: [&str; 4] = ["examples", "python", "javascript", "figures"];
@@ -52,6 +55,216 @@ impl Conversion {
     pub fn path(&self) -> String {
         format!("{}-to-{}/", self.source, self.target)
     }
+}
+
+/// The address of the index of the conversions.
+pub const INDEX: &str = "conversions/";
+
+/// A format of the conversions: its key, such as `latex`, and its name as
+/// readers write it, such as `LaTeX`.
+pub type Format<'a> = (&'a str, &'a str);
+
+/// The input formats of the conversions, in alphabetical order.
+pub fn inputs(conversions: &[Conversion]) -> Vec<Format<'_>> {
+    formats(
+        conversions
+            .iter()
+            .map(|c| (c.source.as_str(), c.input.as_str())),
+    )
+}
+
+/// The output formats of the conversions, in alphabetical order.
+pub fn outputs(conversions: &[Conversion]) -> Vec<Format<'_>> {
+    formats(
+        conversions
+            .iter()
+            .map(|c| (c.target.as_str(), c.output.as_str())),
+    )
+}
+
+fn formats<'a>(all: impl Iterator<Item = Format<'a>>) -> Vec<Format<'a>> {
+    let mut formats: Vec<Format<'a>> = all.collect();
+    formats.sort_unstable();
+    formats.dedup_by_key(|(key, _)| *key);
+    formats
+}
+
+/// Names joined as a sentence writes them: `a, b and c`.
+pub fn sentence(names: &[impl AsRef<str>]) -> String {
+    match names {
+        [] => String::new(),
+        [one] => one.as_ref().to_owned(),
+        [rest @ .., last] => {
+            let rest: Vec<&str> = rest.iter().map(AsRef::as_ref).collect();
+            format!("{} and {}", rest.join(", "), last.as_ref())
+        }
+    }
+}
+
+/// The name of a format at the start of a heading or a table cell.
+fn capitalised(name: &str) -> String {
+    let mut characters = name.chars();
+    characters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(characters).collect()
+    })
+}
+
+/// The conversion from `source` to `target`, if the engine has it.
+fn find<'a>(conversions: &'a [Conversion], source: &str, target: &str) -> Option<&'a Conversion> {
+    conversions
+        .iter()
+        .find(|c| c.source == source && c.target == target)
+}
+
+/// Every conversion, by input format and then by output format: the order
+/// of the navigation and of the list of pages.
+pub fn ordered(conversions: &[Conversion]) -> Vec<&Conversion> {
+    inputs(conversions)
+        .into_iter()
+        .flat_map(|(source, _)| from(conversions, source))
+        .collect()
+}
+
+/// The conversions from `source`, in the order of the output formats.
+fn from<'a>(conversions: &'a [Conversion], source: &str) -> Vec<&'a Conversion> {
+    outputs(conversions)
+        .into_iter()
+        .filter_map(|(target, _)| find(conversions, source, target))
+        .collect()
+}
+
+/// The matrix of the conversions: a row for each input format, a column
+/// for each output, and in each cell a link to the conversion's page with
+/// its coverage.
+pub fn matrix(site: &Context, root: &str) -> Result<String, Error> {
+    let conversions = &site.conversions;
+    let outputs = outputs(conversions);
+    let mut html = String::from(
+        "<div class=\"table-wrap\"><table class=\"matrix\"><caption>Each conversion with the share \
+         of held-out formulas it converts fully.</caption><thead><tr><th scope=\"col\">From \\ to</th>",
+    );
+    for (_, name) in &outputs {
+        let _ = write!(
+            html,
+            "<th scope=\"col\">{}</th>",
+            escape(&capitalised(name))
+        );
+    }
+    html.push_str("</tr></thead><tbody>");
+    for (source, input) in inputs(conversions) {
+        let _ = write!(html, "<tr><th scope=\"row\">{}</th>", escape(input));
+        for (target, _) in &outputs {
+            match find(conversions, source, target) {
+                Some(conversion) => {
+                    let coverage = site.figures.cell(source, target, "Fully converted")?;
+                    let _ = write!(
+                        html,
+                        "<td><a href=\"{root}{}\"><span class=\"sr\">{}: </span>{}</a></td>",
+                        conversion.path(),
+                        escape(&conversion.title),
+                        escape(coverage)
+                    );
+                }
+                None => html.push_str(
+                    "<td><span aria-hidden=\"true\">–</span><span class=\"sr\">none</span></td>",
+                ),
+            }
+        }
+        html.push_str("</tr>");
+    }
+    html.push_str("</tbody></table></div>\n");
+    Ok(html)
+}
+
+/// The side navigation of the conversions pages, grouped by input format,
+/// with the page at `current` marked.
+fn navigation(conversions: &[Conversion], root: &str, current: &str) -> SectionNav {
+    let mut contents = format!(
+        "<p>{}</p>",
+        template::nav_link(root, INDEX, "All conversions", current == INDEX)
+    );
+    for (source, input) in inputs(conversions) {
+        let _ = write!(
+            contents,
+            "<p class=\"nav-h\">From {}</p><ul>",
+            escape(input)
+        );
+        for conversion in from(conversions, source) {
+            let path = conversion.path();
+            let _ = write!(
+                contents,
+                "<li>{}</li>",
+                template::nav_link(
+                    root,
+                    &path,
+                    &format!("to {}", conversion.output),
+                    path == current
+                )
+            );
+        }
+        contents.push_str("</ul>");
+    }
+    SectionNav {
+        label: "Conversions",
+        side_top: String::new(),
+        menu_top: String::new(),
+        contents,
+    }
+}
+
+/// The index of the conversions: the matrix, then each conversion with
+/// its summary, grouped by input format.
+pub fn index(site: &Context) -> Result<Page, Error> {
+    let root = root_of(INDEX);
+    let conversions = &site.conversions;
+    let names = |formats: Vec<Format<'_>>| {
+        sentence(&formats.iter().map(|(_, name)| *name).collect::<Vec<_>>())
+    };
+    let mut groups = String::new();
+    for (source, input) in inputs(conversions) {
+        let id = format!("from-{source}");
+        let heading = format!("From {}", escape(input));
+        let _ = write!(
+            groups,
+            "<section aria-labelledby=\"{id}\"><h2 id=\"{id}\">{heading}</h2><ul class=\"doc-list\">"
+        );
+        for conversion in from(conversions, source) {
+            let _ = write!(
+                groups,
+                "<li><a href=\"{root}{}\">{}</a><p>{}</p></li>",
+                conversion.path(),
+                escape(&conversion.title),
+                escape(&conversion.description)
+            );
+        }
+        groups.push_str("</ul></section>\n");
+    }
+    let navigation = navigation(conversions, &root, INDEX);
+    let article = format!(
+        "<h1>Conversions</h1>\n<p class=\"lede\">mathconv reads {inputs} and writes {outputs}. Each \
+         conversion has a page with worked examples, the Python and JavaScript calls, its measured \
+         coverage and speed, and its known limits.</p>\n{matrix}{groups}",
+        inputs = escape(&names(inputs(conversions))),
+        outputs = escape(&names(outputs(conversions))),
+        matrix = matrix(site, &root)?,
+    );
+    Ok(Page {
+        path: INDEX.to_owned(),
+        title: "Conversions · mathconv".to_owned(),
+        description: format!(
+            "The conversions of mathconv, from {} to {}: worked examples, the Python and \
+             JavaScript calls, coverage, speed and known limits of each.",
+            names(inputs(conversions)),
+            names(outputs(conversions))
+        ),
+        width: Width::Frame,
+        section: INDEX.to_owned(),
+        head: String::new(),
+        main: template::frame(&navigation, &article),
+        index: Index::Listed,
+        navigation: Some(navigation),
+        article: false,
+    })
 }
 
 /// Reads the content file of each measured conversion from `directory`;
@@ -262,10 +475,12 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
     }
     .html(site, &root)?;
     let (body, headings) = article(site, conversion, &shown, &root)?;
+    let navigation = navigation(&site.conversions, &root, &path);
     let main = template::frame(
-        "",
+        &navigation,
         &format!(
-            "<h1>{title}</h1>\n<p class=\"lede\">{lede}</p>\n{widget}{outline}\n{body}",
+            "<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"{root}{INDEX}\">Conversions</a></nav>\n\
+             <h1>{title}</h1>\n<p class=\"lede\">{lede}</p>\n{widget}{outline}\n{body}",
             title = escape(&conversion.title),
             lede = markdown::inline(&conversion.lede)?,
             outline = template::outline(&headings, 2),
@@ -290,12 +505,11 @@ pub fn page(site: &Context, conversion: &Conversion) -> Result<Page, Error> {
         title: format!("{} · mathconv", conversion.title),
         description: conversion.description.clone(),
         width: Width::Frame,
-        section: path,
+        section: INDEX.to_owned(),
         head,
         main,
         index: Index::Listed,
-        versions: None,
-        navigation: None,
+        navigation: Some(navigation),
         article: true,
     })
 }
@@ -624,6 +838,18 @@ mod tests {
         assert_eq!(string_literal("it's"), "\"it's\"");
         assert_eq!(string_literal("'\""), "'\\'\"'");
         assert_eq!(string_literal("a\nb"), "'a\\nb'");
+    }
+
+    #[test]
+    fn names_are_joined_as_in_a_sentence() {
+        assert_eq!(sentence(&[] as &[&str]), "");
+        assert_eq!(sentence(&["LaTeX"]), "LaTeX");
+        assert_eq!(sentence(&["LaTeX", "MathML"]), "LaTeX and MathML");
+        assert_eq!(
+            sentence(&["LaTeX", "MathML", "text"]),
+            "LaTeX, MathML and text"
+        );
+        assert_eq!(capitalised("text"), "Text");
     }
 
     #[test]

@@ -46,7 +46,8 @@ pub struct Page {
     pub title: String,
     pub description: String,
     pub width: Width,
-    /// The navigation entry marked as current, by its path.
+    /// The section of the site the page belongs to, by its path, such as
+    /// `docs/`; empty for pages outside the sections.
     pub section: String,
     /// Elements added to the head: stylesheets, scripts, structured data.
     pub head: String,
@@ -54,12 +55,9 @@ pub struct Page {
     pub main: String,
     /// How search engines treat the page.
     pub index: Index,
-    /// The version menu of the header, when the page has its own; other
-    /// pages get the menu that leads to each version's index.
-    pub versions: Option<String>,
-    /// The page's own navigation, which the header menu holds on narrow
-    /// screens, such as the pages of the documentation.
-    pub navigation: Option<String>,
+    /// The navigation of the section the page belongs to, which the header
+    /// menu holds on narrow screens.
+    pub navigation: Option<SectionNav>,
     /// Whether the page is an article, such as a page of the documentation,
     /// rather than a page of the site itself; the Open Graph type says so.
     pub article: bool,
@@ -246,84 +244,119 @@ pub fn render(site: &Context, page: &Page) -> Result<String, Error> {
             }),
         ),
         ("version", escape(&site.engine.version)),
-        (
-            "versions",
-            page.versions
-                .clone()
-                .unwrap_or_else(|| site.library.menu(&root, None)),
-        ),
         ("commit", escape(&site.engine.commit)),
         ("logo", site.logo.clone()),
-        ("menu", menu(site, &root, page)),
+        ("menu", menu(&root, page)),
         ("main", page.main.clone()),
         ("footer", footer(site, &root)),
     ];
     filled(&site.layout, &fill, &page.file())
 }
 
-/// The header menu: the links of the site, and the page's own navigation
-/// below them on narrow screens.
-fn menu(site: &Context, root: &str, page: &Page) -> String {
+/// The header menu: the sections of the site and, on narrow screens, the
+/// page's own navigation below them.
+fn menu(root: &str, page: &Page) -> String {
     fold(
         "menu",
         &format!("{}<span>Menu</span>", Icon::Menu.svg()),
         &format!(
             "<div class=\"menu-panel\"><nav class=\"site-nav\" aria-label=\"Site\">{}</nav>{}</div>",
-            navigation(site, root, &page.section),
-            page.navigation.as_deref().unwrap_or_default()
+            navigation(root, &page.section),
+            page.navigation
+                .as_ref()
+                .map_or_else(String::new, SectionNav::menu),
         ),
     )
 }
 
-/// The links of the header, with the current section marked.
-fn navigation(site: &Context, root: &str, current: &str) -> String {
-    let mut entries = vec![("playground/".to_owned(), "Playground".to_owned())];
-    for conversion in &site.conversions {
-        entries.push((conversion.path(), conversion.title.clone()));
-    }
-    entries.push(("benchmarks/".to_owned(), "Benchmarks".to_owned()));
-    entries.push(("docs/".to_owned(), "Docs".to_owned()));
+/// The sections of the site, in the header, with the current one marked.
+/// Each section has its own navigation for its pages.
+const SECTIONS: [(&str, &str); 4] = [
+    ("playground/", "Playground"),
+    ("conversions/", "Conversions"),
+    ("docs/", "Docs"),
+    ("benchmarks/", "Benchmarks"),
+];
+
+fn navigation(root: &str, current: &str) -> String {
     let mut html = String::new();
-    for (path, label) in entries {
+    for (path, label) in SECTIONS {
         let marked = if path == current {
             " aria-current=\"page\""
         } else {
             ""
         };
-        let _ = write!(
-            html,
-            "<a href=\"{root}{path}\"{marked}>{}</a>",
-            escape(&label)
-        );
+        let _ = write!(html, "<a href=\"{root}{path}\"{marked}>{label}</a>");
     }
     html.push_str(&icon_link(REPOSITORY, Icon::GitHub, "Source on ", "GitHub"));
     html
 }
 
+/// The navigation of a section's pages: in the side column of the frame
+/// on wide screens, and in the header menu on narrow ones.
+pub struct SectionNav {
+    /// The name of the section, such as `Documentation`.
+    pub label: &'static str,
+    /// What stands above the links in the side column, such as the version
+    /// menu of the documentation; empty when nothing does.
+    pub side_top: String,
+    /// The same for the header menu, such as the versions as a list.
+    pub menu_top: String,
+    /// The links to the pages.
+    pub contents: String,
+}
+
+impl SectionNav {
+    /// The side column of the frame.
+    fn side(&self) -> String {
+        format!(
+            "<nav class=\"side-nav\" aria-label=\"{label}\">{}{}</nav>",
+            self.side_top,
+            self.contents,
+            label = self.label
+        )
+    }
+
+    /// The group of the header menu.
+    fn menu(&self) -> String {
+        format!(
+            "<nav class=\"menu-section\" aria-label=\"{label}\"><p class=\"nav-h\">{label}</p>{}{}</nav>",
+            self.menu_top,
+            self.contents,
+            label = self.label
+        )
+    }
+}
+
+/// A link of a section's navigation, marked when it is the page itself.
+pub fn nav_link(root: &str, path: &str, label: &str, current: bool) -> String {
+    format!(
+        "<a href=\"{root}{path}\"{}>{}</a>",
+        if current {
+            " aria-current=\"page\""
+        } else {
+            ""
+        },
+        escape(label)
+    )
+}
+
 /// The columns of links and the closing lines of the footer.
 fn footer(site: &Context, root: &str) -> String {
-    let mut tools = format!("<li><a href=\"{root}playground/\">Playground</a></li>");
-    for conversion in &site.conversions {
-        let _ = write!(
-            tools,
-            "<li><a href=\"{root}{}\">{}</a></li>",
-            conversion.path(),
-            escape(&conversion.title)
-        );
-    }
-    let _ = write!(
-        tools,
-        "<li><a href=\"{root}benchmarks/\">Benchmarks</a></li>\
+    let mut use_links = format!(
+        "<li><a href=\"{root}playground/\">Playground</a></li>\
+         <li><a href=\"{root}conversions/\">Conversions</a></li>\
+         <li><a href=\"{root}benchmarks/\">Benchmarks</a></li>\
          <li><a href=\"https://pypi.org/project/mathconv/\">mathconv on PyPI</a></li>"
     );
     if let Some(package) = &site.engine.npm {
         let _ = write!(
-            tools,
+            use_links,
             "<li><a href=\"https://www.npmjs.com/package/{package}\">{} on npm</a></li>",
             escape(package)
         );
     }
-    let mut docs = format!("<li><a href=\"{root}docs/\">Documentation</a></li>");
+    let mut docs = format!("<li><a href=\"{root}docs/\">Overview</a></li>");
     for section in &site.library.latest().docs.sections {
         if let Some(first) = section.pages.first() {
             let _ = write!(
@@ -336,29 +369,29 @@ fn footer(site: &Context, root: &str) -> String {
     }
     let _ = write!(
         docs,
-        "<li><a href=\"{REPOSITORY}/blob/main/CHANGELOG.md\">Changelog</a></li>\
-         <li><a href=\"{REPOSITORY}/blob/dev/CONTRIBUTING.md\">Contributing</a></li>"
+        "<li><a href=\"{REPOSITORY}/blob/main/CHANGELOG.md\">Changelog</a></li>"
     );
     let engine = &site.engine;
     format!(
         "<div class=\"foot-cols\">\
-         <div class=\"foot-about\"><p>MathML to LaTeX and plain text in one consistent style. \
-         Released under the <a href=\"{REPOSITORY}/blob/main/LICENSE\">MIT licence</a>; \
+         <div class=\"foot-about\"><p>mathconv converts math formulas {formats}, in one consistent \
+         style. Released under the <a href=\"{REPOSITORY}/blob/main/LICENSE\">MIT licence</a>; \
          <a href=\"{root}NOTICE.txt\">third-party notices</a>.</p>\
          <p>Contact: <a href=\"mailto:hello@mathconv.dev\">hello@mathconv.dev</a>. Report security \
          problems as the <a href=\"{REPOSITORY}/security/policy\">security policy</a> describes.</p></div>\
-         <nav aria-label=\"Tools\"><p class=\"foot-h\">Use</p><ul>{tools}</ul></nav>\
-         <nav aria-label=\"Documentation\"><p class=\"foot-h\">Learn</p><ul>{docs}</ul></nav>\
+         <nav aria-label=\"Use\"><p class=\"foot-h\">Use</p><ul>{use_links}</ul></nav>\
+         <nav aria-label=\"Documentation\"><p class=\"foot-h\">Docs</p><ul>{docs}</ul></nav>\
          <nav aria-label=\"Project\"><p class=\"foot-h\">Project</p><ul>\
          <li><a href=\"{REPOSITORY}\">Source on GitHub</a></li>\
          <li><a href=\"{REPOSITORY}/issues/new/choose\">Report a problem</a></li>\
+         <li><a href=\"{REPOSITORY}/blob/dev/CONTRIBUTING.md\">Contributing</a></li>\
          <li><a href=\"{CORPUS}\">The mathconv corpus</a></li>\
          </ul></nav></div>\
-         <p class=\"foot-version\">The converter on this site is mathconv {}, commit \
-         <a href=\"{REPOSITORY}/commit/{}\"><code>{}</code></a>, running in your browser.</p>",
-        escape(&engine.version),
-        escape(&engine.commit),
-        escape(&engine.commit)
+         <p class=\"foot-version\">The converter on this site is mathconv {version}, commit \
+         <a href=\"{REPOSITORY}/commit/{commit}\"><code>{commit}</code></a>, running in your browser.</p>",
+        formats = escape(&site.formats()),
+        version = escape(&engine.version),
+        commit = escape(&engine.commit),
     )
 }
 
@@ -466,10 +499,13 @@ pub fn stat(label: &str, value: &str, note: &str, href: Option<&str>) -> String 
 }
 
 /// The frame of the documentation and of the conversion pages: a side
-/// column with the navigation `nav`, which may be empty, and the article
-/// in the text column, whose outline takes the other side column.
-pub fn frame(nav: &str, article: &str) -> String {
-    format!("<div class=\"frame\">\n{nav}\n<article class=\"doc\">\n{article}</article>\n</div>\n")
+/// column with the section's navigation `nav`, and the article in the
+/// text column, whose outline takes the other side column.
+pub fn frame(nav: &SectionNav, article: &str) -> String {
+    format!(
+        "<div class=\"frame\">\n{}\n<article class=\"doc\">\n{article}</article>\n</div>\n",
+        nav.side()
+    )
 }
 
 /// A disclosure: a button, `summary`, that opens `content` in a panel

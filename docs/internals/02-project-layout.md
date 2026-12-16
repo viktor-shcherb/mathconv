@@ -326,15 +326,21 @@ with no framework and no Node.js build step. The generator is the module
 Every page gets its head, header and footer from `site/layout.html`:
 the title, the meta description, the canonical address, the Open Graph
 and Twitter card tags with the one social image, and the Content
-Security Policy. The pages are:
+Security Policy. The header links to the four sections of the site, the
+playground, the conversions, the documentation and the benchmarks, and
+the footer to the rest. A section with several pages has its own
+navigation in a side column, which narrow screens find in the header
+menu. The pages are:
 
 - the home page, the playground, the benchmarks and the not-found page,
   written in `site/pages/` with a metadata comment and `{{name}}`
   placeholders that the build fills;
-- one page for each conversion, such as `/mathml-to-latex/`. The
+- one page for each conversion, such as `/mathml-to-latex/`, and the
+  index `/conversions/` with the matrix of input and output formats. The
   conversions are the rows of the coverage table, and each needs a
   content file in `site/conversions/`, so a new reader or writer adds its
-  page with one file. A content file whose conversion the working tree
+  page with one file; the matrix and the side navigation, grouped by
+  input format, follow. A content file whose conversion the working tree
   has and the released engine does not measure waits for the release
   that does. The build fills the worked examples, the Python
   calls and the measured figures by running the engine. These pages
@@ -343,7 +349,8 @@ Security Policy. The pages are:
 - the documentation, as [Versioned documentation](#versioned-documentation)
   describes: `docs/guide/NN-slug.md` and `docs/internals/NN-slug.md`
   become `/docs/guide/slug/` and `/docs/internals/slug/`, with the side
-  navigation, which narrow screens find in the header menu, an outline
+  navigation, where `GROUPS` in `xtask/src/site/docs.rs` gives the
+  headings of the guide's groups of pages, an outline
   of the page, links to the previous and next page, and an index at
   `/docs/`. The outline stands after the lede on narrow screens and in a
   side column on wide ones; a long outline, of more than 8 sections or

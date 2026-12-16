@@ -1,15 +1,16 @@
 <!--
-title: mathconv: convert MathML to LaTeX and plain text
-description: mathconv converts MathML formulas to LaTeX or plain text in one
-  consistent style that KaTeX and MathJax render. A Python package with a
-  Rust core, built for converting formulas in bulk; try it in the browser.
+title: mathconv: convert math formulas between LaTeX, MathML and text
+description: mathconv converts math formulas from LaTeX and MathML to LaTeX,
+  MathML or plain text in one consistent style that KaTeX, MathJax and
+  browsers render. A Python and npm package with a Rust core, built for
+  converting formulas in bulk; try it in the browser.
 width: wide
 examples: quadratic-formula sum-with-limits matrix-in-parentheses content-mathml
 -->
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero-text">
-    <h1 id="hero-title">MathML to LaTeX and text. <span>One style, always renders.</span></h1>
-    <p class="lede">mathconv converts math formulas from MathML, the markup of web pages, e-books and journal articles, or from LaTeX, into LaTeX in one consistent style that KaTeX and MathJax render, or into readable plain text. It is a Python and npm package with a Rust core, made for converting millions of formulas.</p>
+    <h1 id="hero-title">LaTeX, MathML and text. <span>One style, always renders.</span></h1>
+    <p class="lede">mathconv converts math formulas from MathML, the markup of web pages, e-books and journal articles, or from LaTeX, into LaTeX in one consistent style that KaTeX and MathJax render, into MathML that browsers draw natively, or into readable plain text. It is a Python and npm package with a Rust core, made for converting millions of formulas.</p>
     {{install}}
     <p class="routes">
       <a class="button primary" href="playground/">Open the playground</a>
@@ -28,11 +29,12 @@ examples: quadratic-formula sum-with-limits matrix-in-parentheses content-mathml
 <div class="split">
   <section aria-labelledby="conversions-title">
     <h2 id="conversions-title" class="eyebrow">Conversions</h2>
-    <ul class="cards">{{conversions}}</ul>
+    {{conversions}}
+    <p class="small">The <a href="conversions/">conversion pages</a> have worked examples, the Python and JavaScript calls, measured coverage and speed, and known limits.</p>
   </section>
   <section aria-labelledby="python-title">
     <h2 id="python-title" class="eyebrow">Usage</h2>
     {{usage}}
-    <p class="small">Each call takes one formula, in presentation or content MathML. A <code>Converter</code> keeps options and converts lists; the <a href="docs/">documentation</a> covers the API, the options and the output style.</p>
+    <p class="small">Each call takes one formula, in MathML by default or in LaTeX with <code>source="latex"</code>. A <code>Converter</code> keeps options and converts lists; the <a href="docs/">documentation</a> covers the API, the options and the output style.</p>
   </section>
 </div>

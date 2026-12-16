@@ -119,6 +119,21 @@ pub struct Context {
     logo: String,
 }
 
+impl Context {
+    /// The formats the conversions read and write, as a sentence says it:
+    /// `from LaTeX and MathML to LaTeX, MathML and text`.
+    pub fn formats(&self) -> String {
+        let names = |formats: Vec<conversions::Format<'_>>| {
+            conversions::sentence(&formats.iter().map(|(_, name)| *name).collect::<Vec<_>>())
+        };
+        format!(
+            "from {} to {}",
+            names(conversions::inputs(&self.conversions)),
+            names(conversions::outputs(&self.conversions))
+        )
+    }
+}
+
 /// Builds the site with the chosen engine and returns its directory. This
 /// is the `site` step of `cargo xtask check`, which also tests the
 /// WebAssembly module.
@@ -160,8 +175,8 @@ pub fn build(choice: Choice) -> Result<PathBuf, Error> {
         logo: logo(&source)?,
     };
 
-    let mut pages = vec![home(&site)?, playground(&site)?];
-    for conversion in &site.conversions {
+    let mut pages = vec![home(&site)?, playground(&site)?, conversions::index(&site)?];
+    for conversion in conversions::ordered(&site.conversions) {
         pages.push(conversions::page(&site, conversion)?);
     }
     pages.push(benchmarks(&site)?);
@@ -292,21 +307,11 @@ fn home(site: &Context) -> Result<Page, Error> {
         shown,
     }
     .html(site, "")?;
-    let mut cards = String::new();
-    for conversion in &site.conversions {
-        let _ = write!(
-            cards,
-            "<li><a href=\"{}\"><span class=\"card-t\">{}</span><span>{}</span></a></li>",
-            conversion.path(),
-            escape(&conversion.title),
-            escape(&conversion.description)
-        );
-    }
     let fill = [
         ("install", install_lines(site)),
         ("converter", converter),
         ("facts", facts(site)?),
-        ("conversions", cards),
+        ("conversions", conversions::matrix(site, "")?),
         ("usage", usage(site)?),
         ("links", project_links(site)),
     ];
@@ -348,7 +353,6 @@ fn home(site: &Context) -> Result<Page, Error> {
         head,
         main: body,
         index: Index::Listed,
-        versions: None,
         navigation: None,
         article: false,
     })
@@ -498,7 +502,6 @@ fn playground(site: &Context) -> Result<Page, Error> {
             .to_owned(),
         main: page.body,
         index: Index::Listed,
-        versions: None,
         navigation: None,
         article: false,
     })
@@ -508,7 +511,7 @@ fn benchmarks(site: &Context) -> Result<Page, Error> {
     let root = "../";
     let figures = &site.figures;
     let (mut coverage, mut speed) = (String::new(), String::new());
-    for conversion in &site.conversions {
+    for conversion in conversions::ordered(&site.conversions) {
         let (source, target) = (&conversion.source, &conversion.target);
         let label = format!(
             "{} to {}",
@@ -580,7 +583,6 @@ fn benchmarks(site: &Context) -> Result<Page, Error> {
         head: String::new(),
         main: page.body,
         index: Index::Listed,
-        versions: None,
         navigation: None,
         article: false,
     })
@@ -597,7 +599,6 @@ fn not_found(_site: &Context) -> Result<Page, Error> {
         head: String::new(),
         main: page.body,
         index: Index::Hidden,
-        versions: None,
         navigation: None,
         article: false,
     })
@@ -620,6 +621,14 @@ fn sitemap(site: &Context, pages: &[Page]) -> String {
 
 /// `llms.txt`: the summary of `site/llms.txt` followed by the pages.
 fn llms(site: &Context, pages: &[Page]) -> Result<String, Error> {
+    let keys = |formats: Vec<conversions::Format<'_>>| {
+        conversions::sentence(
+            &formats
+                .iter()
+                .map(|(key, _)| format!("`{key}`"))
+                .collect::<Vec<_>>(),
+        )
+    };
     let text = fs::read_to_string(root().join("site/llms.txt"))?;
     let mut list = String::new();
     for page in pages
@@ -648,6 +657,9 @@ fn llms(site: &Context, pages: &[Page]) -> Result<String, Error> {
         &text,
         &[
             ("version", site.engine.version.clone()),
+            ("formats", site.formats()),
+            ("sources", keys(conversions::inputs(&site.conversions))),
+            ("targets", keys(conversions::outputs(&site.conversions))),
             ("install", site.figures.install.clone()),
             (
                 "npm",
