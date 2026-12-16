@@ -131,8 +131,9 @@ The [documentation](https://mathconv.dev/docs/) covers:
 - [Python API reference](https://mathconv.dev/docs/guide/python-api/): the API, its errors and threads.
 - [JavaScript API reference](https://mathconv.dev/docs/guide/javascript-api/): the npm package and loading its WebAssembly module.
 - [Conversion options](https://mathconv.dev/docs/guide/options/): delimiters, equation labels, preambles and carried TeX.
-- [Supported LaTeX](https://mathconv.dev/docs/guide/supported-latex/): the LaTeX that is read, macros and what is kept as written.
-- [LaTeX output style](https://mathconv.dev/docs/guide/latex-style/): what the output looks like and why.
+- Supported input: [MathML](https://mathconv.dev/docs/guide/supported-mathml/) and [LaTeX](https://mathconv.dev/docs/guide/supported-latex/), what is read and what is kept as written.
+- Output style: [LaTeX](https://mathconv.dev/docs/guide/latex-style/), [MathML](https://mathconv.dev/docs/guide/mathml-output/) and [text](https://mathconv.dev/docs/guide/text-output/), what the output looks like and why.
+- [Conversions](https://mathconv.dev/conversions/): a page for each conversion, with worked examples and measured coverage.
 - [Contributing](https://github.com/viktor-shcherb/mathconv/blob/main/CONTRIBUTING.md): reporting problems and changing the code.
 
 ## Contributing

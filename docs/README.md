@@ -5,10 +5,13 @@ The documentation of mathconv, the converter of MathML and LaTeX to LaTeX, MathM
 ## Guide
 
 For people who convert formulas with mathconv. The first pages are
-read in order; the last four are references to look things up in.
+read in order; the reference pages at the end are for looking things up.
 
 1. [Getting started](guide/01-getting-started.md): installation, a
    first conversion and what a conversion returns.
+
+### Usage
+
 2. [Python API reference](guide/02-python-api.md): every function,
    method and attribute, the errors and the threading behaviour.
 3. [JavaScript API reference](guide/03-javascript-api.md): the npm
@@ -17,15 +20,24 @@ read in order; the last four are references to look things up in.
    equation labels and carried TeX.
 5. [Using the LaTeX output](guide/05-latex-output.md): rendering with
    KaTeX and MathJax, LaTeX packages, display mode, labels and text.
+
+### Supported input
+
 6. [Supported MathML](guide/06-supported-mathml.md): the elements and
    attributes that are converted, and the fallback codes.
 7. [Supported LaTeX](guide/07-supported-latex.md): the commands and
    environments that are read, macros and preambles, and what is kept
    as written.
+
+### Performance and troubleshooting
+
 8. [Performance](guide/08-performance.md): the published throughput,
    batches and several cores.
 9. [FAQ and troubleshooting](guide/09-faq.md): whole documents, empty
    output and renderer errors.
+
+### Reference
+
 10. [Concepts](guide/10-concepts.md): terms and background on MathML and
     LaTeX.
 11. [LaTeX output style](guide/11-latex-style.md): the rules of the
