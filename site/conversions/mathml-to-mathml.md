@@ -19,7 +19,7 @@ The MathML target is for web pages and documents that show formulas with the bro
 - Function names are followed by function application, U+2061, for readers and screen readers.
 - Operators carry attributes only where they differ from the operator dictionary, and namespace prefixes are dropped.
 
-The [supported MathML](docs/guide/06-supported-mathml.md) page lists what is read, and the [MathML output](docs/guide/13-mathml-output.md) page states every rule of the output with examples and which renderers draw the constructs outside MathML Core.
+The [supported MathML](docs/guide/06-supported-mathml.md) page lists what is read, and the [MathML output](docs/guide/14-mathml-output.md) page states every rule of the output with examples and which renderers draw the constructs outside MathML Core.
 
 ## Examples
 

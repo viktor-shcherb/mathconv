@@ -103,14 +103,14 @@ sites, Wikipedia and common converters
 | From | Formulas | Fully converted | Accepted by KaTeX | Accepted by MathJax | Idempotent | Looks like author's LaTeX | Looks like normalised LaTeX | Formulas a second |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | mathml | 19,820 | 99.1% | 100.0% | 100.0% | 99.3% | 88.8% | 77.3% | 560,000 |
-| latex | 16,323 | 96.7% | 97.5% | 97.5% | 99.9% | 96.3% | 90.6% | 140,000 |
+| latex | 16,323 | 96.8% | 97.5% | 97.5% | 99.9% | 96.3% | 90.6% | 140,000 |
 
 ### Text output
 
-| From | Formulas | Fully converted | Same as text of LaTeX output | Formulas a second |
-| --- | ---: | ---: | ---: | ---: |
-| mathml | 19,820 | 99.5% | 73.6% | 650,000 |
-| latex | 16,323 | 96.8% | 98.8% | 150,000 |
+| From | Formulas | Fully converted | Idempotent | Same as text of LaTeX output | Round trip to LaTeX | Formulas a second |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| mathml | 19,820 | 99.5% | 94.7% | 74.1% | 52.7% | 650,000 |
+| latex | 16,323 | 96.8% | 96.7% | 98.9% | 64.7% | 150,000 |
 
 ### MathML output
 

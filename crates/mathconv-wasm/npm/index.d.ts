@@ -30,7 +30,7 @@ export function initSync(source: BufferSource | WebAssembly.Module): void;
 
 // formats:start
 /** The source formats. */
-export type Source = "mathml" | "latex";
+export type Source = "mathml" | "latex" | "text";
 
 /** The target formats. */
 export type Target = "latex" | "text" | "mathml";
@@ -43,7 +43,7 @@ export interface Options {
   target?: Target;
   /** Returns the formula's carried TeX, when it has suitable carried TeX, instead of converting the markup; target `latex` only. */
   prefer_carried_tex?: boolean;
-  /** Leaves out the labels of table rows, such as equation numbers. */
+  /** Leaves out the labels of table rows, such as equation numbers; source `mathml` and `latex` only. */
   drop_labels?: boolean;
   /** LaTeX macro definitions, such as `\newcommand`, that every formula of the converter can use; source `latex` only. */
   preamble?: string;

@@ -3,7 +3,7 @@
 How mathconv converts a formula: the math tree, the four-stage pipeline, the formats and their interfaces, the MathML reader, the rewrite rules and the writers.
 
 This page and the others under internals are for contributors. They
-use the terms of [Concepts](../guide/10-concepts.md).
+use the terms of [Concepts](../guide/11-concepts.md).
 
 ## Readers, writers and the math tree
 
@@ -667,7 +667,7 @@ mathematics, out of the same node kinds as presentation markup:
 `Token`, `Row`, `Fraction`, `Script`, `UnderOver`, `Root`, `Fence`,
 `Table`, `Space` and `Text`. The rewrite rules and the writers see no
 difference, and the rules of
-[LaTeX output style](../guide/11-latex-style.md#content-markup) say which
+[LaTeX output style](../guide/12-latex-style.md#content-markup) say which
 notation each construct takes. The notation follows the default
 renderings of the MathML 3 specification, chapter 4.
 
@@ -932,16 +932,16 @@ what the output ends with, and asks the target format, through the
 
 The **LaTeX writer** looks up the command for each character in the
 LaTeX command table. Its rules are in
-[LaTeX output style](../guide/11-latex-style.md).
+[LaTeX output style](../guide/12-latex-style.md).
 
 The **text writer** writes readable plain Unicode text on one line,
-such as `x^2 + 1`. Its rules are in [Text output](../guide/12-text-output.md).
+such as `x^2 + 1`. Its rules are in [Text output](../guide/13-text-output.md).
 
 The **MathML writer**, in `write/mathml/`, walks the tree on its own,
 since MathML nests where the linear notations sequence. It writes
 MathML Core wherever Core can show the construct, and the MathML 3
 element or attribute where it cannot. Its rules are in
-[MathML output](../guide/13-mathml-output.md). Function application (U+2061)
+[MathML output](../guide/14-mathml-output.md). Function application (U+2061)
 follows every function name, also one that stands alone as a script or
 other argument, as in `<msup><mi>q</mi><mrow><mi>min</mi><mo>⁡</mo></mrow></msup>`,
 so that the MathML reader takes the name back as one. For the same

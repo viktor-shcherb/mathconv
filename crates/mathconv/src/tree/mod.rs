@@ -25,10 +25,18 @@ pub use features::Features;
 pub use node::Layer;
 #[cfg(feature = "write-mathml")]
 pub use node::MAX_DELIMITER_SIZE;
+#[cfg(any(
+    feature = "read-latex",
+    feature = "read-mathml",
+    feature = "write-latex"
+))]
+pub use node::MAX_SPACE;
+#[cfg(any(feature = "read-latex", feature = "read-mathml"))]
+pub use node::Notation;
 pub use node::{
-    Align, Class, Column, Dimensions, Form, FractionLine, Kind, Line, MAX_SPACE, MathStyle, NodeId,
-    Notation, Notations, Operator, OperatorProperties, Position, Stated, Style, TableRole, TextRef,
-    Texts, Token, UnderOver, Variant, Verbatim, VerbatimForm, append_text,
+    Align, Class, Column, Dimensions, Form, FractionLine, Kind, Line, MathStyle, NodeId, Notations,
+    Operator, OperatorProperties, Position, Stated, Style, TableRole, TextRef, Texts, Token,
+    UnderOver, Variant, Verbatim, VerbatimForm, append_text,
 };
 
 use crate::tables;

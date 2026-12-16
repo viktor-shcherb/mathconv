@@ -5,8 +5,8 @@ Which LaTeX mathconv reads with the `latex` source, how it expands macros from a
 The `latex` source reads one formula of LaTeX math notation, the
 notation that KaTeX, MathJax and LaTeX documents use, and converts it
 to every target. LaTeX to LaTeX writes the formula in the
-[LaTeX output style](11-latex-style.md), so formulas that differ only
-in spelling give the same output. [Concepts](10-concepts.md#latex)
+[LaTeX output style](12-latex-style.md), so formulas that differ only
+in spelling give the same output. [Concepts](11-concepts.md#latex)
 introduces the terms on this page.
 
 ```python
@@ -82,8 +82,8 @@ mathematics:
   into `\sin`. Through MathML it does become `\sin`: MathML writes
   both as an upright `mi`, and publishers state known names upright
   without function application, so the MathML reader reads an upright
-  known name as a [function name](10-concepts.md#function-names),
-  except a [unit](10-concepts.md#function-names-that-are-also-units)
+  known name as a [function name](11-concepts.md#function-names),
+  except a [unit](11-concepts.md#function-names-that-are-also-units)
   with no sign of use.
 - **Letter styles**: `\mathbf`, `\mathit`, `\mathrm`, `\mathsf`,
   `\mathtt`, `\mathbb`, `\mathfrak`, `\mathcal`, `\mathscr`,
@@ -113,7 +113,7 @@ separates cells, `\\`, `\cr` and `\newline` end a row, and `\hline`
 and `\hdashline` draw lines between rows.
 A table of one line is written as that line in every output: a
 one-line `align`, `gather` or `aligned` comes out as its equation
-([rule M5](11-latex-style.md#m5-a-table-of-one-line-is-not-an-environment)).
+([rule M5](12-latex-style.md#m5-a-table-of-one-line-is-not-an-environment)).
 A display environment keeps the formula a display formula, a `\tag`
 follows the line as `\tag*`, and content that display style sets
 larger keeps display style, as `{\displaystyle …}` in an inline formula.

@@ -1,0 +1,6 @@
+input = '_6^14 C'
+expected = '<math><mmultiscripts><mi>C</mi><mrow/><mrow/><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

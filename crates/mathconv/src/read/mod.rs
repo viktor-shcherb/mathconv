@@ -9,6 +9,8 @@
 pub mod latex;
 #[cfg(feature = "read-mathml")]
 pub mod mathml;
+#[cfg(feature = "read-text")]
+pub mod text;
 
 use crate::ledger::Ledger;
 use crate::tables;
@@ -73,7 +75,6 @@ pub struct Build<'a> {
 /// Lowers a degree sign as the ring operator in the superscript of a
 /// script with an empty base, as LaTeX writes it with `^\circ`, so that
 /// every way of writing it gives one tree.
-#[cfg(any(feature = "read-latex", feature = "read-mathml"))]
 pub(crate) fn degree_sign(tree: &mut Tree, input: &str, scratch: &mut String, ledger: &mut Ledger) {
     ledger.left_out("degree-sign", '\u{b0}');
     let start = scratch.len();
@@ -97,6 +98,80 @@ pub(crate) fn degree_sign(tree: &mut Tree, input: &str, scratch: &mut String, le
         texts,
     );
     tree.close(script);
+}
+
+/// A lowering that sets the combining accents at the end of a token's
+/// text over what comes before them, as [`marked`] does.
+#[cfg(any(feature = "read-latex", feature = "read-text"))]
+pub(crate) trait Accents {
+    /// The tree being built.
+    fn tree(&mut self) -> &mut Tree;
+    /// The characters of `text`.
+    fn text(&self, text: TextRef) -> &str;
+    /// Lowers the accent `text` as an operator with the accent property.
+    fn accent_mark(&mut self, text: TextRef);
+}
+
+/// Lowers the text of a letter or symbol that may end in combining
+/// accents, as `lower` lowers text without them. Each of the last
+/// [`tables::MAX_ACCENTS`] accents that follows other text becomes the
+/// item of an `UnderOver` node over what comes before it, the last
+/// accent outermost; accents before those stay in the text.
+#[cfg(any(feature = "read-latex", feature = "read-text"))]
+pub(crate) fn marked<L: Accents>(
+    lowering: &mut L,
+    text: TextRef,
+    slot: crate::tree::Slot,
+    lower: fn(&mut L, TextRef, crate::tree::Slot),
+) {
+    let mut accents = [(0, '\0'); tables::MAX_ACCENTS];
+    let mut count = 0;
+    let mut rest = lowering.text(text);
+    while count < tables::MAX_ACCENTS
+        && let Some(last) = rest.chars().next_back()
+        && rest.chars().nth(1).is_some()
+        && tables::is_combining_accent(last)
+    {
+        let split = rest.len() - last.len_utf8();
+        if let Some(place) = accents.get_mut(count) {
+            *place = (split, last);
+        }
+        count += 1;
+        rest = rest.get(..split).unwrap_or("");
+    }
+    // Accents stand over a character that is not an accent.
+    if count > 0 && rest.chars().all(tables::is_combining_accent) {
+        count = 0;
+        rest = lowering.text(text);
+    }
+    if count == 0 {
+        lower(lowering, text, slot);
+        return;
+    }
+    let base_len = rest.len();
+    let accents = accents.get(..count).unwrap_or(&[]);
+    let mut nodes = [0; tables::MAX_ACCENTS];
+    for (node, &(_, accent)) in nodes.iter_mut().zip(accents) {
+        let below = tables::is_accent_below(accent);
+        *node = lowering
+            .tree()
+            .open(Kind::UnderOver(crate::tree::UnderOver {
+                accent_below: below,
+                accent_above: !below,
+            }));
+    }
+    lower(lowering, text.slice(0, base_len), crate::tree::Slot::Fixed);
+    for (&node, &(split, accent)) in nodes.iter().zip(accents).rev() {
+        let mark = text.slice(split, split + accent.len_utf8());
+        if tables::is_accent_below(accent) {
+            lowering.accent_mark(mark);
+            lowering.tree().leaf(Kind::Row);
+        } else {
+            lowering.tree().leaf(Kind::Row);
+            lowering.accent_mark(mark);
+        }
+        lowering.tree().close(node);
+    }
 }
 
 /// The text of a letter that Unicode composes from a base letter and

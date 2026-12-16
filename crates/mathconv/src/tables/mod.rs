@@ -147,6 +147,70 @@ pub fn is_left_out(character: char) -> bool {
     (character.is_control() && !matches!(character, '\t' | '\n' | '\r')) || is_dropped(character)
 }
 
+/// The character that a Unicode superscript or subscript digit or sign
+/// stands for, and whether it is a superscript.
+pub fn script_character(c: char) -> Option<(char, bool)> {
+    // Every character below the superscript two is none.
+    if c < '\u{b2}' {
+        return None;
+    }
+    Some(match c {
+        '\u{2070}' => ('0', true),
+        '\u{b9}' => ('1', true),
+        '\u{b2}' => ('2', true),
+        '\u{b3}' => ('3', true),
+        '\u{2074}'..='\u{2079}' => (
+            char::from_u32(u32::from(c) - 0x2074 + u32::from('4'))?,
+            true,
+        ),
+        '\u{207a}' => ('+', true),
+        '\u{207b}' => ('-', true),
+        '\u{207c}' => ('=', true),
+        '\u{2080}'..='\u{2089}' => (
+            char::from_u32(u32::from(c) - 0x2080 + u32::from('0'))?,
+            false,
+        ),
+        '\u{208a}' => ('+', false),
+        '\u{208b}' => ('-', false),
+        '\u{208c}' => ('=', false),
+        _ => return None,
+    })
+}
+
+/// Whether a character of text, or of a token among other characters,
+/// is left out: a control character or an invisible operator.
+pub fn is_left_out_of_text(character: char) -> bool {
+    is_left_out(character) || matches!(character, '\u{2061}'..='\u{2064}')
+}
+
+/// Whether a character is an opening bracket that pairs with a closing
+/// one of its own, as `(` and `⟨` do.
+pub fn opens(c: char) -> bool {
+    matches!(
+        c,
+        '(' | '[' | '{' | '\u{27e8}' | '\u{230a}' | '\u{2308}' | '\u{27e6}'
+    )
+}
+
+/// Whether a character is a closing bracket that pairs with an opening
+/// one of its own, as `)` and `⟩` do.
+pub fn closes(c: char) -> bool {
+    matches!(
+        c,
+        ')' | ']' | '}' | '\u{27e9}' | '\u{230b}' | '\u{2309}' | '\u{27e7}'
+    )
+}
+
+/// Whether two characters touching read as one symbol in typed text,
+/// such as `<=` for `≤`: the first two characters of each pair that
+/// the text reader reads as a symbol.
+pub fn forms_pair(first: char, second: char) -> bool {
+    matches!(
+        (first, second),
+        ('<', '=' | '-') | ('>' | '!', '=') | ('-' | '=', '>') | ('+', '-')
+    )
+}
+
 /// Whether the character lies in one of the sorted ranges. Most
 /// characters a formula holds lie below the first range, and the test
 /// ends there for them.
@@ -175,18 +239,18 @@ pub fn compose(base: char, mark: char) -> Option<char> {
 /// The most combining accents at the end of one token that become
 /// nested `UnderOver` nodes. The bound keeps the math tree within the
 /// depth that later stages expect.
-#[cfg(any(feature = "read-mathml", feature = "read-latex"))]
+#[cfg(any(feature = "read-mathml", feature = "read-latex", feature = "read-text"))]
 pub const MAX_ACCENTS: usize = 4;
 
 /// Whether a character is a combining mark.
-#[cfg(any(feature = "read-mathml", feature = "read-latex"))]
+#[cfg(any(feature = "read-mathml", feature = "read-latex", feature = "read-text"))]
 pub fn is_combining(character: char) -> bool {
     matches!(character, '\u{300}'..='\u{36f}' | '\u{20d0}'..='\u{20ff}')
 }
 
 /// Whether a character is a combining mark that the operator dictionary
 /// lists as an accent.
-#[cfg(any(feature = "read-mathml", feature = "read-latex"))]
+#[cfg(any(feature = "read-mathml", feature = "read-latex", feature = "read-text"))]
 pub fn is_combining_accent(character: char) -> bool {
     let mut buffer = [0; 4];
     is_combining(character)
@@ -195,7 +259,7 @@ pub fn is_combining_accent(character: char) -> bool {
 }
 
 /// Whether a combining accent is set below its base.
-#[cfg(any(feature = "read-mathml", feature = "read-latex"))]
+#[cfg(any(feature = "read-mathml", feature = "read-latex", feature = "read-text"))]
 pub fn is_accent_below(accent: char) -> bool {
     matches!(accent, '\u{331}' | '\u{332}')
 }

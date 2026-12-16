@@ -1,0 +1,6 @@
+input = 'sin x + lim sup a_n + arg min f'
+expected = '<math><mi>sin</mi><mo>⁡</mo><mi>x</mi><mo>+</mo><mi>lim sup</mi><mo>⁡</mo><msub><mi>a</mi><mi>n</mi></msub><mo>+</mo><mi>arg min</mi><mo>⁡</mo><mi>f</mi></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

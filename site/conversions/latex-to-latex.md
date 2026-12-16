@@ -22,7 +22,7 @@ Some rules that shape the output:
 - `\ce` and `\pu` of mhchem, and commands the reader does not know, are kept as written.
 - The delimiters of the input, `$…$`, `\[…\]` or a display environment such as `equation`, set the display flag, and the `delimiters` option writes the output's own.
 
-The [supported LaTeX](docs/guide/07-supported-latex.md) page lists what is read, and the [LaTeX output style](docs/guide/11-latex-style.md) states every rule of the output with examples.
+The [supported LaTeX](docs/guide/07-supported-latex.md) page lists what is read, and the [LaTeX output style](docs/guide/12-latex-style.md) states every rule of the output with examples.
 
 ## Examples
 

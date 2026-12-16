@@ -60,13 +60,16 @@ fn allocations() -> u64 {
 /// The allocations of the second pass over the benchmark set, per pair.
 /// The engine's design rule is zero. Lower an entry when the engine
 /// allocates less, and never raise one.
-const RECORDED: [(&str, u64); 6] = [
+const RECORDED: [(&str, u64); 9] = [
     ("mathml-latex", 0),
     ("mathml-text", 0),
     ("mathml-mathml", 0),
     ("latex-latex", 0),
     ("latex-text", 0),
     ("latex-mathml", 0),
+    ("text-latex", 0),
+    ("text-text", 0),
+    ("text-mathml", 0),
 ];
 
 #[test]

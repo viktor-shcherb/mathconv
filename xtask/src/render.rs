@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 
 use crate::{Error, root};
 
-const STYLE_DOCUMENT: &str = "docs/guide/11-latex-style.md";
+const STYLE_DOCUMENT: &str = "docs/guide/12-latex-style.md";
 
 const MISSING_NODE: &str = "the render check needs Node.js, which was not found.\n\
     Install the current long-term-support release from https://nodejs.org or with \
@@ -651,7 +651,7 @@ mod tests {
 
     /// The document of the MathML output rules, whose examples are
     /// checked as those of [`STYLE_DOCUMENT`] are.
-    const MATHML_DOCUMENT: &str = "docs/guide/13-mathml-output.md";
+    const MATHML_DOCUMENT: &str = "docs/guide/14-mathml-output.md";
     use serde_json::json;
 
     /// Each example of the output documents shows what the converter

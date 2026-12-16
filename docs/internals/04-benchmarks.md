@@ -304,6 +304,7 @@ Measured at 3a7cc6954fcd on 2026-12-07; native code for aarch64-macos, WebAssemb
 | --- | ---: | ---: |
 | `read-mathml` | 347,728 bytes | 88,685 bytes |
 | `read-latex` | 132,304 bytes | 41,836 bytes |
+| `read-text` | 0 bytes | 0 bytes |
 | `write-latex` | 82,720 bytes | 21,125 bytes |
 | `write-text` | 33,088 bytes | 6,146 bytes |
 | `write-mathml` | 33,088 bytes | 10,252 bytes |

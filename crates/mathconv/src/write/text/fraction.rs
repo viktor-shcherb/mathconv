@@ -1,7 +1,8 @@
 //! Fractions: `Fraction` nodes.
 
-use super::{Text, WIDE_SPACE, is_simple, open_call};
-use crate::tree::{Class, FractionLine, Kind, NodeId};
+use super::{Look, Operand, Place, Text, WIDE_SPACE, open_call};
+use crate::tables;
+use crate::tree::{Class, FractionLine, Kind, NodeId, Token};
 use crate::write::Writer;
 
 /// Writes a fraction with a line as `numerator/denominator`, in
@@ -18,7 +19,8 @@ pub(super) fn fraction(w: &mut Writer<'_, Text>, id: NodeId, line: FractionLine)
         return;
     }
     let (before, after) = w.neighbours(id);
-    let next_to_item = [before, after].into_iter().flatten().any(|n| is_item(w, n));
+    let next_to_item = before.is_some_and(|n| is_item(w, n, tables::closes))
+        || after.is_some_and(|n| is_item(w, n, tables::opens));
     if next_to_item {
         w.open_delimiter('(');
     }
@@ -33,20 +35,38 @@ pub(super) fn fraction(w: &mut Writer<'_, Text>, id: NodeId, line: FractionLine)
 /// Writes a numerator or a denominator, in parentheses when it is
 /// compound. An empty one is not written.
 fn operand(w: &mut Writer<'_, Text>, id: NodeId) {
-    if w.tree.is_empty(id) || is_simple(w, id) {
-        w.node(id);
-    } else {
+    let operand = Operand::of(w, id, Place::Operand);
+    if let Kind::Token(
+        token @ Token {
+            class: Class::Operator(_),
+            ..
+        },
+    ) = operand.kind
+    {
+        // An operator alone takes no spaces, which would part it from
+        // the slash.
+        for (offset, character) in w.texts.get(token.text).char_indices() {
+            w.char(character);
+            w.ledger.written(token.text, offset);
+        }
+    } else if operand.look == Look::Compound {
         w.open_delimiter('(');
-        w.node(id);
+        w.node(operand.id);
         w.close_delimiter(')');
+    } else {
+        w.node(operand.id);
     }
 }
 
-/// Whether a node next to a fraction is an item: not an operator and
-/// not a space that is written.
-fn is_item(w: &Writer<'_, Text>, id: NodeId) -> bool {
+/// Whether a node next to a fraction is an item: not an operator other
+/// than a bracket that faces away from the fraction, as `outer` tells,
+/// and not a space that is written.
+fn is_item(w: &Writer<'_, Text>, id: NodeId, outer: fn(char) -> bool) -> bool {
     match w.tree.kind(id) {
-        Kind::Token(token) => !matches!(token.class, Class::Operator(_)),
+        Kind::Token(token) => match token.class {
+            Class::Operator(_) => w.texts.get(token.text).starts_with(outer),
+            _ => true,
+        },
         Kind::Space { width } => width < WIDE_SPACE,
         _ => true,
     }

@@ -1,0 +1,6 @@
+input = 'x^2 + x_i^2 + x^(n+1) + 10^-5'
+expected = '<math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>+</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

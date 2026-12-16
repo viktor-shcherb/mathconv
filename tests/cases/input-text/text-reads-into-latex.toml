@@ -1,0 +1,6 @@
+input = 'x^2 + sqrt(a/b) <= (n, k)'
+expected = '''x^2 + \sqrt{\frac{a}{b}} \leq (n, k)'''
+source = "text"
+target = "latex"
+tags = ["input:text"]
+origin = "hand-written"

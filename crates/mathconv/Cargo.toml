@@ -8,11 +8,12 @@ repository.workspace = true
 homepage.workspace = true
 
 [features]
-default = ["read-mathml", "read-latex", "write-latex", "write-text", "write-mathml"]
+default = ["read-mathml", "read-latex", "read-text", "write-latex", "write-text", "write-mathml"]
 # One feature per reader, `read-<format>`, and one per writer,
 # `write-<format>`; a build needs at least one of each.
 read-mathml = []
 read-latex = []
+read-text = []
 write-latex = []
 write-text = []
 write-mathml = []

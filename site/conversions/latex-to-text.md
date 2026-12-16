@@ -19,7 +19,7 @@ The text target is for places where formulas must be read as text: search indexe
 - Fractions use `/`, with parentheses around compound numerators and denominators.
 - Macros defined in the formula, or in a preamble given to the converter, are expanded first.
 
-The [supported LaTeX](docs/guide/07-supported-latex.md) page lists what is read, and the [text output](docs/guide/12-text-output.md) states every rule of the output with examples.
+The [supported LaTeX](docs/guide/07-supported-latex.md) page lists what is read, and the [text output](docs/guide/13-text-output.md) states every rule of the output with examples.
 
 ## Examples
 

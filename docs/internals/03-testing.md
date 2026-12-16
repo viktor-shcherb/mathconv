@@ -141,8 +141,8 @@ character entered and left unmarked fails the check, which catches
 content that disappears silently. Without the feature the ledger does
 nothing.
 
-**Idempotent.** Output in LaTeX or MathML of a converter with default
-options, at most 4 KiB long, taken from the markup with no fallback and
+**Idempotent.** Output in LaTeX, MathML or text of a converter with
+default options, at most 4 KiB long, taken from the markup with no fallback and
 with nothing left out by a lowering step, is converted again from its
 format to itself. Longer output would take the fuzz targets past their
 timeout, and the kinds of difference the check finds show in short
@@ -152,7 +152,12 @@ so only spaces may differ), or as LaTeX that converts to the same
 MathML, so that braces that group nothing may differ too: `x^n` and
 `x^{n}` are the same formula. A build without MathML output compares
 the tokens without their braces. Display LaTeX is read again in `$$`
-delimiters.
+delimiters. Text must come out the same but for spaces the text reader
+does not read: a space counts only between a letter, a digit, a slash,
+a caret, an underscore, an apostrophe or a closing bracket and a
+letter, a digit, a slash, a caret, an underscore, an apostrophe or an
+opening bracket, and after a closing bracket only before a slash, a
+caret, an underscore or an apostrophe.
 
 Some output reads back as a slightly different formula, which the
 writer then writes differently. Each such kind is an exclusion, a named
@@ -191,6 +196,14 @@ removing its exclusion.
 | MathML | a fence of characters that are not delimiters | by design: malformed input |
 | MathML | an operator of several invisible operators | defect: each reading drops one |
 | MathML | combining accents in a row beyond those set over the letter | by design: the readers set a fixed number of accents |
+| text   | brackets that do not pair or nest more than 16 deep | by design: the reader pairs what it can of malformed input |
+| text   | vertical bars beside a fraction, or an odd number of them directly inside a pair of brackets or outside all brackets | by design: bars pair by their context |
+| text   | a caret or an underscore that starts no script | by design: the reader reads the marker as a symbol |
+| text   | an apostrophe with a combining mark or after a symbol | by design: the prime marks no item |
+| text   | separate letters that spell a function name after a digit | by design: a known name reads as a function |
+| text   | a large operator set as an ordinary symbol, with scripts in parentheses | by design: the reader reads the operator with limits |
+| text   | a slash after a tag break, `< /` | by design: the reader reads the slash as an operator |
+| text   | a script marker in source text: before a brace, `_{` or `^{`, or with a script that runs into letters or digits, as `its_0ppl` | by design: text content that spells math syntax reads as that syntax |
 
 **Renderers accept.** The render check runs the LaTeX output through
 KaTeX and MathJax in Node.js, in batches, so that tens of thousands of
@@ -230,7 +243,7 @@ defines is rejected.
 `cargo xtask render` runs the check on the LaTeX output of every test
 case that has a LaTeX target, with the delimiters left off and in the
 display mode of its result, on every output shown in the examples of
-[LaTeX output style](../guide/11-latex-style.md), in display mode where the
+[LaTeX output style](../guide/12-latex-style.md), in display mode where the
 example's input is a display `math` element and inline otherwise, and
 on generated formulas that place every code point of the combining
 mark blocks alone and after a letter, a space, an escaped character and
@@ -242,7 +255,7 @@ installation instructions when Node.js or the packages are missing.
 
 **Style examples are the converter's output.** The xtask test
 `style_examples_are_the_converter_output` converts the input of every
-example in [LaTeX output style](../guide/11-latex-style.md), MathML or,
+example in [LaTeX output style](../guide/12-latex-style.md), MathML or,
 where it does not start with `<`, LaTeX, and fails when the converter
 writes anything other than the output the example shows. An input cut
 short with `…` is left out. The test runs with the other tests, so an
@@ -518,7 +531,7 @@ something that the canonical output never writes: an old font switch, a
 forced size, a spacing command that no MathML records. The comparison
 should measure the engine against what the author meant, so the
 **reference rules** rewrite such a choice into the spelling that the
-[style rules](../guide/11-latex-style.md) write, or remove it where the engine
+[style rules](../guide/12-latex-style.md) write, or remove it where the engine
 writes nothing for it. They apply to the reference before it is
 rendered or compared, never to the output, and each follows from a
 style rule. Every rule applies to the spelling comparison. The comparison of
@@ -789,7 +802,7 @@ than a release build, does not cause false alarms.
 ```sh
 cargo xtask fuzz                         # each target for 60 seconds
 cargo xtask fuzz --seconds 300 structured
-cargo xtask fuzz --max-len 4096 --replay-bytes 500000 parse_and_convert
+cargo xtask fuzz --max-len 4096 --replay-bytes 330000 parse_and_convert
 ```
 
 The command writes the seeds to `fuzz/corpus/`, runs each target for the
@@ -814,8 +827,8 @@ would soon take all of the two minutes to replay. The replay is not
 bounded by the run time, and every input is converted by each converter
 three times, so the short runs cut the inputs of `parse_and_convert` to
 4,096 bytes with `--max-len` and replay only the smallest inputs of the
-corpus, 500,000 bytes of them, with `--replay-bytes`. Those reach about
-98% of the code that the whole corpus reaches. The daily run replays
+corpus with `--replay-bytes`: 330,000 bytes of them for
+`parse_and_convert` and 300,000 for `structured`. The daily run replays
 the whole corpus with inputs of up to 131,072 bytes. A finding fails the job and
 uploads the reproducer as an artifact.
 

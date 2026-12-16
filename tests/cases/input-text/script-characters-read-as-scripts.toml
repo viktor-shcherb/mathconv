@@ -1,0 +1,6 @@
+input = 'x² + y₁₂'
+expected = '<math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msub><mi>y</mi><mn>12</mn></msub></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

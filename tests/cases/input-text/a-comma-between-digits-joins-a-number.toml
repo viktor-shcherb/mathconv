@@ -1,0 +1,6 @@
+input = '1,000 + 1, 000'
+expected = '<math><mn>1,000</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>000</mn></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

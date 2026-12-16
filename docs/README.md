@@ -28,28 +28,30 @@ read in order; the reference pages at the end are for looking things up.
 7. [Supported LaTeX](guide/07-supported-latex.md): the commands and
    environments that are read, macros and preambles, and what is kept
    as written.
+8. [Supported text](guide/08-supported-text.md): the plain-text math
+   that is read, and what does not read back as it was written.
 
 ### Performance and troubleshooting
 
-8. [Performance](guide/08-performance.md): the published throughput,
+9. [Performance](guide/09-performance.md): the published throughput,
    batches and several cores.
-9. [FAQ and troubleshooting](guide/09-faq.md): whole documents, empty
-   output and renderer errors.
+10. [FAQ and troubleshooting](guide/10-faq.md): whole documents, empty
+    output and renderer errors.
 
 ### Reference
 
-10. [Concepts](guide/10-concepts.md): terms and background on MathML and
+11. [Concepts](guide/11-concepts.md): terms and background on MathML and
     LaTeX.
-11. [LaTeX output style](guide/11-latex-style.md): the rules of the
+12. [LaTeX output style](guide/12-latex-style.md): the rules of the
     LaTeX output, each with examples.
-12. [Text output](guide/12-text-output.md): the rules of the plain text
+13. [Text output](guide/13-text-output.md): the rules of the plain text
     output.
-13. [MathML output](guide/13-mathml-output.md): the rules of the MathML
+14. [MathML output](guide/14-mathml-output.md): the rules of the MathML
     output and the renderers that draw it.
 
 ## Internals
 
-For people who work on mathconv. Read [Concepts](guide/10-concepts.md)
+For people who work on mathconv. Read [Concepts](guide/11-concepts.md)
 and the style rules first, then these pages in order, and
 [Contributing](../CONTRIBUTING.md) for the development setup and the
 checks.

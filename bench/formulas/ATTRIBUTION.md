@@ -6,8 +6,9 @@ below, taken from the public corpus,
 Each formula stays under the licence of its document. `manifest.toml`
 names the document and licence of every formula. The formulas from the
 German Wikipedia copy are under CC BY-SA 3.0 and keep that licence.
-The LaTeX formulas, in `latex/`, come from Stack Exchange posts and
-Wikimedia pages; each keeps the CC BY-SA licence its section names.
+The LaTeX formulas, in `latex/`, and their text, in `text/`, come from
+Stack Exchange posts and Wikimedia pages; each keeps the CC BY-SA
+licence its section names.
 The synthetic formulas are covered by the MIT licence of mathconv.
 
 ## Copernicus Publications articles (CC BY 4.0)

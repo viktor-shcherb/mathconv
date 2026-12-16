@@ -1,0 +1,240 @@
+Ω(1 / poly(n))
+x_i ± v
+f_𝒫(ϵ)
+f(n) ∈ Θ(g(n))
+(𝒳, ρ)
+[[i]]^ℰ = λM: Model ∙ M i.
+max(0, 1 - 3d_(pq))^(n-2),
+α ≤ α'
+S^n → S
+⊕ 𝐏
+O(const^n)
+≡_L
+f_1' + f_2' ≥ (2 / 3)(f_1' + f_2' + f_3') ≥ (2 / 3)(f_1^* + f_2^*)
+(4; 2) ⋅ (4; 2) = 36
+width(φ) := max_(θ∈Subf(φ))|Free(θ)|
+q_i⋯q_j
+ℂ[bar(G ⋅ F_1)]_d ⟶ ℂ[bar(G ⋅ F_2)]_d
+S_i = a b^(x_i) c
+bar(𝖵𝖯)
+BC → XC
+m'(n) := t(m(n)) ⋅ m(n)
+k = ⌈Δ / 2⌉
+(u, e_(uv), e_(vu), v)
+{A_1, …, A_n}
+M_(ij) ≠ 0
+n ∈ {1, 2, …}
+s_3 = {(c_3, f_1), (c_3, f_2)...(c_3, f_m)}
+V = {v_1, v_2,..., v_n}
+{< i, j > |i, j ∈ I, i ≠ j}
+|s_1 ↝ v| + |w ↝ t_1| + |s_2 ↝ v| + |w ↝ t_2| + (2 - C)|v ↝ w|.
+G = (I, O, V, p)
+NEXP ⊄ TC^0
+∏_i ((1 - x_i)/2)
+[2^(n^(b / c)), n^b]
+2 ≤ a ≤ min(r, n − 1)
+∀x_1, x_2
+⟨.⟩
+M_(ij) ≤ 0
+∀e: E (|e| = 2)
+X → a∣aX∣aXX
+I_([12])
+μ_θ ∼ normal(0, 100)
+y = βx^γ × η
+o(δ) / δ ⟶ 0
+p_11^n
+hat(mean)(X) = 0
+squarefeet
+P(underline(F)(X_1, …, X_n; α) ≤ μ - 2σ < μ + 2σ ≤ bar(F)(X_1, …, X_n; α)) = 1 - α.
+N_n = max(Y_1, Y_2, dotsc, Y_n)
+P(D_(j)H_b|X
+P, μ, K_3
+ϕ_0 = 0
+𝒫_1
+Λ_i
+B ∼ 𝒩(μ, σ^2)
+{1,..., 8}
+f ≡ hinge loss
+N ∼ Poisson(β)
+𝚙𝚢𝚝𝚑𝚘𝚗
+θ_β
+Gini(N) = 1 - ∑_(k=1)^K p_k^2
+∇_(ϕ)𝔼_(q_ϕ(z))[f(z)] = 𝔼_(q_ϕ(z))[f(z)∇_(q_ϕ(z))ln q_ϕ(z)]
+H_σ ⊂ H_τ
+E[∑_(i=1)^n Y] = ∑_(i=1)^n E[Y]
+z = (x - μ)/σ
+SV'B = TDW' (1)
+P(y, z|θ)
+(1/C)φ({y_i - A sin((x_i)/B)} / C)
+Inverting Binomial Sampling Distribution CDF
+P(Y ≤ y) = {∫_(-sqrt(y))^sqrt(y) f_X(x)dx |x| ≤ 1; ; ∫_1^sqrt(y) f_X(x)dx x ≥ 1
+𝐮^T = (u_1, …, u_n)
+θ/(1 + θ^2) = -1/(2 + ξ) ⟺ ξ = -2 - 1/θ - θ
+e_t = α + hat(ρ)e_(t-1) + η_t
+P(X = 10) = 0.1267
+n ⋅ 1 / n ⋅ o(1) = o(1)
+b_Age
+H_0 : Corr(y_t, x_s) = 0
+hat(λ) = 0/50 = 0
+𝝁_t = 𝜱𝝁_(t-1) + 𝝐_t
+E(Y_i) = Φ((x_i'β)/σ)(x_i'β + σλ_i)
+f(t + O(1)) + O(1)
+R - L > 1
+b_i ∈ Σ
+T((n - 1)s + b) = T((n - 2)s + b) + log((n - 1)s + b)
+t, r, t', r', t'', r''
+a ≥ 2
+T = {(R, m) ∈ 𝒫(M) × M ∣ (⋃_((p,q)∈S) R^(p)mR^q) ∩ P ≠ ∅}.
+Rb → bR
+i + 2j + 3 < k
+if(succ(0))then(true)else(false)
+(a, ⌈(t/s)a⌉)
+y ∈ {0, 1}^(2k)
+𝒫_1
+{x^((1)), ⋯, x^((m))}
+Λ_i
+T'(ξ ∈ (n - α(n), n)
+x_1 ∨ x_2 ∨ ⋯ ∨ x_n
+deg(v)
+O(nlog(n))
+[-1, 1] × [-1, 1] × [0, 1]
+T_avg(N) = Ω(f(N))
+x_1, …, x_n ∈ {0, 1}^n
+(2^a)/(a + 1) ≤ binom(a, ⌊a / 2⌋) ≤ 2^a.
+λp_(e→a).b_a
+Ψ(w) = ∑_i ((∑_j NN_w(A_(ij), B_(ij), C_(ij))) - Q_i)^2.
+y_i(x_(i)w + b) - 1 ≥ 0
+f: E(G) → E(H)
+a ⊕ b = bar(bar((bar((a + b)) + bar((bar(a) + bar(b))))))
+G = (U = {U_1, U_2, ⋯}, V = {V_1, V_2, ⋯}, E)
+B → cBd|ϵ
+O(min(L, rN lg L))
+G^* ∈ {G_E, G_O}
+x ∈ B}
+Pr[v_i = 10 - v_1] = 1 / 9
+α(1 - α)
+i = i_(n-1)2^(n-1) + ⋯ + i_0
+v_(1)v_2, v_(2)v_3, v_(1)v_3
+⟨.⟩
+L(θ_0, …, θ_N, α_1, …, α_N)
+f()_comparable
+E = (∑_(p,q) C_p^(*)C_(q)H_(pq))/(∑_(p,q) C_p^(*)C_(q)δ_(pq)).
+Γ^r_(θθ) = -r
+v_Ω^>(t)
+Y = y∂_t + t∂_y
+W = ∫_([0,h]) Fdx = mgh / 2
+W_(mech) = ∫ vec(F) ⋅ vec(v) dt
+ddot(t)^2 - ddot(x)^2 = -a^('2). (2)
+a(_(in))^((j))(b(_(in))^((j)))
+𝜵^(2)f(x, y) = f_(xx) + f_(yy) = 0. (3)
+(1 / r)^12
+dτ = dt sqrt(1 - (v^2)/(c^2)) = 0.38yr sqrt(1 - 0.9^2) = 0.1649yr
+|n_0(t)⟩⟨n_0(t)|
+Δp = maΔt = mΔv
+(∂L)/(∂q_k) = (∂L)/(∂θ_r) = (∂/(∂θ_r))cos(θ_r) = -sin θ_r
+-5.1m / s^2
+-X < T < X
+P_μ^k = 𝕀
+(μm_(1)g)/(Σ_(i=1)^(4)m_i) > 1
+Ω = ρ / ρ_critical
+⟨ϕ(x); ϕ(y)⟩ = ((C(n_(y-x)))/(‖y - x‖^((d-1) / 2)))e^(-ν(n_(y-x))‖y-x‖)(1 + o(1)),
+2000 / 80 = 25
+SU(N)
+p_1, p_2,...p_i,...p_n
+𝒵(N + 1, +) = ∑_(S_1)... ∑_(S_N) e^(K(S_(1)S_2+S_(2)S_3+...+S_(N-1)S_N)e^(KS_N)
+⟨,⟩: 𝔤^∗ × 𝔤 → ℝ
+η^(T)η
+(1 - (2M)/r)^-1
+ε = -(dΦ)/(dt)
+U_1 = A_(1)e^(i(kz-ωt))
+U(r) = kr^(-n) + (L^2)/(2μr^2).
+V = (nRT_1)/(P_1) (3a)
+I = ((m/6)a^2, , ; , (m/6)a^2, ; , , (m/6)a^2)
+1/(m ⋅ s)
+(q_1, p_1) = ϕ_H^(t_1-t_0)(q_0, p_0). (4)
+T_c[ρ]
+N_red / N_balls
+-hat(a)^+|⟩
+S_(μνρσ)(vec(x), 0) = S_(ρσμν)(0, vec(x)) = S_(ρσμν)(-vec(x), 0) = S_(ρσμν)(vec(x), 0),
+δf = sqrt((((∂f)/(∂a))δa)^2 + (((∂f)/(∂b))δb)^2).
+Z(τ, bar(τ)) = χ_0(τ) bar(χ)_0(bar(τ)) + ∑_((h,bar(h))≠(0, 0)) n_(h,bar(h))χ_h(τ) bar(χ)_bar(h)(bar(τ))
+(1/r)(∂/(∂r))(r((∂u)/(∂r))) + (1/(r^2))((∂^(2)u)/(∂θ^2)) = 0
+A_1 ∧ ⋯ ∧ A_n → B
+ρ_B
+a_1 = …
+vec(A) × vec(A) = 0
+(40 × 10^6 m)/(2π) ≈ 6, 366, 197 m
+S_x ≠ S_y
+T ⊆ Y
+S = 2π ∫ y ds
+|sqrt(x) - sqrt(y)| = sqrt(y) - sqrt(x)
+0°, 30°45°, 90°
+f(x) = (1/(xσ sqrt(2π)))exp(-(1/2)((ln x - μ)/σ)^2)
+(ϕ_k ∘ ϕ^-1)(x_1, …, x_d) = x_k
+𝒫_1
+α_2 = 1/2 + m
+λ ⋅ A = M_C^B(λ(M_C^B)^-1(A))
+Λ_i
+δ = 0.02
+ms^-2 = (kg ms^-2)/(kg) = ms^-2
+|e⟩
+|f_Y(y)dy| = |f_X(g^-1(y))dx|
+∑_(ι∈I) φ_ι(p) = 1
+(1, t; 0, 1)
+[-P, PA^T; AP, -P - γBB^T] < 0, γ ≤ 1
+H_(2)S + 2OH^- → 2H_(2)O + S^(2-)
+c = sqrt(K/ρ)
+τ = ((I_t)/(I_i))
+E = (7, 5)
+d1 = (ln(F/K) + (μ + (1/2)σ^2)(T - t))/(σ sqrt(T - t))
+T: (0, y) → (1/0, y/0) = (±∞, ±∞),
+K = ℤ / 3ℤ
+vec(v) ∈ V
+lim_(x→x_0)[f(x) - f(x_0)]
+x = ±sqrt(50)/sqrt(3)
+f ∈ ℱ(U)
+|4x + 2| > |2x - 3|
+(f^-1)' = 1/(f' ∘ f^-1)
+y = Ae^((p+iq)x) + Be^((p-iq)x)
+x_j = jA / n
+ω_0 = ic / 2m ± sqrt((c / m)^2 / 4 - k / m)
+⋃_(i=1)^m I_i ⊆ ⋃_(i=1)^n 3 * I_(k_i)
+(a^(Δx) - 1)/(Δx)
+ddot(ϕ) - ϕ'' + sin ϕ = 0.
+tan 9° = 1 + sqrt(5) - (sqrt(5) + 2) sqrt((5 - 2 sqrt(5)))
+λM^(1 / 2) - K^(*)M^(1 / 2) = (sqrt(3)λ - 17.3, 11.5; 14.1, sqrt(2)λ - 24.7)
+u(x, y) := ∑_(m,n=1)^∞ a_(mn)X_m(x)Y_n(y); = ∑_(m,n=1)^∞ a_(mn)sinh((mπx)/L)sin((nπy)/M)
+z_(n-1)
+𝒱(t) = exp(ℒt).
+K'(t' = 0)
+F = m_(1)f_1 = m_(2)f_2
+u_2(a, x_2) ≠ 0
+(0, 0), [A_1, B_1];
+C_c(H_(lc))
+w_(k+1) = (1 + z / 2) / (1 - z / 2)w_k
+= 8(-80 + 144 - 64)
+Z(p, D) = 𝟏^(𝖳)Dp = ∑_(i=1)^n d_(i)p_i.
+vec(H) = ∫_(mass(system)) vec(r) × vec(U)dm
+y = f(x) = +x
+⟨𝐮⟩ := (1/V) ∫_Ω 𝐮(𝐱) dV.
+W_(equi) ≥ 10000
+d_n = 6f[x_(n-1), x_n, x_n]
+Edβ
+(mean difference)/(standard deviation)
+0.5ℏω
+m = x − n
+𝚪 = 𝚪(x, y, z, t).
+(V_S)/(V_P) = (N_S)/(N_P) = (I_P)/(I_S)
+X = ⋃_(i∈I) {S_i} = {S_1, S_2, S_3}
+t = 7.999999999999999.
+Σ(X - bar(X))^2 = 198
+dot(Q) = σAϵT^4
+g(x) = ∑_(i=0)^(n-1) a_(i)x^i
+y_p = Ae^x + Be^(-x)
+vec(v) ∈ V
+ℰ: 𝝈^T = 0.
+g(t)
+k = -1(10^-9)T^4 + 1(10^-7)T^3 + 0.0003T^2 - 0.0941T + 28.634
+(ℙ^2)^n
+V_(bi) = -∫_(-x_p)^(x_n) Edx
+I_(AD) = 2624400mm^4

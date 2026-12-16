@@ -18,6 +18,10 @@ latex = "the LaTeX reader: delimiters, commands, groups and spelling"
 "latex:environments" = "environments and the tables they make"
 "latex:text" = "text mode: text commands, escapes and formulas inside text"
 
+# Reading text
+
+"input:text" = "the text reader: typed plain-text math and text output read back"
+
 # Tokens, text and rows
 
 token = "identifiers, numbers, operators, variants and characters"

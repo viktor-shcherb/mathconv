@@ -22,7 +22,7 @@
 // some shared code serves; the default build still reports dead code.
 #![cfg_attr(not(feature = "default"), allow(dead_code))]
 
-#[cfg(not(any(feature = "read-mathml", feature = "read-latex")))]
+#[cfg(not(any(feature = "read-mathml", feature = "read-latex", feature = "read-text")))]
 compile_error!("mathconv needs a reader: enable a `read-<format>` feature, such as `read-mathml`");
 #[cfg(not(any(
     feature = "write-latex",
@@ -46,7 +46,7 @@ mod write;
 pub use formats::{
     ConfigError, Delimiters, FORMATS, FormatInfo, FormatOptions, LatexOptions, LatexSourceOptions,
     MathMlOptions, MathMlSourceOptions, NameError, OptionInfo, OptionValue, Preamble, Role, Source,
-    Target, TextOptions, Values,
+    Target, TextOptions, TextSourceOptions, Values,
 };
 pub use workspace::Workspace;
 

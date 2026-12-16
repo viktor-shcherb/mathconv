@@ -1,0 +1,6 @@
+input = 'hat(x) + hat + box(x)'
+expected = '<math><mover><mi>x</mi><mo form="postfix">^</mo></mover><mo>+</mo><mi>h</mi><mi>a</mi><mi>t</mi><mo>+</mo><menclose notation="box"><mi>x</mi></menclose></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

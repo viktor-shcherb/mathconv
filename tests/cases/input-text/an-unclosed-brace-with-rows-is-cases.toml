@@ -1,0 +1,6 @@
+input = '{x, x > 0; -x, x < 0'
+expected = '<math><mrow><mo>{</mo><mtable displaystyle="false" columnalign="left left"><mtr><mtd style="text-align: -webkit-left"><mi>x</mi></mtd><mtd style="text-align: -webkit-left"><mi>x</mi><mo>&gt;</mo><mn>0</mn></mtd></mtr><mtr><mtd style="text-align: -webkit-left"><mo>−</mo><mi>x</mi></mtd><mtd style="text-align: -webkit-left"><mi>x</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr></mtable><mo></mo></mrow></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

@@ -6,17 +6,18 @@ The source and target formats of a conversion and every option they take: math d
 
 Each conversion has a **source format**, the format of its input, and a
 **target format**, the format of its output.
-<!-- formats:start -->The source formats are `mathml` and `latex`, and the target formats are `latex`, `text` and `mathml`. The defaults are `mathml` and `latex`.<!-- formats:end -->
+<!-- formats:start -->The source formats are `mathml`, `latex` and `text`, and the target formats are `latex`, `text` and `mathml`. The defaults are `mathml` and `latex`.<!-- formats:end -->
 
 Every source format converts to every target format. In the format
 matrix, a row heading links to what the reader of the source takes and
 a column heading to the rules of the target's output.
 
 <!-- matrix:start -->
-| From \ to | [`latex`](11-latex-style.md) | [`text`](12-text-output.md) | [`mathml`](13-mathml-output.md) |
+| From \ to | [`latex`](12-latex-style.md) | [`text`](13-text-output.md) | [`mathml`](14-mathml-output.md) |
 |---|---|---|---|
 | [`mathml`](06-supported-mathml.md) | yes | yes | yes |
 | [`latex`](07-supported-latex.md) | yes | yes | yes |
+| [`text`](08-supported-text.md) | yes | yes | yes |
 <!-- matrix:end -->
 
 ```python
@@ -72,7 +73,7 @@ mathconv.Converter(delimiters="paren").convert_batch(formulas)
 ```
 
 A formula with an empty body gives empty output, whatever the option,
-as rule [D1](11-latex-style.md#d1-delimiters-touch-the-body-and-an-empty-formula-stays-empty)
+as rule [D1](12-latex-style.md#d1-delimiters-touch-the-body-and-an-empty-formula-stays-empty)
 of the style states. The text target writes no delimiters and does not
 take the option.
 

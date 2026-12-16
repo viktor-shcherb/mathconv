@@ -831,6 +831,8 @@ fn without_labels(source: Source) -> Source {
             drop_labels: true,
             ..options
         }),
+        // Text has no labels.
+        Source::Text(options) => Source::Text(options),
     }
 }
 

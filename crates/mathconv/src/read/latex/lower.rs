@@ -56,6 +56,20 @@ struct Lowering<'a> {
     math_style: MathStyle,
 }
 
+impl crate::read::Accents for Lowering<'_> {
+    fn tree(&mut self) -> &mut Tree {
+        self.tree
+    }
+
+    fn text(&self, text: TextRef) -> &str {
+        Lowering::text(self, text)
+    }
+
+    fn accent_mark(&mut self, text: TextRef) {
+        self.mark(text, None);
+    }
+}
+
 impl Lowering<'_> {
     fn text(&self, text: TextRef) -> &str {
         Texts {
@@ -153,7 +167,7 @@ impl Lowering<'_> {
                 } else {
                     text
                 };
-                self.marked(text, slot, Self::letter);
+                crate::read::marked(self, text, slot, Self::letter);
             }
             Syn::Number { text } => {
                 let variant = self.variant.unwrap_or(Variant::Normal);
@@ -163,7 +177,7 @@ impl Lowering<'_> {
                     variant,
                 }));
             }
-            Syn::Symbol { text, .. } => self.marked(text, slot, Self::symbol),
+            Syn::Symbol { text, .. } => crate::read::marked(self, text, slot, Self::symbol),
             Syn::Spaced {
                 text,
                 before,
@@ -744,7 +758,7 @@ impl Lowering<'_> {
             let kept = self.without_left_out(
                 text,
                 if noise {
-                    is_left_out_of_text
+                    tables::is_left_out_of_text
                 } else {
                     tables::is_left_out
                 },
@@ -876,60 +890,6 @@ impl Lowering<'_> {
         }));
     }
 
-    /// Lowers the text of a letter or symbol that may end in combining
-    /// accents, as `lower` lowers text without them. Each of the last
-    /// [`tables::MAX_ACCENTS`] accents that follows other text becomes the
-    /// item of an `UnderOver` node over what comes before it, the last
-    /// accent outermost; accents before those stay in the text.
-    fn marked(&mut self, text: TextRef, slot: Slot, lower: fn(&mut Self, TextRef, Slot)) {
-        let mut accents = [(0, '\0'); tables::MAX_ACCENTS];
-        let mut count = 0;
-        let mut rest = self.text(text);
-        while count < tables::MAX_ACCENTS
-            && let Some(last) = rest.chars().next_back()
-            && rest.chars().nth(1).is_some()
-            && tables::is_combining_accent(last)
-        {
-            let split = rest.len() - last.len_utf8();
-            if let Some(place) = accents.get_mut(count) {
-                *place = (split, last);
-            }
-            count += 1;
-            rest = rest.get(..split).unwrap_or("");
-        }
-        // Accents stand over a character that is not an accent.
-        if count > 0 && rest.chars().all(tables::is_combining_accent) {
-            count = 0;
-            rest = self.text(text);
-        }
-        if count == 0 {
-            lower(self, text, slot);
-            return;
-        }
-        let base_len = rest.len();
-        let accents = accents.get(..count).unwrap_or(&[]);
-        let mut nodes = [0; tables::MAX_ACCENTS];
-        for (node, &(_, accent)) in nodes.iter_mut().zip(accents) {
-            let below = tables::is_accent_below(accent);
-            *node = self.tree.open(Kind::UnderOver(UnderOver {
-                accent_below: below,
-                accent_above: !below,
-            }));
-        }
-        lower(self, text.slice(0, base_len), Slot::Fixed);
-        for (&node, &(split, accent)) in nodes.iter().zip(accents).rev() {
-            let mark = text.slice(split, split + accent.len_utf8());
-            if tables::is_accent_below(accent) {
-                self.mark(mark, None);
-                self.tree.leaf(Kind::Row);
-            } else {
-                self.tree.leaf(Kind::Row);
-                self.mark(mark, None);
-            }
-            self.tree.close(node);
-        }
-    }
-
     /// Lowers text: its runs become text, and the formulas inside it are
     /// items beside them. A formula that is one symbol which text cannot
     /// write, such as `$\lambda$`, is a character of the text.
@@ -1030,8 +990,8 @@ impl Lowering<'_> {
         }
         // Control characters never reach the output, and invisible
         // operators are noise in text, as MathML input reads them.
-        let text = if characters.chars().any(is_left_out_of_text) {
-            self.without_left_out(text, is_left_out_of_text)
+        let text = if characters.chars().any(tables::is_left_out_of_text) {
+            self.without_left_out(text, tables::is_left_out_of_text)
         } else {
             text
         };
@@ -1371,10 +1331,4 @@ fn is_prime(text: &str) -> bool {
         && text
             .chars()
             .all(|c| matches!(c, '\'' | '\u{2032}'..='\u{2034}' | '\u{2057}'))
-}
-
-/// Whether a character of text is left out: a control character or an
-/// invisible operator.
-fn is_left_out_of_text(character: char) -> bool {
-    tables::is_left_out(character) || matches!(character, '\u{2061}'..='\u{2064}')
 }

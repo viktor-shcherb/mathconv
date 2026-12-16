@@ -202,7 +202,7 @@ impl Docs {
     }
 
     /// The file of this tree's page that `source`, the file of a page in
-    /// another tree, such as `docs/guide/11-latex-style.md`, stands for:
+    /// another tree, such as `docs/guide/12-latex-style.md`, stands for:
     /// the page of the same section and slug, whatever its number.
     pub fn counterpart(&self, source: &str) -> Option<&str> {
         let (section, name) = source.strip_prefix("docs/")?.split_once('/')?;

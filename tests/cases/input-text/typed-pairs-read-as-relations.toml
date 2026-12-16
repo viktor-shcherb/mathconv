@@ -1,0 +1,6 @@
+input = 'a <= b != c -> d +- e'
+expected = '<math><mi>a</mi><mo>≤</mo><mi>b</mi><mo>≠</mo><mi>c</mi><mo stretchy="false">→</mo><mi>d</mi><mo>±</mo><mi>e</mi></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

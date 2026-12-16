@@ -13,7 +13,7 @@ the defaults of MathML do not. The MathML target has no options of its
 own and writes no XML declaration or namespace prefix; the `math`
 element has no namespace attribute, which HTML does not need.
 
-Examples follow the conventions of [LaTeX output style](11-latex-style.md),
+Examples follow the conventions of [LaTeX output style](12-latex-style.md),
 except that the inputs are LaTeX and the outputs are shown without the
 surrounding `<math>` element unless the rule concerns it. A MathML input
 converts the same way as the LaTeX shown.
@@ -107,7 +107,7 @@ default and states nothing.
 ### T4. Text is `mtext`
 
 Text is an `mtext` that keeps one space at each end, as in LaTeX rule
-[T2](11-latex-style.md#t2-text-keeps-one-space-at-each-end). Text of
+[T2](12-latex-style.md#t2-text-keeps-one-space-at-each-end). Text of
 one punctuation mark, Greek letter or named symbol states
 `mathvariant="normal"`, because a reader takes such an `mtext` alone
 for math.

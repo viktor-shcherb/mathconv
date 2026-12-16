@@ -42,6 +42,10 @@ pub trait Emitter {
     /// output.
     const TAG_BREAK: Option<&'static str>;
 
+    /// Whether a space keeps two characters apart that a reader of the
+    /// format takes for one symbol when they touch, as text reads `<=`.
+    const SEPARATES_PAIRS: bool = false;
+
     /// The output of a conversion that finds no formula to convert.
     const NO_FORMULA: &'static str = "";
 
@@ -74,7 +78,7 @@ pub trait Emitter {
 /// writer, positioned where the node goes, and the node's fields. The
 /// functions for tokens and text mark each character they write in the
 /// writer's ledger.
-pub trait Format: Sized {
+pub trait Format: Emitter + Sized {
     /// Writes the characters of a token that is not empty. The spaces an
     /// operator asks for around it are the writer's.
     fn token(w: &mut Writer<'_, Self>, id: NodeId, token: Token, text: &str);
@@ -574,6 +578,11 @@ impl<'a, F: Format> Writer<'a, F> {
         Some(Piece::Letter(token, command, Some(id)))
     }
 
+    /// The item of its row that the writer is writing.
+    pub fn item(&self) -> NodeId {
+        self.item
+    }
+
     /// The nodes directly before and after node `id` in its row, when
     /// the writer is writing it as an item of that row; none for a node
     /// written in any other position, such as a script, or at an end of
@@ -754,26 +763,35 @@ impl<'a, F: Format> Writer<'a, F> {
     /// The item that node `id` stands for: itself, or the only item of a
     /// row that has no other that holds something, such as the one a
     /// function name and its application leave.
+    #[inline]
     pub fn sole(&self, id: NodeId) -> NodeId {
+        if self.tree.is_row(id) {
+            self.sole_in_row(id)
+        } else {
+            id
+        }
+    }
+
+    /// The item that row `id` stands for, as [`Writer::sole`] finds it.
+    fn sole_in_row(&self, id: NodeId) -> NodeId {
         let mut id = id;
-        while matches!(self.tree.kind(id), Kind::Row) {
+        while self.tree.is_row(id) {
             let tree = self.tree;
-            let mut items = tree
-                .children(id)
-                .filter(|&item| !tree.writes_nothing(item, self.texts));
             let mut children = tree.children(id);
-            let only_child = match (children.next(), children.next()) {
-                (Some(only), None) => Some(only),
-                _ => None,
+            let (Some(first), second) = (children.next(), children.next()) else {
+                break;
             };
-            id = match (items.next(), items.next()) {
-                (Some(only), None) => only,
-                (None, None) => match only_child {
-                    Some(only) => only,
-                    None => break,
-                },
-                _ => break,
-            };
+            if second.is_some() {
+                let mut items = tree
+                    .children(id)
+                    .filter(|&item| !tree.writes_nothing(item, self.texts));
+                let (Some(only), None) = (items.next(), items.next()) else {
+                    break;
+                };
+                id = only;
+            } else {
+                id = first;
+            }
         }
         id
     }
@@ -1094,7 +1112,9 @@ impl<'a, F: Format> Writer<'a, F> {
             Last::FunctionName => self.pending_space || next.is_alphanumeric(),
             Last::Char('<') => self.pending_space || starts_tag(next),
             Last::Char(_) | Last::RowStart => self.pending_space,
-        };
+        } || (F::SEPARATES_PAIRS
+            && matches!(next, '=' | '>' | '-')
+            && matches!(self.last, Last::Char(last) if tables::forms_pair(last, next)));
         if space {
             self.out.push(' ');
         }

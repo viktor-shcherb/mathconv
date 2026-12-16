@@ -11,6 +11,7 @@ mod table;
 mod under_over;
 
 use std::ops::Range;
+use std::str::CharIndices;
 
 use super::{Emitter, Format, Held, Last, Piece, RunKind, Superscript, Writer, has_raw_tag};
 use crate::ledger::Ledger;
@@ -851,6 +852,60 @@ fn accented_letter(w: &mut Writer<'_, Latex>, character: char) {
     }
 }
 
+/// Writes the superscript or subscript character `first` at `offset` of
+/// `text` and those of its kind that follow it among `rest` as a script
+/// of their plain characters, on the item before them when it can carry
+/// it, otherwise on an empty group.
+#[cold]
+fn script_run(
+    w: &mut Writer<'_, Latex>,
+    text: TextRef,
+    offset: usize,
+    first: char,
+    rest: &mut CharIndices<'_>,
+) {
+    let Some((plain, superscript)) = tables::script_character(first) else {
+        return;
+    };
+    // The offset in `text` of the start of what `rest` goes through.
+    let start = offset + first.len_utf8() - rest.offset();
+    let mut held = w.held();
+    let taken = if superscript {
+        held.superscript != Superscript::None
+    } else {
+        held.subscript
+    };
+    let attached = !taken
+        && !w.is_space_asked()
+        && matches!(w.last, Last::ControlWord | Last::Char(_))
+        && !matches!(w.last, Last::Char(c) if c.is_whitespace() || "{&^_".contains(c));
+    if !attached {
+        w.command("{}");
+        held = Held::default();
+    }
+    w.char_in_place(if superscript { '^' } else { '_' });
+    w.open_group();
+    w.char(plain);
+    w.ledger.written(text, offset);
+    while let Some((at, character)) = rest.clone().next()
+        && let Some((plain, kind)) = tables::script_character(character)
+        && kind == superscript
+    {
+        rest.next();
+        w.char(plain);
+        w.ledger.written(text, start + at);
+    }
+    w.close_group();
+    w.hold(Held {
+        subscript: held.subscript || !superscript,
+        superscript: if superscript {
+            Superscript::Other
+        } else {
+            held.superscript
+        },
+    });
+}
+
 /// Writes the characters of a token in math mode, each as its command
 /// or character; a character with no math-mode symbol goes in `\text`.
 fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<usize>) {
@@ -870,6 +925,14 @@ fn characters(w: &mut Writer<'_, Latex>, token: Token, text: &str, range: Range<
             }
             Latex::space(w, width);
             w.ledger.written(token.text, offset);
+            continue;
+        }
+        if tables::script_character(character).is_some() {
+            if in_text {
+                w.close_group();
+                in_text = false;
+            }
+            script_run(w, token.text, offset, character, &mut characters);
             continue;
         }
         let mut spelling = spelling(character, token.class);

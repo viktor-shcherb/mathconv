@@ -372,6 +372,85 @@ pub const NOT_IDEMPOTENT: &[Exclusion] = &[
     ("latex", "brackets that do not pair or nest deep", |tex| {
         !brackets_pair(tex_tokens(tex))
     }),
+    ("text", "brackets that do not pair or nest deep", |text| {
+        !brackets_pair(text.matches(|_: char| true))
+    }),
+    (
+        "text",
+        "vertical bars that pair by context: beside a fraction, or an odd number within brackets",
+        |text| {
+            (text.contains('/') && (text.contains(")|") || text.contains("|(")))
+                || has_odd_bars(text)
+        },
+    ),
+    (
+        "text",
+        "a caret or an underscore that starts no script",
+        |text| {
+            text.match_indices(['^', '_']).any(|(at, _)| {
+                text.get(at + 1..)
+                    .and_then(|rest| rest.chars().next())
+                    .is_none_or(|next| next.is_whitespace() || ",;)]}^_".contains(next))
+            })
+        },
+    ),
+    (
+        "text",
+        "an apostrophe with a combining mark or after a symbol, which marks no item",
+        |text| {
+            text.match_indices('\'').any(|(at, _)| {
+                let before = text.get(..at).and_then(|before| before.chars().next_back());
+                let after = text.get(at + 1..).and_then(|rest| rest.chars().next());
+                after.is_some_and(|next| ('\u{300}'..='\u{36f}').contains(&next))
+                    || before.is_some_and(|before| {
+                        !before.is_alphanumeric() && !"')]}|".contains(before)
+                    })
+            })
+        },
+    ),
+    (
+        "text",
+        "separate letters that spell a function name after a digit",
+        |text| {
+            text.match_indices(|c: char| c.is_ascii_digit())
+                .any(|(at, _)| {
+                    let rest = text.get(at + 1..).unwrap_or_default();
+                    let run = rest
+                        .find(|c: char| !c.is_alphabetic())
+                        .map_or(rest, |end| rest.get(..end).unwrap_or_default());
+                    FUNCTION_NAMES.contains(&run)
+                })
+        },
+    ),
+    (
+        "text",
+        "a large operator set as an ordinary symbol, which reads as an operator",
+        |text| {
+            text.match_indices(LARGE_OPERATORS).any(|(at, operator)| {
+                let scripts = text
+                    .get(at + operator.len()..)
+                    .unwrap_or_default()
+                    .split(char::is_whitespace)
+                    .next()
+                    .unwrap_or_default();
+                scripts.starts_with(['_', '^'])
+                    && scripts
+                        .chars()
+                        .zip(scripts.chars().skip(1))
+                        .any(|(close, next)| close == ')' && next.is_alphanumeric())
+            })
+        },
+    ),
+    (
+        "text",
+        "a slash after a tag break, which reads as an operator",
+        |text| text.contains("< /"),
+    ),
+    (
+        "text",
+        "a script marker in source text: before a brace, or with a script that runs into letters or digits",
+        |text| text.contains("_{") || text.contains("^{") || has_script_running_on(text),
+    ),
     (
         "mathml",
         "a vertical bar, which pairs by context",
@@ -462,7 +541,12 @@ pub const NOT_IDEMPOTENT: &[Exclusion] = &[
                 let mut letter = rest.chars();
                 matches!(
                     (letter.next(), letter.next()),
-                    (Some('\u{c0}'..='\u{24f}' | '\u{1e00}'..='\u{1eff}'), Some('<'))
+                    (
+                        Some(
+                            '\u{c0}'..='\u{24f}' | '\u{370}'..='\u{52f}' | '\u{1e00}'..='\u{1fff}',
+                        ),
+                        Some('<'),
+                    )
                 )
             })
         },
@@ -506,6 +590,63 @@ pub const NOT_IDEMPOTENT: &[Exclusion] = &[
                 .any(|(first, second)| accent(first) && accent(second))
         },
     ),
+];
+
+/// The large operators, which take their limits as scripts in text.
+const LARGE_OPERATORS: [char; 14] = [
+    '∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋀', '⋁', '⋂', '⋃', '⨀', '⨁', '⨂',
+];
+
+/// Whether `text` holds an odd number of vertical bars directly inside a
+/// pair of brackets or outside all of them.
+fn has_odd_bars(text: &str) -> bool {
+    let mut counts = vec![0_usize];
+    for c in text.chars() {
+        match c {
+            '(' | '[' | '{' => counts.push(0),
+            ')' | ']' | '}' if counts.len() > 1 => {
+                if counts.pop().is_some_and(|count| count % 2 == 1) {
+                    return true;
+                }
+            }
+            '|' => {
+                if let Some(count) = counts.last_mut() {
+                    *count += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    counts.iter().any(|count| count % 2 == 1)
+}
+
+/// Whether `text` holds a `^` or `_` whose script, a letter, a digit
+/// or an ASCII number, runs directly into a letter or a digit, which the
+/// text output would put in parentheses.
+fn has_script_running_on(text: &str) -> bool {
+    text.match_indices(['^', '_']).any(|(at, _)| {
+        let mut rest = text.get(at + 1..).unwrap_or_default().chars().peekable();
+        match rest.next() {
+            Some(first) if first.is_ascii_digit() => {
+                while rest
+                    .peek()
+                    .is_some_and(|&c| c.is_ascii_digit() || c == '.' || c == ',')
+                {
+                    rest.next();
+                }
+            }
+            Some(first) if first.is_alphanumeric() => {}
+            _ => return false,
+        }
+        rest.next().is_some_and(char::is_alphanumeric)
+    })
+}
+
+/// The function names that the text reader knows.
+const FUNCTION_NAMES: [&str; 32] = [
+    "Pr", "arccos", "arcsin", "arctan", "arg", "cos", "cosh", "cot", "coth", "csc", "deg", "det",
+    "dim", "exp", "gcd", "hom", "inf", "ker", "lg", "lim", "liminf", "limsup", "ln", "log", "max",
+    "min", "sec", "sin", "sinh", "sup", "tan", "tanh",
 ];
 
 /// The LaTeX commands that set the letter style of their argument.
@@ -580,9 +721,10 @@ fn multi_letter_identifiers(mathml: &str) -> usize {
 /// short output.
 const IDEMPOTENT_MAX_LEN: usize = 4096;
 
-/// Whether output in LaTeX or MathML that is read again in its own
-/// format comes out the same: MathML byte for byte, LaTeX as the same
-/// tokens, so that only the spaces between tokens may differ, or as
+/// Whether output that is read again in its own format comes out the
+/// same: MathML byte for byte, text but for the spaces beside operators,
+/// which the reader spaces as their places give them, and LaTeX as the
+/// same tokens, so that only the spaces between tokens may differ, or as
 /// LaTeX that reads as the same MathML, so that only braces that group
 /// nothing may differ; a build without MathML output compares the tokens
 /// without their braces. Display LaTeX is read again in display
@@ -596,7 +738,7 @@ const IDEMPOTENT_MAX_LEN: usize = 4096;
 pub fn idempotent(converter: &Converter, output: &str, display: bool) -> Result<(), String> {
     let target = converter.target();
     let format = target.name();
-    if !matches!(format, "latex" | "mathml")
+    if !matches!(format, "latex" | "mathml" | "text")
         || output.len() > IDEMPOTENT_MAX_LEN
         || !Source::ALL
             .iter()
@@ -640,6 +782,8 @@ pub fn idempotent(converter: &Converter, output: &str, display: bool) -> Result<
                     .filter(unbraced)
                     .eq(tex_tokens(&second).filter(unbraced))
             }
+    } else if format == "text" {
+        spaced_alike(output, &second)
     } else {
         second == output
     };
@@ -658,6 +802,42 @@ pub fn idempotent(converter: &Converter, output: &str, display: bool) -> Result<
             around_difference(&second, output)
         ))
     }
+}
+
+/// Whether two texts are the same but for the spaces beside an operator
+/// or inside brackets: the spaces that the text reader does not read.
+fn spaced_alike(text: &str, other: &str) -> bool {
+    text == other || without_unread_spaces(text).eq(without_unread_spaces(other))
+}
+
+/// The characters of text without the spaces that the text reader does
+/// not read: those beside a character that is not alphanumeric, except
+/// the slash, the script markers, the prime, the degree sign and the
+/// outer sides of brackets.
+fn without_unread_spaces(text: &str) -> impl Iterator<Item = char> + '_ {
+    let read_before = |c: char| c.is_alphanumeric() || "/^_')]}".contains(c);
+    let read_after = |c: char| c.is_alphanumeric() || "/^_'([{".contains(c);
+    let mut before = None;
+    let mut characters = text.chars().peekable();
+    std::iter::from_fn(move || {
+        loop {
+            let character = characters.next()?;
+            if character.is_whitespace() {
+                let after = characters.peek().copied();
+                // After a closing bracket, only a space before what
+                // attaches to the bracket is read.
+                let closing = before.is_some_and(|c: char| ")]}".contains(c));
+                if !before.is_some_and(read_before)
+                    || !after.is_some_and(read_after)
+                    || (closing && !after.is_some_and(|c: char| "/^_'".contains(c)))
+                {
+                    continue;
+                }
+            }
+            before = Some(character);
+            return Some(character);
+        }
+    })
 }
 
 /// The tokens of LaTeX as TeX reads them, without the spaces between

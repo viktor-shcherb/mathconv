@@ -1,7 +1,8 @@
 //! Items set below and above a base: `UnderOver` nodes.
 
-use super::{Text, open_call, script};
-use crate::tree::{NodeId, UnderOver};
+use super::{Text, is_void, open_call, script};
+use crate::tables;
+use crate::tree::{Class, Kind, NodeId, Token, UnderOver};
 use crate::write::Writer;
 use crate::write::under_over::{self, Accent, Items, Shape};
 
@@ -13,29 +14,100 @@ pub(super) fn under_over(w: &mut Writer<'_, Text>, id: NodeId, flags: UnderOver)
         w.children(id);
         return;
     };
-    let followed = w
-        .neighbours(id)
-        .1
-        .is_some_and(|next| script::starts_with_letter_or_digit(w, next));
+    if marked_letter(w, id) {
+        return;
+    }
+    let after = script::After::of(w, id);
     match under_over::shape(w, id) {
         Shape::Limits(_) => {
-            script::base(w, items.base);
-            script::scripts(w, items.below, items.above, followed);
+            script::base(w, items.base, |_| false);
+            script::scripts(w, items.below, items.above, after);
         }
         Shape::Label => {
             w.node(items.base);
-            script::scripts(w, items.below, items.above, followed);
+            script::scripts(w, items.below, items.above, after);
         }
         Shape::Call => call(w, items, flags),
     }
+}
+
+/// The accent token of `UnderOver` node `id` when it sets one combining
+/// accent over or under a character, as the text reader reads a
+/// character followed by the mark: the base a token of one character,
+/// with marks of its own, or such a node, and nothing on the other side.
+fn combining_mark(w: &Writer<'_, Text>, id: NodeId) -> Option<(NodeId, Token)> {
+    let Kind::UnderOver(flags) = w.tree.kind(id) else {
+        return None;
+    };
+    let items = under_over::items(w, id)?;
+    let (mark, other) = match (flags.accent_above, flags.accent_below) {
+        (true, false) => (items.above, items.below),
+        (false, true) => (items.below, items.above),
+        _ => return None,
+    };
+    let accent = under_over::mark(w, mark)?;
+    if !is_void(w, other)
+        || !tables::is_combining_accent(accent)
+        || tables::is_accent_below(accent) != flags.accent_below
+    {
+        return None;
+    }
+    let Kind::Token(token) = w.tree.kind(mark) else {
+        return None;
+    };
+    let base = w.sole(items.base);
+    let simple = match w.tree.kind(base) {
+        Kind::Token(letter) => {
+            let mut characters = w.texts.get(letter.text).chars();
+            letter.class != Class::FunctionName
+                && characters
+                    .next()
+                    .is_some_and(|first| !first.is_whitespace())
+                && characters.all(tables::is_combining)
+        }
+        _ => combining_mark(w, base).is_some(),
+    };
+    simple.then_some((mark, token))
+}
+
+/// Writes a character with the combining accents set over or under it,
+/// as [`combining_mark`] finds them: the character, then the marks.
+/// Returns whether it did.
+fn marked_letter(w: &mut Writer<'_, Text>, id: NodeId) -> bool {
+    let Some((mark, token)) = combining_mark(w, id) else {
+        return false;
+    };
+    let base = under_over::items(w, id).map(|items| w.sole(items.base));
+    match base.map(|base| (base, w.tree.kind(base))) {
+        Some((_, Kind::Token(letter))) => {
+            for (offset, character) in w.texts.get(letter.text).char_indices() {
+                if offset == 0 {
+                    w.char(super::styled(character, letter.variant));
+                } else {
+                    w.char_in_place(character);
+                }
+                w.ledger.written(letter.text, offset);
+            }
+        }
+        Some((base, _)) => {
+            marked_letter(w, base);
+        }
+        None => return false,
+    }
+    let Some(accent) = under_over::mark(w, mark) else {
+        return true;
+    };
+    w.char_in_place(accent);
+    w.ledger.written(token.text, 0);
+    true
 }
 
 /// Writes the base inside the names of the items set below and above it,
 /// the one below outermost. An item with no name of its own is the second
 /// argument of `under`, `over` or, with both items, `underover`.
 fn call(w: &mut Writer<'_, Text>, items: Items, flags: UnderOver) {
-    let below = !w.is_blank(items.below);
-    let above = !w.is_blank(items.above);
+    let below = !is_void(w, items.below);
+    let above = !is_void(w, items.above);
     let below_name = below
         .then(|| name(w, items.below, flags.accent_below, true))
         .flatten();

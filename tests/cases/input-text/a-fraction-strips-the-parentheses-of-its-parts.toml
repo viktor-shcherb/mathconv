@@ -1,0 +1,6 @@
+input = '(a + b)/(c - d)'
+expected = '<math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mrow><mi>c</mi><mo>−</mo><mi>d</mi></mrow></mfrac></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

@@ -36,10 +36,10 @@ pub fn check(input: &str) {
 /// Runs the conversion checks on `input`, markup that the grammar
 /// generates, with every converter that reads MathML and with the
 /// LaTeX-to-LaTeX converter, and stops the process when one fails. The
-/// grammar's markup reaches hundreds of kilobytes, which the LaTeX
-/// reader takes in about one node a byte, so that every LaTeX converter
-/// would multiply the time of one input past the fuzzer's timeout; the
-/// byte target reads its inputs with all of them.
+/// grammar's markup reaches hundreds of kilobytes, which the LaTeX and
+/// text readers take in about one node a byte, so that every converter
+/// of theirs would multiply the time of one input past the fuzzer's
+/// timeout; the byte target reads its inputs with all of them.
 ///
 /// # Panics
 ///
@@ -49,7 +49,7 @@ pub fn check_markup(input: &str) {
     let converters = CONVERTERS.get_or_init(|| {
         let mut converters = Vec::new();
         for source in Source::ALL {
-            if source.name() != "latex" {
+            if source.name() == "mathml" {
                 converters.extend(checks::converters_from(source));
             }
         }

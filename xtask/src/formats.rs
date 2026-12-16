@@ -111,12 +111,13 @@ fn sentence() -> String {
 
 /// The guide page of each format: what a reader takes, or the rules of
 /// what a writer writes.
-const FORMAT_PAGES: [(Role, &str, &str); 5] = [
+const FORMAT_PAGES: [(Role, &str, &str); 6] = [
     (Role::Source, "mathml", "06-supported-mathml.md"),
     (Role::Source, "latex", "07-supported-latex.md"),
-    (Role::Target, "latex", "11-latex-style.md"),
-    (Role::Target, "text", "12-text-output.md"),
-    (Role::Target, "mathml", "13-mathml-output.md"),
+    (Role::Source, "text", "08-supported-text.md"),
+    (Role::Target, "latex", "12-latex-style.md"),
+    (Role::Target, "text", "13-text-output.md"),
+    (Role::Target, "mathml", "14-mathml-output.md"),
 ];
 
 /// A format's name in backticks, linked to its guide page.

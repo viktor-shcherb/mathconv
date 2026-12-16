@@ -1,0 +1,6 @@
+input = 'binom(n, k) + sqrt(x) + root(3, x) + stack(a, b)'
+expected = '<math><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow><mo>+</mo><msqrt><mi>x</mi></msqrt><mo>+</mo><mroot><mi>x</mi><mn>3</mn></mroot><mo>+</mo><mfrac linethickness="0"><mi>a</mi><mi>b</mi></mfrac></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "hand-written"

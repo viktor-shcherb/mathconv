@@ -213,6 +213,17 @@ impl Preamble {
     }
 }
 
+/// Options of the `text` source, which has none.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TextSourceOptions {}
+
+impl FormatOptions for TextSourceOptions {
+    const DEFAULT: Self = Self {};
+    const INFO: &'static [OptionInfo] = &[];
+
+    fn set(&mut self, _name: &str, _value: OptionValue<'_>) {}
+}
+
 /// Options of the `latex` target.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LatexOptions {
@@ -675,6 +686,7 @@ formats! {
     sources {
         "mathml", "read-mathml": MathMl(MathMlSourceOptions) => crate::read::mathml::MathMl;
         "latex", "read-latex": Latex(LatexSourceOptions) => crate::read::latex::Latex;
+        "text", "read-text": Text(TextSourceOptions) => crate::read::text::Text;
     }
     targets {
         "latex", "write-latex": Latex(LatexOptions) => crate::write::latex::Latex;
