@@ -1,6 +1,6 @@
 {
-  "commit": "82b3a5cf5d07b8be0776df3df8c490634f331dba",
-  "date": "2026-12-07",
+  "commit": "9da9b6cfe62447fb642b68cf0d76a834109899b0",
+  "date": "2026-12-16",
   "runner": "a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor)",
   "runs": 5,
   "measures": [
@@ -10,9 +10,19 @@
       "file": "content.txt",
       "pair": "mathml-latex",
       "formulas": 36,
-      "median": 81758.6396952106,
-      "low": 81463.5431343471,
-      "high": 82688.355155673
+      "median": 82123.93978597589,
+      "low": 81110.01305927537,
+      "high": 82503.36787645094
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "content.txt",
+      "pair": "mathml-mathml",
+      "formulas": 36,
+      "median": 72978.2465077135,
+      "low": 72779.6617022567,
+      "high": 74952.90285768353
     },
     {
       "engine": "rust",
@@ -20,9 +30,9 @@
       "file": "content.txt",
       "pair": "mathml-text",
       "formulas": 36,
-      "median": 96777.1072677457,
-      "low": 96423.8845390408,
-      "high": 97427.52366514549
+      "median": 97316.57123875778,
+      "low": 97077.41956569505,
+      "high": 98894.19351441806
     },
     {
       "engine": "rust",
@@ -30,9 +40,19 @@
       "file": "large.txt",
       "pair": "mathml-latex",
       "formulas": 26,
-      "median": 11145.665054331903,
-      "low": 11029.897598006473,
-      "high": 11200.95208092688
+      "median": 10736.726283371732,
+      "low": 10690.903767885677,
+      "high": 10815.340437278774
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "large.txt",
+      "pair": "mathml-mathml",
+      "formulas": 26,
+      "median": 10584.336809880884,
+      "low": 10567.289706616475,
+      "high": 10710.367161684733
     },
     {
       "engine": "rust",
@@ -40,9 +60,9 @@
       "file": "large.txt",
       "pair": "mathml-text",
       "formulas": 26,
-      "median": 12413.990146729544,
-      "low": 12365.810740125162,
-      "high": 12621.348194938471
+      "median": 12114.122112400975,
+      "low": 12051.371473884585,
+      "high": 12243.421444842397
     },
     {
       "engine": "rust",
@@ -50,9 +70,19 @@
       "file": "latex/large.txt",
       "pair": "latex-latex",
       "formulas": 15,
-      "median": 5260.591741169067,
-      "low": 5220.141638103067,
-      "high": 5303.2192190550095
+      "median": 5063.622731750197,
+      "low": 5043.993289135062,
+      "high": 5074.237790284458
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "latex/large.txt",
+      "pair": "latex-mathml",
+      "formulas": 15,
+      "median": 4722.540884413844,
+      "low": 4704.751736523866,
+      "high": 4748.437665082403
     },
     {
       "engine": "rust",
@@ -60,9 +90,9 @@
       "file": "latex/large.txt",
       "pair": "latex-text",
       "formulas": 15,
-      "median": 5878.882095296287,
-      "low": 5830.619908593371,
-      "high": 5958.931639036921
+      "median": 5699.208322971856,
+      "low": 5681.286637197201,
+      "high": 5707.062746967195
     },
     {
       "engine": "rust",
@@ -70,9 +100,19 @@
       "file": "latex/pathological.txt",
       "pair": "latex-latex",
       "formulas": 16,
-      "median": 2147.442748001956,
-      "low": 2065.197377689815,
-      "high": 2164.3843121366835
+      "median": 2078.4210339326264,
+      "low": 2042.80962929389,
+      "high": 2104.6263699555643
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "latex/pathological.txt",
+      "pair": "latex-mathml",
+      "formulas": 16,
+      "median": 2571.1135870577855,
+      "low": 2532.4598035317686,
+      "high": 2582.607734894025
     },
     {
       "engine": "rust",
@@ -80,9 +120,9 @@
       "file": "latex/pathological.txt",
       "pair": "latex-text",
       "formulas": 16,
-      "median": 3694.170406693529,
-      "low": 3681.421445905883,
-      "high": 3706.8659807317104
+      "median": 3616.5964707895414,
+      "low": 3610.676137470175,
+      "high": 3633.9748485029954
     },
     {
       "engine": "rust",
@@ -90,9 +130,19 @@
       "file": "latex/typical.txt",
       "pair": "latex-latex",
       "formulas": 240,
-      "median": 145059.38318131142,
-      "low": 141197.42871638006,
-      "high": 148653.1252616269
+      "median": 141688.17325865975,
+      "low": 140845.34594160004,
+      "high": 145323.6660801242
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "latex/typical.txt",
+      "pair": "latex-mathml",
+      "formulas": 240,
+      "median": 127344.27320864856,
+      "low": 126336.43550696048,
+      "high": 130288.93924717241
     },
     {
       "engine": "rust",
@@ -100,9 +150,9 @@
       "file": "latex/typical.txt",
       "pair": "latex-text",
       "formulas": 240,
-      "median": 164966.578065867,
-      "low": 162787.21163044864,
-      "high": 168417.30439683446
+      "median": 162068.73798231367,
+      "low": 160520.545196566,
+      "high": 162646.5379958287
     },
     {
       "engine": "rust",
@@ -110,9 +160,19 @@
       "file": "malformed.txt",
       "pair": "mathml-latex",
       "formulas": 87,
-      "median": 680656.4332489533,
-      "low": 678631.5743727195,
-      "high": 691007.4182487361
+      "median": 675014.7106654187,
+      "low": 669771.9409181747,
+      "high": 685587.1961893232
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "malformed.txt",
+      "pair": "mathml-mathml",
+      "formulas": 87,
+      "median": 590067.7949965316,
+      "low": 588510.5762791495,
+      "high": 596983.3326161314
     },
     {
       "engine": "rust",
@@ -120,9 +180,9 @@
       "file": "malformed.txt",
       "pair": "mathml-text",
       "formulas": 87,
-      "median": 797218.0303738562,
-      "low": 794775.3555415511,
-      "high": 812085.5126044772
+      "median": 797751.3736434552,
+      "low": 793133.5167284397,
+      "high": 803825.2556507862
     },
     {
       "engine": "rust",
@@ -130,9 +190,19 @@
       "file": "pathological.txt",
       "pair": "mathml-latex",
       "formulas": 12,
-      "median": 5821.976194133409,
-      "low": 5777.262831084101,
-      "high": 5830.614242577458
+      "median": 5862.232838508773,
+      "low": 5849.710410086148,
+      "high": 5885.73204380868
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "pathological.txt",
+      "pair": "mathml-mathml",
+      "formulas": 12,
+      "median": 5711.210907118292,
+      "low": 5689.030752245366,
+      "high": 5726.034446296286
     },
     {
       "engine": "rust",
@@ -140,9 +210,9 @@
       "file": "pathological.txt",
       "pair": "mathml-text",
       "formulas": 12,
-      "median": 6680.252940355083,
-      "low": 6622.389249507621,
-      "high": 6702.064114737848
+      "median": 6709.516871918865,
+      "low": 6698.1286451890555,
+      "high": 6728.506626644513
     },
     {
       "engine": "rust",
@@ -150,9 +220,19 @@
       "file": "rows.txt",
       "pair": "mathml-latex",
       "formulas": 100,
-      "median": 249747.63596023445,
-      "low": 247478.19717082925,
-      "high": 250289.08389189516
+      "median": 244221.5154270661,
+      "low": 241761.0552193129,
+      "high": 246064.53608407237
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "rows.txt",
+      "pair": "mathml-mathml",
+      "formulas": 100,
+      "median": 207604.98584133995,
+      "low": 203792.92965100246,
+      "high": 209239.18644038006
     },
     {
       "engine": "rust",
@@ -160,9 +240,9 @@
       "file": "rows.txt",
       "pair": "mathml-text",
       "formulas": 100,
-      "median": 293421.0802087481,
-      "low": 290062.46011641173,
-      "high": 295189.49361554324
+      "median": 290330.22912969213,
+      "low": 287405.7270723364,
+      "high": 292752.1366985191
     },
     {
       "engine": "rust",
@@ -170,9 +250,19 @@
       "file": "scripts.txt",
       "pair": "mathml-latex",
       "formulas": 700,
-      "median": 369313.39153571695,
-      "low": 366482.01557569514,
-      "high": 374413.69155987294
+      "median": 362131.4769025302,
+      "low": 357411.31680642976,
+      "high": 369074.00281740556
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "scripts.txt",
+      "pair": "mathml-mathml",
+      "formulas": 700,
+      "median": 357438.4003426506,
+      "low": 355933.2289601512,
+      "high": 360372.71599633736
     },
     {
       "engine": "rust",
@@ -180,9 +270,9 @@
       "file": "scripts.txt",
       "pair": "mathml-text",
       "formulas": 700,
-      "median": 432742.71508549346,
-      "low": 430953.14831283386,
-      "high": 444164.5033035264
+      "median": 422260.06253269373,
+      "low": 416714.8286483507,
+      "high": 427284.86512244557
     },
     {
       "engine": "rust",
@@ -190,9 +280,19 @@
       "file": "tables.txt",
       "pair": "mathml-latex",
       "formulas": 22,
-      "median": 23018.723534353405,
-      "low": 22757.310967172267,
-      "high": 23194.835564430512
+      "median": 22355.363087169964,
+      "low": 22252.03645467968,
+      "high": 22375.021014721442
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "tables.txt",
+      "pair": "mathml-mathml",
+      "formulas": 22,
+      "median": 19289.7231661684,
+      "low": 19201.26425778725,
+      "high": 19552.84615870018
     },
     {
       "engine": "rust",
@@ -200,9 +300,9 @@
       "file": "tables.txt",
       "pair": "mathml-text",
       "formulas": 22,
-      "median": 26100.927974273545,
-      "low": 25985.271290527362,
-      "high": 26431.948295905262
+      "median": 25181.114122786235,
+      "low": 25100.57083054366,
+      "high": 25472.42399586547
     },
     {
       "engine": "rust",
@@ -210,9 +310,19 @@
       "file": "tokens-small.txt",
       "pair": "mathml-latex",
       "formulas": 1200,
-      "median": 1144859.2533355155,
-      "low": 1128128.676863836,
-      "high": 1168360.3347897595
+      "median": 1172283.6965621805,
+      "low": 1164323.8368817235,
+      "high": 1180364.750413349
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "tokens-small.txt",
+      "pair": "mathml-mathml",
+      "formulas": 1200,
+      "median": 1021790.2446279378,
+      "low": 1015311.4608921767,
+      "high": 1031597.8418973149
     },
     {
       "engine": "rust",
@@ -220,9 +330,9 @@
       "file": "tokens-small.txt",
       "pair": "mathml-text",
       "formulas": 1200,
-      "median": 1368258.7719402434,
-      "low": 1357194.8756022938,
-      "high": 1411566.2562733826
+      "median": 1420299.0321253887,
+      "low": 1406305.4831460146,
+      "high": 1425583.5017221346
     },
     {
       "engine": "python",
@@ -230,9 +340,9 @@
       "file": "content.txt",
       "pair": "mathml-latex",
       "formulas": 36,
-      "median": 79124.79979031353,
-      "low": 78978.39452275485,
-      "high": 79390.17606022712
+      "median": 77760.06249083852,
+      "low": 77567.86355578167,
+      "high": 77863.84091709615
     },
     {
       "engine": "python",
@@ -240,9 +350,9 @@
       "file": "content.txt",
       "pair": "mathml-latex",
       "formulas": 36,
-      "median": 81069.83990469688,
-      "low": 81013.02284337758,
-      "high": 81118.77287284481
+      "median": 78855.9357809557,
+      "low": 78773.27727959144,
+      "high": 79089.30660649049
     },
     {
       "engine": "python",
@@ -250,9 +360,9 @@
       "file": "content.txt",
       "pair": "mathml-text",
       "formulas": 36,
-      "median": 91951.2135939107,
-      "low": 91772.99244370201,
-      "high": 92005.98707337656
+      "median": 91274.08975307544,
+      "low": 91061.00961176514,
+      "high": 91454.83538129032
     },
     {
       "engine": "python",
@@ -260,9 +370,29 @@
       "file": "content.txt",
       "pair": "mathml-text",
       "formulas": 36,
-      "median": 94489.45655146439,
-      "low": 94360.70525116185,
-      "high": 94691.88653219568
+      "median": 92951.93908069069,
+      "low": 92841.36535125638,
+      "high": 93027.92477669747
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "content.txt",
+      "pair": "mathml-mathml",
+      "formulas": 36,
+      "median": 69105.48895295408,
+      "low": 69016.15553168538,
+      "high": 69170.67055970345
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "content.txt",
+      "pair": "mathml-mathml",
+      "formulas": 36,
+      "median": 70414.80776468039,
+      "low": 70283.41200185951,
+      "high": 70777.01563592756
     },
     {
       "engine": "python",
@@ -270,9 +400,9 @@
       "file": "large.txt",
       "pair": "mathml-latex",
       "formulas": 26,
-      "median": 10913.208012216344,
-      "low": 10894.424727857182,
-      "high": 10930.335506645342
+      "median": 10525.451594497592,
+      "low": 10517.714257979429,
+      "high": 10540.260511457605
     },
     {
       "engine": "python",
@@ -280,9 +410,9 @@
       "file": "large.txt",
       "pair": "mathml-latex",
       "formulas": 26,
-      "median": 10981.582871835066,
-      "low": 10944.661518234032,
-      "high": 10997.498492066135
+      "median": 10595.853760911274,
+      "low": 10569.459724988334,
+      "high": 10614.741311806534
     },
     {
       "engine": "python",
@@ -290,9 +420,9 @@
       "file": "large.txt",
       "pair": "mathml-text",
       "formulas": 26,
-      "median": 11938.590096586577,
-      "low": 11901.490084870347,
-      "high": 11977.016657821456
+      "median": 11743.988636161912,
+      "low": 11713.75159295121,
+      "high": 11800.701760500317
     },
     {
       "engine": "python",
@@ -300,9 +430,29 @@
       "file": "large.txt",
       "pair": "mathml-text",
       "formulas": 26,
-      "median": 12010.696911459054,
-      "low": 11997.38124852705,
-      "high": 12044.589440715441
+      "median": 11851.132275400498,
+      "low": 11822.119658776071,
+      "high": 11871.972646982558
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "large.txt",
+      "pair": "mathml-mathml",
+      "formulas": 26,
+      "median": 10202.028614532994,
+      "low": 10192.523039511685,
+      "high": 10247.895609420235
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "large.txt",
+      "pair": "mathml-mathml",
+      "formulas": 26,
+      "median": 9807.630864916355,
+      "low": 9757.507182086458,
+      "high": 9830.833103546556
     },
     {
       "engine": "python",
@@ -310,9 +460,9 @@
       "file": "malformed.txt",
       "pair": "mathml-latex",
       "formulas": 87,
-      "median": 550441.1932470059,
-      "low": 549398.6659913814,
-      "high": 550861.8742539169
+      "median": 559736.9483796204,
+      "low": 555290.2767957179,
+      "high": 560769.6278044537
     },
     {
       "engine": "python",
@@ -320,9 +470,9 @@
       "file": "malformed.txt",
       "pair": "mathml-latex",
       "formulas": 87,
-      "median": 631737.9537837859,
-      "low": 627923.5248270691,
-      "high": 634061.0275999362
+      "median": 625644.2842686424,
+      "low": 624584.2710652567,
+      "high": 627167.9559931634
     },
     {
       "engine": "python",
@@ -330,9 +480,9 @@
       "file": "malformed.txt",
       "pair": "mathml-text",
       "formulas": 87,
-      "median": 624518.5753405824,
-      "low": 623581.7844832113,
-      "high": 625261.2117544522
+      "median": 642884.275637514,
+      "low": 641283.2837528139,
+      "high": 643548.1152680054
     },
     {
       "engine": "python",
@@ -340,9 +490,29 @@
       "file": "malformed.txt",
       "pair": "mathml-text",
       "formulas": 87,
-      "median": 738573.6071244375,
-      "low": 732034.6375622832,
-      "high": 740743.8208481857
+      "median": 735640.8282153915,
+      "low": 735054.7563606834,
+      "high": 736636.3996597559
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "malformed.txt",
+      "pair": "mathml-mathml",
+      "formulas": 87,
+      "median": 490151.93919394753,
+      "low": 489838.10648077005,
+      "high": 492778.2497878009
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "malformed.txt",
+      "pair": "mathml-mathml",
+      "formulas": 87,
+      "median": 547741.5579249132,
+      "low": 545054.4537337837,
+      "high": 548503.6086672843
     },
     {
       "engine": "python",
@@ -350,9 +520,9 @@
       "file": "pathological.txt",
       "pair": "mathml-latex",
       "formulas": 12,
-      "median": 5744.159171417798,
-      "low": 5740.876909382834,
-      "high": 5757.8219771648555
+      "median": 5846.481339055053,
+      "low": 5833.326122688388,
+      "high": 5853.355304229395
     },
     {
       "engine": "python",
@@ -360,9 +530,9 @@
       "file": "pathological.txt",
       "pair": "mathml-latex",
       "formulas": 12,
-      "median": 5751.965470565463,
-      "low": 5736.708595948567,
-      "high": 5755.15995651715
+      "median": 5845.162806292339,
+      "low": 5825.143747559056,
+      "high": 5868.664568748712
     },
     {
       "engine": "python",
@@ -370,9 +540,9 @@
       "file": "pathological.txt",
       "pair": "mathml-text",
       "formulas": 12,
-      "median": 6567.531002399988,
-      "low": 6563.488625476578,
-      "high": 6575.318446318381
+      "median": 6800.625128573436,
+      "low": 6770.282072519955,
+      "high": 6807.028218824941
     },
     {
       "engine": "python",
@@ -380,9 +550,29 @@
       "file": "pathological.txt",
       "pair": "mathml-text",
       "formulas": 12,
-      "median": 6590.483725937274,
-      "low": 6583.944885792835,
-      "high": 6600.332106713109
+      "median": 6809.2794590731155,
+      "low": 6805.255055757298,
+      "high": 6811.531544482766
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "pathological.txt",
+      "pair": "mathml-mathml",
+      "formulas": 12,
+      "median": 5845.231138953289,
+      "low": 5826.708446754068,
+      "high": 5860.607215560594
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "pathological.txt",
+      "pair": "mathml-mathml",
+      "formulas": 12,
+      "median": 5830.0040771155145,
+      "low": 5828.330035799396,
+      "high": 5839.190446850346
     },
     {
       "engine": "python",
@@ -390,9 +580,9 @@
       "file": "rows.txt",
       "pair": "mathml-latex",
       "formulas": 100,
-      "median": 227916.59164433516,
-      "low": 227007.89967774024,
-      "high": 228854.5144985688
+      "median": 227821.7958104077,
+      "low": 226594.66736047182,
+      "high": 228394.31941606713
     },
     {
       "engine": "python",
@@ -400,9 +590,9 @@
       "file": "rows.txt",
       "pair": "mathml-latex",
       "formulas": 100,
-      "median": 242020.8860153434,
-      "low": 241541.3196042218,
-      "high": 242292.78757361975
+      "median": 240903.04336644892,
+      "low": 240633.5554253035,
+      "high": 241433.061669769
     },
     {
       "engine": "python",
@@ -410,9 +600,9 @@
       "file": "rows.txt",
       "pair": "mathml-text",
       "formulas": 100,
-      "median": 257999.34408624543,
-      "low": 257491.46663373028,
-      "high": 258515.68051720702
+      "median": 261440.81972357075,
+      "low": 260448.5947303755,
+      "high": 261666.49771404828
     },
     {
       "engine": "python",
@@ -420,9 +610,29 @@
       "file": "rows.txt",
       "pair": "mathml-text",
       "formulas": 100,
-      "median": 280161.07909542596,
-      "low": 279810.51232114004,
-      "high": 280574.11268403154
+      "median": 279395.890206295,
+      "low": 279100.6817829735,
+      "high": 280577.3430310811
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "rows.txt",
+      "pair": "mathml-mathml",
+      "formulas": 100,
+      "median": 187857.7639883429,
+      "low": 187553.07011556963,
+      "high": 188000.03680842934
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "rows.txt",
+      "pair": "mathml-mathml",
+      "formulas": 100,
+      "median": 198315.1934425885,
+      "low": 198084.7580908836,
+      "high": 199198.5842559336
     },
     {
       "engine": "python",
@@ -430,9 +640,9 @@
       "file": "scripts.txt",
       "pair": "mathml-latex",
       "formulas": 700,
-      "median": 325107.37367679854,
-      "low": 323934.6621934061,
-      "high": 325784.3514234498
+      "median": 319835.8346627898,
+      "low": 318759.2650795986,
+      "high": 320457.23937648226
     },
     {
       "engine": "python",
@@ -440,9 +650,9 @@
       "file": "scripts.txt",
       "pair": "mathml-latex",
       "formulas": 700,
-      "median": 358847.9340868851,
-      "low": 357065.37152842217,
-      "high": 360161.25963159977
+      "median": 342878.8855769683,
+      "low": 342413.7547799484,
+      "high": 343260.6268096048
     },
     {
       "engine": "python",
@@ -450,9 +660,9 @@
       "file": "scripts.txt",
       "pair": "mathml-text",
       "formulas": 700,
-      "median": 366502.86024928244,
-      "low": 365148.64810201095,
-      "high": 367294.1041076885
+      "median": 360441.6646192593,
+      "low": 360080.6374869617,
+      "high": 361388.74466813286
     },
     {
       "engine": "python",
@@ -460,9 +670,29 @@
       "file": "scripts.txt",
       "pair": "mathml-text",
       "formulas": 700,
-      "median": 410549.5195542198,
-      "low": 405972.15978283354,
-      "high": 411528.8433705415
+      "median": 394337.0939947769,
+      "low": 393977.21404596674,
+      "high": 395832.00211274065
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "scripts.txt",
+      "pair": "mathml-mathml",
+      "formulas": 700,
+      "median": 303797.16071193054,
+      "low": 302686.367455569,
+      "high": 304474.99072905676
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "scripts.txt",
+      "pair": "mathml-mathml",
+      "formulas": 700,
+      "median": 329060.28186899197,
+      "low": 328258.51915237826,
+      "high": 330283.5267033117
     },
     {
       "engine": "python",
@@ -470,9 +700,9 @@
       "file": "tables.txt",
       "pair": "mathml-latex",
       "formulas": 22,
-      "median": 22483.622724793666,
-      "low": 22414.646508059766,
-      "high": 22515.707962714878
+      "median": 21724.41493435937,
+      "low": 21674.300289525207,
+      "high": 21756.09675054618
     },
     {
       "engine": "python",
@@ -480,9 +710,9 @@
       "file": "tables.txt",
       "pair": "mathml-latex",
       "formulas": 22,
-      "median": 22572.371734147044,
-      "low": 22526.6904047019,
-      "high": 22657.16913088231
+      "median": 21651.41226257997,
+      "low": 21547.64806933407,
+      "high": 21703.050186133398
     },
     {
       "engine": "python",
@@ -490,9 +720,9 @@
       "file": "tables.txt",
       "pair": "mathml-text",
       "formulas": 22,
-      "median": 25111.549020152324,
-      "low": 25063.25386161788,
-      "high": 25174.884391009953
+      "median": 24458.974887275315,
+      "low": 24450.124570626518,
+      "high": 24496.74499502567
     },
     {
       "engine": "python",
@@ -500,9 +730,29 @@
       "file": "tables.txt",
       "pair": "mathml-text",
       "formulas": 22,
-      "median": 25272.40590243803,
-      "low": 25244.61216388973,
-      "high": 25346.62226017645
+      "median": 24535.13128757861,
+      "low": 24458.408383903225,
+      "high": 24576.001143889047
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "tables.txt",
+      "pair": "mathml-mathml",
+      "formulas": 22,
+      "median": 18741.25762925239,
+      "low": 18722.952779851028,
+      "high": 18772.357949415302
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "tables.txt",
+      "pair": "mathml-mathml",
+      "formulas": 22,
+      "median": 18747.78435275492,
+      "low": 18693.589968002412,
+      "high": 18807.176666640127
     },
     {
       "engine": "python",
@@ -510,9 +760,9 @@
       "file": "tokens-small.txt",
       "pair": "mathml-latex",
       "formulas": 1200,
-      "median": 858688.4964366775,
-      "low": 856578.2038501961,
-      "high": 861924.9243642624
+      "median": 879906.3486341183,
+      "low": 876784.8737075818,
+      "high": 884413.8367660098
     },
     {
       "engine": "python",
@@ -520,9 +770,9 @@
       "file": "tokens-small.txt",
       "pair": "mathml-latex",
       "formulas": 1200,
-      "median": 1086104.067776109,
-      "low": 1079890.8230377962,
-      "high": 1086411.5446445695
+      "median": 1068046.846908184,
+      "low": 1062801.7422082946,
+      "high": 1071062.7312517029
     },
     {
       "engine": "python",
@@ -530,9 +780,9 @@
       "file": "tokens-small.txt",
       "pair": "mathml-text",
       "formulas": 1200,
-      "median": 944461.9016861893,
-      "low": 937482.6053027965,
-      "high": 946443.4282657643
+      "median": 971374.9299457064,
+      "low": 970801.0025138085,
+      "high": 974667.5774396018
     },
     {
       "engine": "python",
@@ -540,9 +790,29 @@
       "file": "tokens-small.txt",
       "pair": "mathml-text",
       "formulas": 1200,
-      "median": 1229149.2750586474,
-      "low": 1226351.9624554254,
-      "high": 1234208.6740176827
+      "median": 1245809.3145384106,
+      "low": 1235213.46547392,
+      "high": 1246098.0375180696
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "tokens-small.txt",
+      "pair": "mathml-mathml",
+      "formulas": 1200,
+      "median": 738308.5544383925,
+      "low": 737221.19216039,
+      "high": 738617.5085054304
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "tokens-small.txt",
+      "pair": "mathml-mathml",
+      "formulas": 1200,
+      "median": 889760.9369920039,
+      "low": 888806.8388509919,
+      "high": 892630.498394481
     },
     {
       "engine": "python",
@@ -550,9 +820,9 @@
       "file": "latex/large.txt",
       "pair": "latex-latex",
       "formulas": 15,
-      "median": 5164.087592222547,
-      "low": 5156.581753526383,
-      "high": 5171.54800463638
+      "median": 4957.380982578028,
+      "low": 4929.149230481245,
+      "high": 4967.4840910076355
     },
     {
       "engine": "python",
@@ -560,9 +830,9 @@
       "file": "latex/large.txt",
       "pair": "latex-latex",
       "formulas": 15,
-      "median": 5202.321310450394,
-      "low": 5196.651243292294,
-      "high": 5210.935634786385
+      "median": 4954.563351024364,
+      "low": 4941.509412053066,
+      "high": 4968.84410524981
     },
     {
       "engine": "python",
@@ -570,9 +840,9 @@
       "file": "latex/large.txt",
       "pair": "latex-text",
       "formulas": 15,
-      "median": 5745.492493564091,
-      "low": 5704.256002449684,
-      "high": 5762.8633593405775
+      "median": 5542.806587181393,
+      "low": 5531.640430095488,
+      "high": 5553.672963261
     },
     {
       "engine": "python",
@@ -580,9 +850,29 @@
       "file": "latex/large.txt",
       "pair": "latex-text",
       "formulas": 15,
-      "median": 5720.728889507929,
-      "low": 5714.641654829104,
-      "high": 5747.4606042715195
+      "median": 5567.747892375209,
+      "low": 5557.250002247475,
+      "high": 5574.770965180637
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "latex/large.txt",
+      "pair": "latex-mathml",
+      "formulas": 15,
+      "median": 4517.186199544252,
+      "low": 4516.531974899863,
+      "high": 4526.5684672903635
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "latex/large.txt",
+      "pair": "latex-mathml",
+      "formulas": 15,
+      "median": 4538.454666775095,
+      "low": 4535.715470941847,
+      "high": 4546.572588989417
     },
     {
       "engine": "python",
@@ -590,9 +880,9 @@
       "file": "latex/pathological.txt",
       "pair": "latex-latex",
       "formulas": 16,
-      "median": 2034.3077095111607,
-      "low": 2017.8099472722186,
-      "high": 2082.634647373191
+      "median": 2003.0307106543314,
+      "low": 1998.006239524027,
+      "high": 2004.6939909794369
     },
     {
       "engine": "python",
@@ -600,9 +890,9 @@
       "file": "latex/pathological.txt",
       "pair": "latex-latex",
       "formulas": 16,
-      "median": 2038.7810561313468,
-      "low": 2034.9439299817718,
-      "high": 2044.722293806028
+      "median": 1995.671762135202,
+      "low": 1992.1093792553993,
+      "high": 1999.8577601176964
     },
     {
       "engine": "python",
@@ -610,9 +900,9 @@
       "file": "latex/pathological.txt",
       "pair": "latex-text",
       "formulas": 16,
-      "median": 3637.4303403690146,
-      "low": 3609.513775934803,
-      "high": 3648.2577858970394
+      "median": 3626.2653116235006,
+      "low": 3621.1042481967042,
+      "high": 3636.115168495406
     },
     {
       "engine": "python",
@@ -620,9 +910,29 @@
       "file": "latex/pathological.txt",
       "pair": "latex-text",
       "formulas": 16,
-      "median": 3626.73027145826,
-      "low": 3597.779899967074,
-      "high": 3665.782373040402
+      "median": 3612.0433652874813,
+      "low": 3576.881186141842,
+      "high": 3616.012607827233
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "latex/pathological.txt",
+      "pair": "latex-mathml",
+      "formulas": 16,
+      "median": 2582.2638658910814,
+      "low": 2564.217419675221,
+      "high": 2589.757347828196
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "latex/pathological.txt",
+      "pair": "latex-mathml",
+      "formulas": 16,
+      "median": 2584.7841511364363,
+      "low": 2574.7926990134383,
+      "high": 2601.3622846537014
     },
     {
       "engine": "python",
@@ -630,9 +940,9 @@
       "file": "latex/typical.txt",
       "pair": "latex-latex",
       "formulas": 240,
-      "median": 135893.8246447952,
-      "low": 134952.1847541432,
-      "high": 135904.11058983972
+      "median": 130799.14827954117,
+      "low": 130309.14759347586,
+      "high": 131620.35534390825
     },
     {
       "engine": "python",
@@ -640,9 +950,9 @@
       "file": "latex/typical.txt",
       "pair": "latex-latex",
       "formulas": 240,
-      "median": 141916.46757284287,
-      "low": 141754.38375417658,
-      "high": 143054.22559819245
+      "median": 135835.84464576485,
+      "low": 135320.83300874964,
+      "high": 136445.27094911606
     },
     {
       "engine": "python",
@@ -650,9 +960,9 @@
       "file": "latex/typical.txt",
       "pair": "latex-text",
       "formulas": 240,
-      "median": 149023.9595932158,
-      "low": 149008.46838189758,
-      "high": 149642.22148142415
+      "median": 144447.5273291622,
+      "low": 144106.27219978007,
+      "high": 144600.22728056423
     },
     {
       "engine": "python",
@@ -660,9 +970,29 @@
       "file": "latex/typical.txt",
       "pair": "latex-text",
       "formulas": 240,
-      "median": 158740.77744419343,
-      "low": 158406.96900148908,
-      "high": 159217.04638360016
+      "median": 152509.04614662874,
+      "low": 152074.4723173496,
+      "high": 152802.96576009406
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "latex/typical.txt",
+      "pair": "latex-mathml",
+      "formulas": 240,
+      "median": 113714.83333248044,
+      "low": 113514.9263141668,
+      "high": 114527.61843063973
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "latex/typical.txt",
+      "pair": "latex-mathml",
+      "formulas": 240,
+      "median": 118433.88946268569,
+      "low": 117841.96018314852,
+      "high": 118729.15870401103
     },
     {
       "engine": "node",
@@ -670,9 +1000,9 @@
       "file": "content.txt",
       "pair": "mathml-latex",
       "formulas": 36,
-      "median": 41250.678559339154,
-      "low": 35126.72845458203,
-      "high": 41474.73799630359
+      "median": 40230.5808290106,
+      "low": 32383.008635369035,
+      "high": 41176.16277623432
     },
     {
       "engine": "node",
@@ -680,9 +1010,9 @@
       "file": "content.txt",
       "pair": "mathml-latex",
       "formulas": 36,
-      "median": 46723.093787625854,
-      "low": 45842.30384612057,
-      "high": 47232.113788909075
+      "median": 45721.30189648664,
+      "low": 45436.363848188215,
+      "high": 45779.147891591085
     },
     {
       "engine": "node",
@@ -690,9 +1020,9 @@
       "file": "content.txt",
       "pair": "mathml-text",
       "formulas": 36,
-      "median": 48177.82665235571,
-      "low": 47409.67727461256,
-      "high": 48508.69450975831
+      "median": 47545.321823340426,
+      "low": 46265.659393402304,
+      "high": 48095.15970885336
     },
     {
       "engine": "node",
@@ -700,9 +1030,29 @@
       "file": "content.txt",
       "pair": "mathml-text",
       "formulas": 36,
-      "median": 53835.01720627003,
-      "low": 53679.527850778584,
-      "high": 53923.45026999626
+      "median": 53367.59928523033,
+      "low": 53153.77070880846,
+      "high": 54097.612379336904
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "content.txt",
+      "pair": "mathml-mathml",
+      "formulas": 36,
+      "median": 38392.155900850885,
+      "low": 38236.65301830637,
+      "high": 38484.30161196758
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "content.txt",
+      "pair": "mathml-mathml",
+      "formulas": 36,
+      "median": 42032.349730944006,
+      "low": 41578.20870682357,
+      "high": 42172.122001605516
     },
     {
       "engine": "node",
@@ -710,9 +1060,9 @@
       "file": "large.txt",
       "pair": "mathml-latex",
       "formulas": 26,
-      "median": 6155.504619193233,
-      "low": 6006.837166889028,
-      "high": 6175.9837055379885
+      "median": 5870.782275716949,
+      "low": 5800.92389381224,
+      "high": 5953.280940899294
     },
     {
       "engine": "node",
@@ -720,9 +1070,9 @@
       "file": "large.txt",
       "pair": "mathml-latex",
       "formulas": 26,
-      "median": 6396.5092772755615,
-      "low": 6364.72519156611,
-      "high": 6418.0606200637885
+      "median": 6183.357477494614,
+      "low": 6174.927135859876,
+      "high": 6198.5746774874315
     },
     {
       "engine": "node",
@@ -730,9 +1080,9 @@
       "file": "large.txt",
       "pair": "mathml-text",
       "formulas": 26,
-      "median": 6675.294913245474,
-      "low": 6627.810138391347,
-      "high": 6720.871355801379
+      "median": 6478.427376704669,
+      "low": 6460.0376686456275,
+      "high": 6498.825878791241
     },
     {
       "engine": "node",
@@ -740,9 +1090,29 @@
       "file": "large.txt",
       "pair": "mathml-text",
       "formulas": 26,
-      "median": 6943.275486650261,
-      "low": 6844.605945944402,
-      "high": 6968.351000485072
+      "median": 6750.663382498084,
+      "low": 6700.771877375948,
+      "high": 6758.375511806327
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "large.txt",
+      "pair": "mathml-mathml",
+      "formulas": 26,
+      "median": 5840.034710770655,
+      "low": 5831.627021696148,
+      "high": 5860.414836225921
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "large.txt",
+      "pair": "mathml-mathml",
+      "formulas": 26,
+      "median": 5977.253790594148,
+      "low": 5971.660337472311,
+      "high": 6000.519275706448
     },
     {
       "engine": "node",
@@ -750,9 +1120,9 @@
       "file": "malformed.txt",
       "pair": "mathml-latex",
       "formulas": 87,
-      "median": 224371.55135370273,
-      "low": 220034.7580989244,
-      "high": 225377.41750159385
+      "median": 225848.8953073635,
+      "low": 223216.113953508,
+      "high": 227334.55604290278
     },
     {
       "engine": "node",
@@ -760,9 +1130,9 @@
       "file": "malformed.txt",
       "pair": "mathml-latex",
       "formulas": 87,
-      "median": 379335.90451990714,
-      "low": 379204.9099309067,
-      "high": 380168.54933522525
+      "median": 380816.17621162115,
+      "low": 378647.6738787171,
+      "high": 381605.3843442938
     },
     {
       "engine": "node",
@@ -770,9 +1140,9 @@
       "file": "malformed.txt",
       "pair": "mathml-text",
       "formulas": 87,
-      "median": 244623.30483466512,
-      "low": 243373.49229074075,
-      "high": 244792.12753173747
+      "median": 245210.28409792503,
+      "low": 243950.12394754626,
+      "high": 246737.09023721513
     },
     {
       "engine": "node",
@@ -780,9 +1150,29 @@
       "file": "malformed.txt",
       "pair": "mathml-text",
       "formulas": 87,
-      "median": 426029.85446930915,
-      "low": 424080.91181278176,
-      "high": 426963.18654700904
+      "median": 425837.7105813594,
+      "low": 422509.91704018344,
+      "high": 427631.9443618085
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "malformed.txt",
+      "pair": "mathml-mathml",
+      "formulas": 87,
+      "median": 209208.2607156434,
+      "low": 204861.19525717877,
+      "high": 210784.55173103613
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "malformed.txt",
+      "pair": "mathml-mathml",
+      "formulas": 87,
+      "median": 337478.7285456634,
+      "low": 333379.87354356534,
+      "high": 338447.3495921897
     },
     {
       "engine": "node",
@@ -790,9 +1180,9 @@
       "file": "pathological.txt",
       "pair": "mathml-latex",
       "formulas": 12,
-      "median": 3225.854723811549,
-      "low": 3215.9835813318646,
-      "high": 3234.362441577071
+      "median": 3169.4013317824415,
+      "low": 3156.8128361622335,
+      "high": 3180.6062182443284
     },
     {
       "engine": "node",
@@ -800,9 +1190,9 @@
       "file": "pathological.txt",
       "pair": "mathml-latex",
       "formulas": 12,
-      "median": 3278.869190879737,
-      "low": 3277.2961214566094,
-      "high": 3283.0455865472445
+      "median": 3214.6066009087413,
+      "low": 3201.816924377426,
+      "high": 3221.052512908397
     },
     {
       "engine": "node",
@@ -810,9 +1200,9 @@
       "file": "pathological.txt",
       "pair": "mathml-text",
       "formulas": 12,
-      "median": 3552.159165147712,
-      "low": 3546.090907586513,
-      "high": 3558.1947696511747
+      "median": 3551.5420499622323,
+      "low": 2400.1131253318517,
+      "high": 3566.7397947399854
     },
     {
       "engine": "node",
@@ -820,9 +1210,29 @@
       "file": "pathological.txt",
       "pair": "mathml-text",
       "formulas": 12,
-      "median": 3564.530780020162,
-      "low": 3524.71939562021,
-      "high": 3572.469123943222
+      "median": 2376.8497213984974,
+      "low": 2361.809539742235,
+      "high": 2475.8392476089575
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "pathological.txt",
+      "pair": "mathml-mathml",
+      "formulas": 12,
+      "median": 2057.3508847079906,
+      "low": 1871.5204341179613,
+      "high": 2279.7056330098817
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "pathological.txt",
+      "pair": "mathml-mathml",
+      "formulas": 12,
+      "median": 3097.4360456889085,
+      "low": 2090.8423977884404,
+      "high": 3103.251379912847
     },
     {
       "engine": "node",
@@ -830,9 +1240,9 @@
       "file": "rows.txt",
       "pair": "mathml-latex",
       "formulas": 100,
-      "median": 113351.39650808477,
-      "low": 112066.31038297669,
-      "high": 114430.1032798393
+      "median": 109933.77131558802,
+      "low": 109619.06279487003,
+      "high": 110356.9643153323
     },
     {
       "engine": "node",
@@ -840,9 +1250,9 @@
       "file": "rows.txt",
       "pair": "mathml-latex",
       "formulas": 100,
-      "median": 147641.45724874226,
-      "low": 146751.73832323746,
-      "high": 149380.87602122617
+      "median": 145322.08217480744,
+      "low": 144872.26081565197,
+      "high": 145645.26483941425
     },
     {
       "engine": "node",
@@ -850,9 +1260,9 @@
       "file": "rows.txt",
       "pair": "mathml-text",
       "formulas": 100,
-      "median": 125469.7151818225,
-      "low": 123649.93296270921,
-      "high": 126433.23007629813
+      "median": 122923.01473422858,
+      "low": 122278.9523402626,
+      "high": 123160.91153095005
     },
     {
       "engine": "node",
@@ -860,9 +1270,29 @@
       "file": "rows.txt",
       "pair": "mathml-text",
       "formulas": 100,
-      "median": 165186.54662462845,
-      "low": 161028.7196616173,
-      "high": 165473.457035446
+      "median": 165313.3982230449,
+      "low": 165144.93702538725,
+      "high": 165574.57249861502
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "rows.txt",
+      "pair": "mathml-mathml",
+      "formulas": 100,
+      "median": 99937.39921313642,
+      "low": 99539.25270707397,
+      "high": 100252.69146578237
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "rows.txt",
+      "pair": "mathml-mathml",
+      "formulas": 100,
+      "median": 125670.0752580006,
+      "low": 125582.49750934014,
+      "high": 125940.60679734978
     },
     {
       "engine": "node",
@@ -870,9 +1300,9 @@
       "file": "scripts.txt",
       "pair": "mathml-latex",
       "formulas": 700,
-      "median": 147586.39320922515,
-      "low": 145190.22131414997,
-      "high": 148170.32927257885
+      "median": 145848.05993604832,
+      "low": 144922.2554209178,
+      "high": 146275.95013716916
     },
     {
       "engine": "node",
@@ -880,9 +1310,9 @@
       "file": "scripts.txt",
       "pair": "mathml-latex",
       "formulas": 700,
-      "median": 210862.53848524534,
-      "low": 209345.00135974286,
-      "high": 211172.12141854892
+      "median": 208562.3380910679,
+      "low": 207754.30066239758,
+      "high": 208764.05417011984
     },
     {
       "engine": "node",
@@ -890,9 +1320,9 @@
       "file": "scripts.txt",
       "pair": "mathml-text",
       "formulas": 700,
-      "median": 162429.72593927878,
-      "low": 161413.93689436422,
-      "high": 163098.22000039302
+      "median": 159098.27341248913,
+      "low": 158413.15281779406,
+      "high": 159237.87841462242
     },
     {
       "engine": "node",
@@ -900,9 +1330,29 @@
       "file": "scripts.txt",
       "pair": "mathml-text",
       "formulas": 700,
-      "median": 234483.2980477798,
-      "low": 233655.44683808158,
-      "high": 235262.99966707625
+      "median": 232778.85410279606,
+      "low": 232375.11518124194,
+      "high": 233539.80197995013
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "scripts.txt",
+      "pair": "mathml-mathml",
+      "formulas": 700,
+      "median": 143469.54308984135,
+      "low": 142723.58465097935,
+      "high": 144098.616152373
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "scripts.txt",
+      "pair": "mathml-mathml",
+      "formulas": 700,
+      "median": 201518.0837050207,
+      "low": 201277.34436587273,
+      "high": 201962.53729572662
     },
     {
       "engine": "node",
@@ -910,9 +1360,9 @@
       "file": "tables.txt",
       "pair": "mathml-latex",
       "formulas": 22,
-      "median": 11488.237654734921,
-      "low": 11464.067357301705,
-      "high": 11579.075347674248
+      "median": 11569.01729524281,
+      "low": 11515.396521338565,
+      "high": 11573.296757038213
     },
     {
       "engine": "node",
@@ -920,9 +1370,9 @@
       "file": "tables.txt",
       "pair": "mathml-latex",
       "formulas": 22,
-      "median": 12051.541154735754,
-      "low": 12025.503907331811,
-      "high": 12064.03259482291
+      "median": 12068.141113138565,
+      "low": 12050.667579595387,
+      "high": 12098.950718501346
     },
     {
       "engine": "node",
@@ -930,9 +1380,9 @@
       "file": "tables.txt",
       "pair": "mathml-text",
       "formulas": 22,
-      "median": 12961.272796988575,
-      "low": 12894.522319002002,
-      "high": 12970.65036609731
+      "median": 12745.59407986321,
+      "low": 12715.702138916558,
+      "high": 12791.924806741108
     },
     {
       "engine": "node",
@@ -940,9 +1390,29 @@
       "file": "tables.txt",
       "pair": "mathml-text",
       "formulas": 22,
-      "median": 13393.040784680172,
-      "low": 13385.484571924064,
-      "high": 13547.653695932777
+      "median": 13310.878860284925,
+      "low": 13286.384656539172,
+      "high": 13329.335686681754
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "tables.txt",
+      "pair": "mathml-mathml",
+      "formulas": 22,
+      "median": 10351.483687566628,
+      "low": 10340.35951361947,
+      "high": 10399.132901390374
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "tables.txt",
+      "pair": "mathml-mathml",
+      "formulas": 22,
+      "median": 10678.620508617882,
+      "low": 10637.3606735429,
+      "high": 10707.269671542032
     },
     {
       "engine": "node",
@@ -950,9 +1420,9 @@
       "file": "tokens-small.txt",
       "pair": "mathml-latex",
       "formulas": 1200,
-      "median": 294446.18067724095,
-      "low": 293179.63987929525,
-      "high": 295614.5094827373
+      "median": 294620.9337502451,
+      "low": 293734.16079330194,
+      "high": 294842.8544916206
     },
     {
       "engine": "node",
@@ -960,9 +1430,9 @@
       "file": "tokens-small.txt",
       "pair": "mathml-latex",
       "formulas": 1200,
-      "median": 609925.8829926896,
-      "low": 607399.4412262556,
-      "high": 610635.9552966999
+      "median": 603589.6988364283,
+      "low": 601983.8377372617,
+      "high": 604321.0465632778
     },
     {
       "engine": "node",
@@ -970,9 +1440,9 @@
       "file": "tokens-small.txt",
       "pair": "mathml-text",
       "formulas": 1200,
-      "median": 315887.37105980713,
-      "low": 315543.40518664016,
-      "high": 316041.28096099524
+      "median": 309987.1932235452,
+      "low": 308708.8569342796,
+      "high": 311011.8407391737
     },
     {
       "engine": "node",
@@ -980,9 +1450,29 @@
       "file": "tokens-small.txt",
       "pair": "mathml-text",
       "formulas": 1200,
-      "median": 684377.0780825678,
-      "low": 682822.3703988445,
-      "high": 686061.3674269816
+      "median": 676610.9048441845,
+      "low": 675100.6743879962,
+      "high": 677667.4047909474
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "tokens-small.txt",
+      "pair": "mathml-mathml",
+      "formulas": 1200,
+      "median": 272143.8334588902,
+      "low": 271739.82783472363,
+      "high": 272243.8336771348
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "tokens-small.txt",
+      "pair": "mathml-mathml",
+      "formulas": 1200,
+      "median": 530318.672025458,
+      "low": 517919.6307854558,
+      "high": 530868.68697605
     },
     {
       "engine": "node",
@@ -990,9 +1480,9 @@
       "file": "latex/large.txt",
       "pair": "latex-latex",
       "formulas": 15,
-      "median": 3203.296804597376,
-      "low": 3183.8352861918365,
-      "high": 3214.709826360559
+      "median": 3048.151651641036,
+      "low": 2991.147698386633,
+      "high": 3054.7544367766345
     },
     {
       "engine": "node",
@@ -1000,9 +1490,9 @@
       "file": "latex/large.txt",
       "pair": "latex-latex",
       "formulas": 15,
-      "median": 3270.3616714770274,
-      "low": 3247.7594429331134,
-      "high": 3276.3562840870995
+      "median": 3110.430441409384,
+      "low": 3108.342521938857,
+      "high": 3114.301509232275
     },
     {
       "engine": "node",
@@ -1010,9 +1500,9 @@
       "file": "latex/large.txt",
       "pair": "latex-text",
       "formulas": 15,
-      "median": 3559.7066833328763,
-      "low": 3527.4593505386,
-      "high": 3568.6809703097347
+      "median": 3381.4173383602224,
+      "low": 3375.582625560699,
+      "high": 3384.0135739544658
     },
     {
       "engine": "node",
@@ -1020,9 +1510,29 @@
       "file": "latex/large.txt",
       "pair": "latex-text",
       "formulas": 15,
-      "median": 3614.2276238951276,
-      "low": 3613.7272488762273,
-      "high": 3621.8017981038647
+      "median": 3439.818652761103,
+      "low": 3434.728555692465,
+      "high": 3446.8321544397136
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "latex/large.txt",
+      "pair": "latex-mathml",
+      "formulas": 15,
+      "median": 2805.3483779805424,
+      "low": 2800.043830019453,
+      "high": 2806.131397102608
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "latex/large.txt",
+      "pair": "latex-mathml",
+      "formulas": 15,
+      "median": 2808.9322171884282,
+      "low": 2800.376295896899,
+      "high": 2813.847393237673
     },
     {
       "engine": "node",
@@ -1030,9 +1540,9 @@
       "file": "latex/pathological.txt",
       "pair": "latex-latex",
       "formulas": 16,
-      "median": 1372.6135290794161,
-      "low": 1363.5588886998846,
-      "high": 1374.7037835543583
+      "median": 1360.1887874029492,
+      "low": 1359.3319155503423,
+      "high": 1362.0912800360895
     },
     {
       "engine": "node",
@@ -1040,9 +1550,9 @@
       "file": "latex/pathological.txt",
       "pair": "latex-latex",
       "formulas": 16,
-      "median": 1368.65512867612,
-      "low": 1363.348007786421,
-      "high": 1372.160677957537
+      "median": 1359.518336248508,
+      "low": 1357.4348147074759,
+      "high": 1365.2014585128345
     },
     {
       "engine": "node",
@@ -1050,9 +1560,9 @@
       "file": "latex/pathological.txt",
       "pair": "latex-text",
       "formulas": 16,
-      "median": 2078.025169560701,
-      "low": 2068.6713557413677,
-      "high": 2084.7990719520644
+      "median": 2111.6316723110035,
+      "low": 2110.1179562531975,
+      "high": 2117.0636988079787
     },
     {
       "engine": "node",
@@ -1060,9 +1570,29 @@
       "file": "latex/pathological.txt",
       "pair": "latex-text",
       "formulas": 16,
-      "median": 2087.250052621527,
-      "low": 2082.038836530749,
-      "high": 2088.8688357483593
+      "median": 2112.7948545522513,
+      "low": 2108.392178339385,
+      "high": 2118.8877454987087
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "latex/pathological.txt",
+      "pair": "latex-mathml",
+      "formulas": 16,
+      "median": 1554.490125296094,
+      "low": 1554.1361975029724,
+      "high": 1559.8423272379637
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "latex/pathological.txt",
+      "pair": "latex-mathml",
+      "formulas": 16,
+      "median": 1542.747111929189,
+      "low": 1540.2219825678287,
+      "high": 1545.6556738986058
     },
     {
       "engine": "node",
@@ -1070,9 +1600,9 @@
       "file": "latex/typical.txt",
       "pair": "latex-latex",
       "formulas": 240,
-      "median": 80598.0103709572,
-      "low": 80242.44586330382,
-      "high": 80679.23850901378
+      "median": 79991.08099445677,
+      "low": 79649.84600199903,
+      "high": 80271.39088327858
     },
     {
       "engine": "node",
@@ -1080,9 +1610,9 @@
       "file": "latex/typical.txt",
       "pair": "latex-latex",
       "formulas": 240,
-      "median": 98703.95943531793,
-      "low": 98561.17116955655,
-      "high": 98742.12408131955
+      "median": 97793.03131752036,
+      "low": 97583.96734449759,
+      "high": 97943.20893620994
     },
     {
       "engine": "node",
@@ -1090,9 +1620,9 @@
       "file": "latex/typical.txt",
       "pair": "latex-text",
       "formulas": 240,
-      "median": 88531.13294120677,
-      "low": 88226.90931764024,
-      "high": 88611.28123142794
+      "median": 88014.31992987615,
+      "low": 87746.08549631348,
+      "high": 88079.85907222681
     },
     {
       "engine": "node",
@@ -1100,9 +1630,29 @@
       "file": "latex/typical.txt",
       "pair": "latex-text",
       "formulas": 240,
-      "median": 109903.95859406918,
-      "low": 109711.47710046989,
-      "high": 110180.57494429001
+      "median": 109560.40530778066,
+      "low": 109127.38740032156,
+      "high": 109648.07081070099
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "latex/typical.txt",
+      "pair": "latex-mathml",
+      "formulas": 240,
+      "median": 72840.29658745296,
+      "low": 72723.10216755708,
+      "high": 73211.74032617609
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "latex/typical.txt",
+      "pair": "latex-mathml",
+      "formulas": 240,
+      "median": 86984.82332295123,
+      "low": 86916.0239106291,
+      "high": 87131.55039791706
     },
     {
       "engine": "node",
@@ -1110,9 +1660,19 @@
       "file": "all",
       "pair": "latex-latex",
       "formulas": 271,
-      "median": 14021.4980522842,
-      "low": 13986.25832056746,
-      "high": 14040.461640017886
+      "median": 13765.454426369066,
+      "low": 13693.05199888612,
+      "high": 13779.867539793835
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "all",
+      "pair": "latex-mathml",
+      "formulas": 271,
+      "median": 14313.806923855713,
+      "low": 14304.265153150161,
+      "high": 14342.786972076216
     },
     {
       "engine": "node",
@@ -1120,9 +1680,9 @@
       "file": "all",
       "pair": "latex-text",
       "formulas": 271,
-      "median": 18491.06390906341,
-      "low": 18484.0403015524,
-      "high": 18574.528430448314
+      "median": 18382.294129073995,
+      "low": 18374.042450086217,
+      "high": 18402.355587526676
     },
     {
       "engine": "node",
@@ -1130,9 +1690,19 @@
       "file": "all",
       "pair": "mathml-latex",
       "formulas": 2183,
-      "median": 104708.1484507256,
-      "low": 103065.48522410907,
-      "high": 105058.12985917239
+      "median": 103035.19449684265,
+      "low": 101649.4527803977,
+      "high": 103354.52009983786
+    },
+    {
+      "engine": "node",
+      "call": "convert",
+      "file": "all",
+      "pair": "mathml-mathml",
+      "formulas": 2183,
+      "median": 90795.94990712256,
+      "low": 88718.68139603888,
+      "high": 92959.6834647241
     },
     {
       "engine": "node",
@@ -1140,9 +1710,9 @@
       "file": "all",
       "pair": "mathml-text",
       "formulas": 2183,
-      "median": 114997.40741758354,
-      "low": 114821.09976323116,
-      "high": 115283.10413218965
+      "median": 112842.20453391562,
+      "low": 104446.53701434429,
+      "high": 113064.86582692617
     },
     {
       "engine": "node",
@@ -1150,9 +1720,19 @@
       "file": "all",
       "pair": "latex-latex",
       "formulas": 271,
-      "median": 14480.90750411913,
-      "low": 14454.021216262581,
-      "high": 14509.308879894537
+      "median": 14231.175898503396,
+      "low": 14213.62336743014,
+      "high": 14264.459964651443
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "all",
+      "pair": "latex-mathml",
+      "formulas": 271,
+      "median": 14667.471176557832,
+      "low": 14657.507329159196,
+      "high": 14684.869076670986
     },
     {
       "engine": "node",
@@ -1160,9 +1740,9 @@
       "file": "all",
       "pair": "latex-text",
       "formulas": 271,
-      "median": 19357.397545189084,
-      "low": 19334.62142975328,
-      "high": 19372.73874209163
+      "median": 19188.58235450078,
+      "low": 19165.898404103144,
+      "high": 19205.77936627385
     },
     {
       "engine": "node",
@@ -1170,9 +1750,19 @@
       "file": "all",
       "pair": "mathml-latex",
       "formulas": 2183,
-      "median": 132064.19687099144,
-      "low": 131870.64528197507,
-      "high": 132409.59167516726
+      "median": 129787.92162571194,
+      "low": 129645.73020971808,
+      "high": 129919.15723497325
+    },
+    {
+      "engine": "node",
+      "call": "convert_batch",
+      "file": "all",
+      "pair": "mathml-mathml",
+      "formulas": 2183,
+      "median": 121542.097185814,
+      "low": 110203.49673437058,
+      "high": 121790.40300455719
     },
     {
       "engine": "node",
@@ -1180,9 +1770,9 @@
       "file": "all",
       "pair": "mathml-text",
       "formulas": 2183,
-      "median": 145599.75832429674,
-      "low": 145252.16162286096,
-      "high": 146137.40195135272
+      "median": 129794.11394856077,
+      "low": 129548.4369034612,
+      "high": 131424.0124971723
     },
     {
       "engine": "python",
@@ -1190,9 +1780,19 @@
       "file": "all",
       "pair": "latex-latex",
       "formulas": 271,
-      "median": 21609.58645909483,
-      "low": 21507.68145982773,
-      "high": 21922.475439543552
+      "median": 21089.94974463411,
+      "low": 21050.797691565414,
+      "high": 21099.547920130557
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "all",
+      "pair": "latex-mathml",
+      "formulas": 271,
+      "median": 23308.333311001476,
+      "low": 23223.956198124768,
+      "high": 23387.23463805258
     },
     {
       "engine": "python",
@@ -1200,9 +1800,9 @@
       "file": "all",
       "pair": "latex-text",
       "formulas": 271,
-      "median": 31457.457242446908,
-      "low": 31355.09177808081,
-      "high": 31478.02433167483
+      "median": 30871.8916703254,
+      "low": 30812.818602503772,
+      "high": 30892.46960471467
     },
     {
       "engine": "python",
@@ -1210,9 +1810,19 @@
       "file": "all",
       "pair": "mathml-latex",
       "formulas": 2183,
-      "median": 217228.03528320297,
-      "low": 216929.9540128679,
-      "high": 217313.524913031
+      "median": 215156.59080895045,
+      "low": 214944.52734000838,
+      "high": 215342.5963654591
+    },
+    {
+      "engine": "python",
+      "call": "convert",
+      "file": "all",
+      "pair": "mathml-mathml",
+      "formulas": 2183,
+      "median": 199552.85372832825,
+      "low": 199453.71460927196,
+      "high": 199883.66610863246
     },
     {
       "engine": "python",
@@ -1220,9 +1830,9 @@
       "file": "all",
       "pair": "mathml-text",
       "formulas": 2183,
-      "median": 243046.25323456776,
-      "low": 242833.73672333025,
-      "high": 243468.0482976992
+      "median": 243432.25827490838,
+      "low": 243202.5875006476,
+      "high": 243794.3845021207
     },
     {
       "engine": "python",
@@ -1230,9 +1840,19 @@
       "file": "all",
       "pair": "latex-latex",
       "formulas": 271,
-      "median": 21821.689246627062,
-      "low": 21804.174921535356,
-      "high": 21860.73655423194
+      "median": 21155.93931626426,
+      "low": 21148.947805703865,
+      "high": 21165.36582323462
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "all",
+      "pair": "latex-mathml",
+      "formulas": 271,
+      "median": 23531.313577007633,
+      "low": 23453.911754392775,
+      "high": 23590.69369940928
     },
     {
       "engine": "python",
@@ -1240,9 +1860,9 @@
       "file": "all",
       "pair": "latex-text",
       "formulas": 271,
-      "median": 31712.115995623826,
-      "low": 31614.116066124814,
-      "high": 31893.978162224703
+      "median": 31157.958892905623,
+      "low": 31007.5672371474,
+      "high": 31176.121313019336
     },
     {
       "engine": "python",
@@ -1250,9 +1870,19 @@
       "file": "all",
       "pair": "mathml-latex",
       "formulas": 2183,
-      "median": 230140.70623315548,
-      "low": 229993.52762957095,
-      "high": 230294.06773217407
+      "median": 224996.37792299173,
+      "low": 224867.02020944227,
+      "high": 225297.92983586402
+    },
+    {
+      "engine": "python",
+      "call": "convert_batch",
+      "file": "all",
+      "pair": "mathml-mathml",
+      "formulas": 2183,
+      "median": 207297.34457651837,
+      "low": 207178.2483986161,
+      "high": 207451.8908390539
     },
     {
       "engine": "python",
@@ -1260,9 +1890,9 @@
       "file": "all",
       "pair": "mathml-text",
       "formulas": 2183,
-      "median": 260020.92627241267,
-      "low": 259811.12897187736,
-      "high": 260511.1220495542
+      "median": 258153.21266300458,
+      "low": 257884.2036310337,
+      "high": 258192.14507965842
     },
     {
       "engine": "rust",
@@ -1270,9 +1900,19 @@
       "file": "all",
       "pair": "latex-latex",
       "formulas": 271,
-      "median": 22639.670581375743,
-      "low": 22154.148702924325,
-      "high": 22787.35133828391
+      "median": 21964.871497261538,
+      "low": 21761.239494505677,
+      "high": 22099.000436795035
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "all",
+      "pair": "latex-mathml",
+      "formulas": 271,
+      "median": 24021.16645912709,
+      "low": 23766.560979284044,
+      "high": 24144.737455121656
     },
     {
       "engine": "rust",
@@ -1280,9 +1920,9 @@
       "file": "all",
       "pair": "latex-text",
       "formulas": 271,
-      "median": 32461.699668498655,
-      "low": 32361.040810795163,
-      "high": 32711.105615640256
+      "median": 31717.481076737593,
+      "low": 31684.055616574457,
+      "high": 31854.025299240995
     },
     {
       "engine": "rust",
@@ -1290,9 +1930,19 @@
       "file": "all",
       "pair": "mathml-latex",
       "formulas": 2183,
-      "median": 235561.40009632285,
-      "low": 235173.72697922727,
-      "high": 236135.1902833768
+      "median": 232880.05137040018,
+      "low": 231107.44315253638,
+      "high": 234273.60272109578
+    },
+    {
+      "engine": "rust",
+      "call": "convert",
+      "file": "all",
+      "pair": "mathml-mathml",
+      "formulas": 2183,
+      "median": 219420.98002267838,
+      "low": 218741.67284121536,
+      "high": 220679.00378808627
     },
     {
       "engine": "rust",
@@ -1300,9 +1950,9 @@
       "file": "all",
       "pair": "mathml-text",
       "formulas": 2183,
-      "median": 271116.8838073732,
-      "low": 271027.0447921107,
-      "high": 274022.1106248217
+      "median": 267904.65201152035,
+      "low": 266872.0183946831,
+      "high": 270210.6916921945
     }
   ]
 }

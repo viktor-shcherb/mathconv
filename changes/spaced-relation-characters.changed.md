@@ -1,1 +1,0 @@
-LaTeX input reads relation characters with only spaces between them, such as `a : = b`, as one relation, as TeX sets them, and LaTeX and text output write relation characters in a row as one relation, `a := b`.

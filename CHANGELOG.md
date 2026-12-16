@@ -3,6 +3,59 @@
 Release notes for every version of mathconv, newest first. Unreleased
 changes are described by the fragments in [`changes/`](changes).
 
+## 0.1.0a6 (2026-12-16)
+
+### Added
+
+- MathML input reads an `mrow` between a vertical bar and another bracket, such as the ket `|x⟩`, as a fence with those delimiters.
+- MathML output sets the math style of a lone fraction, script, limits or root on its element, as `<mfrac displaystyle="true" scriptlevel="0">` for `\dfrac`, and MathML input reads it there, so `\dfrac` and `\tfrac` survive a round trip through MathML.
+- MathML output marks a LaTeX command or environment kept as written with `class="latex"`, and MathML input reads such an element back as the command, so LaTeX output writes it as the source did.
+- MathML output writes a math style that the whole formula takes, as LaTeX `${\displaystyle …}$`, as `displaystyle` and `scriptlevel` on the `math` element, and MathML input reads them there, so the style survives a round trip through MathML.
+- A MathML writer, `target="mathml"` with the Cargo feature `write-mathml`, writes Presentation MathML from MathML and from LaTeX in one style that browsers with MathML Core render.
+- LaTeX input reads `\smash[t]` as content without height and `\smash[b]` as content without depth, and LaTeX output writes them for such content, as MathML `mpadded` with only `height="0"` or `depth="0"` gives.
+- MathML input reads `lspace` and `rspace` on an `mo` with `form="infix"` as the operator's TeX class when they are the spaces of one, so `\colon`, `{+}`, `\mathrel` and the other class commands survive a round trip through MathML; MathML output states the form wherever it writes these spaces.
+
+### Changed
+
+- MathML output states `stretchy="true"` on a wide accent as it states `stretchy="false"` on a narrow one, and MathML input takes either statement on an accent mark, so `\widehat`, `\widetilde` and `\overrightarrow` over one letter stay wide.
+- LaTeX input reads a degree sign `°` as a superscript ring, `{}^\circ`, as MathML input reads it, so MathML output for LaTeX input writes it as `msup` with `∘`.
+- MathML input keeps the math style of an `mstyle` that sets `displaystyle` or `scriptlevel` around part of a formula, an accent marked `stretchy="false"` as a narrow accent, a fence with one delimiter written as an `mrow` of an empty `mo` and a bracket that opens or closes on its side, or whose `form` says so, and an `mpadded` of no size as a phantom; a function name with scripts that function application follows is written with `\operatorname`.
+- MathML input keeps `movablelimits="false"` on an operator with limits: outside display style it is written `\limits`. Inside an `mstyle` that sets the whole formula in display style, the attribute is left out as that style's own effect.
+- A one-line table is written as its line in every conversion, so a one-line `align`, `gather`, `aligned` or `eqnarray` in LaTeX input no longer comes out as an `aligned` or `align*` environment: `\begin{align} a &= b \tag{1} \end{align}` gives `a = b \tag*{(1)}`. The formula stays a display formula, its tag stays on the line, and a one-cell line with display-size content keeps display style.
+- LaTeX input keeps plain bars `|…|` around tall content unstretched, as TeX draws them, so LaTeX output writes them plain rather than as `\left|…\right|`.
+- LaTeX input reads a right single quotation mark `’` in math as a prime, as MathML input already does, so `f’(x)` is written `f'(x)`.
+- LaTeX input reads relation characters with only spaces between them, such as `a : = b`, as one relation, as TeX sets them, and LaTeX and text output write relation characters in a row as one relation, `a := b`.
+
+### Fixed
+
+- Combining accents with no other character before them stay text, and a precomposed symbol that is not a letter, such as `΅`, stays one character, so MathML output converts to itself.
+  A precomposed letter followed by typed combining accents, such as `Έ̈`, is its base letter under all the accents, as the letter alone is.
+  A styled letter of LaTeX input followed by a combining mark, such as `𝔸̔`, is its plain letter with the mark in its style, as MathML output then reads back.
+- LaTeX input reads `\dots` before a binary operator, a relation or an integral as `⋯` (U+22EF), as amsmath draws it, so `a + \dots + b` is `a + ⋯ + b` in text and MathML output and `a + \cdots + b` in LaTeX output; LaTeX output writes `…` in that position as `\ldots`. The space before `\pmod`, `\pod` and `\mod` is 8, 8 and 12 mu in an inline formula and a quad in a display one, as amsmath sets it, and LaTeX output writes `\mod n` and an inline `\pod{n}` back as those commands.
+- A label that shows nothing but space, such as an empty label cell or `\tag*{}`, is no label in every output format: LaTeX output writes no `\tag*`, text output no label and MathML output no `:equation-label` cell for it.
+- A table whose cells all write nothing, such as one of empty cells or one emptied by malformed nested rows, is left out in every conversion, so converting the output again gives the same output.
+  A last row whose cells write nothing does not count as a line, however its cells came to be empty.
+  A table whose cells hold nothing but invisible operators is left out too, as MathML input reads it.
+- MathML input keeps `lspace="0em" rspace="0em"` on an `mo` stated prefix or postfix, the spaces TeX leaves at the ends of a row, so MathML output for `\mid` or `\parallel` first in a group reads back alike.
+- MathML input reads an `mrow` that empty `mo` elements start and end as a fence without delimiters, as `\left.` and `\right.` make it, and `\space` is read as the interword space of `\ `.
+- LaTeX input drops a math style switch such as `\displaystyle`, or a colour switch such as `\color{red}`, that has nothing after it in its group, so MathML output has no empty `mstyle`.
+- Invisible operators inside text of LaTeX input are left out, as they are in MathML text.
+  Invisible operators inside a token of LaTeX input, among other characters, are left out as they are in MathML input.
+- LaTeX input reads a precomposed accented letter, such as `Ò`, as its base letter under the accent, and a styled letter at a place that Unicode leaves free, such as U+1D455, as its plain letter, as MathML input reads them.
+- `\limsup` and `\liminf` are `lim sup` and `lim inf`: two words in text output, and in MathML output an `mi` with a thin space (U+2009) between them.
+- LaTeX output writes an operator that has no command, such as ⫿, in `\mathop` before `\limits` or `\nolimits`, which KaTeX accepts only after an operator.
+- MathML output writes function application after a function name that stands alone as a script or other argument, as in `q^{\min}`, so that reading the MathML back gives `\min` again rather than `\mathrm{min}`.
+- Text of one punctuation mark, Greek letter or named symbol, such as `\text{.}`, is written in MathML as `<mtext mathvariant="normal">`, so that reading the MathML back keeps it as text.
+- MathML input reads a space character or a degree sign in loose text as it reads them in an `mo`, and trims the space characters at the ends of a token after its whitespace.
+- MathML output leaves out the noncharacters of Unicode, such as U+FFFF, which XML does not hold, and records each with the fallback `unmapped-character`; a token of nothing else is left out of its row, and stays as an empty element where it is the fixed child of another. The output is well-formed XML for any input.
+- A phantom of an empty phantom is left out as an empty phantom is, and a control character inside a font command of LaTeX input is left out without joining the letters around it into text.
+- MathML input keeps the blank columns of a table whose `columnalign` states right and left in turn for every column, as aligned equations with an empty side do, so `& x &&= a` keeps its columns.
+- MathML input pairs a delimiter that states `form` and `fence="true"`, such as a divides sign `∣` opening a ket, into a fence.
+- MathML output writes a styled letter as its styled Unicode character also when the token holds an invisible format character, such as a zero width space, which the output leaves out.
+- Text output treats a math style, such as `\dfrac` or `{\displaystyle …}`, as part of the row around it: a fraction in one is put in parentheses next to an item, as `tan(x/2)` for `\tan \dfrac{x}{2}`, and a script in one before a letter keeps its parentheses.
+
+Measured speed, MathML to LaTeX on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor): 558,630 typical formulas a second through `Converter.convert_batch` and 594,158 in the Rust core; over the whole benchmark set, with its large and stress formulas, 224,996 and 232,880. LaTeX to LaTeX: 135,836 and 141,688 typical formulas a second, and 21,156 and 21,965 over the whole set of LaTeX formulas (commit 9da9b6cfe624, 2026-12-16).
+
 ## 0.1.0a5 (2026-12-07)
 
 ### Added

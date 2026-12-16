@@ -1,1 +1,0 @@
-MathML input keeps `lspace="0em" rspace="0em"` on an `mo` stated prefix or postfix, the spaces TeX leaves at the ends of a row, so MathML output for `\mid` or `\parallel` first in a group reads back alike.

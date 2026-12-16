@@ -1,1 +1,0 @@
-A label that shows nothing but space, such as an empty label cell or `\tag*{}`, is no label in every output format: LaTeX output writes no `\tag*`, text output no label and MathML output no `:equation-label` cell for it.
