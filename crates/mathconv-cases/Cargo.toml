@@ -19,7 +19,7 @@ checks = ["mathconv/ledger", "dep:roxmltree"]
 [dependencies]
 mathconv = { path = "../mathconv", default-features = false }
 roxmltree = { version = "0.21", optional = true }
-toml_edit = "0.23"
+toml_edit = "0.25"
 
 [dev-dependencies]
 libtest-mimic = "0.8"
