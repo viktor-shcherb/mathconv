@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal
       - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v10.4.1
+      - uses: astral-sh/setup-uv@v10.4.2
       # CPU simulation needs Python 3.12 or later.
       - run: uv venv --python 3.13 ${{ runner.temp }}/venv-bench
       - name: Build and install the wheel

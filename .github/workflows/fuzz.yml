@@ -34,7 +34,7 @@ jobs:
             .
             fuzz
       - run: cargo install cargo-fuzz --locked --version 0.13.2
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: fuzz/corpus/${{ matrix.target }}
           key: fuzz-corpus-${{ matrix.target }}
