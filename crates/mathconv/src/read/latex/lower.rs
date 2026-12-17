@@ -366,6 +366,17 @@ impl Lowering<'_> {
                 self.tree.close(node);
             }
             Syn::Font { variant } => {
+                // `\boldsymbol` makes the styles inside it bold, as
+                // `\boldsymbol{\mathsf{Y}}` is bold sans-serif.
+                let variant = match (self.variant, variant) {
+                    (Some(Variant::BoldItalic), Variant::SansSerif) => Variant::BoldSansSerif,
+                    (Some(Variant::BoldItalic), Variant::SansSerifItalic) => {
+                        Variant::SansSerifBoldItalic
+                    }
+                    (Some(Variant::BoldItalic), Variant::Fraktur) => Variant::BoldFraktur,
+                    (Some(Variant::BoldItalic), Variant::Script) => Variant::BoldScript,
+                    _ => variant,
+                };
                 let outer = self.variant.replace(variant);
                 let content = self.syntax.first(id);
                 self.font_content(content, slot, variant);

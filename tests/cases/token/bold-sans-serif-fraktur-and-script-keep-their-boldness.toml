@@ -1,0 +1,4 @@
+input = '<math><mi>𝗬</mi><mi>𝖸</mi><mi mathvariant="bold-fraktur">G</mi><mi mathvariant="bold-script">H</mi></math>'
+expected = '\boldsymbol{\mathsf{Y}}\mathsf{Y}\boldsymbol{\mathfrak{G}}\boldsymbol{\mathcal{H}}'
+tags = ["token"]
+origin = "hand-written"

@@ -1,0 +1,5 @@
+input = '\boldsymbol{\mathsf{Y}} \mathbf{\mathsf{X}} \boldsymbol{\mathfrak{G}}'
+expected = '\boldsymbol{\mathsf{Y}}\mathsf{X}\boldsymbol{\mathfrak{G}}'
+source = "latex"
+tags = ["latex", "token"]
+origin = "hand-written"

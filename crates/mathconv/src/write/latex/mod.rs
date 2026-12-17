@@ -283,11 +283,11 @@ impl Format for Latex {
 
     /// The command of a token of one character that merges with the
     /// tokens beside it that have the same command. `\boldsymbol` is
-    /// left out: KaTeX builds other MathML for `\boldsymbol{ab}` than
-    /// for `\boldsymbol{a}\boldsymbol{b}`.
+    /// left out, alone or around another command: KaTeX builds other
+    /// MathML for `\boldsymbol{ab}` than for `\boldsymbol{a}\boldsymbol{b}`.
     fn letter_style(token: Token, text: &str) -> Option<&'static str> {
         let mut chars = text.chars();
-        if chars.next().is_none() || chars.next().is_some() {
+        if chars.next().is_none() || chars.next().is_some() || is_bold_form(token.variant) {
             return None;
         }
         variant_command(token.variant, text).filter(|command| MERGING_STYLES.contains(command))
@@ -1309,10 +1309,31 @@ fn styled_run(
     if range.is_empty() {
         return;
     }
+    let bold = is_bold_form(token.variant);
+    if bold {
+        w.command("\\boldsymbol");
+        w.open_group();
+    }
     w.command(command);
     w.open_group();
     characters(w, token, text, range);
     w.close_group();
+    if bold {
+        w.close_group();
+    }
+}
+
+/// Whether the variant is the bold form of a style with a command of its
+/// own, which is written in that command inside `\boldsymbol`, as
+/// `\boldsymbol{\mathsf{Y}}`.
+fn is_bold_form(variant: Variant) -> bool {
+    matches!(
+        variant,
+        Variant::BoldSansSerif
+            | Variant::SansSerifBoldItalic
+            | Variant::BoldFraktur
+            | Variant::BoldScript
+    )
 }
 
 /// Whether the variant's command changes Latin letters and digits only.
