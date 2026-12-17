@@ -1,0 +1,4 @@
+input = '<math><mi mathvariant="normal">∥</mi><mi>x</mi><mi mathvariant="normal">∥</mi></math>'
+expected = '\|x\|'
+tags = ["fence"]
+origin = "hand-written"

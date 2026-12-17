@@ -187,10 +187,15 @@ impl Format for Latex {
             return;
         }
         let relation_bar = matches!(text, "\u{2223}" | "\u{2225}")
-            && matches!(token.class, Class::Operator(operator) if operator.form != Form::Infix);
+            && match token.class {
+                Class::Operator(operator) => operator.form != Form::Infix,
+                Class::Identifier => true,
+                _ => false,
+            };
         if relation_bar {
-            // Where a delimiter stands the divides sign and the parallel
-            // sign are the plain bars.
+            // Where a delimiter or an ordinary symbol stands the divides
+            // sign and the parallel sign are the plain bars, as KaTeX
+            // writes `\|` as an identifier of the parallel sign.
             if text == "\u{2223}" {
                 w.char('|');
             } else {
