@@ -525,27 +525,36 @@ pub struct RootStyle {
 /// What the `math` element `root` says of the whole formula, read in one
 /// pass over its attributes.
 pub fn root_style(document: &Document, root: Element, texts: Texts<'_>) -> RootStyle {
-    let (mut display_attribute, mut mode, mut display, mut level) = (None, None, None, None);
+    let (mut display, mut mode, mut display_style, mut level) = (None, None, None, None);
     for attribute in document.attributes(root) {
-        let value = || trimmed(texts.get(attribute.value));
+        let value = Some(attribute.value);
         match attribute.name {
-            Attr::Display if display_attribute.is_none() => display_attribute = Some(value()),
-            Attr::Mode if mode.is_none() => mode = Some(value()),
-            Attr::DisplayStyle if display.is_none() => {
-                display = Some(value().eq_ignore_ascii_case("true"));
-            }
-            Attr::ScriptLevel if level.is_none() => level = Some(value()),
+            Attr::Display => display = display.or(value),
+            Attr::Mode => mode = mode.or(value),
+            Attr::DisplayStyle => display_style = display_style.or(value),
+            Attr::ScriptLevel => level = level.or(value),
             _ => {}
         }
     }
-    let block = display_attribute.is_some_and(|value| value.eq_ignore_ascii_case("block"))
-        || mode.is_some_and(|value| value.eq_ignore_ascii_case("display"));
-    let level = level.and_then(|value| match value {
+    let value = |value: Option<TextRef>| value.map(|value| trimmed(texts.get(value)));
+    let is = |value: Option<&str>, name: &str| {
+        value.is_some_and(|value| value.eq_ignore_ascii_case(name))
+    };
+    let block = is(value(display), "block") || is(value(mode), "display");
+    // A root that sets neither attribute keeps the style it has anyway.
+    if display_style.is_none() && level.is_none() {
+        return RootStyle {
+            block,
+            math_style: None,
+        };
+    }
+    let level = value(level).and_then(|value| match value {
         "0" => Some(0),
         "1" => Some(1),
         "2" => Some(2),
         _ => None,
     });
+    let display = value(display_style).map(|value| value.eq_ignore_ascii_case("true"));
     let own = if block {
         MathStyle::Display
     } else {
