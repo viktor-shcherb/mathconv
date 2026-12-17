@@ -34,6 +34,13 @@ delimiters as authors write them:
 | `latex/large.txt` | 15 | real formulas of 1,500 to 6,000 characters from the same sources |
 | `latex/pathological.txt` | 16 | synthetic formulas that stress one dimension: groups nested up to and beyond the depth limit, 1,000 unclosed groups, a macro that doubles itself, a macro of nine arguments used 300 times, a text of 16,000 characters, a 30 by 30 matrix |
 
+The text file, in `bench/formulas/text/`, holds what the text writer
+writes for the typical LaTeX formulas:
+
+| File | Formulas | Holds |
+|------|----------|-------|
+| `text/typical.txt` | 240 | the formulas of `latex/typical.txt` as text |
+
 `bench/formulas/manifest.toml` lists every file and, for each line, its
 source: a row of the public corpus, with its document, source and
 licence, or a described synthetic formula. A test checks that every
@@ -255,8 +262,8 @@ The README states two figures for **typical formulas**, those of
 `tokens-small.txt`, `scripts.txt` and `rows.txt`: the real formulas of
 up to 60 elements, of which real documents are almost entirely made.
 The typical formulas of LaTeX input are those of `latex/typical.txt`,
-and the website states the typical rate of every pair, LaTeX to LaTeX
-and LaTeX to text included.
+those of text input `text/typical.txt`, and the website states the
+typical rate of every pair.
 The figures are MathML to LaTeX, through `Converter.convert_batch`,
 which is how bulk conversion runs, and through the Rust core; each is
 all the typical formulas divided by the time that the median rate of
@@ -298,17 +305,17 @@ committed measurement; `cargo xtask size --docs` writes it from that
 file, and `cargo xtask check` fails when the two differ.
 
 <!-- size:start -->
-Measured at 3a7cc6954fcd on 2026-12-07; native code for aarch64-macos, WebAssembly not optimised with wasm-opt.
+Measured at eb14af97952b on 2026-12-17; native code for x86_64-linux.
 
 | Feature | Native code, stripped | WebAssembly module, gzipped |
 | --- | ---: | ---: |
-| `read-mathml` | 347,728 bytes | 88,685 bytes |
-| `read-latex` | 132,304 bytes | 41,836 bytes |
-| `read-text` | 0 bytes | 0 bytes |
-| `write-latex` | 82,720 bytes | 21,125 bytes |
-| `write-text` | 33,088 bytes | 6,146 bytes |
-| `write-mathml` | 33,088 bytes | 10,252 bytes |
-| every format | 1,344,816 bytes | 298,048 bytes |
+| `read-mathml` | 492,592 bytes | 88,806 bytes |
+| `read-latex` | 174,976 bytes | 42,223 bytes |
+| `read-text` | 57,432 bytes | 10,560 bytes |
+| `write-latex` | 96,472 bytes | 21,069 bytes |
+| `write-text` | 57,504 bytes | 12,341 bytes |
+| `write-mathml` | 65,200 bytes | 11,137 bytes |
+| every format | 1,911,184 bytes | 315,256 bytes |
 <!-- size:end -->
 
 ## The allocation check

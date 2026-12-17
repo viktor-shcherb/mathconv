@@ -111,7 +111,7 @@ fn text_files(directory: &Path) -> Result<Vec<String>, String> {
 #[must_use]
 pub fn samples(source: &str) -> (&'static str, &'static str) {
     match source {
-        "latex" => ("x", "x^2 + 1"),
+        "latex" | "text" => ("x", "x^2 + 1"),
         _ => (
             "<math><mi>x</mi></math>",
             "<math><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></math>",

@@ -1,69 +1,86 @@
 {
-  "commit": "3a7cc6954fcdae1027a605f4580e1335bc2b4869",
-  "date": "2026-12-07",
-  "machine": "aarch64-macos",
-  "wasm_opt": false,
+  "commit": "eb14af97952bcb630e92579cf63ae6ea9ea13575",
+  "date": "2026-12-17",
+  "machine": "x86_64-linux",
+  "wasm_opt": true,
   "builds": [
     {
       "features": [
         "read-mathml",
         "read-latex",
+        "read-text",
         "write-latex",
         "write-text",
         "write-mathml"
       ],
-      "native": 1344816,
-      "wasm_gzipped": 298048
+      "native": 1911184,
+      "wasm_gzipped": 315256
     },
     {
       "features": [
         "read-latex",
+        "read-text",
         "write-latex",
         "write-text",
         "write-mathml"
       ],
-      "native": 997088,
-      "wasm_gzipped": 209363
+      "native": 1418592,
+      "wasm_gzipped": 226450
     },
     {
       "features": [
         "read-mathml",
+        "read-text",
         "write-latex",
         "write-text",
         "write-mathml"
       ],
-      "native": 1212512,
-      "wasm_gzipped": 256212
-    },
-    {
-      "features": [
-        "read-mathml",
-        "read-latex",
-        "write-text",
-        "write-mathml"
-      ],
-      "native": 1262096,
-      "wasm_gzipped": 276923
+      "native": 1736208,
+      "wasm_gzipped": 273033
     },
     {
       "features": [
         "read-mathml",
         "read-latex",
         "write-latex",
+        "write-text",
         "write-mathml"
       ],
-      "native": 1311728,
-      "wasm_gzipped": 291902
+      "native": 1853752,
+      "wasm_gzipped": 304696
     },
     {
       "features": [
         "read-mathml",
         "read-latex",
+        "read-text",
+        "write-text",
+        "write-mathml"
+      ],
+      "native": 1814712,
+      "wasm_gzipped": 294187
+    },
+    {
+      "features": [
+        "read-mathml",
+        "read-latex",
+        "read-text",
+        "write-latex",
+        "write-mathml"
+      ],
+      "native": 1853680,
+      "wasm_gzipped": 302915
+    },
+    {
+      "features": [
+        "read-mathml",
+        "read-latex",
+        "read-text",
         "write-latex",
         "write-text"
       ],
-      "native": 1311728,
-      "wasm_gzipped": 287796
+      "native": 1845984,
+      "wasm_gzipped": 304119
     }
   ]
 }

@@ -409,7 +409,7 @@ pub fn read(tree: &Path) -> Result<Throughput, Error> {
 /// The files of typical formulas of each source format, with what they
 /// hold: for MathML the real formulas of up to 60 elements, of which real
 /// documents are almost entirely made.
-pub const TYPICAL: [(&str, &[&str], &str); 2] = [
+pub const TYPICAL: [(&str, &[&str], &str); 3] = [
     (
         "mathml",
         &["tokens-small.txt", "scripts.txt", "rows.txt"],
@@ -419,6 +419,11 @@ pub const TYPICAL: [(&str, &[&str], &str); 2] = [
         "latex",
         &["latex/typical.txt"],
         "the real formulas of 8 to 160 characters",
+    ),
+    (
+        "text",
+        &["text/typical.txt"],
+        "the text that the typical LaTeX formulas convert to",
     ),
 ];
 
