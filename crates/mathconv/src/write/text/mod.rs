@@ -218,9 +218,15 @@ impl Format for Text {
 /// `text` spell, when the text reader reads them as that name: the
 /// letters before the first other character are a name of one word.
 pub(super) fn name_run(text: &str) -> Option<usize> {
+    let (shortest, longest) = tables::FUNCTION_NAME_LENGTHS;
     let run = text
-        .find(|c: char| !c.is_ascii_alphabetic())
-        .unwrap_or(text.len());
+        .bytes()
+        .take(longest + 1)
+        .take_while(u8::is_ascii_alphabetic)
+        .count();
+    if !(shortest..=longest).contains(&run) {
+        return None;
+    }
     let (name, rest) = text.split_at(run);
     let letter_follows = rest
         .chars()

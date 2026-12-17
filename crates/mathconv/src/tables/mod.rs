@@ -79,6 +79,23 @@ pub fn space_character_width(character: char) -> Option<i32> {
         .map(|(_, width)| *width)
 }
 
+/// The lengths of the shortest and the longest known function name.
+pub const FUNCTION_NAME_LENGTHS: (usize, usize) = name_lengths(functions::FUNCTIONS);
+
+const fn name_lengths(names: &[&str]) -> (usize, usize) {
+    match names {
+        [] => (usize::MAX, 0),
+        [first, rest @ ..] => {
+            let (shortest, longest) = name_lengths(rest);
+            let length = first.len();
+            (
+                if length < shortest { length } else { shortest },
+                if length > longest { length } else { longest },
+            )
+        }
+    }
+}
+
 /// Whether a name is a known function name, such as `sin`.
 pub fn is_function_name(name: &str) -> bool {
     functions::FUNCTIONS
