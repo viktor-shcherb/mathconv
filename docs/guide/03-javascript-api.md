@@ -91,6 +91,7 @@ convert("<math><msup><mi>x</mi><mn>2</mn></msup></math>"); // "x^2"
 convert("<math><mfrac><mn>1</mn><mi>x</mi></mfrac></math>", { target: "text" }); // "1/x"
 convert("<math><mi>x</mi></math>", { delimiters: "paren" }); // "\\(x\\)"
 convert("\\frac{1}{x}", { source: "latex", target: "mathml" }); // "<math><mfrac><mn>1</mn><mi>x</mi></mfrac></math>"
+convert("1/x", { source: "text" }); // "\\frac{1}{x}"
 ```
 
 Each call checks its formats and options again, so code that converts

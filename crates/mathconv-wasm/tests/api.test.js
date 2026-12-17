@@ -65,6 +65,19 @@ test("LaTeX delimiters give the display flag, and LaTeX fallbacks name what was 
   assert.equal(preamble.convert("$\\tr A$"), "tr A");
 });
 
+test("the text source reads typed math, and text output reads back as itself", () => {
+  assert.equal(convert("sqrt(x^2 + 1) <= 1/2", { source: "text" }), "\\sqrt{x^2 + 1} \\leq \\frac{1}{2}");
+  assert.equal(
+    convert("a <= 1/2", { source: "text", target: "mathml" }),
+    "<math><mi>a</mi><mo>≤</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>",
+  );
+  const text = convert(ROOT, { target: "text" });
+  assert.equal(convert(text, { source: "text", target: "text" }), text);
+  assert.throws(() => new Converter({ source: "text", preamble: "\\newcommand{\\R}{\\mathbb{R}}" }), {
+    message: /preamble/,
+  });
+});
+
 test("drop_labels leaves out row labels", () => {
   const labelled =
     "<math><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mi>a</mi></mtd></mlabeledtr></mtable></math>";

@@ -8,8 +8,9 @@
 mathconv converts math formulas from MathML, the markup that web pages,
 e-books and journal articles use for mathematics, into LaTeX, the
 notation most people use to type mathematics, or into plain text. It
-also reads LaTeX, to write it in one consistent style or as text. It is
-a Python package and an npm package with its core written in Rust.
+also reads LaTeX, to write it in one consistent style, and plain text,
+such as its own text output. It is a Python package and an npm package
+with its core written in Rust.
 
 ```xml
 <math>
@@ -86,6 +87,14 @@ delimiters, and `preamble` gives the macro definitions of its document:
 converter = mathconv.Converter(source="latex", preamble=r"\newcommand{\R}{\mathbb{R}}")
 converter.convert(r"$x \le \frac12, x \in \R$")
 # 'x \\leq \\frac{1}{2}, x \\in \\mathbb{R}'
+```
+
+With `source="text"`, the input is math typed as plain text, as the
+text output writes it:
+
+```python
+mathconv.convert("sqrt(x^2 + 1) <= 1/2", source="text")
+# '\\sqrt{x^2 + 1} \\leq \\frac{1}{2}'
 ```
 
 ## Quality

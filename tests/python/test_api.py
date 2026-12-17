@@ -184,6 +184,29 @@ def test_latex_batch_matches_single_conversions():
     assert converter.convert_batch(formulas)[3] == r"\x"
 
 
+# text input
+
+
+def test_text_source_reads_typed_math():
+    latex = mathconv.convert("sqrt(x^2 + 1) <= 1/2", source="text")
+    assert latex == r"\sqrt{x^2 + 1} \leq \frac{1}{2}"
+    assert mathconv.convert("a <= 1/2", source="text", target="mathml") == (
+        "<math><mi>a</mi><mo>≤</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>"
+    )
+
+
+@pytest.mark.parametrize("formula", [SUM, LESS_OR_EQUAL, NUMBERED])
+def test_text_output_reads_back_as_the_same_text(formula):
+    text = mathconv.convert(formula, target="text")
+    assert mathconv.convert(text, source="text", target="text") == text
+
+
+def test_text_batch_matches_single_conversions():
+    formulas = ["x^2", "a / b", "binom(n, k)", "{x, x > 0; -x, otherwise", ""]
+    converter = mathconv.Converter(source="text")
+    assert converter.convert_batch(formulas) == [converter.convert(f) for f in formulas]
+
+
 # construction errors
 
 
@@ -198,6 +221,8 @@ def test_latex_batch_matches_single_conversions():
         {"unknown_option": True},
         {"target": "text", "delimiters": "dollar"},
         {"source": "latex", "prefer_carried_tex": True},
+        {"source": "text", "preamble": r"\newcommand{\R}{\mathbb{R}}"},
+        {"source": "text", "drop_labels": True},
         {"target": "text", "delimiters": "none"},
         {"target": "text", "prefer_carried_tex": True},
     ],
