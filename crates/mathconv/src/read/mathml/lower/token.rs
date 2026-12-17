@@ -233,9 +233,23 @@ impl Lowering<'_> {
 
     /// The letter style that a token element sets, or that it inherits.
     fn variant(&self, element: Element) -> Option<Variant> {
-        self.document
-            .attribute(element, Attr::MathVariant, self.texts())
-            .and_then(|name| Variant::from_name(trimmed(name)))
+        if !element.has_attributes() {
+            return self.inherited.variant;
+        }
+        let texts = self.texts();
+        let mut classes = None;
+        for attribute in self.document.attributes(element) {
+            match attribute.name {
+                Attr::MathVariant => {
+                    return Variant::from_name(trimmed(texts.get(attribute.value)))
+                        .or(self.inherited.variant);
+                }
+                Attr::Class => classes = Some(attribute.value),
+                _ => {}
+            }
+        }
+        classes
+            .and_then(|classes| mathjax_class_variant(texts.get(classes)))
             .or(self.inherited.variant)
     }
 
@@ -721,6 +735,20 @@ fn token(class: Class, text: TextRef, variant: Variant) -> Kind {
         text,
         variant,
     })
+}
+
+/// The variant that a font class of MathJax 2 gives a token without a
+/// `mathvariant`, as its MathML marks `\mathcal` with
+/// `class="MJX-tex-caligraphic"`.
+fn mathjax_class_variant(classes: &str) -> Option<Variant> {
+    classes
+        .split_ascii_whitespace()
+        .find_map(|class| match class {
+            "MJX-tex-caligraphic" | "MJX-tex-calligraphic" => Some(Variant::Script),
+            "MJX-tex-caligraphic-bold" | "MJX-tex-calligraphic-bold" => Some(Variant::BoldScript),
+            "MJX-tex-mathit" => Some(Variant::Italic),
+            _ => None,
+        })
 }
 
 /// Whether no step that cleans token text changes the character: a

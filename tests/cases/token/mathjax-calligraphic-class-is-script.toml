@@ -1,0 +1,4 @@
+input = '<math><msub><mi class="MJX-tex-caligraphic">H</mi><mi>d</mi></msub></math>'
+expected = '\mathcal{H}_d'
+tags = ["token"]
+origin = "hand-written"
