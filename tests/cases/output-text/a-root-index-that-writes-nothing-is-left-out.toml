@@ -1,0 +1,5 @@
+input = '<math><mroot><mn>0</mn><msup><mspace/><mspace/></msup></mroot></math>'
+expected = 'sqrt(0)'
+target = "text"
+tags = ["output:text", "root"]
+origin = "fuzzing"
