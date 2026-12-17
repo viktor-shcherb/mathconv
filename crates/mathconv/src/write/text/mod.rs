@@ -565,14 +565,25 @@ fn open_call(w: &mut Writer<'_, Text>, name: &str) {
 /// Writes the characters of a token or a text, each letter styled by
 /// the variant. Superscript and subscript digits and signs are written
 /// as scripts.
+#[expect(
+    clippy::inline_always,
+    reason = "most tokens are one ASCII character, which costs less than the call"
+)]
+#[inline(always)]
 fn styled_chars(w: &mut Writer<'_, Text>, text: TextRef, characters: &str, variant: Variant) {
-    // Most tokens are one ASCII character.
     if let &[byte] = characters.as_bytes()
         && byte != b'/'
     {
         styled_char(w, text, 0, char::from(byte), variant);
-        return;
+    } else {
+        styled_run(w, text, characters, variant);
     }
+}
+
+/// Writes the characters of a token or a text that is not one ASCII
+/// character, as [`styled_chars`] does.
+#[inline(never)]
+fn styled_run(w: &mut Writer<'_, Text>, text: TextRef, characters: &str, variant: Variant) {
     for (offset, character) in characters.char_indices() {
         if character == '/' {
             slash(w, text, offset);
