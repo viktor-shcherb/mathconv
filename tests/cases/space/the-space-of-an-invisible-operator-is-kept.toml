@@ -1,0 +1,4 @@
+input = '<math><mi>j</mi><mo lspace="0.170em" rspace="0em">&#x200B;</mo><mtext>even</mtext></math>'
+expected = 'j\,\text{even}'
+tags = ["space"]
+origin = "hand-written"

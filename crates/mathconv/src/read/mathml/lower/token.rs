@@ -1,5 +1,6 @@
 //! Token elements: `mi`, `mn`, `mo` and `mtext`.
 
+use super::style::length_width;
 use super::{At, Lowering, is_whitespace};
 use crate::read::mathml::names::{Attr, Name};
 use crate::read::mathml::parse::{Element, trimmed};
@@ -29,6 +30,22 @@ impl Lowering<'_> {
             let variant = self.variant(element);
             self.run(at, text, None, variant);
             return;
+        }
+        // An operator of characters that are left out, such as the
+        // zero-width space, keeps the space that its `lspace` and `rspace`
+        // give, as LaTeXML writes `\,` beside text.
+        if element.name == Name::Mo && element.has_attributes() {
+            let texts = self.texts();
+            let width = self
+                .document
+                .attributes(element)
+                .iter()
+                .filter(|attribute| matches!(attribute.name, Attr::LSpace | Attr::RSpace))
+                .map(|attribute| length_width(texts.get(attribute.value)))
+                .sum::<i32>();
+            if width > 0 && texts.get(text).chars().all(is_left_out) {
+                self.tree.leaf(Kind::Space { width });
+            }
         }
         // A variation selector that picks the style of a script capital
         // stays with it.
