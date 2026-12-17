@@ -38,8 +38,8 @@ pub use pair_fences::Mark;
 
 use crate::ledger::Ledger;
 use crate::tree::{
-    Children, Class, Features, Form, Kind, MAX_TREE_DEPTH, NodeId, Operator, OperatorProperties,
-    Slot, Stated, TextRef, Texts,
+    Children, Class, Features, Form, Kind, Kinds, MAX_TREE_DEPTH, NodeId, Operator,
+    OperatorProperties, Slot, Stated, TextRef, Texts,
 };
 use crate::tree::{Token, Tree, Variant};
 use std::ops::Range;
@@ -187,6 +187,8 @@ pub struct Rule {
     /// The features of which a tree must have at least one for the rule
     /// to change it.
     pub needs: Features,
+    /// The kinds of node for which [`Rule::changes`] may answer yes.
+    pub kinds: Kinds,
     /// Whether the rule may change node `id` of kind `kind` or one of its
     /// children. It may answer yes when the rule then changes nothing,
     /// never no when it changes something, except for a node that the
@@ -207,6 +209,29 @@ const RULES: &[Rule] = &[
     drop_invisible_operators::RULE,
     pair_fences::RULE,
 ];
+
+/// The rules that may change a node of each kind, one bit per rule of
+/// [`RULES`], by the number of the kind.
+const RULES_BY_KIND: [u32; Kinds::COUNT] = {
+    const fn rules_of(rules: &[Rule], index: usize) -> u32 {
+        match rules {
+            [rule, rest @ ..] => {
+                let own = if rule.kinds.has_index(index) { 1 } else { 0 };
+                own | rules_of(rest, index) << 1
+            }
+            [] => 0,
+        }
+    }
+    const fn fill(slots: &mut [u32], index: usize) {
+        if let [slot, rest @ ..] = slots {
+            *slot = rules_of(RULES, index);
+            fill(rest, index + 1);
+        }
+    }
+    let mut by_kind = [0; Kinds::COUNT];
+    fill(&mut by_kind, 0);
+    by_kind
+};
 
 /// The rules that belong to conversions from `source` to `target`, one
 /// bit per rule of [`RULES`].
@@ -451,6 +476,14 @@ fn scan(
     let mut listed = 0;
     if asked != 0 {
         for id in 0..tree.next_id() {
+            let asked = asked
+                & RULES_BY_KIND
+                    .get(tree.kind_index(id))
+                    .copied()
+                    .unwrap_or(!0);
+            if asked == 0 {
+                continue;
+            }
             let rules = ask(asked, id, tree.kind(id));
             if rules != 0 {
                 changing.push(Changing { id, rules });
@@ -1038,6 +1071,7 @@ mod tests {
             scope: Scope::All,
             reach: Reach::Node,
             needs: Features::NONE,
+            kinds: Kinds::PARENTS,
             changes: |_, _, _, _| true,
             visit: |tree, id, _, _| {
                 if named(tree, id, "y") || named(tree, id, "x") {
@@ -1061,6 +1095,7 @@ mod tests {
             scope: Scope::All,
             reach: Reach::Node,
             needs: Features::NONE,
+            kinds: Kinds::PARENTS,
             changes: |_, _, _, _| true,
             visit: |_, id, kind, _| match kind {
                 Kind::Row if id != 0 => Action::Unwrap,
@@ -1090,6 +1125,7 @@ mod tests {
             scope: Scope::All,
             reach: Reach::Row,
             needs: Features::NONE,
+            kinds: Kinds::PARENTS,
             changes: |_, _, _, _| true,
             visit: |tree, id, _, _| {
                 if named(tree, id, "x") {
@@ -1119,6 +1155,7 @@ mod tests {
             scope: Scope::All,
             reach: Reach::Row,
             needs: Features::NONE,
+            kinds: Kinds::PARENTS,
             changes: |_, _, _, _| true,
             visit: |tree, id, _, _| {
                 if named(tree, id, "x") {
@@ -1144,6 +1181,7 @@ mod tests {
             scope: Scope::All,
             reach: Reach::Row,
             needs: Features::NONE,
+            kinds: Kinds::PARENTS,
             changes: |_, _, _, _| true,
             visit: |tree, id, _, context| {
                 let after = context.neighbours.after.clone();
@@ -1182,6 +1220,7 @@ mod tests {
             scope: Scope::All,
             reach: Reach::Node,
             needs: Features::NONE,
+            kinds: Kinds::PARENTS,
             changes: |_, _, _, _| true,
             visit: |_, id, kind, _| match kind {
                 Kind::Row if id != 0 => Action::Unwrap,
@@ -1217,6 +1256,7 @@ mod tests {
                 scope: Scope::All,
                 reach: Reach::Node,
                 needs: Features::NONE,
+                kinds: Kinds::PARENTS,
                 changes: |_, _, _, _| true,
                 visit: |_, _, kind, _| match kind {
                     Kind::Script { .. } => Action::Replace(Kind::Row),
@@ -1228,6 +1268,7 @@ mod tests {
                 scope: Scope::All,
                 reach: Reach::Node,
                 needs: Features::NONE,
+                kinds: Kinds::PARENTS,
                 changes: |_, _, _, _| true,
                 visit: |_, id, kind, _| match kind {
                     Kind::Row if id != 0 => Action::Unwrap,

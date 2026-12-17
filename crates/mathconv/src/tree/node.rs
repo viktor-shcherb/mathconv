@@ -693,6 +693,26 @@ const VERBATIM: u32 = 12;
 const UNKNOWN: u32 = 13;
 const STYLE: u32 = 14;
 
+/// A set of node kinds, told apart by the kind alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Kinds(u16);
+
+impl Kinds {
+    /// The number of kinds, which [`Kinds::index`] counts below.
+    pub const COUNT: usize = 15;
+    pub const TOKEN: Self = Self(1 << TOKEN);
+    pub const TABLE: Self = Self(1 << TABLE);
+    pub const PHANTOM: Self = Self(1 << PHANTOM);
+    /// The kinds that may have children.
+    pub const PARENTS: Self =
+        Self(((1 << Self::COUNT) - 1) & !(1 << TOKEN | 1 << TEXT | 1 << SPACE));
+
+    /// Whether the kind numbered `index` is in the set.
+    pub const fn has_index(self, index: usize) -> bool {
+        index < Self::COUNT && self.0 & 1 << index != 0
+    }
+}
+
 /// The bits an operator's properties take in the head word.
 const PROPERTY_BITS: u32 = 7;
 
@@ -852,6 +872,11 @@ impl Node {
     }
 
     /// Whether the node is a row, which costs less than decoding its kind.
+    /// The number of the node's kind, below [`Kinds::COUNT`].
+    pub(super) fn kind_index(self) -> usize {
+        usize::try_from(self.head & 0xF).unwrap_or(0)
+    }
+
     pub(super) fn is_row(self) -> bool {
         self.head & 0xF == ROW
     }

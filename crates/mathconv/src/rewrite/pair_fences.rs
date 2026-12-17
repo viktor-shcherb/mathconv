@@ -8,7 +8,7 @@
 use super::{Action, Context, Reach, Rule, Scope};
 use crate::tables;
 use crate::tree::{
-    Align, Class, Features, Form, Kind, NodeId, Operator, OperatorProperties, Slot, Stated,
+    Align, Class, Features, Form, Kind, Kinds, NodeId, Operator, OperatorProperties, Slot, Stated,
     TableRole, Texts, Token, Tree,
 };
 
@@ -17,6 +17,7 @@ pub const RULE: Rule = Rule {
     scope: Scope::All,
     reach: Reach::Row,
     needs: Features::DELIMITER,
+    kinds: Kinds::TOKEN,
     changes,
     visit,
 };

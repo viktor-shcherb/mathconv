@@ -3,13 +3,14 @@
 //! leaving it out changes nothing that a reader sees.
 
 use super::{Action, Context, Reach, Rule, Scope};
-use crate::tree::{Features, Kind, NodeId, Texts, Tree};
+use crate::tree::{Features, Kind, Kinds, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "drop-empty-phantoms",
     scope: Scope::All,
     reach: Reach::Node,
     needs: Features::PHANTOM,
+    kinds: Kinds::PHANTOM,
     changes,
     visit,
 };

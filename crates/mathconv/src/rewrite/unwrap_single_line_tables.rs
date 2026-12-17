@@ -13,8 +13,8 @@
 use super::{Action, Context, Mark, Reach, Rule, Scope};
 use crate::tables;
 use crate::tree::{
-    Class, Features, Kind, Line, MathStyle, NodeId, Style, TableRole, TextRef, Texts, Token, Tree,
-    Verbatim, VerbatimForm,
+    Class, Features, Kind, Kinds, Line, MathStyle, NodeId, Style, TableRole, TextRef, Texts, Token,
+    Tree, Verbatim, VerbatimForm,
 };
 
 pub const RULE: Rule = Rule {
@@ -22,6 +22,7 @@ pub const RULE: Rule = Rule {
     scope: Scope::All,
     reach: Reach::Row,
     needs: Features::TABLE,
+    kinds: Kinds::TABLE,
     changes,
     visit,
 };

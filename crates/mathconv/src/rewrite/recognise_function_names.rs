@@ -13,7 +13,8 @@
 use super::{Action, Context, Mark, Reach, Rule, Scope};
 use crate::tables;
 use crate::tree::{
-    Class, FUNCTION_APPLICATION, Features, Kind, NodeId, TextRef, Texts, Token, Tree, Variant,
+    Class, FUNCTION_APPLICATION, Features, Kind, Kinds, NodeId, TextRef, Texts, Token, Tree,
+    Variant,
 };
 
 pub const RULE: Rule = Rule {
@@ -28,6 +29,7 @@ pub const RULE: Rule = Rule {
     needs: Features::UPRIGHT_LETTER
         .union(Features::FUNCTION_WORD)
         .union(Features::FUNCTION_APPLICATION),
+    kinds: Kinds::TOKEN,
     changes,
     visit,
 };

@@ -6,7 +6,7 @@
 
 use super::{Action, Context, Reach, Rule, Scope};
 use crate::tables;
-use crate::tree::{Class, Features, Kind, NodeId, Texts, Tree};
+use crate::tree::{Class, Features, Kind, Kinds, NodeId, Texts, Tree};
 
 pub const RULE: Rule = Rule {
     name: "drop-invisible-operators",
@@ -16,6 +16,7 @@ pub const RULE: Rule = Rule {
     },
     reach: Reach::Node,
     needs: Features::INVISIBLE,
+    kinds: Kinds::TOKEN,
     changes,
     visit,
 };

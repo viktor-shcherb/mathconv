@@ -34,9 +34,9 @@ pub use node::MAX_SPACE;
 #[cfg(any(feature = "read-latex", feature = "read-mathml"))]
 pub use node::Notation;
 pub use node::{
-    Align, Class, Column, Dimensions, Form, FractionLine, Kind, Line, MathStyle, NodeId, Notations,
-    Operator, OperatorProperties, Position, Stated, Style, TableRole, TextRef, Texts, Token,
-    UnderOver, Variant, Verbatim, VerbatimForm, append_text,
+    Align, Class, Column, Dimensions, Form, FractionLine, Kind, Kinds, Line, MathStyle, NodeId,
+    Notations, Operator, OperatorProperties, Position, Stated, Style, TableRole, TextRef, Texts,
+    Token, UnderOver, Variant, Verbatim, VerbatimForm, append_text,
 };
 
 use crate::tables;
@@ -138,6 +138,13 @@ impl Tree {
     /// The kind of a node. A missing node reads as an empty row.
     pub fn kind(&self, id: NodeId) -> Kind {
         self.node(id).map_or(Kind::Row, Node::kind)
+    }
+
+    /// The number of a node's kind, as [`Kinds::has_index`] takes it. A
+    /// missing node reads as an empty row.
+    pub fn kind_index(&self, id: NodeId) -> usize {
+        self.node(id)
+            .map_or(Node::encode(Kind::Row).kind_index(), Node::kind_index)
     }
 
     /// Whether a node is a row. A missing node reads as an empty row.
