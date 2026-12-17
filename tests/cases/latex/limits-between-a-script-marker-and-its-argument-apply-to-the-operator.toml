@@ -1,0 +1,5 @@
+input = '\sum_\limits{n=1}^N x'
+expected = '\sum\limits_{n=1}^N x'
+source = "latex"
+tags = ["latex", "script"]
+origin = "hand-written"

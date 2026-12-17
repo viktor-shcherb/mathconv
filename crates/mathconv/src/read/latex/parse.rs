@@ -434,10 +434,24 @@ impl<'a> Parser<'a> {
         self.syntax.add(Syn::Number { text })
     }
 
-    /// Attaches a subscript or superscript to the last item.
+    /// Attaches a subscript or superscript to the last item. A
+    /// `\limits`, `\nolimits` or `\displaylimits` between the marker
+    /// and its argument applies to the operator, as TeX reads it.
     fn script(&mut self, items: &mut Builder, marker: Tok) {
         let superscript = marker.kind == TokKind::Super;
         let base = self.script_base(items, superscript);
+        let next = self.lex.next_nonspace();
+        match commands::command(self.get(next.name())) {
+            Some(Command::Limits(limits)) if next.kind == TokKind::Control => {
+                let limits = match limits {
+                    None => Limits::Default,
+                    Some(true) => Limits::Stacked,
+                    Some(false) => Limits::Beside,
+                };
+                self.syntax.set_kind(base, Syn::Script { limits });
+            }
+            _ => self.lex.back(next),
+        }
         let argument = self.argument(marker);
         let index = if superscript { 2 } else { 1 };
         self.set_script(base, index, argument);
