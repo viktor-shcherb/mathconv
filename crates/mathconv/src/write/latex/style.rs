@@ -118,7 +118,8 @@ pub(super) fn verbatim(w: &mut Writer<'_, Latex>, id: NodeId, verbatim: Verbatim
 }
 
 /// Writes the rows of a table as the cells of the body or argument of a
-/// command kept as written: `&` between cells, `\\` between rows.
+/// command kept as written: `&` between cells, `\\` between rows, and
+/// each row's label after its cells.
 fn rows(w: &mut Writer<'_, Latex>, table: NodeId) {
     for (index, row) in w.tree.rows(table).enumerate() {
         if index > 0 {
@@ -134,6 +135,7 @@ fn rows(w: &mut Writer<'_, Latex>, table: NodeId) {
             }
             w.node(cell);
         }
+        super::table::label(w, row.label, false);
     }
 }
 

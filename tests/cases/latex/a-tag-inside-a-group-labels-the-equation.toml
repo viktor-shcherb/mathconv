@@ -1,0 +1,6 @@
+input = '$$\frac{a \tag{1}}{b}$$'
+expected = '\frac{a}{b} \tag*{(1)}'
+source = "latex"
+display = true
+tags = ["latex", "table"]
+origin = "fuzzing"

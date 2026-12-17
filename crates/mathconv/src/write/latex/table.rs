@@ -121,7 +121,7 @@ fn labelled_line<'a>(w: &Writer<'a, Latex>, id: NodeId) -> Option<TableRow<'a>> 
 /// Writes the label of a row at its end, unless it shows nothing: as `\tag*`
 /// where the line takes a tag, and otherwise as the label itself after a
 /// `\qquad`.
-fn label(w: &mut Writer<'_, Latex>, label: Option<NodeId>, tagged: bool) {
+pub(super) fn label(w: &mut Writer<'_, Latex>, label: Option<NodeId>, tagged: bool) {
     let Some(label) = label.filter(|&label| !w.tree.shows_nothing(label, w.texts)) else {
         return;
     };

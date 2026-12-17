@@ -1,0 +1,6 @@
+input = '\foo{a & b \tag{1}}'
+expected = '\foo{a & b\qquad\text{(1)}}'
+source = "latex"
+fallbacks = ["unknown-command"]
+tags = ["fallback", "fallback:unknown-command"]
+origin = "fuzzing"

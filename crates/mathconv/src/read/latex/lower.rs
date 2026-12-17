@@ -126,15 +126,27 @@ impl Lowering<'_> {
         self.node(root, Slot::Row);
     }
 
-    /// The first tag among the items of a list, or none.
+    /// The first tag in a list, at any depth outside the tables inside
+    /// it, which label rows of their own, or none.
     fn tags(&self, list: SynId) -> SynId {
         if self.syntax.kind(list) != Syn::List {
             return NONE;
         }
-        self.syntax
-            .children(list)
-            .find(|&child| matches!(self.syntax.kind(child), Syn::Tag { .. }))
-            .unwrap_or(NONE)
+        self.first_tag(list)
+    }
+
+    fn first_tag(&self, id: SynId) -> SynId {
+        for child in self.syntax.children(id) {
+            let tag = match self.syntax.kind(child) {
+                Syn::Tag { .. } => child,
+                Syn::Table { .. } => NONE,
+                _ => self.first_tag(child),
+            };
+            if tag != NONE {
+                return tag;
+            }
+        }
+        NONE
     }
 
     /// Lowers node `id` into `slot`.
