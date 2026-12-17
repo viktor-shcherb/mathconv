@@ -363,9 +363,19 @@ impl Operand {
     }
 
     /// Whether a letter or a digit written directly after the operand
-    /// would join it: it ends with a token, a text or a row.
-    fn ends_open(self) -> bool {
-        matches!(self.kind, Kind::Token(_) | Kind::Text { .. } | Kind::Row)
+    /// would join it: it is a row, or a token or a text that ends with a
+    /// letter, a digit or a sign, which a number after it would carry.
+    fn ends_open(self, w: &Writer<'_, Text>) -> bool {
+        let text = match self.kind {
+            Kind::Row => return true,
+            Kind::Token(Token { text, .. }) | Kind::Text { text, .. } => text,
+            _ => return false,
+        };
+        w.texts
+            .get(text)
+            .chars()
+            .next_back()
+            .is_none_or(|last| is_letter_or_digit(last) || matches!(last, '+' | '-' | '\u{2212}'))
     }
 }
 

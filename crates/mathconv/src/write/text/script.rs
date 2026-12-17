@@ -143,7 +143,7 @@ fn parts(w: &mut Writer<'_, Text>, sub: Operand, sup: Operand, after: Option<Aft
 fn part(w: &mut Writer<'_, Text>, marker: char, script: Operand, after: Option<After>) {
     w.char(marker);
     w.in_script(|w| {
-        let joined = || script.ends_open() && after.is_some_and(|after| after.joins(w));
+        let joined = || script.ends_open(w) && after.is_some_and(|after| after.joins(w));
         if script.look == Look::Simple && !joined() {
             w.node(script.id);
         } else {

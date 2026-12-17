@@ -1,0 +1,5 @@
+input = '<math><msup><mi>a</mi><mo>∗</mo></msup><mtext>sup</mtext></math>'
+expected = 'a^∗sup'
+target = "text"
+tags = ["output:text", "script"]
+origin = "fuzzing"
