@@ -1204,6 +1204,11 @@ impl<'a> Parser<'a> {
                 self.syntax
                     .node_of(Syn::Enclosure { notations }, &[content])
             }
+            Command::EncloseText(notations) => {
+                let content = self.text_argument(Variant::Normal, tok);
+                self.syntax
+                    .node_of(Syn::Enclosure { notations }, &[content])
+            }
             Command::Not => self.negation(tok),
             Command::Transparent => self.argument(tok),
             Command::Kept => {

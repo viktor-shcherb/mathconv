@@ -1,0 +1,5 @@
+input = '\fbox{If $a_1$ then $b$}'
+expected = '\boxed{\text{If }a_1\text{ then }b}'
+source = "latex"
+tags = ["latex:text", "style"]
+origin = "hand-written"

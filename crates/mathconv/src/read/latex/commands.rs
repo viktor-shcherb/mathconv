@@ -86,6 +86,9 @@ pub enum Command {
     Phantom(bool, bool, bool, bool),
     /// An enclosure by the bit of its notation.
     Enclose(u32),
+    /// Text in an enclosure by the bit of its notation, as `\fbox`
+    /// frames it.
+    EncloseText(u32),
     Not,
     /// `\limits`, `\nolimits`; `\displaylimits` restores the default.
     Limits(Option<bool>),
@@ -252,7 +255,7 @@ const COMMANDS: &[(&str, Command)] = &[
     ("ensuremath", C::Transparent),
     ("eqalign", C::PlainTable(TableKind::Aligned, '\0', '\0')),
     ("eqqcolon", C::Symbol('\u{2255}')),
-    ("fbox", C::Text(Variant::Normal)),
+    ("fbox", C::EncloseText(BOX)),
     ("footnotesize", C::Ignore(0)),
     ("frac", C::Frac(None)),
     ("frak", C::Font(Variant::Fraktur)),
