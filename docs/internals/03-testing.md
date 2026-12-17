@@ -352,8 +352,10 @@ is `author`, and as normalised otherwise.
 The command streams the files, skips a pair of `source` and `id` that
 repeats within a file, and converts each remaining formula for every
 pair from its source format to a target format that the engine
-supports, with default options. For the LaTeX target it also sends every output
-to the render check. It prints a **scorecard** and writes it to
+supports, with default options. The text output of each formula is
+read back as text input, with the reference TeX of the formula, so the
+pairs from text are measured on what the text writer writes. For the
+LaTeX target it also sends every output to the render check. It prints a **scorecard** and writes it to
 `target/eval/scorecard.txt`.
 
 ### Measures

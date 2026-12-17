@@ -203,9 +203,10 @@ pub fn table(pairs: &[Pair], throughput: Option<&Throughput>) -> String {
         }
         out.push('\n');
     }
-    // Each formula is converted to every target; it counts once.
+    // Each formula is converted to every target; it counts once. Text
+    // input is the text output of the other formulas.
     let mut by_source: BTreeMap<&str, u64> = BTreeMap::new();
-    for pair in &measured {
+    for pair in measured.iter().filter(|pair| pair.source != "text") {
         let count = by_source.entry(pair.source).or_default();
         *count = (*count).max(pair.total.formulas);
     }
@@ -213,7 +214,8 @@ pub fn table(pairs: &[Pair], throughput: Option<&Throughput>) -> String {
     let _ = writeln!(
         out,
         "Measured on {} formulas held out for testing from the \
-         [mathconv corpus]({DATASET_URL}/tree/{REVISION}) at revision `{}`. \
+         [mathconv corpus]({DATASET_URL}/tree/{REVISION}) at revision `{}`; \
+         the text input is the text output of each of them. \
          *Fully converted*: nothing was left unconverted. *Accepted*: the \
          renderer displays the LaTeX without error. *Idempotent*: the \
          output, converted again from its own format, comes out unchanged. \

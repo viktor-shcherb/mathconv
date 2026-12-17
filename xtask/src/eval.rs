@@ -299,6 +299,26 @@ impl Formula {
             preamble,
         }
     }
+
+    /// The formula as text input: the text that `to_text` converts it to,
+    /// with the reference TeX of the formula.
+    fn as_text(&self, to_text: &Converters, workspace: &mut Workspace) -> Self {
+        Self {
+            id: self.id.clone(),
+            source: self.source.clone(),
+            producer: self.producer.clone(),
+            format: "text".to_owned(),
+            input: to_text
+                .converter
+                .convert(&self.input, workspace)
+                .output
+                .to_owned(),
+            tex: self.tex.clone(),
+            tex_kind: self.tex_kind.clone(),
+            preamble: None,
+            uses_context: false,
+        }
+    }
 }
 
 /// The LaTeX input of a formula from its document, with the delimiters
@@ -745,9 +765,30 @@ fn evaluate(
             if chunk.is_empty() {
                 break;
             }
-            for (index, ((source, target, base), pair)) in
-                converters.iter().zip(&mut pairs).enumerate()
-            {
+            let mut pick = |index: usize, formula: &Formula| -> Converters {
+                let (source, target, base) = &converters[index];
+                let Some(preamble) = &formula.preamble else {
+                    return base.share();
+                };
+                with_preamble
+                    .entry((index, preamble.as_ptr()))
+                    .or_insert_with(|| {
+                        Converters::of(source, *target, Some(preamble))
+                            .unwrap_or_else(|| base.share())
+                    })
+                    .share()
+            };
+            let texts: Vec<Formula> = chunk
+                .iter()
+                .filter_map(|formula| {
+                    let index = converters.iter().position(|(source, target, _)| {
+                        source.name() == formula.format && target.name() == "text"
+                    })?;
+                    Some(formula.as_text(&pick(index, formula), &mut workspace))
+                })
+                .collect();
+            chunk.extend(texts);
+            for (index, ((source, _, _), pair)) in converters.iter().zip(&mut pairs).enumerate() {
                 let formulas: Vec<&Formula> = chunk
                     .iter()
                     .filter(|formula| formula.format == source.name())
@@ -755,21 +796,10 @@ fn evaluate(
                 if formulas.is_empty() {
                     continue;
                 }
-                let mut pick = |formula: &Formula| -> Converters {
-                    let Some(preamble) = &formula.preamble else {
-                        return base.share();
-                    };
-                    let key = (index, preamble.as_ptr());
-                    with_preamble
-                        .entry(key)
-                        .or_insert_with(|| {
-                            Converters::of(source, *target, Some(preamble))
-                                .unwrap_or_else(|| base.share())
-                        })
-                        .share()
-                };
-                let chosen: Vec<Converters> =
-                    formulas.iter().map(|formula| pick(formula)).collect();
+                let chosen: Vec<Converters> = formulas
+                    .iter()
+                    .map(|formula| pick(index, formula))
+                    .collect();
                 if measure {
                     time(&formulas, &chosen, &mut workspace, pair);
                 }
