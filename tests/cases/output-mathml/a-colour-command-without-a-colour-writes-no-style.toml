@@ -1,0 +1,6 @@
+input = '\color x + y'
+expected = '<math><mi>x</mi><mo>+</mo><mi>y</mi></math>'
+source = "latex"
+target = "mathml"
+tags = ["output:mathml", "style"]
+origin = "fuzzing"

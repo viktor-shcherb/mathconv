@@ -655,13 +655,19 @@ impl Walk<'_> {
             }
             return;
         }
+        // A style that sets nothing, as `\color` without a colour makes,
+        // writes only its content.
+        let colour = self.texts.get(style.colour).trim();
+        if style.math_style.is_none() && colour.is_empty() {
+            self.children_inferred(id);
+            return;
+        }
         self.out.push_str("<mstyle");
         if let Some(math_style) = style.math_style {
             self.style_attributes(math_style);
         }
-        if style.colour != TextRef::EMPTY {
-            let colour = self.texts.get(style.colour);
-            self.attribute("mathcolor", colour.trim());
+        if !colour.is_empty() {
+            self.attribute("mathcolor", colour);
         }
         self.out.push('>');
         self.children_inferred(id);
