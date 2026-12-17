@@ -289,14 +289,42 @@ impl Lowering<'_> {
     /// Lowers a letter: an identifier in italic, or in the style of a
     /// styled letter of Unicode, such as U+1D431 for a bold x.
     fn letter(&mut self, text: TextRef, _slot: Slot) {
+        // A variation selector that picks the style of a script capital
+        // stays with it; other invisible format characters are left out.
+        let text = if self.text(text).chars().any(tables::is_left_out) {
+            self.without_left_out(text, |previous, c| {
+                tables::is_left_out(c)
+                    && !previous.is_some_and(|letter| tables::is_script_style_selector(letter, c))
+            })
+        } else {
+            text
+        };
         let mut characters = self.text(text).chars();
         if let Some(styled) = characters.next()
-            && characters.clone().all(tables::is_combining)
             && let Some((plain, variant)) = tables::plain_letter(styled)
         {
+            // Variation selector 2 after a script capital picks the
+            // roundhand style.
+            let selector = characters
+                .clone()
+                .next()
+                .filter(|&c| tables::is_script_style_selector(styled, c));
+            if selector.is_some() {
+                characters.next();
+            }
+            if !characters.all(tables::is_combining) {
+                self.token(Class::Identifier, text, Variant::Italic);
+                return;
+            }
+            let variant = if selector == Some(tables::ROUNDHAND) {
+                Variant::Roundhand
+            } else {
+                variant
+            };
             let start = self.scratch.len();
             self.scratch.push(plain);
-            let rest = text.slice(styled.len_utf8(), text.end() - text.start());
+            let skipped = styled.len_utf8() + selector.map_or(0, char::len_utf8);
+            let rest = text.slice(skipped, text.end() - text.start());
             append_text(self.scratch, self.input, rest);
             let text = TextRef::scratch(start, self.scratch.len());
             self.token(Class::Identifier, text, variant);
@@ -318,14 +346,12 @@ impl Lowering<'_> {
                 .chars()
                 .any(|c| matches!(c, '\u{2061}'..='\u{2064}'));
         if noise || characters.chars().any(tables::is_left_out) {
-            let kept = self.without_left_out(
-                text,
-                if noise {
-                    tables::is_left_out_of_text
-                } else {
-                    tables::is_left_out
-                },
-            );
+            let left_out = if noise {
+                tables::is_left_out_of_text
+            } else {
+                tables::is_left_out
+            };
+            let kept = self.without_left_out(text, |_, c| left_out(c));
             if kept.start() == kept.end() {
                 if slot != Slot::Item {
                     self.tree.leaf(Kind::Row);
@@ -353,21 +379,28 @@ impl Lowering<'_> {
     }
 
     /// Copies the characters of `text` that reach the output to the
-    /// scratch buffer and records those that are `left_out` as left out.
-    fn without_left_out(&mut self, text: TextRef, left_out: fn(char) -> bool) -> TextRef {
+    /// scratch buffer and records those that are `left_out`, given the
+    /// character before them, as left out.
+    fn without_left_out(
+        &mut self,
+        text: TextRef,
+        left_out: impl Fn(Option<char>, char) -> bool,
+    ) -> TextRef {
         let start = self.scratch.len();
         let mut offset = 0;
+        let mut previous = None;
         while let Some(character) = self
             .text(text)
             .get(offset..)
             .and_then(|rest| rest.chars().next())
         {
             offset += character.len_utf8();
-            if left_out(character) {
+            if left_out(previous, character) {
                 self.ledger.left_out("dropped-characters", character);
             } else {
                 self.scratch.push(character);
             }
+            previous = Some(character);
         }
         TextRef::scratch(start, self.scratch.len())
     }

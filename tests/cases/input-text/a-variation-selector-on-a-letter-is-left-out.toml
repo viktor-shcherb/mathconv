@@ -1,0 +1,6 @@
+input = "\\s\uFE0Fkrel + s\uFE0F"
+expected = '<math><mo>\</mo><mi>s</mi><mi>k</mi><mi>r</mi><mi>e</mi><mi>l</mi><mo>+</mo><mi>s</mi></math>'
+source = "text"
+target = "mathml"
+tags = ["input:text"]
+origin = "fuzzing"

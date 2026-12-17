@@ -110,7 +110,7 @@ sites, Wikipedia and common converters
 | From | Formulas | Fully converted | Idempotent | Same as text of LaTeX output | Round trip to LaTeX | Formulas a second |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | mathml | 19,820 | 99.5% | 94.7% | 74.1% | 52.6% | 650,000 |
-| latex | 16,323 | 96.8% | 96.7% | 98.9% | 64.7% | 150,000 |
+| latex | 16,323 | 96.8% | 96.7% | 98.9% | 64.9% | 150,000 |
 
 ### MathML output
 

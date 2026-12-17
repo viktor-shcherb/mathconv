@@ -1,0 +1,6 @@
+input = "\U0001D49C\uFE01 + \U0001D49C\uFE00 + \U0001D49C"
+expected = '\mathscr{A} + \mathcal{A} + \mathcal{A}'
+source = "text"
+target = "latex"
+tags = ["input:text"]
+origin = "hand-written"
