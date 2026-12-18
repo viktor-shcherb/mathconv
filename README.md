@@ -32,7 +32,7 @@ at [mathconv.dev](https://mathconv.dev/).
 
 - **One style:** a formula gives the same LaTeX whichever tool wrote its MathML or its LaTeX.
 - **Renders:** KaTeX and MathJax, the common web renderers, accept every output.
-- **Fast:** <!-- speed:start -->about 560,000 typical formulas a second through `convert_batch`, 590,000 in the Rust core, on one core of a GitHub-hosted runner ([measured](https://mathconv.dev/docs/guide/performance/) on 2026-12-16)<!-- speed:end -->.
+- **Fast:** <!-- speed:start -->about 580,000 typical formulas a second through `convert_batch`, 600,000 in the Rust core, on one core of a GitHub-hosted runner ([measured](https://mathconv.dev/docs/guide/performance/) on 2026-12-17)<!-- speed:end -->.
 - **Nothing silently lost:** broken markup is repaired, and anything left unconverted is kept as text and reported.
 
 ## Installation
@@ -111,25 +111,25 @@ sites, Wikipedia and common converters
 
 | From | Formulas | Fully converted | Accepted by KaTeX | Accepted by MathJax | Idempotent | Looks like author's LaTeX | Looks like normalised LaTeX | Formulas a second |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| mathml | 19,820 | 99.1% | 100.0% | 100.0% | 99.3% | 88.8% | 77.3% | 560,000 |
-| latex | 16,323 | 96.8% | 97.5% | 97.5% | 99.9% | 96.3% | 90.6% | 140,000 |
-| text | 36,143 | 99.6% | 100.0% | 100.0% | 99.8% | 64.4% | 65.4% | - |
+| mathml | 19,820 | 99.1% | 100.0% | 100.0% | 99.3% | 88.8% | 77.3% | 580,000 |
+| latex | 16,323 | 96.8% | 97.5% | 97.5% | 99.9% | 96.3% | 90.6% | 150,000 |
+| text | 36,143 | 99.6% | 100.0% | 100.0% | 99.8% | 64.4% | 65.4% | 160,000 |
 
 ### Text output
 
 | From | Formulas | Fully converted | Idempotent | Same as text of LaTeX output | Round trip to LaTeX | Formulas a second |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | mathml | 19,820 | 99.5% | 94.7% | 74.1% | 52.6% | 650,000 |
-| latex | 16,323 | 96.8% | 96.7% | 98.9% | 64.9% | 150,000 |
-| text | 36,143 | 100.0% | 99.9% | 85.6% | 99.2% | - |
+| latex | 16,323 | 96.8% | 96.7% | 98.9% | 64.9% | 160,000 |
+| text | 36,143 | 100.0% | 99.9% | 85.6% | 99.2% | 170,000 |
 
 ### MathML output
 
 | From | Formulas | Fully converted | Idempotent | Round trip to LaTeX | Formulas a second |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| mathml | 19,820 | 99.5% | 99.7% | 99.9% | 500,000 |
-| latex | 16,323 | 96.8% | 99.4% | 99.4% | 120,000 |
-| text | 36,143 | 100.0% | 98.7% | 99.8% | - |
+| mathml | 19,820 | 99.5% | 99.7% | 99.9% | 530,000 |
+| latex | 16,323 | 96.8% | 99.4% | 99.4% | 130,000 |
+| text | 36,143 | 100.0% | 98.7% | 99.8% | 130,000 |
 
 Measured on 36,143 formulas held out for testing from the [mathconv corpus](https://huggingface.co/datasets/viktor-shcherb/mathconv-corpus/tree/0db52f3f1183fa7e396dc5bcbe659235ae48e71c) at revision `0db52f3f1183`; the text input is the text output of each of them. *Fully converted*: nothing was left unconverted. *Accepted*: the renderer displays the LaTeX without error. *Idempotent*: the output, converted again from its own format, comes out unchanged. *Same as text of LaTeX output*: the text equals the text that the LaTeX output of the formula converts to. *Round trip to LaTeX*: the output, converted to LaTeX, gives the LaTeX output of the formula. *Looks like*: the output and the LaTeX input, or for other input the LaTeX that its source also gives, look the same in MathJax, once the reference's spellings that the output writes in one form, such as `\ldots`, are taken as that form. *Formulas a second*: typical formulas converted through the Python package's `convert_batch` on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor), as measured for the README's speed.
 

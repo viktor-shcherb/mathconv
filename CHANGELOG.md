@@ -3,6 +3,59 @@
 Release notes for every version of mathconv, newest first. Unreleased
 changes are described by the fragments in [`changes/`](changes).
 
+## 0.1.0a7 (2026-12-18)
+
+### Added
+
+- The MathJax 2 classes `MJX-tex-caligraphic`, `MJX-tex-caligraphic-bold`
+  and `MJX-tex-mathit` give a token without `mathvariant` its variant, so
+  `\mathcal` and `\mathit` from MathJax 2 output are kept.
+- The `text` source reads plain-text math: everything the text writer
+  writes, and typed formulas such as `a/b`, `x^2`, `sqrt(x)`, `<=` and
+  `(a, b; c, d)`, behind the `read-text` feature.
+
+### Changed
+
+- LaTeX output writes superscript and subscript characters such as `²`
+  and `₁` as scripts, `x^{2}`, in place of text.
+- Text output reads back as the same formula: superscript and subscript
+  characters are written as scripts, a space parts characters that would
+  read as one symbol such as `<=`, a slash inside a token or text is
+  written with spaces around it, and names that spell a function are
+  spaced as function names.
+- Text output puts a script in parentheses before a letter only when the
+  script could run into it, and writes a root whose index writes nothing
+  as `sqrt(…)`.
+
+### Fixed
+
+- Bold sans-serif, bold Fraktur and bold script letters stay bold: LaTeX
+  output writes them as `\boldsymbol` around `\mathsf`, `\mathfrak` or
+  `\mathcal`, and the LaTeX reader reads that form back.
+- MathML output writes no `mstyle` for a style that sets nothing, such as
+  `\color` without a colour.
+- `\fbox` keeps its frame: it reads as text in a box, `\boxed{\text{…}}`
+  in LaTeX output.
+- `\limits` written between a script marker and its argument, as in
+  `\sum_\limits{n=1}^N`, applies to the operator, and the subscript is
+  kept.
+- The parallel sign `∥` as an identifier, as KaTeX writes `\|`, comes out
+  as `\|` in LaTeX output; between two items it stays the relation
+  `\parallel`.
+- A `\tag` inside a group or an argument labels its row, and the rows of
+  a table kept inside an unknown command keep their labels.
+- An operator that holds only a zero-width space keeps the space that its
+  `lspace` and `rspace` give, as LaTeXML writes `\,` beside text.
+
+### Performance
+
+- Rewriting copies the parts of a formula that no rule changes as they
+  stand, and asks each rule only about the kinds of node it changes:
+  typical formulas take about 1% to 6% fewer instructions, long formulas
+  and tables up to 18% fewer, and single tokens about the same.
+
+Measured speed, MathML to LaTeX on one core of a GitHub-hosted ubuntu-latest runner (AMD EPYC 7763 64-Core Processor): 578,112 typical formulas a second through `Converter.convert_batch` and 598,337 in the Rust core; over the whole benchmark set, with its large and stress formulas, 241,218 and 244,334. LaTeX to LaTeX: 146,276 and 147,076 typical formulas a second, and 23,057 and 23,628 over the whole set of LaTeX formulas (commit aa6d5f52e42f, 2026-12-17).
+
 ## 0.1.0a6 (2026-12-16)
 
 ### Added
