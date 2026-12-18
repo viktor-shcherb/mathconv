@@ -1,7 +1,7 @@
 //! The example formulas: one file each in `site/examples/`, named
-//! `NN-slug.xml` for MathML or `NN-slug.tex` for LaTeX, starting with
-//! comments that give the name and the options the example is shown
-//! with:
+//! `NN-slug.xml` for MathML, `NN-slug.tex` for LaTeX or `NN-slug.txt` for
+//! text, starting with comments that give the name and the options the
+//! example is shown with:
 //!
 //! ```text
 //! <!-- name: Carried TeX -->
@@ -10,7 +10,8 @@
 //! ```
 //!
 //! A LaTeX example writes the same comments as `% name: …` and
-//! `% options: …` lines. The playground offers them all; the converters
+//! `% options: …` lines, and a text example as `# name: …` and
+//! `# options: …` lines. The playground offers them all; the converters
 //! of the other pages and the conversion pages show those they name by
 //! slug.
 
@@ -24,7 +25,7 @@ use crate::Error;
 pub struct Example {
     pub slug: String,
     pub name: String,
-    /// The source format, `mathml` or `latex`.
+    /// The source format, `mathml`, `latex` or `text`.
     pub source: &'static str,
     pub input: String,
     /// The options to show the example with, by name.
@@ -33,32 +34,33 @@ pub struct Example {
 
 impl Example {
     /// The input on one line, as a string literal holds it: MathML with
-    /// the indentation between elements removed, LaTeX with its lines
-    /// joined by spaces.
+    /// the indentation between elements removed, LaTeX and text with
+    /// their lines joined by spaces.
     pub fn compact(&self) -> String {
         let lines = self.input.lines().map(str::trim);
-        if self.source == "latex" {
-            lines.collect::<Vec<_>>().join(" ")
-        } else {
+        if self.source == "mathml" {
             lines.collect()
+        } else {
+            lines.collect::<Vec<_>>().join(" ")
         }
     }
 
     /// The language of the input's code blocks.
     pub fn language(&self) -> &'static str {
-        if self.source == "latex" {
-            "latex"
-        } else {
-            "xml"
+        match self.source {
+            "mathml" => "xml",
+            "latex" => "latex",
+            _ => "text",
         }
     }
 }
 
 /// The source format of each file extension, and how its comments open
 /// and close.
-const KINDS: [(&str, &str, &str, &str); 2] = [
+const KINDS: [(&str, &str, &str, &str); 3] = [
     ("xml", "mathml", "<!-- ", " -->"),
     ("tex", "latex", "% ", ""),
+    ("txt", "text", "# ", ""),
 ];
 
 /// Reads the examples of `directory` in the order of their numbers.
@@ -82,7 +84,9 @@ pub fn load(directory: &Path) -> Result<Vec<Example>, Error> {
             })
             .map(|((_, slug), kind)| (slug.to_owned(), kind))
             .ok_or_else(|| {
-                format!("site/examples/{name}: name an example NN-slug.xml or NN-slug.tex")
+                format!(
+                    "site/examples/{name}: name an example NN-slug.xml, NN-slug.tex or NN-slug.txt"
+                )
             })?;
         let text = fs::read_to_string(directory.join(&name))?;
         examples.push(
@@ -198,5 +202,14 @@ mod tests {
         );
         assert_eq!(example.compact(), "\\begin{align} a &= b \\end{align}");
         assert!(parse("x", &KINDS[1], "x").is_err());
+    }
+
+    #[test]
+    fn text_examples_take_comment_lines() {
+        let example = parse("cases", &KINDS[2], "# name: Cases\n{x, x >= 0; -x, x < 0\n").unwrap();
+        assert_eq!((example.name.as_str(), example.source), ("Cases", "text"));
+        assert_eq!(example.input, "{x, x >= 0; -x, x < 0");
+        assert_eq!(example.language(), "text");
+        assert!(parse("x", &KINDS[2], "x").is_err());
     }
 }

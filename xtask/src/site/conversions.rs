@@ -152,7 +152,11 @@ pub fn matrix(site: &Context, root: &str) -> Result<String, Error> {
     }
     html.push_str("</tr></thead><tbody>");
     for (source, input) in inputs(conversions) {
-        let _ = write!(html, "<tr><th scope=\"row\">{}</th>", escape(input));
+        let _ = write!(
+            html,
+            "<tr><th scope=\"row\">{}</th>",
+            escape(&capitalised(input))
+        );
         for (target, _) in &outputs {
             match find(conversions, source, target) {
                 Some(conversion) => {

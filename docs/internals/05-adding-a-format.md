@@ -147,7 +147,7 @@ The website has a page for every pair of the coverage table, built from
 `site/conversions/<source>-to-<target>.md`, and its build fails while
 one is missing. The index of the conversions and their navigation add
 the new format's row or column themselves. The worked examples of the website, in `site/examples/`,
-are MathML files, `NN-slug.xml`, and LaTeX files, `NN-slug.tex`, so the
+are MathML files, `NN-slug.xml`, LaTeX files, `NN-slug.tex`, and text files, `NN-slug.txt`, so the
 pages of a new target can show them, and a new source needs examples in
 its own format first, with their file extension added to
 `xtask/src/site/examples.rs`.

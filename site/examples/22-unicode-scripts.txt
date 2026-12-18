@@ -1,0 +1,2 @@
+# name: Unicode scripts
+x_i^2 + y₁₂ ≤ α

@@ -1,0 +1,2 @@
+# name: Matrix in text
+A = (a, b; c, d)

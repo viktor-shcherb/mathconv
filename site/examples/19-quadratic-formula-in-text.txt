@@ -1,0 +1,2 @@
+# name: Quadratic formula in text
+x = (-b +- sqrt(b^2 - 4ac))/(2a)
