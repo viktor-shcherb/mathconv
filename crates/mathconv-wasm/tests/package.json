@@ -6,6 +6,6 @@
     "test": "node --test && tsc --project ."
   },
   "devDependencies": {
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
